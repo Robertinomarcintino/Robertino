@@ -2,12 +2,6 @@
  "seed": null,
  "n": 8,
  "param_names": [
-  "sig_mom_thr",
-  "sig_mom_n",
-  "ema200_slope_thr",
-  "pyr_gate",
-  "pyr_gate_slope_thr",
-  "pyr_gate_atr_ratio",
   "use_sr",
   "use_ema",
   "use_pctr",
@@ -76,19 +70,19 @@
   "pyr_min_stop_atr",
   "min_init_stop_atr",
   "lock_after_r",
-  "lock_frac"
+  "lock_frac",
+  "sig_mom_thr",
+  "sig_mom_n",
+  "ema200_slope_thr",
+  "pyr_gate",
+  "pyr_gate_slope_thr",
+  "pyr_gate_atr_ratio"
  ],
  "configs": [
   {
    "id": 0,
    "name": "A0_BASE",
    "params": {
-    "sig_mom_thr": 0.0,
-    "sig_mom_n": 50,
-    "ema200_slope_thr": 0.0,
-    "pyr_gate": 0,
-    "pyr_gate_slope_thr": 0.98,
-    "pyr_gate_atr_ratio": 0.88,
     "use_sr": 1.0,
     "use_ema": 1.0,
     "use_pctr": 1.0,
@@ -157,19 +151,19 @@
     "pyr_min_stop_atr": 0.45,
     "min_init_stop_atr": 0.0,
     "lock_after_r": 0.0,
-    "lock_frac": 0.5
+    "lock_frac": 0.5,
+    "sig_mom_thr": 0.0,
+    "sig_mom_n": 50,
+    "ema200_slope_thr": 0.0,
+    "pyr_gate": 0,
+    "pyr_gate_slope_thr": 0.98,
+    "pyr_gate_atr_ratio": 0.88
    }
   },
   {
    "id": 1,
    "name": "G1_mom",
    "params": {
-    "sig_mom_thr": 5.5,
-    "sig_mom_n": 50,
-    "ema200_slope_thr": 0.0,
-    "pyr_gate": 0,
-    "pyr_gate_slope_thr": 0.98,
-    "pyr_gate_atr_ratio": 0.88,
     "use_sr": 1.0,
     "use_ema": 1.0,
     "use_pctr": 1.0,
@@ -238,19 +232,19 @@
     "pyr_min_stop_atr": 0.45,
     "min_init_stop_atr": 0.0,
     "lock_after_r": 0.0,
-    "lock_frac": 0.5
+    "lock_frac": 0.5,
+    "sig_mom_thr": 5.5,
+    "sig_mom_n": 50,
+    "ema200_slope_thr": 0.0,
+    "pyr_gate": 0,
+    "pyr_gate_slope_thr": 0.98,
+    "pyr_gate_atr_ratio": 0.88
    }
   },
   {
    "id": 2,
    "name": "G2_slope",
    "params": {
-    "sig_mom_thr": 0.0,
-    "sig_mom_n": 50,
-    "ema200_slope_thr": 1.06,
-    "pyr_gate": 0,
-    "pyr_gate_slope_thr": 0.98,
-    "pyr_gate_atr_ratio": 0.88,
     "use_sr": 1.0,
     "use_ema": 1.0,
     "use_pctr": 1.0,
@@ -319,19 +313,19 @@
     "pyr_min_stop_atr": 0.45,
     "min_init_stop_atr": 0.0,
     "lock_after_r": 0.0,
-    "lock_frac": 0.5
+    "lock_frac": 0.5,
+    "sig_mom_thr": 0.0,
+    "sig_mom_n": 50,
+    "ema200_slope_thr": 1.06,
+    "pyr_gate": 0,
+    "pyr_gate_slope_thr": 0.98,
+    "pyr_gate_atr_ratio": 0.88
    }
   },
   {
    "id": 3,
    "name": "G3_add_gate",
    "params": {
-    "sig_mom_thr": 0.0,
-    "sig_mom_n": 50,
-    "ema200_slope_thr": 0.0,
-    "pyr_gate": 1,
-    "pyr_gate_slope_thr": 1.06,
-    "pyr_gate_atr_ratio": 0.88,
     "use_sr": 1.0,
     "use_ema": 1.0,
     "use_pctr": 1.0,
@@ -400,19 +394,19 @@
     "pyr_min_stop_atr": 0.45,
     "min_init_stop_atr": 0.0,
     "lock_after_r": 0.0,
-    "lock_frac": 0.5
+    "lock_frac": 0.5,
+    "sig_mom_thr": 0.0,
+    "sig_mom_n": 50,
+    "ema200_slope_thr": 0.0,
+    "pyr_gate": 1,
+    "pyr_gate_slope_thr": 1.06,
+    "pyr_gate_atr_ratio": 0.88
    }
   },
   {
    "id": 4,
    "name": "G1_H3",
    "params": {
-    "sig_mom_thr": 5.5,
-    "sig_mom_n": 50,
-    "ema200_slope_thr": 0.0,
-    "pyr_gate": 0,
-    "pyr_gate_slope_thr": 0.98,
-    "pyr_gate_atr_ratio": 0.88,
     "use_sr": 1.0,
     "use_ema": 1.0,
     "use_pctr": 1.0,
@@ -481,19 +475,19 @@
     "pyr_min_stop_atr": 0.45,
     "min_init_stop_atr": 1.5,
     "lock_after_r": 0.0,
-    "lock_frac": 0.5
+    "lock_frac": 0.5,
+    "sig_mom_thr": 5.5,
+    "sig_mom_n": 50,
+    "ema200_slope_thr": 0.0,
+    "pyr_gate": 0,
+    "pyr_gate_slope_thr": 0.98,
+    "pyr_gate_atr_ratio": 0.88
    }
   },
   {
    "id": 5,
    "name": "G2_H3",
    "params": {
-    "sig_mom_thr": 0.0,
-    "sig_mom_n": 50,
-    "ema200_slope_thr": 1.06,
-    "pyr_gate": 0,
-    "pyr_gate_slope_thr": 0.98,
-    "pyr_gate_atr_ratio": 0.88,
     "use_sr": 1.0,
     "use_ema": 1.0,
     "use_pctr": 1.0,
@@ -562,19 +556,19 @@
     "pyr_min_stop_atr": 0.45,
     "min_init_stop_atr": 1.5,
     "lock_after_r": 0.0,
-    "lock_frac": 0.5
+    "lock_frac": 0.5,
+    "sig_mom_thr": 0.0,
+    "sig_mom_n": 50,
+    "ema200_slope_thr": 1.06,
+    "pyr_gate": 0,
+    "pyr_gate_slope_thr": 0.98,
+    "pyr_gate_atr_ratio": 0.88
    }
   },
   {
    "id": 6,
    "name": "G1_G2_H3",
    "params": {
-    "sig_mom_thr": 5.5,
-    "sig_mom_n": 50,
-    "ema200_slope_thr": 1.06,
-    "pyr_gate": 0,
-    "pyr_gate_slope_thr": 0.98,
-    "pyr_gate_atr_ratio": 0.88,
     "use_sr": 1.0,
     "use_ema": 1.0,
     "use_pctr": 1.0,
@@ -643,19 +637,19 @@
     "pyr_min_stop_atr": 0.45,
     "min_init_stop_atr": 1.5,
     "lock_after_r": 0.0,
-    "lock_frac": 0.5
+    "lock_frac": 0.5,
+    "sig_mom_thr": 5.5,
+    "sig_mom_n": 50,
+    "ema200_slope_thr": 1.06,
+    "pyr_gate": 0,
+    "pyr_gate_slope_thr": 0.98,
+    "pyr_gate_atr_ratio": 0.88
    }
   },
   {
    "id": 7,
    "name": "V4",
    "params": {
-    "sig_mom_thr": 5.5,
-    "sig_mom_n": 50,
-    "ema200_slope_thr": 1.06,
-    "pyr_gate": 1,
-    "pyr_gate_slope_thr": 1.06,
-    "pyr_gate_atr_ratio": 0.88,
     "use_sr": 1.0,
     "use_ema": 1.0,
     "use_pctr": 1.0,
@@ -724,7 +718,13 @@
     "pyr_min_stop_atr": 1.2,
     "min_init_stop_atr": 1.5,
     "lock_after_r": 0.0,
-    "lock_frac": 0.5
+    "lock_frac": 0.5,
+    "sig_mom_thr": 5.5,
+    "sig_mom_n": 50,
+    "ema200_slope_thr": 1.06,
+    "pyr_gate": 1,
+    "pyr_gate_slope_thr": 1.06,
+    "pyr_gate_atr_ratio": 0.88
    }
   }
  ],

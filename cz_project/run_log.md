@@ -77,3 +77,8 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 - All 65 parameters exercised without error; each changes the trade list on at least 7 of 32 series.
 - Not verified against TradingView (owner decision, PREREG 15). No performance statistic was computed. N = 0.
 - Started: pipeline engineer (Sonnet) writing pipe/ (resampling, splits, stage-1 configs, costs, metrics, guarded stage runner), run P1-0002. Agents so far: 4 Sonnet calls, 0 Haiku, 0 Opus sub-calls, 0 Fable.
+
+## 2026-12-01 — P1-0001 (completed) — bar cache built
+
+- All six archives cached as columnar stores under the local cache (not in the repo). Series and bar counts per archive are in runs/P1-0001/build_cache.log; bar counts were asserted equal to the inventory per series.
+- N = 0.

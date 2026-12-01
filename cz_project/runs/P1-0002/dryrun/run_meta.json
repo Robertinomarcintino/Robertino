@@ -1,0 +1,57 @@
+{
+ "run_id": "P1-0002",
+ "window": "train",
+ "dry_run": true,
+ "limit": 25,
+ "pairs": [
+  "1W-1D",
+  "1D-1H",
+  "4H-1H",
+  "1D-4H",
+  "1D-15m",
+  "4H-15m",
+  "1H-15m",
+  "1H-5m",
+  "15m-5m"
+ ],
+ "n_configs": 18,
+ "configs_file": "runs/P1-0002/stage1_configs.json",
+ "configs_sha256": "7402a075cfb471537d025601cdb45d69c5fec9f185dc05dee051b51ac12b82db",
+ "splits_file": "runs/P1-0002/splits.parquet",
+ "splits_sha256": "69475ce5533a9c2a528a2ba6a0a10b1b6c46fe38daf7270d1cbe51f433977d0e",
+ "data_hashes": {
+  "data-3": [
+   "a6c4f09b3be1ad2c91a81c2107e4676dd3c5d78ed3d8dc710f95e91d848d1957"
+  ],
+  "data-6": [
+   "3e32d182de3feacd33fea58b7a1f5f33b32cac6c477c14841e195d19cc04ba15"
+  ],
+  "data-4": [
+   "ea534d622c02a486176de65b4f37754b46e2a24bd1a1e5985b18532969a4bd8f"
+  ],
+  "h_us_txt": [
+   "316045eed71dc404f36d6bcb9517e20bc2530f474dbf8f5d45034120b382569a"
+  ],
+  "data-5": [
+   "d0328548f6ea4379cf6cd55cd043b7c8865623d87f84205e19664b91674c0d9d"
+  ],
+  "data": [
+   "681a92b09df3f815ff3f2742a7d6027eaf81626dec5fcaae6b9806d960490533"
+  ]
+ },
+ "cost_model_version": "cm-0.2",
+ "cost_model_sha256": "7a9e0ba00cd2936b4f7f5ec820c906a9a900083c25a076401bf2f0f9cb2ac52a",
+ "git_commit": "811f9244b8805623f0350b5ad813464e35049a1d+dirty",
+ "jobs": 4,
+ "wall_seconds": 18.9,
+ "sim_seconds_total": 24.6,
+ "chunk_wall_seconds_total": 33.5,
+ "series_pairs_requested": 350,
+ "series_pairs_failed": 0,
+ "cells_expected": 6300,
+ "cells_run": 6300,
+ "cells_lost_to_failures": 0,
+ "trades_total": 90561,
+ "n_variants_pair_x_config": 162,
+ "max_loaded_ts_le_window_end": true
+}

@@ -140,10 +140,23 @@ class Config:
     lock_after_r: float = 0.0       # H7: once MFE (running max of curR, h/l based) >= this many R, the unified stop is
                                     #     floored at entry +- lock_frac x MFE (price), ratcheting; 0 = off
     lock_frac: float = 0.5          # H7: fraction of the MFE locked.  Exit reason code 7 = stop hit at the lock level
+    # ---- P2-0004 gates (appended after the P2-0003 block; all default OFF; vector length 65 -> 69 -> 75)
+    sig_mom_thr: float = 0.0        # G1: initial entry in direction d only if d*(close_sig[j]-close_sig[j-sig_mom_n])
+                                    #     / ATR14_sig[j] >= thr, j = last CLOSED signal-TF bar visible at the signal bar
+                                    #     (same visibility map as the S/R layer); not computable -> blocked; 0 = off.
+                                    #     A blocked signal still consumes the cooldown (gate sits after cooldown update).
+    sig_mom_n: float = 50           # G1 lookback in signal-TF bars (int)
+    ema200_slope_thr: float = 0.0   # G2: initial entry only if d*(emaSlow[i]-emaSlow[i-20])/ATR[i] >= thr (entry TF,
+                                    #     configured slow EMA and ATR length); NaN -> blocked; 0 = off; consumes cooldown
+    pyr_gate: float = 0             # G3: 1 = pyramid add only if d*(emaSlow[i]-emaSlow[i-20])/ATR[i] >= pyr_gate_slope_thr
+                                    #     AND ATR14[i]/ATR100[i] <= pyr_gate_atr_ratio (ATR100 = RMA, entry TF);
+                                    #     a blocked add leaves bosReady armed (same as H2 skip)
+    pyr_gate_slope_thr: float = 0.98
+    pyr_gate_atr_ratio: float = 0.88
 
 
 PARAM_NAMES = [f.name for f in fields(Config)]
-N_EXT = 4                                   # number of appended variant parameters
+N_EXT = 10                                  # number of appended variant parameters (P2-0003: 4, P2-0004: 6)
 LEGACY_PARAM_NAMES = PARAM_NAMES[:-N_EXT]   # vector layout before P2-0003 (what the optimiser persists/searches)
 N_LEGACY = len(LEGACY_PARAM_NAMES)
 IDX = {n: i for i, n in enumerate(PARAM_NAMES)}
@@ -178,7 +191,9 @@ assert set(BOUNDS) == set(LEGACY_PARAM_NAMES), set(BOUNDS) ^ set(LEGACY_PARAM_NA
 # ranges of the appended variant parameters (kept OUT of BOUNDS on purpose: BOUNDS = search space)
 EXT_BOUNDS = {"pyr_min_stop_atr": (0.45, 2.0, "f"), "min_init_stop_atr": (0.0, 2.5, "f"),
               "lock_after_r": (0.0, 3.0, "f"),      # 0 = off, otherwise 1.5..3.0
-              "lock_frac": (0.3, 0.7, "f")}
+              "lock_frac": (0.3, 0.7, "f"),
+              "sig_mom_thr": (0.0, 10.0, "f"), "sig_mom_n": (20, 100, "i"), "ema200_slope_thr": (0.0, 3.0, "f"),
+              "pyr_gate": (0, 1, "b"), "pyr_gate_slope_thr": (0.0, 3.0, "f"), "pyr_gate_atr_ratio": (0.5, 1.5, "f")}
 assert set(EXT_BOUNDS) == set(PARAM_NAMES[N_LEGACY:])
 
 
@@ -429,7 +444,7 @@ def _cluster_hit(piv, npv, lowhigh, c, atr, tol, bull):
 def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, lR_a,
           swH_a, swL_a, rLo_a, rHi_a, cPL_a, cPH_a, volSma_a, rngSma_a,
           hph_a, hpl_a, hatr_a, htph_a, htpl_a, pdh_a, pdl_a, pwh_a, pwl_a,
-          atrp_a, m2c_a, m2e_a, m2e3_a, adxsl_a, mintick, base_sr, base_ema, base_sl,
+          atrp_a, m2c_a, m2e_a, m2e3_a, adxsl_a, mom_a, atr14_a, atr100_a, mintick, base_sr, base_ema, base_sl,
           last_i, want_log):
     n = len(c)
     # ---------------- parameters
@@ -489,6 +504,11 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
     lock_after_r = p[I_lock_after_r]
     lock_frac = p[I_lock_frac]
     lock_on = lock_after_r > 0.0
+    sig_mom_thr = p[I_sig_mom_thr]
+    ema200_slope_thr = p[I_ema200_slope_thr]
+    pyr_gate = p[I_pyr_gate] > 0.5
+    pyr_gate_slope_thr = p[I_pyr_gate_slope_thr]
+    pyr_gate_atr_ratio = p[I_pyr_gate_atr_ratio]
     risk_tier = np.array([0.0, 0.40, 0.75, 1.00, 1.25])   # nominal weights only (REF tiers C,B,A,A+)
 
     # ---------------- state
@@ -880,6 +900,17 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
             gS = min(4, max(0, gS + adjBear))
         allowBull = gB > 0 and allow_g[gB] and direction != 2 and not blkBull
         allowBear = gS > 0 and allow_g[gS] and direction != 1 and not blkBear
+        # ---- G1 / G2 entry gates (after the cooldown update: a blocked signal consumes the cooldown)
+        slope20 = np.nan
+        if (ema200_slope_thr > 0.0 or pyr_gate) and i >= 20 and atr > 0.0:
+            slope20 = (emaS - emaS_a[i - 20]) / atr
+        if sig_mom_thr > 0.0:
+            mom = mom_a[i]
+            allowBull = allowBull and (mom >= sig_mom_thr)
+            allowBear = allowBear and (-mom >= sig_mom_thr)
+        if ema200_slope_thr > 0.0:
+            allowBull = allowBull and (slope20 >= ema200_slope_thr)
+            allowBear = allowBear and (-slope20 >= ema200_slope_thr)
 
         # ---- structure / stop
         swH10 = swH_a[i]
@@ -966,7 +997,8 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
             if pyr_on and opentr < max_units and beLocked and bosReady and retest and (i - lastPyrBar >= pyr_gap):
                 pyrAnchor = _pmin(recLow, _nz(structAnchor, recLow)) - atr * wick_tol
                 safeStop = _pmax(unifiedStop, pyrAnchor)
-                if not (pyr_min_stop_atr > 0.45 and (c_ - safeStop) < pyr_min_stop_atr * atr):   # H2
+                g3_block = pyr_gate and not (slope20 >= pyr_gate_slope_thr and atr100_a[i] > 0.0 and atr14_a[i] <= pyr_gate_atr_ratio * atr100_a[i])   # G3
+                if not (g3_block or (pyr_min_stop_atr > 0.45 and (c_ - safeStop) < pyr_min_stop_atr * atr)):   # H2
                     pyrRisk = _pmax(c_ - safeStop, atr * 0.45)
                     pe = True
                     pe_dir = 1
@@ -1027,7 +1059,8 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
             if pyr_on and opentr < max_units and beLocked and bosReady and retest and (i - lastPyrBar >= pyr_gap):
                 pyrAnchor = _pmax(recHi, _nz(structAnchor, recHi)) + atr * wick_tol
                 safeStop = _pmin(unifiedStop, pyrAnchor)
-                if not (pyr_min_stop_atr > 0.45 and (safeStop - c_) < pyr_min_stop_atr * atr):   # H2
+                g3_block = pyr_gate and not (-slope20 >= pyr_gate_slope_thr and atr100_a[i] > 0.0 and atr14_a[i] <= pyr_gate_atr_ratio * atr100_a[i])   # G3
+                if not (g3_block or (pyr_min_stop_atr > 0.45 and (safeStop - c_) < pyr_min_stop_atr * atr)):   # H2
                     pyrRisk = _pmax(safeStop - c_, atr * 0.45)
                     pe = True
                     pe_dir = -1
@@ -1249,7 +1282,29 @@ class Series:
             f["adxsl"] = self._get(("adxsl", k), lambda: f["adx"] - ind.shift(f["adx"], k))
         else:
             f["adxsl"] = nanv
+        nanv2 = nanv
+        if g("sig_mom_thr") > 0.0:
+            f["mom"] = self._mom_block(int(g("sig_mom_n")))
+        else:
+            f["mom"] = nanv2
+        if g("pyr_gate") > 0.5:
+            f["atr14"] = self._get(("atr", 14), lambda: ind.atr(h, l, c, 14))
+            f["atr100"] = self._get(("atr", 100), lambda: ind.atr(h, l, c, 100))
+        else:
+            f["atr14"] = f["atr100"] = nanv2
         return f
+
+    def _mom_block(self, N):
+        """G1: (close_sig[j] - close_sig[j-N]) / ATR14_sig[j] at the visible closed signal-TF bar j."""
+        def build():
+            ht, _, hh, hl, hc = self.htf
+            ha = ind.atr(hh, hl, hc, 14)
+            m = np.full(len(hc), np.nan)
+            if N < len(hc):
+                with np.errstate(divide="ignore", invalid="ignore"):
+                    m[N:] = (hc[N:] - hc[:-N]) / ha[N:]
+            return _gather(m, _j_map(ht, self.ts, self.htf_leak))
+        return self._get(("mom", N, self.htf_leak), build)
 
     def run(self, cfg, last_i=None, want_log=False):
         """cfg: Config or a float64 parameter vector.  Returns the trade array (ntr x 11, columns
@@ -1261,7 +1316,7 @@ class Series:
                        f["boxH"], f["adx"], f["sR"], f["lR"], f["swH"], f["swL"], f["rLo"], f["rHi"],
                        f["cPL"], f["cPH"], f["volSma"], f["rngSma"], f["hph"], f["hpl"], f["hatr"],
                        f["htph"], f["htpl"], f["pdh"], f["pdl"], f["pwh"], f["pwl"], f["atrp"],
-                       f["m2c"], f["m2e"], f["m2e3"], f["adxsl"], self.tick, self.profile[0],
+                       f["m2c"], f["m2e"], f["m2e3"], f["adxsl"], f["mom"], f["atr14"], f["atr100"], self.tick, self.profile[0],
                        self.profile[1], self.profile[2], li, bool(want_log))
         if len(tr):
             order = np.lexsort((tr[:, 5], tr[:, 1], tr[:, 2]))

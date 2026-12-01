@@ -1,0 +1,53 @@
+{
+ "n_series": 32,
+ "violations_total": 0,
+ "all_variants_change_some_series": true,
+ "seconds": 0.6,
+ "rows": {
+  "sig_mom_thr=5.2,n=50": {
+   "series_changed": 32,
+   "trades_base": 12461,
+   "trades_alt": 2577,
+   "units_gt1_base": 3963,
+   "units_gt1_alt": 767,
+   "invariant_violations": 0,
+   "gate_violations": 0
+  },
+  "sig_mom_thr=2.0,n=30": {
+   "series_changed": 32,
+   "trades_base": 12461,
+   "trades_alt": 6347,
+   "units_gt1_base": 3963,
+   "units_gt1_alt": 1983,
+   "invariant_violations": 0,
+   "gate_violations": 0
+  },
+  "ema200_slope_thr=0.98": {
+   "series_changed": 32,
+   "trades_base": 12461,
+   "trades_alt": 3376,
+   "units_gt1_base": 3963,
+   "units_gt1_alt": 978,
+   "invariant_violations": 0,
+   "gate_violations": 0
+  },
+  "pyr_gate=1(0.98,0.88)": {
+   "series_changed": 32,
+   "trades_base": 12461,
+   "trades_alt": 9193,
+   "units_gt1_base": 3963,
+   "units_gt1_alt": 692,
+   "invariant_violations": 0,
+   "gate_violations": 0
+  },
+  "G1+G2+H3+G3+H2": {
+   "series_changed": 32,
+   "trades_base": 12461,
+   "trades_alt": 898,
+   "units_gt1_base": 3963,
+   "units_gt1_alt": 111,
+   "invariant_violations": 0,
+   "gate_violations": 0
+  }
+ }
+}

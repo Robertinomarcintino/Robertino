@@ -163,3 +163,8 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 - Outputs runs/R2-0001/ (14 csv, 5 figures, findings.md saved by the orchestrator in condensed form).
 - Script entries vs random bars in the same regime: runner rate 13.5% vs 13.6% (1D-1H), 13.6% vs 13.2% (1D-4H), 15.3% vs 17.7% (1W-1D). Out-of-half AUC of a 22-feature runner model 0.60–0.63; stop distance alone 0.63–0.66. Supported (weak–moderate): HTF 50-bar momentum, EMA200 slope, volatility contraction, minimum stop distance. Not supported: S/R or pivot entries, breakout entries, %R state, ADX, trend age, efficiency ratio, open-profit-timed adds.
 - PREREG.md → v1.4, section 20: gates G1, G2, G3 and combination arms incl. "V4" registered before validation is read. Simulator Agent resumed to add the gate parameters (default off).
+
+## 2026-12-01 — P2-0004 — simulator gates G1, G2, G3; C3-0001 started — gate arms on BASE, train
+
+- sim/fastsim.py: six default-off parameters appended (sig_mom_thr, sig_mom_n, ema200_slope_thr, pyr_gate, pyr_gate_slope_thr, pyr_gate_atr_ratio); vector 69 → 75, older vectors padded. Evidence runs/P2-0004/: pre-vs-post trade arrays exactly equal at default and 5 seeded random configs on 32 series; equivalence 31/32; leakage (a), (b) pass with each gate on; 0 gate violations on independent recomputation; 46 pipeline tests pass. Signals blocked by G1/G2 consume the cooldown; a G3-blocked add stays armed.
+- C3-0001 started: PREREG 20 arms on BASE (A0, G1, G2, G3, G1+H3, G2+H3, G1+G2+H3, V4), train windows, pairs 1W-1D, 1D-4H, 1D-1H, 4H-1H with the registered pair-specific thresholds; cm-0.3. Counts toward N: 8 arms × 4 pairs = 32 variants (A0 repeats).

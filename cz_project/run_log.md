@@ -253,3 +253,8 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 - Not supported: multi-touch level rejection (−0.076R vs a random rejection bar, CI excludes 0; touch count and level age irrelevant), level breakout + retest, liquidity sweeps, %R exhaustion dips, value-area rejection, plain G1 as an entry, the multi-timeframe stack on top of G1, squeeze breakout without G1 (−0.078R).
 - Hourly fx net negative for every entry type; 15m pairs net negative for every entry type (cost ≈ 0.6R per trade).
 - Per PREREG 23.3 the three supported types (E3, E4, E8) qualify to be built; decision recorded here. Simulator Agent briefed to add them.
+
+## 2026-12-01 — P2-0005 — simulator: entry types E3/E4/E8, R3 stop, chandelier and hybrid exits; C5-0001 registered
+
+- sim/fastsim.py vector 75 → 90, all new parameters default off. Evidence runs/P2-0005/: pre-vs-post regression exactly equal on 192 cells; equivalence 31/32; leakage passes with each feature on; 54 pipeline tests pass; signal bars match the study's reference implementation 100% (E3, gate off), 99.3% (E3 with G1), 98.3% (E4), 97.4% (E8) on 8 series — the gap is the simulator's one-bar-older signal-timeframe mapping, the more conservative of the two.
+- PREREG.md → v1.8, section 24: eight V5 variants, selection rule and judging fixed before running. N = 7,171.

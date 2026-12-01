@@ -1,0 +1,1556 @@
+{
+ "series": 32,
+ "configs": [
+  "default",
+  "random1",
+  "random2",
+  "random3",
+  "random4",
+  "random5"
+ ],
+ "cells": 192,
+ "all_exactly_equal": true,
+ "all_legacy_length_equal": true,
+ "vector_length_before": 75,
+ "vector_length_after": 90,
+ "comparison": "np.array_equal(trade arrays, the 11 pre-existing columns, equal_nan; entry_type column all 0) pre (P2-0004 fastsim) vs post",
+ "seconds": 79.0,
+ "rows": [
+  {
+   "series": "hourly:currencies:AUDCAD",
+   "config": "default",
+   "n_pre": 417,
+   "n_post": 417,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:currencies:AUDCAD",
+   "config": "random1",
+   "n_pre": 11,
+   "n_post": 11,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:currencies:AUDCAD",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:currencies:AUDCAD",
+   "config": "random3",
+   "n_pre": 217,
+   "n_post": 217,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:currencies:AUDCAD",
+   "config": "random4",
+   "n_pre": 77,
+   "n_post": 77,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:currencies:AUDCAD",
+   "config": "random5",
+   "n_pre": 17,
+   "n_post": 17,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:currencies:AUDCHF",
+   "config": "default",
+   "n_pre": 478,
+   "n_post": 478,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:currencies:AUDCHF",
+   "config": "random1",
+   "n_pre": 20,
+   "n_post": 20,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:currencies:AUDCHF",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:currencies:AUDCHF",
+   "config": "random3",
+   "n_pre": 233,
+   "n_post": 233,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:currencies:AUDCHF",
+   "config": "random4",
+   "n_pre": 91,
+   "n_post": 91,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:currencies:AUDCHF",
+   "config": "random5",
+   "n_pre": 18,
+   "n_post": 18,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:currencies:AUDEUR",
+   "config": "default",
+   "n_pre": 455,
+   "n_post": 455,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:currencies:AUDEUR",
+   "config": "random1",
+   "n_pre": 20,
+   "n_post": 20,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:currencies:AUDEUR",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:currencies:AUDEUR",
+   "config": "random3",
+   "n_pre": 255,
+   "n_post": 255,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:currencies:AUDEUR",
+   "config": "random4",
+   "n_pre": 92,
+   "n_post": 92,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:currencies:AUDEUR",
+   "config": "random5",
+   "n_pre": 12,
+   "n_post": 12,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:currencies:AUDGBP",
+   "config": "default",
+   "n_pre": 425,
+   "n_post": 425,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:currencies:AUDGBP",
+   "config": "random1",
+   "n_pre": 10,
+   "n_post": 10,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:currencies:AUDGBP",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:currencies:AUDGBP",
+   "config": "random3",
+   "n_pre": 220,
+   "n_post": 220,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:currencies:AUDGBP",
+   "config": "random4",
+   "n_pre": 117,
+   "n_post": 117,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:currencies:AUDGBP",
+   "config": "random5",
+   "n_pre": 9,
+   "n_post": 9,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:crypto:1INCH.V",
+   "config": "default",
+   "n_pre": 537,
+   "n_post": 537,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:crypto:1INCH.V",
+   "config": "random1",
+   "n_pre": 9,
+   "n_post": 9,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:crypto:1INCH.V",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:crypto:1INCH.V",
+   "config": "random3",
+   "n_pre": 300,
+   "n_post": 300,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:crypto:1INCH.V",
+   "config": "random4",
+   "n_pre": 189,
+   "n_post": 189,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:crypto:1INCH.V",
+   "config": "random5",
+   "n_pre": 63,
+   "n_post": 63,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:crypto:AAVE.V",
+   "config": "default",
+   "n_pre": 600,
+   "n_post": 600,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:crypto:AAVE.V",
+   "config": "random1",
+   "n_pre": 12,
+   "n_post": 12,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:crypto:AAVE.V",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:crypto:AAVE.V",
+   "config": "random3",
+   "n_pre": 352,
+   "n_post": 352,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:crypto:AAVE.V",
+   "config": "random4",
+   "n_pre": 178,
+   "n_post": 178,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:crypto:AAVE.V",
+   "config": "random5",
+   "n_pre": 52,
+   "n_post": 52,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:crypto:ACH.V",
+   "config": "default",
+   "n_pre": 546,
+   "n_post": 546,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:crypto:ACH.V",
+   "config": "random1",
+   "n_pre": 13,
+   "n_post": 13,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:crypto:ACH.V",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:crypto:ACH.V",
+   "config": "random3",
+   "n_pre": 293,
+   "n_post": 293,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:crypto:ACH.V",
+   "config": "random4",
+   "n_pre": 172,
+   "n_post": 172,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:crypto:ACH.V",
+   "config": "random5",
+   "n_pre": 76,
+   "n_post": 76,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:crypto:ADA.V",
+   "config": "default",
+   "n_pre": 516,
+   "n_post": 516,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:crypto:ADA.V",
+   "config": "random1",
+   "n_pre": 12,
+   "n_post": 12,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:crypto:ADA.V",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:crypto:ADA.V",
+   "config": "random3",
+   "n_pre": 293,
+   "n_post": 293,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:crypto:ADA.V",
+   "config": "random4",
+   "n_pre": 205,
+   "n_post": 205,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:crypto:ADA.V",
+   "config": "random5",
+   "n_pre": 77,
+   "n_post": 77,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:indices:^AEX",
+   "config": "default",
+   "n_pre": 163,
+   "n_post": 163,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:indices:^AEX",
+   "config": "random1",
+   "n_pre": 6,
+   "n_post": 6,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:indices:^AEX",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:indices:^AEX",
+   "config": "random3",
+   "n_pre": 92,
+   "n_post": 92,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:indices:^AEX",
+   "config": "random4",
+   "n_pre": 29,
+   "n_post": 29,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:indices:^AEX",
+   "config": "random5",
+   "n_pre": 13,
+   "n_post": 13,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:indices:^AOR",
+   "config": "default",
+   "n_pre": 112,
+   "n_post": 112,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:indices:^AOR",
+   "config": "random1",
+   "n_pre": 4,
+   "n_post": 4,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:indices:^AOR",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:indices:^AOR",
+   "config": "random3",
+   "n_pre": 78,
+   "n_post": 78,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:indices:^AOR",
+   "config": "random4",
+   "n_pre": 27,
+   "n_post": 27,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:indices:^AOR",
+   "config": "random5",
+   "n_pre": 20,
+   "n_post": 20,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:indices_cfd:^UKLC",
+   "config": "default",
+   "n_pre": 178,
+   "n_post": 178,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:indices_cfd:^UKLC",
+   "config": "random1",
+   "n_pre": 4,
+   "n_post": 4,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:indices_cfd:^UKLC",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:indices_cfd:^UKLC",
+   "config": "random3",
+   "n_pre": 119,
+   "n_post": 119,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:indices_cfd:^UKLC",
+   "config": "random4",
+   "n_pre": 42,
+   "n_post": 42,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:indices_cfd:^UKLC",
+   "config": "random5",
+   "n_pre": 11,
+   "n_post": 11,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:indices_cfd:^USBC",
+   "config": "default",
+   "n_pre": 170,
+   "n_post": 170,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:indices_cfd:^USBC",
+   "config": "random1",
+   "n_pre": 5,
+   "n_post": 5,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:indices_cfd:^USBC",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:indices_cfd:^USBC",
+   "config": "random3",
+   "n_pre": 98,
+   "n_post": 98,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:indices_cfd:^USBC",
+   "config": "random4",
+   "n_pre": 40,
+   "n_post": 40,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:indices_cfd:^USBC",
+   "config": "random5",
+   "n_pre": 6,
+   "n_post": 6,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:us_stocks:AACG.US",
+   "config": "default",
+   "n_pre": 77,
+   "n_post": 77,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:us_stocks:AACG.US",
+   "config": "random1",
+   "n_pre": 5,
+   "n_post": 5,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:us_stocks:AACG.US",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:us_stocks:AACG.US",
+   "config": "random3",
+   "n_pre": 35,
+   "n_post": 35,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:us_stocks:AACG.US",
+   "config": "random4",
+   "n_pre": 23,
+   "n_post": 23,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:us_stocks:AACG.US",
+   "config": "random5",
+   "n_pre": 18,
+   "n_post": 18,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:us_stocks:AAL.US",
+   "config": "default",
+   "n_pre": 119,
+   "n_post": 119,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:us_stocks:AAL.US",
+   "config": "random1",
+   "n_pre": 5,
+   "n_post": 5,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:us_stocks:AAL.US",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:us_stocks:AAL.US",
+   "config": "random3",
+   "n_pre": 71,
+   "n_post": 71,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:us_stocks:AAL.US",
+   "config": "random4",
+   "n_pre": 33,
+   "n_post": 33,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:us_stocks:AAL.US",
+   "config": "random5",
+   "n_pre": 15,
+   "n_post": 15,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:us_stocks:AAOI.US",
+   "config": "default",
+   "n_pre": 123,
+   "n_post": 123,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:us_stocks:AAOI.US",
+   "config": "random1",
+   "n_pre": 6,
+   "n_post": 6,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:us_stocks:AAOI.US",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:us_stocks:AAOI.US",
+   "config": "random3",
+   "n_pre": 62,
+   "n_post": 62,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:us_stocks:AAOI.US",
+   "config": "random4",
+   "n_pre": 30,
+   "n_post": 30,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:us_stocks:AAOI.US",
+   "config": "random5",
+   "n_pre": 19,
+   "n_post": 19,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:us_stocks:AAON.US",
+   "config": "default",
+   "n_pre": 115,
+   "n_post": 115,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:us_stocks:AAON.US",
+   "config": "random1",
+   "n_pre": 4,
+   "n_post": 4,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:us_stocks:AAON.US",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:us_stocks:AAON.US",
+   "config": "random3",
+   "n_pre": 67,
+   "n_post": 67,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:us_stocks:AAON.US",
+   "config": "random4",
+   "n_pre": 41,
+   "n_post": 41,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "hourly:us_stocks:AAON.US",
+   "config": "random5",
+   "n_pre": 30,
+   "n_post": 30,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:currencies:AUDCAD",
+   "config": "default",
+   "n_pre": 860,
+   "n_post": 860,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:currencies:AUDCAD",
+   "config": "random1",
+   "n_pre": 14,
+   "n_post": 14,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:currencies:AUDCAD",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:currencies:AUDCAD",
+   "config": "random3",
+   "n_pre": 559,
+   "n_post": 559,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:currencies:AUDCAD",
+   "config": "random4",
+   "n_pre": 303,
+   "n_post": 303,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:currencies:AUDCAD",
+   "config": "random5",
+   "n_pre": 8,
+   "n_post": 8,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:currencies:AUDCHF",
+   "config": "default",
+   "n_pre": 803,
+   "n_post": 803,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:currencies:AUDCHF",
+   "config": "random1",
+   "n_pre": 15,
+   "n_post": 15,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:currencies:AUDCHF",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:currencies:AUDCHF",
+   "config": "random3",
+   "n_pre": 529,
+   "n_post": 529,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:currencies:AUDCHF",
+   "config": "random4",
+   "n_pre": 263,
+   "n_post": 263,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:currencies:AUDCHF",
+   "config": "random5",
+   "n_pre": 19,
+   "n_post": 19,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:currencies:AUDEUR",
+   "config": "default",
+   "n_pre": 835,
+   "n_post": 835,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:currencies:AUDEUR",
+   "config": "random1",
+   "n_pre": 24,
+   "n_post": 24,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:currencies:AUDEUR",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:currencies:AUDEUR",
+   "config": "random3",
+   "n_pre": 552,
+   "n_post": 552,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:currencies:AUDEUR",
+   "config": "random4",
+   "n_pre": 257,
+   "n_post": 257,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:currencies:AUDEUR",
+   "config": "random5",
+   "n_pre": 12,
+   "n_post": 12,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:currencies:AUDGBP",
+   "config": "default",
+   "n_pre": 832,
+   "n_post": 832,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:currencies:AUDGBP",
+   "config": "random1",
+   "n_pre": 10,
+   "n_post": 10,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:currencies:AUDGBP",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:currencies:AUDGBP",
+   "config": "random3",
+   "n_pre": 535,
+   "n_post": 535,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:currencies:AUDGBP",
+   "config": "random4",
+   "n_pre": 273,
+   "n_post": 273,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:currencies:AUDGBP",
+   "config": "random5",
+   "n_pre": 9,
+   "n_post": 9,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:crypto:0G.V",
+   "config": "default",
+   "n_pre": 311,
+   "n_post": 311,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:crypto:0G.V",
+   "config": "random1",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:crypto:0G.V",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:crypto:0G.V",
+   "config": "random3",
+   "n_pre": 150,
+   "n_post": 150,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:crypto:0G.V",
+   "config": "random4",
+   "n_pre": 103,
+   "n_post": 103,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:crypto:0G.V",
+   "config": "random5",
+   "n_pre": 9,
+   "n_post": 9,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:crypto:1INCH.V",
+   "config": "default",
+   "n_pre": 965,
+   "n_post": 965,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:crypto:1INCH.V",
+   "config": "random1",
+   "n_pre": 6,
+   "n_post": 6,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:crypto:1INCH.V",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:crypto:1INCH.V",
+   "config": "random3",
+   "n_pre": 678,
+   "n_post": 678,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:crypto:1INCH.V",
+   "config": "random4",
+   "n_pre": 297,
+   "n_post": 297,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:crypto:1INCH.V",
+   "config": "random5",
+   "n_pre": 65,
+   "n_post": 65,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:crypto:2Z.V",
+   "config": "default",
+   "n_pre": 315,
+   "n_post": 315,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:crypto:2Z.V",
+   "config": "random1",
+   "n_pre": 2,
+   "n_post": 2,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:crypto:2Z.V",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:crypto:2Z.V",
+   "config": "random3",
+   "n_pre": 185,
+   "n_post": 185,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:crypto:2Z.V",
+   "config": "random4",
+   "n_pre": 135,
+   "n_post": 135,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:crypto:2Z.V",
+   "config": "random5",
+   "n_pre": 10,
+   "n_post": 10,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:crypto:A.V",
+   "config": "default",
+   "n_pre": 295,
+   "n_post": 295,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:crypto:A.V",
+   "config": "random1",
+   "n_pre": 4,
+   "n_post": 4,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:crypto:A.V",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:crypto:A.V",
+   "config": "random3",
+   "n_pre": 187,
+   "n_post": 187,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:crypto:A.V",
+   "config": "random4",
+   "n_pre": 95,
+   "n_post": 95,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:crypto:A.V",
+   "config": "random5",
+   "n_pre": 21,
+   "n_post": 21,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:indices:^AEX",
+   "config": "default",
+   "n_pre": 304,
+   "n_post": 304,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:indices:^AEX",
+   "config": "random1",
+   "n_pre": 1,
+   "n_post": 1,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:indices:^AEX",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:indices:^AEX",
+   "config": "random3",
+   "n_pre": 175,
+   "n_post": 175,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:indices:^AEX",
+   "config": "random4",
+   "n_pre": 81,
+   "n_post": 81,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:indices:^AEX",
+   "config": "random5",
+   "n_pre": 5,
+   "n_post": 5,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:indices:^AOR",
+   "config": "default",
+   "n_pre": 158,
+   "n_post": 158,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:indices:^AOR",
+   "config": "random1",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:indices:^AOR",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:indices:^AOR",
+   "config": "random3",
+   "n_pre": 114,
+   "n_post": 114,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:indices:^AOR",
+   "config": "random4",
+   "n_pre": 47,
+   "n_post": 47,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:indices:^AOR",
+   "config": "random5",
+   "n_pre": 7,
+   "n_post": 7,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:indices_cfd:^AULC",
+   "config": "default",
+   "n_pre": 599,
+   "n_post": 599,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:indices_cfd:^AULC",
+   "config": "random1",
+   "n_pre": 12,
+   "n_post": 12,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:indices_cfd:^AULC",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:indices_cfd:^AULC",
+   "config": "random3",
+   "n_pre": 389,
+   "n_post": 389,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:indices_cfd:^AULC",
+   "config": "random4",
+   "n_pre": 203,
+   "n_post": 203,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:indices_cfd:^AULC",
+   "config": "random5",
+   "n_pre": 18,
+   "n_post": 18,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:indices_cfd:^CHLC",
+   "config": "default",
+   "n_pre": 393,
+   "n_post": 393,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:indices_cfd:^CHLC",
+   "config": "random1",
+   "n_pre": 9,
+   "n_post": 9,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:indices_cfd:^CHLC",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:indices_cfd:^CHLC",
+   "config": "random3",
+   "n_pre": 226,
+   "n_post": 226,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:indices_cfd:^CHLC",
+   "config": "random4",
+   "n_pre": 110,
+   "n_post": 110,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:indices_cfd:^CHLC",
+   "config": "random5",
+   "n_pre": 3,
+   "n_post": 3,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:us_stocks:AAL.US",
+   "config": "default",
+   "n_pre": 202,
+   "n_post": 202,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:us_stocks:AAL.US",
+   "config": "random1",
+   "n_pre": 3,
+   "n_post": 3,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:us_stocks:AAL.US",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:us_stocks:AAL.US",
+   "config": "random3",
+   "n_pre": 137,
+   "n_post": 137,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:us_stocks:AAL.US",
+   "config": "random4",
+   "n_pre": 90,
+   "n_post": 90,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:us_stocks:AAL.US",
+   "config": "random5",
+   "n_pre": 9,
+   "n_post": 9,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:us_stocks:AAOI.US",
+   "config": "default",
+   "n_pre": 182,
+   "n_post": 182,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:us_stocks:AAOI.US",
+   "config": "random1",
+   "n_pre": 4,
+   "n_post": 4,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:us_stocks:AAOI.US",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:us_stocks:AAOI.US",
+   "config": "random3",
+   "n_pre": 144,
+   "n_post": 144,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:us_stocks:AAOI.US",
+   "config": "random4",
+   "n_pre": 78,
+   "n_post": 78,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:us_stocks:AAOI.US",
+   "config": "random5",
+   "n_pre": 5,
+   "n_post": 5,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:us_stocks:AAON.US",
+   "config": "default",
+   "n_pre": 192,
+   "n_post": 192,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:us_stocks:AAON.US",
+   "config": "random1",
+   "n_pre": 4,
+   "n_post": 4,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:us_stocks:AAON.US",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:us_stocks:AAON.US",
+   "config": "random3",
+   "n_pre": 144,
+   "n_post": 144,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:us_stocks:AAON.US",
+   "config": "random4",
+   "n_pre": 79,
+   "n_post": 79,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:us_stocks:AAON.US",
+   "config": "random5",
+   "n_pre": 25,
+   "n_post": 25,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:us_stocks:AAPL.US",
+   "config": "default",
+   "n_pre": 184,
+   "n_post": 184,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:us_stocks:AAPL.US",
+   "config": "random1",
+   "n_pre": 5,
+   "n_post": 5,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:us_stocks:AAPL.US",
+   "config": "random2",
+   "n_pre": 0,
+   "n_post": 0,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:us_stocks:AAPL.US",
+   "config": "random3",
+   "n_pre": 140,
+   "n_post": 140,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:us_stocks:AAPL.US",
+   "config": "random4",
+   "n_pre": 38,
+   "n_post": 38,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  },
+  {
+   "series": "5min:us_stocks:AAPL.US",
+   "config": "random5",
+   "n_pre": 5,
+   "n_post": 5,
+   "exactly_equal": true,
+   "legacy_length_vector_equal": true
+  }
+ ]
+}

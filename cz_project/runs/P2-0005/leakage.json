@@ -1,0 +1,765 @@
+{
+ "cells": [
+  {
+   "series": "hourly:currencies:AUDCAD",
+   "config": "E3 (G1)",
+   "bars": 13903,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 72
+   },
+   "b_htf_close": {
+    "chart_bars": 13903,
+    "bars_with_htf": 13879,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "hourly:currencies:AUDCAD",
+   "config": "E4 (G1)",
+   "bars": 13903,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 187
+   },
+   "b_htf_close": {
+    "chart_bars": 13903,
+    "bars_with_htf": 13879,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "hourly:currencies:AUDCAD",
+   "config": "E8 (G1)",
+   "bars": 13903,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 231
+   },
+   "b_htf_close": {
+    "chart_bars": 13903,
+    "bars_with_htf": 13879,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "hourly:currencies:AUDCAD",
+   "config": "stop_mode=2 + exit_mode=1",
+   "bars": 13903,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 517
+   },
+   "b_htf_close": {
+    "chart_bars": 13903,
+    "bars_with_htf": 13879,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "hourly:currencies:AUDCAD",
+   "config": "exit_mode=2",
+   "bars": 13903,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 422
+   },
+   "b_htf_close": {
+    "chart_bars": 13903,
+    "bars_with_htf": 13879,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "hourly:currencies:AUDCAD",
+   "config": "all_on",
+   "bars": 13903,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 142
+   },
+   "b_htf_close": {
+    "chart_bars": 13903,
+    "bars_with_htf": 13879,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "hourly:crypto:1INCH.V",
+   "config": "E3 (G1)",
+   "bars": 19789,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 121
+   },
+   "b_htf_close": {
+    "chart_bars": 19789,
+    "bars_with_htf": 19765,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "hourly:crypto:1INCH.V",
+   "config": "E4 (G1)",
+   "bars": 19789,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 287
+   },
+   "b_htf_close": {
+    "chart_bars": 19789,
+    "bars_with_htf": 19765,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "hourly:crypto:1INCH.V",
+   "config": "E8 (G1)",
+   "bars": 19789,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 388
+   },
+   "b_htf_close": {
+    "chart_bars": 19789,
+    "bars_with_htf": 19765,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "hourly:crypto:1INCH.V",
+   "config": "stop_mode=2 + exit_mode=1",
+   "bars": 19789,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 677
+   },
+   "b_htf_close": {
+    "chart_bars": 19789,
+    "bars_with_htf": 19765,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "hourly:crypto:1INCH.V",
+   "config": "exit_mode=2",
+   "bars": 19789,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 548
+   },
+   "b_htf_close": {
+    "chart_bars": 19789,
+    "bars_with_htf": 19765,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "hourly:crypto:1INCH.V",
+   "config": "all_on",
+   "bars": 19789,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 240
+   },
+   "b_htf_close": {
+    "chart_bars": 19789,
+    "bars_with_htf": 19765,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "hourly:indices:^AEX",
+   "config": "E3 (G1)",
+   "bars": 5189,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 25
+   },
+   "b_htf_close": {
+    "chart_bars": 5189,
+    "bars_with_htf": 5180,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "hourly:indices:^AEX",
+   "config": "E4 (G1)",
+   "bars": 5189,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 76
+   },
+   "b_htf_close": {
+    "chart_bars": 5189,
+    "bars_with_htf": 5180,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "hourly:indices:^AEX",
+   "config": "E8 (G1)",
+   "bars": 5189,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 110
+   },
+   "b_htf_close": {
+    "chart_bars": 5189,
+    "bars_with_htf": 5180,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "hourly:indices:^AEX",
+   "config": "stop_mode=2 + exit_mode=1",
+   "bars": 5189,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 183
+   },
+   "b_htf_close": {
+    "chart_bars": 5189,
+    "bars_with_htf": 5180,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "hourly:indices:^AEX",
+   "config": "exit_mode=2",
+   "bars": 5189,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 163
+   },
+   "b_htf_close": {
+    "chart_bars": 5189,
+    "bars_with_htf": 5180,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "hourly:indices:^AEX",
+   "config": "all_on",
+   "bars": 5189,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 91
+   },
+   "b_htf_close": {
+    "chart_bars": 5189,
+    "bars_with_htf": 5180,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "hourly:us_stocks:AACG.US",
+   "config": "E3 (G1)",
+   "bars": 3286,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 16
+   },
+   "b_htf_close": {
+    "chart_bars": 3286,
+    "bars_with_htf": 3280,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "hourly:us_stocks:AACG.US",
+   "config": "E4 (G1)",
+   "bars": 3286,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 56
+   },
+   "b_htf_close": {
+    "chart_bars": 3286,
+    "bars_with_htf": 3280,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "hourly:us_stocks:AACG.US",
+   "config": "E8 (G1)",
+   "bars": 3286,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 22
+   },
+   "b_htf_close": {
+    "chart_bars": 3286,
+    "bars_with_htf": 3280,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "hourly:us_stocks:AACG.US",
+   "config": "stop_mode=2 + exit_mode=1",
+   "bars": 3286,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 85
+   },
+   "b_htf_close": {
+    "chart_bars": 3286,
+    "bars_with_htf": 3280,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "hourly:us_stocks:AACG.US",
+   "config": "exit_mode=2",
+   "bars": 3286,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 74
+   },
+   "b_htf_close": {
+    "chart_bars": 3286,
+    "bars_with_htf": 3280,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "hourly:us_stocks:AACG.US",
+   "config": "all_on",
+   "bars": 3286,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 43
+   },
+   "b_htf_close": {
+    "chart_bars": 3286,
+    "bars_with_htf": 3280,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "5min:currencies:AUDCAD",
+   "config": "E3 (G1)",
+   "bars": 30000,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 227
+   },
+   "b_htf_close": {
+    "chart_bars": 30000,
+    "bars_with_htf": 29988,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "5min:currencies:AUDCAD",
+   "config": "E4 (G1)",
+   "bars": 30000,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 519
+   },
+   "b_htf_close": {
+    "chart_bars": 30000,
+    "bars_with_htf": 29988,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "5min:currencies:AUDCAD",
+   "config": "E8 (G1)",
+   "bars": 30000,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 741
+   },
+   "b_htf_close": {
+    "chart_bars": 30000,
+    "bars_with_htf": 29988,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "5min:currencies:AUDCAD",
+   "config": "stop_mode=2 + exit_mode=1",
+   "bars": 30000,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 1020
+   },
+   "b_htf_close": {
+    "chart_bars": 30000,
+    "bars_with_htf": 29988,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "5min:currencies:AUDCAD",
+   "config": "exit_mode=2",
+   "bars": 30000,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 847
+   },
+   "b_htf_close": {
+    "chart_bars": 30000,
+    "bars_with_htf": 29988,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "5min:currencies:AUDCAD",
+   "config": "all_on",
+   "bars": 30000,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 501
+   },
+   "b_htf_close": {
+    "chart_bars": 30000,
+    "bars_with_htf": 29988,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "5min:us_stocks:AAL.US",
+   "config": "E3 (G1)",
+   "bars": 8390,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 61
+   },
+   "b_htf_close": {
+    "chart_bars": 8390,
+    "bars_with_htf": 8384,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "5min:us_stocks:AAL.US",
+   "config": "E4 (G1)",
+   "bars": 8390,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 138
+   },
+   "b_htf_close": {
+    "chart_bars": 8390,
+    "bars_with_htf": 8384,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "5min:us_stocks:AAL.US",
+   "config": "E8 (G1)",
+   "bars": 8390,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 171
+   },
+   "b_htf_close": {
+    "chart_bars": 8390,
+    "bars_with_htf": 8384,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "5min:us_stocks:AAL.US",
+   "config": "stop_mode=2 + exit_mode=1",
+   "bars": 8390,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 250
+   },
+   "b_htf_close": {
+    "chart_bars": 8390,
+    "bars_with_htf": 8384,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "5min:us_stocks:AAL.US",
+   "config": "exit_mode=2",
+   "bars": 8390,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 203
+   },
+   "b_htf_close": {
+    "chart_bars": 8390,
+    "bars_with_htf": 8384,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  },
+  {
+   "series": "5min:us_stocks:AAL.US",
+   "config": "all_on",
+   "bars": 8390,
+   "a_future_perturbation": {
+    "samples": 200,
+    "failures": 0,
+    "first_failures": [],
+    "passed": true,
+    "trades_in_series": 131
+   },
+   "b_htf_close": {
+    "chart_bars": 8390,
+    "bars_with_htf": 8384,
+    "full_scan_violations": 0,
+    "sampled": 500,
+    "sample_value_mismatches": 0,
+    "passed": true
+   },
+   "passed": true
+  }
+ ],
+ "negative_control_leaky_htf": {
+  "a_detects_leak": true,
+  "b_detects_leak": true
+ },
+ "passed": true
+}

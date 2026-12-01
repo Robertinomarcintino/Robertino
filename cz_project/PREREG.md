@@ -1,6 +1,6 @@
 # PREREG.md — CZ confluence strategy search
 
-**Status: v1.7 — entry-method research registered (section 23); v1.6 cycle 1 closed with no passing candidate; cycle 2 registered (section 22); v1.5 focus decision and validation candidate set (section 21), fixed before the validation read; v1.4 entry/add gates from study R2-0001 (section 20); v1.3 cycle-2 rule variants from the train-only trade study (section 19); v1.2 stage-2 rules (section 18) registered after stage 1 train results and before any stage-2 trial or any validation read; v1.1 direction configs added to stage 1 (section 17), before any result; [INV] fields resolved from inventory run P0-0004 (coverage only); frozen at this commit. Sections 15 and 16 override earlier sections where they differ. No backtest has been run.**
+**Status: v1.8 — V5 variant family registered (section 24); v1.7 entry-method research registered (section 23); v1.6 cycle 1 closed with no passing candidate; cycle 2 registered (section 22); v1.5 focus decision and validation candidate set (section 21), fixed before the validation read; v1.4 entry/add gates from study R2-0001 (section 20); v1.3 cycle-2 rule variants from the train-only trade study (section 19); v1.2 stage-2 rules (section 18) registered after stage 1 train results and before any stage-2 trial or any validation read; v1.1 direction configs added to stage 1 (section 17), before any result; [INV] fields resolved from inventory run P0-0004 (coverage only); frozen at this commit. Sections 15 and 16 override earlier sections where they differ. No backtest has been run.**
 Written 2026-12-01, before any strategy result exists and before the archive
 has been opened (the archives were not yet downloadable; see `open_issues.md` OI-01).
 Fields marked **[INV]** are finalised from the inventory (coverage facts only,
@@ -474,3 +474,26 @@ candidates were never evaluated and vault and test remain unread.
    confirmation count and one out-of-half logistic check.
 4. The resulting indicator version is a new variant family: selected on validation, judged on
    vault then test once each, counted in N.
+
+## 24. V5 variant family (registered 2026-12-01 before it is run; from study R3-0001)
+
+Simulator extended (run P2-0005): entry types E3 squeeze breakout, E4 pullback continuation, E8 NR7
+continuation; "R3 stop" (further of bar extreme ∓ 0.5 ATR and 1.5 ATR); exits: chandelier (3 ATR
+after +1R, 120-bar cap) and hybrid (script 5-stage trail with climax lock plus the chandelier floor).
+All use the momentum gate G1 with the section 20 thresholds (1H thresholds on 5m/15m pairs).
+
+Eight fixed variants, run on all nine pairs and every eligible series (train, then validation):
+V5a script entries + G1 (reference); V5b new entries only, R3 stop, chandelier; V5c new entries only,
+R3 stop, hybrid exit; V5d new entries only, R3 stop, script 5-stage exit; V5e squeeze breakout only,
+R3 stop, chandelier; V5f script + new entries, R3 stop, hybrid; V5g script + new entries with the
+v3.4 stop and exit; V5h as V5b with pullback depth ≥ 3 ATR. Pyramiding as in v3.4 in every variant.
+72 variants (8 × 9 pairs); N = 7,171.
+
+Selection and judging: per pair × asset-class group, pooled results without a unit cap (the section 9
+cap is not used; section 22's portfolio rule v2 applies to the final candidate). The product
+candidate is ONE variant applied to ONE declared market set, chosen on validation by: highest
+validation net R per trade at +1 tick among variants with validation PF ≥ 1.2, train PF ≥ 1.15 and
+≥ 300 validation trades, on the market set = every asset-class group where that variant has validation
+PF ≥ 1.2 on the chosen pair. That candidate is then judged on vault once and test once (gates of
+section 11 with portfolio rule v2; deflated Sharpe at N). Validation has been read before, so it
+only selects; vault and test judge.

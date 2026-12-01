@@ -153,10 +153,38 @@ class Config:
                                     #     a blocked add leaves bosReady armed (same as H2 skip)
     pyr_gate_slope_thr: float = 0.98
     pyr_gate_atr_ratio: float = 0.88
+    # ---- P2-0005 entry sources / R3 stop / exit modes (appended after the P2-0004 block; vector 75 -> 90).
+    #      All defaults reproduce the previous behaviour bit for bit (script trigger only, script stop/trail).
+    #      New entry types (R3-0001 study, long and short symmetric, ATR = ATR14 of the entry timeframe):
+    #        E3 squeeze breakout, E4 pullback continuation, E8 NR7 continuation.  They need: flat (like script
+    #        unit 1), the shared cooldown, the direction parameter, G1 (sig_mom_thr, if > 0; part of the event for
+    #        E4/E8, applied after the spacing for E3, as in research/entries_r3.py), G2 (ema200_slope_thr).
+    #        They do NOT need the chop lockout / regime / rejection bar / grade.  Every event passing the cooldown
+    #        consumes it (lastBull/lastBear shared with the script), even if blocked afterwards by direction/G2.
+    #        Priority on one bar: E3 > E4 > E8 > script.  Trade row: grade 0 and entry_type 1/2/3 = E3/E4/E8
+    #        (script trades: entry_type 0); pyramid units inherit the entry_type; nominal risk weight 1.0.
+    script_entry_on: float = 1      # 0 disables the v3.4 trigger (its A/A+ signals still drive exit-on-flip)
+    e3_on: float = 0
+    e4_on: float = 0
+    e8_on: float = 0
+    e3_rank_max: float = 20         # percent-rank (previous 250 values) of the 20/100-bar range ratio, bar i-1, <= this
+    e3_break_n: float = 20          # close beyond the highest high / lowest low of bars i-n..i-1
+    e3_min_gap: float = 5           # min bars between same-direction raw E3 events (pre-G1, as in the study)
+    e4_min_depth_atr: float = 1.0   # prior 20-bar extreme minus extreme of bars i-3..i-1, in ATR(i-1)  (range 1-4)
+    e4_band_tol_atr: float = 0.25   # pullback extreme within [min(EMA20,EMA_fast)-tol*ATR, max(EMA20,EMA_fast)]
+    e8_min_range_atr: float = 0.1   # NR7 bar range must exceed this x ATR
+    r3_stop_bar_buf: float = 0.5    # stop_mode 2: signal-bar extreme -/+ buf x ATR14 ...
+    r3_stop_min_atr: float = 1.5    # ... or min_atr x ATR14 from the signal close, whichever is FURTHER from entry
+    exit_mode: float = 0            # 0 script 5-stage trail | 1 chandelier (initial stop until best excursion >= +1R,
+                                    # then stop = max(stop, best close since entry -/+ chand_atr x ATR14); no BE/BOS/HL/
+                                    # climax stages; max hold; pyramid beLocked := best excursion >= +1R)
+                                    # | 2 hybrid: 5-stage trail AND chandelier floor (tighter of the two), no time cap
+    chand_atr: float = 3.0
+    chand_max_bars: float = 120     # exit_mode 1 only: close at the next open after this many bars (reason 9)
 
 
 PARAM_NAMES = [f.name for f in fields(Config)]
-N_EXT = 10                                  # number of appended variant parameters (P2-0003: 4, P2-0004: 6)
+N_EXT = 25                                  # number of appended variant parameters (P2-0003: 4, P2-0004: 6, P2-0005: 15)
 LEGACY_PARAM_NAMES = PARAM_NAMES[:-N_EXT]   # vector layout before P2-0003 (what the optimiser persists/searches)
 N_LEGACY = len(LEGACY_PARAM_NAMES)
 IDX = {n: i for i, n in enumerate(PARAM_NAMES)}
@@ -193,7 +221,12 @@ EXT_BOUNDS = {"pyr_min_stop_atr": (0.45, 2.0, "f"), "min_init_stop_atr": (0.0, 2
               "lock_after_r": (0.0, 3.0, "f"),      # 0 = off, otherwise 1.5..3.0
               "lock_frac": (0.3, 0.7, "f"),
               "sig_mom_thr": (0.0, 10.0, "f"), "sig_mom_n": (20, 100, "i"), "ema200_slope_thr": (0.0, 3.0, "f"),
-              "pyr_gate": (0, 1, "b"), "pyr_gate_slope_thr": (0.0, 3.0, "f"), "pyr_gate_atr_ratio": (0.5, 1.5, "f")}
+              "pyr_gate": (0, 1, "b"), "pyr_gate_slope_thr": (0.0, 3.0, "f"), "pyr_gate_atr_ratio": (0.5, 1.5, "f"),
+              "script_entry_on": (0, 1, "b"), "e3_on": (0, 1, "b"), "e4_on": (0, 1, "b"), "e8_on": (0, 1, "b"),
+              "e3_rank_max": (5, 40, "f"), "e3_break_n": (10, 40, "i"), "e3_min_gap": (1, 20, "i"),
+              "e4_min_depth_atr": (1.0, 4.0, "f"), "e4_band_tol_atr": (0.0, 0.5, "f"), "e8_min_range_atr": (0.0, 0.5, "f"),
+              "r3_stop_bar_buf": (0.0, 1.0, "f"), "r3_stop_min_atr": (1.0, 3.0, "f"),
+              "exit_mode": (0, 2, "c"), "chand_atr": (2.0, 4.5, "f"), "chand_max_bars": (30, 300, "i")}
 assert set(EXT_BOUNDS) == set(PARAM_NAMES[N_LEGACY:])
 
 
@@ -388,7 +421,7 @@ def _register(zt, zb, zm, zs, zw, nzn, level, halfW, c, atr, mintick, maxz):
 
 
 @njit(cache=True)
-def _push(tr, k, sig, ei, xi, d, g, unit, epx, xpx, risk, reason):
+def _push(tr, k, sig, ei, xi, d, g, unit, epx, xpx, risk, reason, et):
     if k >= tr.shape[0]:
         big = np.empty((tr.shape[0] * 2, tr.shape[1]))
         big[:k] = tr[:k]
@@ -407,6 +440,7 @@ def _push(tr, k, sig, ei, xi, d, g, unit, epx, xpx, risk, reason):
     tr[k, 8] = risk
     tr[k, 9] = reason
     tr[k, 10] = r
+    tr[k, 11] = et
     return tr
 
 
@@ -444,7 +478,7 @@ def _cluster_hit(piv, npv, lowhigh, c, atr, tol, bull):
 def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, lR_a,
           swH_a, swL_a, rLo_a, rHi_a, cPL_a, cPH_a, volSma_a, rngSma_a,
           hph_a, hpl_a, hatr_a, htph_a, htpl_a, pdh_a, pdl_a, pwh_a, pwl_a,
-          atrp_a, m2c_a, m2e_a, m2e3_a, adxsl_a, mom_a, atr14_a, atr100_a, mintick, base_sr, base_ema, base_sl,
+          atrp_a, m2c_a, m2e_a, m2e3_a, adxsl_a, mom_a, atr14_a, atr100_a, ev_a, mintick, base_sr, base_ema, base_sl,
           last_i, want_log):
     n = len(c)
     # ---------------- parameters
@@ -486,6 +520,11 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
     tr3 = p[I_tr3] > 0.5
     tr4 = p[I_tr4] > 0.5
     tr5 = p[I_tr5] > 0.5
+    if int(p[I_exit_mode] + 0.5) == 1:     # chandelier mode: no BE / BOS / HL / climax stops
+        tr2 = False
+        tr3 = False
+        tr4 = False
+        tr5 = False
     wick_tol = p[I_wick_tol]
     be_trigger = p[I_be_trigger]
     climax_atr = p[I_climax_atr]
@@ -504,6 +543,18 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
     lock_after_r = p[I_lock_after_r]
     lock_frac = p[I_lock_frac]
     lock_on = lock_after_r > 0.0
+    script_on = p[I_script_entry_on] > 0.5
+    e3_on = p[I_e3_on] > 0.5
+    e4_on = p[I_e4_on] > 0.5
+    e8_on = p[I_e8_on] > 0.5
+    e3_min_gap = int(p[I_e3_min_gap] + 0.5)
+    r3_buf = p[I_r3_stop_bar_buf]
+    r3_min = p[I_r3_stop_min_atr]
+    exit_mode = int(p[I_exit_mode] + 0.5)
+    chand_atr = p[I_chand_atr]
+    chand_max = int(p[I_chand_max_bars] + 0.5)
+    new_on = e3_on or e4_on or e8_on
+    ev_gap = 5                   # study spacing of E4 / E8 events (same-direction, bars)
     sig_mom_thr = p[I_sig_mom_thr]
     ema200_slope_thr = p[I_ema200_slope_thr]
     pyr_gate = p[I_pyr_gate] > 0.5
@@ -551,6 +602,18 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
     u_g = np.zeros(4)
     u_unit = np.zeros(4)
     u_qty = np.zeros(4)
+    u_et = np.zeros(4)
+    pe_et = 0
+    pca_reason = 6
+    lastBullScr = -999
+    lastBearScr = -999
+    lastE3U = -1000000000
+    lastE3D = -1000000000
+    lastE4U = -1000000000
+    lastE4D = -1000000000
+    lastE8U = -1000000000
+    lastE8D = -1000000000
+    chBest = np.nan              # best close since entry (exit_mode 1/2 chandelier)
     # pending orders (entry first, then close_all, as in the script)
     pe = False
     pe_dir = 0
@@ -572,10 +635,10 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
     iL = 0
     iH = 0
 
-    tr = np.empty((1024, 11))
+    tr = np.empty((1024, 12))
     ntr = 0
     logn = n if want_log else 1
-    lg = np.full((logn, 9), np.nan)
+    lg = np.full((logn, 10), np.nan)
 
     for i in range(last_i + 1):
         o_, h_, l_, c_, v_ = o[i], h[i], l[i], c[i], v[i]
@@ -590,16 +653,18 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
                     u_g[nu] = pe_g
                     u_unit[nu] = pe_unit
                     u_qty[nu] = pe_qty
+                    u_et[nu] = pe_et
                     udir = pe_dir
                     nu += 1
             if pca:
                 for k in range(nu):
-                    tr = _push(tr, ntr, u_sig[k], u_ei[k], i, udir, u_g[k], u_unit[k], u_ep[k], o_, u_risk[k], 6)
+                    tr = _push(tr, ntr, u_sig[k], u_ei[k], i, udir, u_g[k], u_unit[k], u_ep[k], o_, u_risk[k], pca_reason, u_et[k])
                     ntr += 1
                 nu = 0
                 eo_on = False
             pe = False
             pca = False
+            pca_reason = 6
         if nu > 0 and eo_on and eo_stop == eo_stop:
             fill = np.nan
             hit = False
@@ -619,7 +684,7 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
                     hit = True
             if hit:
                 for k in range(nu):
-                    tr = _push(tr, ntr, u_sig[k], u_ei[k], i, udir, u_g[k], u_unit[k], u_ep[k], fill, u_risk[k], eo_stage)
+                    tr = _push(tr, ntr, u_sig[k], u_ei[k], i, udir, u_g[k], u_unit[k], u_ep[k], fill, u_risk[k], eo_stage, u_et[k])
                     ntr += 1
                 nu = 0
                 eo_on = False
@@ -837,14 +902,20 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
                 rawBear = 2
             elif bearCore == 1 and adx >= adx_floor_c:
                 rawBear = 1
+        pLB = lastBullBar            # cooldown state before this bar (new entry types compare against it)
+        pLS = lastBearBar
         finalBull = 0
-        if rawBull > 0 and (i - lastBullBar >= cooldown):
+        if rawBull > 0 and (i - (lastBullBar if script_on else lastBullScr) >= cooldown):
             finalBull = rawBull
-            lastBullBar = i
+            lastBullScr = i
+            if script_on:
+                lastBullBar = i
         finalBear = 0
-        if rawBear > 0 and (i - lastBearBar >= cooldown):
+        if rawBear > 0 and (i - (lastBearBar if script_on else lastBearScr) >= cooldown):
             finalBear = rawBear
-            lastBearBar = i
+            lastBearScr = i
+            if script_on:
+                lastBearBar = i
 
         # ---- registry modules M1 / M2 / M4  (role 1 filter: veto the entry; role 2: +-1 grade)
         adjBull = 0
@@ -926,13 +997,17 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
         if allowBull:
             if stop_mode == 0:
                 bullSL = _pmin(recLow, _nz(actSupBot, recLow)) - slBuf * (1.05 if gB <= 2 else 1.0)
-            else:
+            elif stop_mode == 1:
                 bullSL = c_ - sl_atr_mult * atr
+            else:
+                bullSL = _pmin(l_ - r3_buf * atr14_a[i], c_ - r3_min * atr14_a[i])
         if allowBear:
             if stop_mode == 0:
                 bearSL = _pmax(recHi, _nz(actResTop, recHi)) + slBuf * (1.05 if gS <= 2 else 1.0)
-            else:
+            elif stop_mode == 1:
                 bearSL = c_ + sl_atr_mult * atr
+            else:
+                bearSL = _pmax(h_ + r3_buf * atr14_a[i], c_ + r3_min * atr14_a[i])
 
         # ---- ledger reset
         if trDir != 0 and nu == 0:
@@ -943,6 +1018,7 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
             structAnchor = np.nan
             trPeak = np.nan
             mfeR = 0.0
+            chBest = np.nan
             stage = 0
             pushedInitial = False
             pulledBack = False
@@ -955,6 +1031,9 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
         if psize_pos:
             trPeak = h_ if trPeak != trPeak else max(trPeak, h_)
             curR = (h_ - trEntryPrice) / trInitRisk if (trInitRisk == trInitRisk and trInitRisk > 0) else 0.0
+            if exit_mode > 0:
+                mfeR = max(mfeR, curR)
+                chBest = c_ if chBest != chBest else max(chBest, c_)
             if not beLocked:
                 if curR >= be_trigger:
                     pushedInitial = True
@@ -984,6 +1063,11 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
                 if climaxTrail > unifiedStop:
                     unifiedStop = climaxTrail
                     stage = 5
+            if exit_mode > 0 and mfeR >= 1.0 and atr14_a[i] == atr14_a[i]:   # chandelier floor (exit_mode 1 / 2)
+                chTrail = chBest - chand_atr * atr14_a[i]
+                if chTrail > unifiedStop:
+                    unifiedStop = chTrail
+                    stage = 8
             if lock_on:   # H7: ratcheting profit lock (uses MFE up to this bar's high only; active from next bar)
                 mfeR = max(mfeR, curR)
                 if mfeR >= lock_after_r:
@@ -994,7 +1078,7 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
                     else:
                         lockLvl = unifiedStop
             retest = (touchFast or inSup) and bullRej and (not isChop)
-            if pyr_on and opentr < max_units and beLocked and bosReady and retest and (i - lastPyrBar >= pyr_gap):
+            if pyr_on and opentr < max_units and (beLocked or (exit_mode == 1 and mfeR >= 1.0)) and bosReady and retest and (i - lastPyrBar >= pyr_gap):
                 pyrAnchor = _pmin(recLow, _nz(structAnchor, recLow)) - atr * wick_tol
                 safeStop = _pmax(unifiedStop, pyrAnchor)
                 g3_block = pyr_gate and not (slope20 >= pyr_gate_slope_thr and atr100_a[i] > 0.0 and atr14_a[i] <= pyr_gate_atr_ratio * atr100_a[i])   # G3
@@ -1003,6 +1087,7 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
                     pe = True
                     pe_dir = 1
                     pe_g = int(u_g[0])
+                    pe_et = int(u_et[0])
                     pe_risk = pyrRisk
                     pe_sig = i
                     pe_unit = opentr + 1
@@ -1012,11 +1097,18 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
                     lastPyrBar = i
             if exit_flip and gS >= 3:
                 pca = True
+                pca_reason = 6
+            elif exit_mode == 1 and nu > 0 and i - u_ei[0] + 1 >= chand_max:
+                pca = True
+                pca_reason = 9
             new_exit = True
         # ---- SHORT manager
         if psize_neg:
             trPeak = l_ if trPeak != trPeak else min(trPeak, l_)
             curR = (trEntryPrice - l_) / trInitRisk if (trInitRisk == trInitRisk and trInitRisk > 0) else 0.0
+            if exit_mode > 0:
+                mfeR = max(mfeR, curR)
+                chBest = c_ if chBest != chBest else min(chBest, c_)
             if not beLocked:
                 if curR >= be_trigger:
                     pushedInitial = True
@@ -1046,6 +1138,11 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
                 if climaxTrail < unifiedStop:
                     unifiedStop = climaxTrail
                     stage = 5
+            if exit_mode > 0 and mfeR >= 1.0 and atr14_a[i] == atr14_a[i]:   # chandelier floor (exit_mode 1 / 2)
+                chTrail = chBest + chand_atr * atr14_a[i]
+                if chTrail < unifiedStop:
+                    unifiedStop = chTrail
+                    stage = 8
             if lock_on:   # H7 (short)
                 mfeR = max(mfeR, curR)
                 if mfeR >= lock_after_r:
@@ -1056,7 +1153,7 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
                     else:
                         lockLvl = unifiedStop
             retest = (touchFast or inRes) and bearRej and (not isChop)
-            if pyr_on and opentr < max_units and beLocked and bosReady and retest and (i - lastPyrBar >= pyr_gap):
+            if pyr_on and opentr < max_units and (beLocked or (exit_mode == 1 and mfeR >= 1.0)) and bosReady and retest and (i - lastPyrBar >= pyr_gap):
                 pyrAnchor = _pmax(recHi, _nz(structAnchor, recHi)) + atr * wick_tol
                 safeStop = _pmin(unifiedStop, pyrAnchor)
                 g3_block = pyr_gate and not (-slope20 >= pyr_gate_slope_thr and atr100_a[i] > 0.0 and atr14_a[i] <= pyr_gate_atr_ratio * atr100_a[i])   # G3
@@ -1065,6 +1162,7 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
                     pe = True
                     pe_dir = -1
                     pe_g = int(u_g[0])
+                    pe_et = int(u_et[0])
                     pe_risk = pyrRisk
                     pe_sig = i
                     pe_unit = opentr + 1
@@ -1074,6 +1172,10 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
                     lastPyrBar = i
             if exit_flip and gB >= 3:
                 pca = True
+                pca_reason = 6
+            elif exit_mode == 1 and nu > 0 and i - u_ei[0] + 1 >= chand_max:
+                pca = True
+                pca_reason = 9
             new_exit = True
 
         if new_exit:
@@ -1082,15 +1184,117 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
                 st = np.rint(st / mintick) * mintick
             eo_on = True
             eo_stop = st
-            eo_stage = stage if (beLocked or stage == 7) else 1
+            eo_stage = stage if (beLocked or stage == 7 or stage == 8) else 1
+
+        # ---- new entry types E3 / E4 / E8 (events are evaluated on every bar so spacing and cooldown stay causal)
+        ntype = 0
+        ndir = 0
+        nSL = np.nan
+        evcode = 0.0
+        if new_on:
+            evb = int(ev_a[i])
+            a14 = atr14_a[i]
+            evalid = a14 == a14 and a14 > 0.0 and emaS == emaS
+            mom = mom_a[i]
+            g1u = sig_mom_thr <= 0.0 or mom >= sig_mom_thr
+            g1d = sig_mom_thr <= 0.0 or -mom >= sig_mom_thr
+            e3u = False
+            e3d = False
+            e4u = False
+            e4d = False
+            e8u = False
+            e8d = False
+            if evalid:
+                if e3_on:
+                    if (evb & 1) != 0 and i - lastE3U >= e3_min_gap:
+                        lastE3U = i
+                        e3u = g1u
+                    if (evb & 2) != 0 and i - lastE3D >= e3_min_gap:
+                        lastE3D = i
+                        e3d = g1d
+                if e4_on:
+                    if (evb & 4) != 0 and g1u and i - lastE4U >= ev_gap:
+                        lastE4U = i
+                        e4u = True
+                    if (evb & 8) != 0 and g1d and i - lastE4D >= ev_gap:
+                        lastE4D = i
+                        e4d = True
+                if e8_on:
+                    if (evb & 16) != 0 and g1u and i - lastE8U >= ev_gap:
+                        lastE8U = i
+                        e8u = True
+                    if (evb & 32) != 0 and g1d and i - lastE8D >= ev_gap:
+                        lastE8D = i
+                        e8d = True
+            evcode = (1.0 if e3u else 0.0) + (2.0 if e3d else 0.0) + (4.0 if e4u else 0.0) + (8.0 if e4d else 0.0) \
+                + (16.0 if e8u else 0.0) + (32.0 if e8d else 0.0)      # events after spacing / G1, before cooldown
+            for t in range(1, 4):
+                for kk in range(2):
+                    dd = 1 if kk == 0 else -1
+                    if t == 1:
+                        fire = e3u if dd > 0 else e3d
+                    elif t == 2:
+                        fire = e4u if dd > 0 else e4d
+                    else:
+                        fire = e8u if dd > 0 else e8d
+                    if not fire:
+                        continue
+                    if dd > 0:
+                        if i - pLB < cooldown:
+                            continue
+                        lastBullBar = i
+                    else:
+                        if i - pLS < cooldown:
+                            continue
+                        lastBearBar = i
+                    if ntype != 0 or nu != 0 or trDir != 0:
+                        continue
+                    if (dd > 0 and direction == 2) or (dd < 0 and direction == 1):
+                        continue
+                    if ema200_slope_thr > 0.0 and not (dd * slope20 >= ema200_slope_thr):
+                        continue
+                    if stop_mode == 0:
+                        sl_n = (_pmin(recLow, _nz(actSupBot, recLow)) - slBuf) if dd > 0 else (_pmax(recHi, _nz(actResTop, recHi)) + slBuf)
+                    elif stop_mode == 1:
+                        sl_n = c_ - dd * sl_atr_mult * atr
+                    elif dd > 0:
+                        sl_n = _pmin(l_ - r3_buf * a14, c_ - r3_min * a14)
+                    else:
+                        sl_n = _pmax(h_ + r3_buf * a14, c_ + r3_min * a14)
+                    if not (sl_n == sl_n and dd * (c_ - sl_n) > 0.0):
+                        continue
+                    if min_init_stop_atr > 0.0 and not (dd * (c_ - sl_n) >= min_init_stop_atr * atr):
+                        continue
+                    ntype = t
+                    ndir = dd
+                    nSL = sl_n
 
         # ---- initial entry
         if nu == 0 and trDir == 0:
-            if allowBull and bullSL == bullSL and bullSL < c_ and (min_init_stop_atr <= 0.0 or (c_ - bullSL) >= min_init_stop_atr * atr):   # H3
+            if ntype != 0:
+                rpu = ndir * (c_ - nSL)
+                pe = True
+                pe_dir = ndir
+                pe_g = 0
+                pe_et = ntype
+                pe_risk = rpu
+                pe_sig = i
+                pe_unit = 1
+                pe_qty = 1.0 / rpu
+                trDir = ndir
+                trEntryPrice = c_
+                trInitRisk = rpu
+                unifiedStop = nSL
+                stage = 1
+                trPeak = c_
+                mfeR = 0.0
+                chBest = np.nan
+            elif script_on and allowBull and bullSL == bullSL and bullSL < c_ and (min_init_stop_atr <= 0.0 or (c_ - bullSL) >= min_init_stop_atr * atr):   # H3
                 rpu = c_ - bullSL
                 pe = True
                 pe_dir = 1
                 pe_g = gB
+                pe_et = 0
                 pe_risk = rpu
                 pe_sig = i
                 pe_unit = 1
@@ -1101,11 +1305,12 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
                 unifiedStop = bullSL
                 stage = 1
                 trPeak = c_
-            elif allowBear and bearSL == bearSL and bearSL > c_ and (min_init_stop_atr <= 0.0 or (bearSL - c_) >= min_init_stop_atr * atr):   # H3
+            elif script_on and allowBear and bearSL == bearSL and bearSL > c_ and (min_init_stop_atr <= 0.0 or (bearSL - c_) >= min_init_stop_atr * atr):   # H3
                 rpu = bearSL - c_
                 pe = True
                 pe_dir = -1
                 pe_g = gS
+                pe_et = 0
                 pe_risk = rpu
                 pe_sig = i
                 pe_unit = 1
@@ -1142,12 +1347,15 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
                 ssum += zt[k] + zb[k] + zm[k] + zs[k]
             lg[i, 7] = ssum
             lg[i, 8] = lockLvl
+            lg[i, 9] = evcode
     return tr[:ntr], lg
 
 
 # =========================================================================== python wrapper
 TRADE_COLS = ["sig_idx", "entry_idx", "exit_idx", "direction", "grade", "unit", "entry_px", "exit_px",
-              "risk", "reason", "r_gross"]
+              "risk", "reason", "r_gross", "entry_type"]
+# entry_type (P2-0005): 0 script v3.4 trigger, 1 E3 squeeze breakout, 2 E4 pullback, 3 E8 NR7 (grade = 0 for 1-3).
+# reason 8 = chandelier stop hit (exit_mode 1/2), 9 = max-hold close (exit_mode 1).
 # reason: 1 stopped at initial stop, 2 BE spring, 3 BOS trail, 4 HL/LH trail, 5 climax lock (= stage of
 # the stop that was hit), 6 close on opposite A/A+ signal (exit on flip), 7 stop hit at the H7 profit-lock
 # level (lock_after_r > 0; the binding stop was the lock floor entry +- lock_frac x MFE).
@@ -1287,12 +1495,55 @@ class Series:
             f["mom"] = self._mom_block(int(g("sig_mom_n")))
         else:
             f["mom"] = nanv2
+        f["atr14"] = self._get(("atr", 14), lambda: ind.atr(h, l, c, 14))
         if g("pyr_gate") > 0.5:
-            f["atr14"] = self._get(("atr", 14), lambda: ind.atr(h, l, c, 14))
             f["atr100"] = self._get(("atr", 100), lambda: ind.atr(h, l, c, 100))
         else:
-            f["atr14"] = f["atr100"] = nanv2
+            f["atr100"] = nanv2
+        f["ev"] = self._events(q, f["atr14"]) if (g("e3_on") + g("e4_on") + g("e8_on")) > 0.5 else self._get(
+            ("ev0",), lambda: np.zeros(self.n, dtype=np.int8))
         return f
+
+    def _events(self, q, atr14):
+        """Raw (pre-G1, pre-spacing, pre-cooldown) E3 / E4 / E8 event bits, mirrored from research/entries_r3.py.
+        bit 1/2 = E3 long/short, 4/8 = E4 long/short, 16/32 = E8 long/short.  Everything uses bars <= i only."""
+        g = lambda n: q[IDX[n]]
+        h, l, c, n = self.h, self.l, self.c, self.n
+        key = ("ev", g("e3_on") > 0.5, g("e4_on") > 0.5, g("e8_on") > 0.5, g("e3_rank_max"), int(g("e3_break_n")),
+               g("e4_min_depth_atr"), g("e4_band_tol_atr"), g("e8_min_range_atr"), int(g("ema_fast")))
+
+        def build():
+            ev = np.zeros(n, dtype=np.int8)
+            sh = lambda x, k=1: np.concatenate([np.full(k, np.nan), x[:-k]])      # value of bar i-k at bar i
+            h1, l1, c1 = sh(h), sh(l), sh(c)
+            with np.errstate(invalid="ignore", divide="ignore"):
+                if g("e3_on") > 0.5:
+                    r20 = ind.highest(h, 20) - ind.lowest(l, 20)
+                    r100 = ind.highest(h, 100) - ind.lowest(l, 100)
+                    rk = percentrank(np.nan_to_num(r20 / r100, nan=1e9), 250)
+                    sq = np.concatenate([[False], rk[:-1] <= g("e3_rank_max")])
+                    bn = int(g("e3_break_n"))
+                    hp, lp = sh(ind.highest(h, bn)), sh(ind.lowest(l, bn))
+                    ev |= ((sq & (c > hp)).astype(np.int8) * 1) | ((sq & (c < lp)).astype(np.int8) * 2)
+                if g("e4_on") > 0.5:
+                    ema20, emaF = ind.ema(c, 20), ind.ema(c, int(g("ema_fast")))
+                    hh20p, ll20p = sh(ind.highest(h, 20)), sh(ind.lowest(l, 20))
+                    pbl = np.concatenate([np.full(3, np.nan), ind.lowest(l, 3)[2:-1]])     # lowest low of bars i-3..i-1
+                    pbh = np.concatenate([np.full(3, np.nan), ind.highest(h, 3)[2:-1]])
+                    bhp, blp = sh(np.maximum(ema20, emaF)), sh(np.minimum(ema20, emaF))
+                    a1 = sh(atr14)
+                    h2, l2 = sh(h, 2), sh(l, 2)
+                    tol = g("e4_band_tol_atr")
+                    dep = g("e4_min_depth_atr")
+                    e4L = ((hh20p - pbl) / a1 >= dep) & (pbl <= bhp) & (pbl >= blp - tol * atr14) & (c > h1) & (c1 <= h2)
+                    e4S = ((pbh - ll20p) / a1 >= dep) & (pbh >= blp) & (pbh <= bhp + tol * atr14) & (c < l1) & (c1 >= l2)
+                    ev |= e4L.astype(np.int8) * 4 | e4S.astype(np.int8) * 8
+                if g("e8_on") > 0.5:
+                    rng_ = h - l
+                    nr7 = np.concatenate([[False], ((rng_ <= ind.lowest(rng_, 7)) & (rng_ > g("e8_min_range_atr") * atr14))[:-1]])
+                    ev |= (nr7 & (c > h1)).astype(np.int8) * 16 | (nr7 & (c < l1)).astype(np.int8) * 32
+            return ev
+        return self._get(key, build)
 
     def _mom_block(self, N):
         """G1: (close_sig[j] - close_sig[j-N]) / ATR14_sig[j] at the visible closed signal-TF bar j."""
@@ -1316,7 +1567,7 @@ class Series:
                        f["boxH"], f["adx"], f["sR"], f["lR"], f["swH"], f["swL"], f["rLo"], f["rHi"],
                        f["cPL"], f["cPH"], f["volSma"], f["rngSma"], f["hph"], f["hpl"], f["hatr"],
                        f["htph"], f["htpl"], f["pdh"], f["pdl"], f["pwh"], f["pwl"], f["atrp"],
-                       f["m2c"], f["m2e"], f["m2e3"], f["adxsl"], f["mom"], f["atr14"], f["atr100"], self.tick, self.profile[0],
+                       f["m2c"], f["m2e"], f["m2e3"], f["adxsl"], f["mom"], f["atr14"], f["atr100"], f["ev"], self.tick, self.profile[0],
                        self.profile[1], self.profile[2], li, bool(want_log))
         if len(tr):
             order = np.lexsort((tr[:, 5], tr[:, 1], tr[:, 2]))

@@ -1,9 +1,9 @@
-# cost_model.yaml  --  version cm-0.1 (DRAFT, awaiting approval with PREREG.md)
+# cost_model.yaml  --  version cm-0.2 (assumptions; see PREREG.md section 15)
 #
 # Stooq holds prices, not broker costs. EVERY number below is an ASSUMPTION
 # approximating Pepperstone Razor; none is a measurement. No instrument is
 # "verified on Razor" until the owner confirms it (razor_verified.yaml, empty today).
-version: cm-0.1
+version: cm-0.2
 status: draft
 
 # Tick size: Stooq files carry no tick metadata. tick = smallest non-zero price
@@ -34,7 +34,15 @@ classes:
     spread_default_bps: 10.0         # assumed
   us_stock:
     commission: {type: per_share_per_side, usd: 0.02}
-    spread_default_bps: 2.0          # assumed; floor one tick
+    # Assumed spread by liquidity bucket: median daily dollar volume (close x volume) on the
+    # series' TRAIN window of the daily archive. Floor one tick. All values are assumptions.
+    spread_bps_by_dollar_volume:
+      - {min_usd: 100000000, bps: 2}
+      - {min_usd: 10000000,  bps: 5}
+      - {min_usd: 1000000,   bps: 15}
+      - {min_usd: 100000,    bps: 40}
+      - {min_usd: 0,         bps: 100}
+    spread_default_bps: 15.0         # when dollar volume cannot be computed
   other:                             # any class not listed: non-US stocks, futures, etc.
     commission: {type: none}
     spread_default_bps: 5.0          # assumed

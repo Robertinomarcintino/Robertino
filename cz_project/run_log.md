@@ -53,3 +53,8 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 
 - Owner instructed: run on Python + Stooq data, adapt for TradingView afterwards, minimise usage. PREREG.md → DRAFT v0.3, section 15: TradingView parity moved to a single final-champion check; simulator split (trade list in R, then post-hoc cost/sizing/portfolio); compute tiers by liquidity; LLM budget per cycle reduced. This deviates from the original brief's "no search until parity passes" by owner decision; results are labelled "not TradingView-verified" until the final check.
 - N = 0.
+
+## 2026-12-01 — P0-0006 — owner decision: search the whole market, no liquidity tiers
+
+- Owner: small slippage should not matter to a real edge; do not focus on the most liquid markets; a single smaller stock or other instrument may be the one to trade. PREREG.md → DRAFT v0.4: liquidity tiers removed; all series searched; single-instrument champions allowed with a neighbour check; full-N multiple-testing correction unchanged. cost_model.yaml → cm-0.2: U.S. stock spread assumption scales with dollar volume.
+- N = 0.

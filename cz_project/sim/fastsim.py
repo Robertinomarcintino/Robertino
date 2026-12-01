@@ -1,0 +1,1210 @@
+"""fastsim: numba simulator for the CZ v3.4 strategy family (P2-0002).
+
+Behavioural spec = sim/replica.py (bar-by-bar replica of reference/cz_v3_4.pine).  At the default
+Config (zero_vol_mode = 0) the trade list equals the replica's; every other field is a search-space
+dimension of PREREG section 7 or an indicator-registry module (M1, M2, M4).
+
+Scope
+-----
+* Output is a trade array only: one row per unit, gross R = signed (exit - entry fill) / risk.
+  NO costs, NO equity, NO sizing (applied afterwards by other scripts).
+* Timestamps are bar OPEN times in int64 ns for both entry and HTF bars.  An HTF bar j is visible to
+  entry bar i iff j = k-1 where k is the last HTF bar with open <= entry open, i.e. the HTF bar j has
+  closed (its close time = open of j+1 <= entry open <= entry close).  Same one-bar offset as the
+  script's request.security(expr[1], lookahead_on).
+* Execution model identical to the replica: market orders fill at the next bar open; the stop order
+  is first active on the bar after the first bar with an open position (no stop on the entry bar);
+  gap-through stops fill at the open; entries/closes at an open are processed before the stop test;
+  `close_all` (exit on flip) fills at the next open.  Open trades at the end of data are not output.
+
+Known, deliberate deviation from the replica (position size is not simulated)
+----------------------------------------------------------------------------
+The script's average entry price `avgEp` (used for the break-even spring and the higher-low trail
+test `confPL > avgEp`) is quantity weighted.  Quantities depend on equity and lot rounding, which are
+not simulated here; the weights are therefore NOMINAL (qty = risk% / risk distance at constant
+equity, REF risk tiers, pyramid unit = riskPctB * pyr_ratio).  Single-unit trades are unaffected.
+
+Semantics of the toggles that the script does not have (all documented in Config)
+-------------------------------------------------------------------------------
+see the comments in `Config`.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, fields
+
+import numpy as np
+from numba import njit
+
+from . import indicators as ind
+
+NAN = float("nan")
+
+
+# =========================================================================== configuration
+@dataclass
+class Config:
+    """Every field is one entry of the flat float64 parameter vector (order = field order).
+    Defaults equal the script defaults.  NaN default = "use the instrument-profile value"."""
+    # ---- core component switches (S/R layer, EMA regime, %R exhaustion)
+    use_sr: float = 1          # 0: HTF zones ignored (no inSup/inRes/BOS-from-zone, zones not built)
+    use_ema: float = 1         # 0: EMA regime gate dropped; EMA touch still counts as a core component
+    use_pctr: float = 1        # 0: %R exhaustion forced false (does not count in the core)
+    direction: float = 0       # 0 both, 1 long only, 2 short only (flip signals still computed)
+    # ---- S/R zones
+    htf_pivot_left: float = 3
+    htf_pivot_right: float = 2
+    sr_mult: float = NAN       # zone half-width mult of HTF ATR; NaN -> profile baseSr
+    max_zones: float = 16
+    # ---- calibration
+    atr_len: float = 14
+    scale: float = 1.0         # manualScale
+    # ---- EMA
+    ema_fast: float = 50
+    ema_slow: float = 200
+    ema_band_mult: float = NAN  # NaN -> profile baseEma
+    # ---- chop filter: 0 tight box only, 1 box OR (CHOP>=thr AND ADX<adx_thr) [REF],
+    #                    2 box OR (CHOP>=thr OR ADX<adx_thr), 3 off
+    chop_mode: float = 1
+    chop_thr: float = 61.5
+    chop_adx_thr: float = 20.0
+    box_mult: float = 2.5
+    # ---- %R
+    r_fast_len: float = 21
+    r_slow_len: float = 112
+    r_thr: float = 20
+    r_fast_smooth: float = 7
+    r_slow_smooth: float = 3
+    # ---- volume / proxy
+    vol_on: float = 1          # 0: volume test ignored (risingVol = True)
+    vol_factor: float = 0.85   # volume >= factor*sma(vol,20); proxy: range >= factor*sma(range,20)
+    zero_vol_mode: float = 0   # 0 REF (zero volume passes); 1 BASE (range-expansion proxy)
+    # ---- swing structure
+    bos_lookback: float = 10   # swingHigh/Low lookback (bars, previous bars only)
+    conf_pivot: float = 2      # entry-TF confirmed pivot left=right (2..4)
+    # ---- previous day / week high-low (UTC day, Mon-based week) as extra core condition
+    pdw_mode: float = 0        # 0 off, 1 OR-ed into the S/R layer, 2 required (AND gate)
+    pdw_tol: float = 0.3       # ATR
+    pdw_day: float = 1
+    pdw_week: float = 1
+    # ---- price-reaction levels (round number / prior-pivot cluster)
+    lvl_mode: float = 0        # 0 off, 1 OR-ed into the S/R layer, 2 required (AND gate)
+    lvl_type: float = 2        # 0 round number, 1 pivot cluster (>=2 pivots within tol), 2 either
+    lvl_tol: float = 0.3       # ATR
+    # ---- grades traded
+    g_c: float = 1
+    g_b: float = 1
+    g_a: float = 1
+    g_ap: float = 1
+    adx_floor_c: float = 20.0
+    # ---- entry
+    cooldown: float = 10
+    rej_scale: float = 1.0     # scales all four rejection-bar thresholds
+    # ---- stop: 0 structure + buffer (REF), 1 ATR multiple of the signal close
+    stop_mode: float = 0
+    sl_mult: float = NAN       # structure buffer mult; NaN -> profile baseSl
+    sl_atr_mult: float = 2.0
+    # ---- trail
+    tr2: float = 1             # BE spring
+    tr3: float = 1             # BOS / S-R flip trail
+    tr4: float = 1             # higher-low / lower-high trail
+    tr5: float = 1             # climax lock (script: climaxTighten)
+    wick_tol: float = 0.65
+    be_trigger: float = 0.70   # R that arms the BE spring
+    climax_atr: float = 3.2
+    exit_flip: float = 1
+    # ---- pyramiding
+    pyr_on: float = 1
+    max_units: float = 3
+    pyr_ratio: float = 0.75    # only the nominal avgEp weights use it
+    pyr_gap: float = 6         # min bars between adds
+    # ---- registry modules; role 0 off, 1 filter, 2 confirmation (+-1 grade)
+    m1_role: float = 0
+    m1_L: float = 250
+    m1_lo: float = 20
+    m1_hi: float = 85
+    m2_role: float = 0
+    m2_N: float = 20
+    m2_tf: float = 0           # 0 signal (HTF) series, 1 weekly series (needs htf2)
+    m4_role: float = 0
+    m4_k: float = 3
+
+
+PARAM_NAMES = [f.name for f in fields(Config)]
+IDX = {n: i for i, n in enumerate(PARAM_NAMES)}
+for _n, _i in IDX.items():          # compile-time constants for the njit core
+    globals()["I_" + _n] = _i
+del _n, _i
+
+# (lo, hi, kind) : kind b bool, i int, f float, c categorical int.  Bounds from PREREG sec. 7 / registry.
+BOUNDS = {
+    "use_sr": (0, 1, "b"), "use_ema": (0, 1, "b"), "use_pctr": (0, 1, "b"), "direction": (0, 2, "c"),
+    "htf_pivot_left": (2, 8, "i"), "htf_pivot_right": (1, 5, "i"), "sr_mult": (0.15, 0.45, "f"),
+    "max_zones": (8, 32, "i"), "atr_len": (7, 30, "i"), "scale": (0.5, 2.0, "f"),
+    "ema_fast": (20, 100, "i"), "ema_slow": (100, 300, "i"), "ema_band_mult": (0.15, 0.45, "f"),
+    "chop_mode": (0, 3, "c"), "chop_thr": (55, 68, "f"), "chop_adx_thr": (15, 25, "f"), "box_mult": (2.0, 3.5, "f"),
+    "r_fast_len": (10, 34, "i"), "r_slow_len": (60, 160, "i"), "r_thr": (10, 30, "i"),
+    "r_fast_smooth": (1, 9, "i"), "r_slow_smooth": (1, 9, "i"),
+    "vol_on": (0, 1, "b"), "vol_factor": (0.7, 1.3, "f"), "zero_vol_mode": (0, 1, "c"),
+    "bos_lookback": (5, 20, "i"), "conf_pivot": (2, 4, "i"),
+    "pdw_mode": (0, 2, "c"), "pdw_tol": (0.1, 0.5, "f"), "pdw_day": (0, 1, "b"), "pdw_week": (0, 1, "b"),
+    "lvl_mode": (0, 2, "c"), "lvl_type": (0, 2, "c"), "lvl_tol": (0.1, 0.5, "f"),
+    "g_c": (0, 1, "b"), "g_b": (0, 1, "b"), "g_a": (0, 1, "b"), "g_ap": (0, 1, "b"), "adx_floor_c": (15, 30, "f"),
+    "cooldown": (3, 30, "i"), "rej_scale": (0.75, 1.25, "f"),
+    "stop_mode": (0, 1, "c"), "sl_mult": (0.3, 1.2, "f"), "sl_atr_mult": (1.0, 3.5, "f"),
+    "tr2": (0, 1, "b"), "tr3": (0, 1, "b"), "tr4": (0, 1, "b"), "tr5": (0, 1, "b"),
+    "wick_tol": (0.3, 1.2, "f"), "be_trigger": (0.5, 1.2, "f"), "climax_atr": (2.5, 4.0, "f"), "exit_flip": (0, 1, "b"),
+    "pyr_on": (0, 1, "b"), "max_units": (1, 3, "i"), "pyr_ratio": (0.5, 1.0, "f"), "pyr_gap": (3, 12, "i"),
+    "m1_role": (0, 2, "c"), "m1_L": (250, 1000, "i"), "m1_lo": (20, 35, "f"), "m1_hi": (70, 85, "f"),
+    "m2_role": (0, 2, "c"), "m2_N": (20, 50, "i"), "m2_tf": (0, 1, "c"),
+    "m4_role": (0, 2, "c"), "m4_k": (3, 6, "i"),
+}
+assert set(BOUNDS) == set(PARAM_NAMES), set(BOUNDS) ^ set(PARAM_NAMES)
+
+
+def default_vector() -> np.ndarray:
+    return np.array([float(getattr(Config(), n)) for n in PARAM_NAMES], dtype=np.float64)
+
+
+def to_vector(cfg: Config) -> np.ndarray:
+    return np.array([float(getattr(cfg, n)) for n in PARAM_NAMES], dtype=np.float64)
+
+
+def from_vector(v) -> Config:
+    return Config(**{n: float(v[i]) for i, n in enumerate(PARAM_NAMES)})
+
+
+def random_config(rng: np.random.Generator, weekly: bool = False) -> Config:
+    """Uniform draw inside BOUNDS (ints rounded); keeps ema_fast < ema_slow by construction."""
+    kw = {}
+    for n, (lo, hi, kind) in BOUNDS.items():
+        if kind == "f":
+            kw[n] = float(rng.uniform(lo, hi))
+        else:
+            kw[n] = float(rng.integers(lo, hi + 1))
+    if not weekly:
+        kw["m2_tf"] = 0.0
+    return Config(**kw)
+
+
+# =========================================================================== profiles
+PROFILE_MULTS = {
+    "Gold / Silver (XAU, XAG)": (0.25, 0.28, 0.60),
+    "Soft Commodities (Cocoa, Coffee)": (0.28, 0.32, 0.72),
+    "Energy (WTI, Brent, NatGas)": (0.26, 0.30, 0.65),
+    "US Indices (NAS100, US500, US30, JP225)": (0.28, 0.30, 0.62),
+    "Crypto (BTC, ETH, Alts)": (0.30, 0.35, 0.78),
+    "Major Forex (EURUSD, USDCAD)": (0.22, 0.25, 0.48),
+}
+DEFAULT_PROFILE = (0.25, 0.28, 0.58)   # "Manual Custom"
+
+
+def profile_mults(name: str):
+    return PROFILE_MULTS.get(name, DEFAULT_PROFILE)
+
+
+# =========================================================================== njit helpers
+@njit(cache=True)
+def _pmin(a, b):
+    if a != a or b != b:
+        return np.nan
+    return a if a < b else b
+
+
+@njit(cache=True)
+def _pmax(a, b):
+    if a != a or b != b:
+        return np.nan
+    return a if a > b else b
+
+
+@njit(cache=True)
+def _nz(x, d):
+    return d if x != x else x
+
+
+@njit(cache=True)
+def percentrank(x, n):
+    """ta.percentrank: share (0-100) of the previous n values <= current."""
+    m = len(x)
+    out = np.full(m, np.nan)
+    for i in range(n, m):
+        cur = x[i]
+        if cur != cur:
+            continue
+        cnt = 0
+        ok = True
+        for j in range(i - n, i):
+            w = x[j]
+            if w != w:
+                ok = False
+                break
+            if w <= cur:
+                cnt += 1
+        if ok:
+            out[i] = 100.0 * cnt / n
+    return out
+
+
+@njit(cache=True)
+def prev_levels(ts, h, l):
+    """Previous completed UTC day / Mon-based week high-low, visible from the first bar of the next
+    period (all of the previous period's bars have closed by then).  NaN until one period exists."""
+    n = len(ts)
+    pdh = np.full(n, np.nan)
+    pdl = np.full(n, np.nan)
+    pwh = np.full(n, np.nan)
+    pwl = np.full(n, np.nan)
+    day_ns = 86400 * 1000000000
+    cdh = np.nan
+    cdl = np.nan
+    cwh = np.nan
+    cwl = np.nan
+    ph_ = np.nan
+    pl_ = np.nan
+    qh_ = np.nan
+    ql_ = np.nan
+    cur_d = -1
+    cur_w = -1
+    for i in range(n):
+        d = ts[i] // day_ns
+        w = (d + 3) // 7
+        if d != cur_d:
+            if cur_d >= 0:
+                ph_ = cdh
+                pl_ = cdl
+            cdh = h[i]
+            cdl = l[i]
+            cur_d = d
+        else:
+            if h[i] > cdh:
+                cdh = h[i]
+            if l[i] < cdl:
+                cdl = l[i]
+        if w != cur_w:
+            if cur_w >= 0:
+                qh_ = cwh
+                ql_ = cwl
+            cwh = h[i]
+            cwl = l[i]
+            cur_w = w
+        else:
+            if h[i] > cwh:
+                cwh = h[i]
+            if l[i] < cwl:
+                cwl = l[i]
+        pdh[i] = ph_
+        pdl[i] = pl_
+        pwh[i] = qh_
+        pwl[i] = ql_
+    return pdh, pdl, pwh, pwl
+
+
+@njit(cache=True)
+def _register(zt, zb, zm, zs, zw, nzn, level, halfW, c, atr, mintick, maxz):
+    nTop = level + halfW
+    nBot = level - halfW
+    for k in range(nzn):
+        if nBot <= zt[k] + halfW * 0.65 and nTop >= zb[k] - halfW * 0.65:
+            newMid = (zm[k] * zs[k] + level) / (zs[k] + 1.0)
+            zm[k] = newMid
+            zt[k] = newMid + halfW * 1.15
+            zb[k] = newMid - halfW * 1.15
+            zs[k] += 2.0
+            return nzn
+    if nzn >= maxz:
+        removeIdx = 0
+        worst = 1e12
+        for k in range(nzn):
+            if atr == atr:
+                distPen = abs(c - zm[k]) / max(atr, mintick)
+            else:
+                distPen = np.nan
+            keep = zs[k] * 20.0 - distPen * 0.15
+            if keep < worst:
+                worst = keep
+                removeIdx = k
+        for k in range(removeIdx, nzn - 1):
+            zt[k] = zt[k + 1]
+            zb[k] = zb[k + 1]
+            zm[k] = zm[k + 1]
+            zs[k] = zs[k + 1]
+            zw[k] = zw[k + 1]
+        nzn -= 1
+    zt[nzn] = nTop
+    zb[nzn] = nBot
+    zm[nzn] = level
+    zs[nzn] = 2.0
+    zw[nzn] = False
+    return nzn + 1
+
+
+@njit(cache=True)
+def _push(tr, k, sig, ei, xi, d, g, unit, epx, xpx, risk, reason):
+    if k >= tr.shape[0]:
+        big = np.empty((tr.shape[0] * 2, tr.shape[1]))
+        big[:k] = tr[:k]
+        tr = big
+    r = np.nan
+    if risk == risk and risk > 0:
+        r = d * (xpx - epx) / risk
+    tr[k, 0] = sig
+    tr[k, 1] = ei
+    tr[k, 2] = xi
+    tr[k, 3] = d
+    tr[k, 4] = g
+    tr[k, 5] = unit
+    tr[k, 6] = epx
+    tr[k, 7] = xpx
+    tr[k, 8] = risk
+    tr[k, 9] = reason
+    tr[k, 10] = r
+    return tr
+
+
+@njit(cache=True)
+def _round_hit(lowhigh, c, atr, tol, bull):
+    """Round-number level (multiple of a tenth of the price's leading decade) within tol*ATR."""
+    if not (atr == atr) or c <= 0:
+        return False
+    step = 10.0 ** math.floor(math.log10(c)) / 10.0
+    lvl = np.rint(lowhigh / step) * step
+    if abs(lowhigh - lvl) <= tol * atr:
+        if bull:
+            return c > lvl
+        return c < lvl
+    return False
+
+
+@njit(cache=True)
+def _cluster_hit(piv, npv, lowhigh, c, atr, tol, bull):
+    """Prior confirmed pivots (last <=8): touched pivot with >=1 other pivot within tol*ATR."""
+    if not (atr == atr):
+        return False
+    band = tol * atr
+    for a in range(npv):
+        pa = piv[a]
+        if abs(lowhigh - pa) <= band and ((c > pa) if bull else (c < pa)):
+            for b in range(npv):
+                if b != a and abs(piv[b] - pa) <= band:
+                    return True
+    return False
+
+
+# =========================================================================== the state machine
+@njit(cache=True)
+def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, lR_a,
+          swH_a, swL_a, rLo_a, rHi_a, cPL_a, cPH_a, volSma_a, rngSma_a,
+          hph_a, hpl_a, hatr_a, htph_a, htpl_a, pdh_a, pdl_a, pwh_a, pwl_a,
+          atrp_a, m2c_a, m2e_a, m2e3_a, adxsl_a, mintick, base_sr, base_ema, base_sl,
+          last_i, want_log):
+    n = len(c)
+    # ---------------- parameters
+    use_sr = p[I_use_sr] > 0.5
+    use_ema = p[I_use_ema] > 0.5
+    use_pctr = p[I_use_pctr] > 0.5
+    direction = int(p[I_direction] + 0.5)
+    max_zones = int(p[I_max_zones] + 0.5)
+    scale = p[I_scale]
+    sr_mult = base_sr if p[I_sr_mult] != p[I_sr_mult] else p[I_sr_mult]
+    ema_mult = base_ema if p[I_ema_band_mult] != p[I_ema_band_mult] else p[I_ema_band_mult]
+    sl_mult = base_sl if p[I_sl_mult] != p[I_sl_mult] else p[I_sl_mult]
+    chop_mode = int(p[I_chop_mode] + 0.5)
+    chop_thr = p[I_chop_thr]
+    chop_adx_thr = p[I_chop_adx_thr]
+    box_mult = p[I_box_mult]
+    ex = int(p[I_r_thr] + 0.5)
+    vol_on = p[I_vol_on] > 0.5
+    vol_factor = p[I_vol_factor]
+    zero_vol_base = p[I_zero_vol_mode] > 0.5
+    pdw_mode = int(p[I_pdw_mode] + 0.5)
+    pdw_tol = p[I_pdw_tol]
+    pdw_day = p[I_pdw_day] > 0.5
+    pdw_week = p[I_pdw_week] > 0.5
+    lvl_mode = int(p[I_lvl_mode] + 0.5)
+    lvl_type = int(p[I_lvl_type] + 0.5)
+    lvl_tol = p[I_lvl_tol]
+    allow_g = np.zeros(5, dtype=np.bool_)
+    allow_g[1] = p[I_g_c] > 0.5
+    allow_g[2] = p[I_g_b] > 0.5
+    allow_g[3] = p[I_g_a] > 0.5
+    allow_g[4] = p[I_g_ap] > 0.5
+    adx_floor_c = p[I_adx_floor_c]
+    cooldown = int(p[I_cooldown] + 0.5)
+    rs = p[I_rej_scale]
+    stop_mode = int(p[I_stop_mode] + 0.5)
+    sl_atr_mult = p[I_sl_atr_mult]
+    tr2 = p[I_tr2] > 0.5
+    tr3 = p[I_tr3] > 0.5
+    tr4 = p[I_tr4] > 0.5
+    tr5 = p[I_tr5] > 0.5
+    wick_tol = p[I_wick_tol]
+    be_trigger = p[I_be_trigger]
+    climax_atr = p[I_climax_atr]
+    exit_flip = p[I_exit_flip] > 0.5
+    pyr_on = p[I_pyr_on] > 0.5
+    max_units = int(p[I_max_units] + 0.5)
+    pyr_ratio = p[I_pyr_ratio]
+    pyr_gap = int(p[I_pyr_gap] + 0.5)
+    m1_role = int(p[I_m1_role] + 0.5)
+    m1_lo = p[I_m1_lo]
+    m1_hi = p[I_m1_hi]
+    m2_role = int(p[I_m2_role] + 0.5)
+    m4_role = int(p[I_m4_role] + 0.5)
+    risk_tier = np.array([0.0, 0.40, 0.75, 1.00, 1.25])   # nominal weights only (REF tiers C,B,A,A+)
+
+    # ---------------- state
+    ZC = 64
+    zt = np.zeros(ZC)
+    zb = np.zeros(ZC)
+    zm = np.zeros(ZC)
+    zs = np.zeros(ZC)
+    zw = np.zeros(ZC, dtype=np.bool_)
+    nzn = 0
+    lastPh = -1
+    lastPl = -1
+    lastBullBar = -999
+    lastBearBar = -999
+    trDir = 0
+    trEntryPrice = np.nan
+    trInitRisk = np.nan
+    unifiedStop = np.nan
+    stage = 0                    # 0 flat, 1 initial, 2 BE spring, 3 BOS, 4 HL trail, 5 climax
+    pushedInitial = False
+    pulledBack = False
+    beLocked = False
+    bosReady = False
+    structAnchor = np.nan
+    lastPyrBar = -999
+    trPeak = np.nan
+    lastDualOB = -1
+    lastDualOS = -1
+    lastFastOB = -1
+    lastFastOS = -1
+    # open units (<=3)
+    nu = 0
+    udir = 0
+    u_ep = np.zeros(4)
+    u_risk = np.zeros(4)
+    u_sig = np.zeros(4)
+    u_ei = np.zeros(4)
+    u_g = np.zeros(4)
+    u_unit = np.zeros(4)
+    u_qty = np.zeros(4)
+    # pending orders (entry first, then close_all, as in the script)
+    pe = False
+    pe_dir = 0
+    pe_g = 0
+    pe_risk = 0.0
+    pe_sig = 0
+    pe_unit = 0
+    pe_qty = 0.0
+    pca = False
+    # exit order
+    eo_on = False
+    eo_stop = np.nan
+    eo_stage = 1
+    # pivot cluster buffers
+    pivL = np.zeros(8)
+    pivH = np.zeros(8)
+    npL = 0
+    npH = 0
+    iL = 0
+    iH = 0
+
+    tr = np.empty((1024, 11))
+    ntr = 0
+    logn = n if want_log else 1
+    lg = np.full((logn, 8), np.nan)
+
+    for i in range(last_i + 1):
+        o_, h_, l_, c_, v_ = o[i], h[i], l[i], c[i], v[i]
+        # ============ BROKER ============
+        if pe or pca:
+            if pe:
+                if (nu == 0 or udir == pe_dir) and nu < 3:
+                    u_ep[nu] = o_
+                    u_risk[nu] = pe_risk
+                    u_sig[nu] = pe_sig
+                    u_ei[nu] = i
+                    u_g[nu] = pe_g
+                    u_unit[nu] = pe_unit
+                    u_qty[nu] = pe_qty
+                    udir = pe_dir
+                    nu += 1
+            if pca:
+                for k in range(nu):
+                    tr = _push(tr, ntr, u_sig[k], u_ei[k], i, udir, u_g[k], u_unit[k], u_ep[k], o_, u_risk[k], 6)
+                    ntr += 1
+                nu = 0
+                eo_on = False
+            pe = False
+            pca = False
+        if nu > 0 and eo_on and eo_stop == eo_stop:
+            fill = np.nan
+            hit = False
+            if udir > 0:
+                if o_ <= eo_stop:
+                    fill = o_
+                    hit = True
+                elif l_ <= eo_stop:
+                    fill = eo_stop
+                    hit = True
+            else:
+                if o_ >= eo_stop:
+                    fill = o_
+                    hit = True
+                elif h_ >= eo_stop:
+                    fill = eo_stop
+                    hit = True
+            if hit:
+                for k in range(nu):
+                    tr = _push(tr, ntr, u_sig[k], u_ei[k], i, udir, u_g[k], u_unit[k], u_ep[k], fill, u_risk[k], eo_stage)
+                    ntr += 1
+                nu = 0
+                eo_on = False
+        if nu == 0:
+            eo_on = False
+
+        # ============ SCRIPT at bar close ============
+        atr = atr_a[i]
+        emaF = emaF_a[i]
+        emaS = emaS_a[i]
+        c1 = c[i - 1] if i > 0 else np.nan
+        h1 = h[i - 1] if i > 0 else np.nan
+        l1 = l[i - 1] if i > 0 else np.nan
+        v1 = v[i - 1] if i > 0 else np.nan
+        psize_pos = nu > 0 and udir > 0
+        psize_neg = nu > 0 and udir < 0
+        opentr = nu
+        avgEp = np.nan
+        if nu > 0:
+            sw = 0.0
+            sq = 0.0
+            for k in range(nu):
+                sw += u_ep[k] * u_qty[k]
+                sq += u_qty[k]
+            avgEp = sw / sq
+
+        effHtfAtr = _nz(hatr_a[i], atr * 2.5)
+        srHalfW = _pmin(effHtfAtr * sr_mult * scale, atr * 1.45 * scale)
+        emaHalfW = atr * ema_mult * scale
+        slBuf = atr * sl_mult * scale
+
+        # ---- LAYER 1: zones
+        inSup = False
+        inRes = False
+        brokeResUp = False
+        brokeSupDn = False
+        actSupBot = np.nan
+        actResTop = np.nan
+        brokenFloor = np.nan
+        brokenCeil = np.nan
+        if use_sr:
+            htfPh = hph_a[i]
+            htfPl = hpl_a[i]
+            tph = htph_a[i]
+            tpl = htpl_a[i]
+            if htfPh == htfPh and tph != -1 and tph != lastPh and srHalfW == srHalfW:
+                lastPh = tph
+                nzn = _register(zt, zb, zm, zs, zw, nzn, htfPh, srHalfW, c_, atr, mintick, max_zones)
+            if htfPl == htfPl and tpl != -1 and tpl != lastPl and srHalfW == srHalfW:
+                lastPl = tpl
+                nzn = _register(zt, zb, zm, zs, zw, nzn, htfPl, srHalfW, c_, atr, mintick, max_zones)
+            for k in range(nzn):
+                touched = h_ >= zb[k] and l_ <= zt[k]
+                if touched and not zw[k]:
+                    zs[k] += 1.0
+                    zw[k] = True
+                elif not touched:
+                    zw[k] = False
+                if touched and c_ > zb[k] and l_ <= zt[k]:
+                    inSup = True
+                    actSupBot = zb[k] if actSupBot != actSupBot else _pmin(actSupBot, zb[k])
+                if touched and c_ < zt[k] and h_ >= zb[k]:
+                    inRes = True
+                    actResTop = zt[k] if actResTop != actResTop else _pmax(actResTop, zt[k])
+                if c_ > zt[k] and c1 <= zt[k]:
+                    brokeResUp = True
+                    brokenFloor = zb[k]
+                if c_ < zb[k] and c1 >= zb[k]:
+                    brokeSupDn = True
+                    brokenCeil = zt[k]
+
+        # ---- LAYER 2: EMA regime / chop
+        emaFU = emaF + emaHalfW
+        emaFL = emaF - emaHalfW
+        emaSU = emaS + emaHalfW * 1.15
+        emaSL = emaS - emaHalfW * 1.15
+        chop = chop_a[i]
+        adx = adx_a[i]
+        tightBox = boxH_a[i] < (atr * box_mult)
+        if chop_mode == 0:
+            isChop = tightBox
+        elif chop_mode == 1:
+            isChop = tightBox or (chop >= chop_thr and adx < chop_adx_thr)
+        elif chop_mode == 2:
+            isChop = tightBox or (chop >= chop_thr or adx < chop_adx_thr)
+        else:
+            isChop = False
+        emaSlowSlope = emaS - emaS_a[i - 5] if i >= 5 else np.nan
+        strictBull = emaF > emaS and emaSlowSlope >= -atr * 0.05 and c_ >= emaSL
+        strictBear = emaF < emaS and emaSlowSlope <= atr * 0.05 and c_ <= emaSU
+        touchFast = h_ >= emaFL and l_ <= emaFU
+        touchSlow = h_ >= emaSL and l_ <= emaSU
+        if use_ema:
+            bullEMA = (not isChop) and strictBull and ((touchFast and c_ > emaF) or (touchSlow and c_ > emaS))
+            bearEMA = (not isChop) and strictBear and ((touchFast and c_ < emaF) or (touchSlow and c_ < emaS))
+            gBull = strictBull
+            gBear = strictBear
+        else:   # regime gate dropped; EMA touch is just a core contributor
+            bullEMA = (touchFast and c_ > emaF) or (touchSlow and c_ > emaS)
+            bearEMA = (touchFast and c_ < emaF) or (touchSlow and c_ < emaS)
+            gBull = True
+            gBear = True
+
+        # ---- LAYER 3: %R exhaustion
+        sR = sR_a[i]
+        lR = lR_a[i]
+        sR1 = sR_a[i - 1] if i > 0 else np.nan
+        fastOB = sR >= -ex
+        fastOS = sR <= -100 + ex
+        dualOB = fastOB and (lR >= -ex)
+        dualOS = fastOS and (lR <= -100 + ex)
+        if dualOB:
+            lastDualOB = i
+        if dualOS:
+            lastDualOS = i
+        if fastOB:
+            lastFastOB = i
+        if fastOS:
+            lastFastOS = i
+        bsDOB = (i - lastDualOB) if lastDualOB >= 0 else 1000000000
+        bsDOS = (i - lastDualOS) if lastDualOS >= 0 else 1000000000
+        bsFOB = (i - lastFastOB) if lastFastOB >= 0 else 1000000000
+        bsFOS = (i - lastFastOS) if lastFastOS >= 0 else 1000000000
+        hookUp = sR > sR1
+        hookDn = sR < sR1
+        if use_pctr:
+            bullExh = ((dualOS or bsDOS <= 3) and hookUp) or (gBull and (sR <= -100 + ex or bsFOS <= 2) and hookUp)
+            bearExh = ((dualOB or bsDOB <= 3) and hookDn) or (gBear and (sR >= -ex or bsFOB <= 2) and hookDn)
+        else:
+            bullExh = False
+            bearExh = False
+
+        # ---- LAYER 4: rejection bar
+        candleRange = max(h_ - l_, mintick)
+        body = abs(c_ - o_)
+        lowerWick = min(o_, c_) - l_
+        upperWick = h_ - max(o_, c_)
+        meaningful = candleRange >= atr * 0.38 * rs
+        bullRej = meaningful and c_ >= l_ + candleRange * 0.56 * rs and \
+            ((c_ > o_ and body >= candleRange * 0.28 * rs) or lowerWick >= candleRange * 0.45 * rs) and c_ > c1
+        bearRej = meaningful and c_ <= h_ - candleRange * 0.56 * rs and \
+            ((c_ < o_ and body >= candleRange * 0.28 * rs) or upperWick >= candleRange * 0.45 * rs) and c_ < c1
+        hasVol = (v_ == v_) and v_ > 0
+        if not vol_on:
+            risingVol = True
+        elif hasVol or not zero_vol_base:
+            risingVol = (not hasVol) or (v_ > v1 and v_ >= volSma_a[i] * vol_factor)
+        else:
+            rg1 = (h[i - 1] - l[i - 1]) if i > 0 else np.nan
+            risingVol = ((h_ - l_) > rg1) and ((h_ - l_) >= vol_factor * rngSma_a[i])
+        bullVolSurge = risingVol and bullRej
+        bearVolSurge = risingVol and bearRej
+
+        # ---- extra core conditions (prev day/week H-L, price-reaction levels)
+        exBull = False
+        exBear = False
+        if pdw_mode > 0 and atr == atr:
+            tl = pdw_tol * atr
+            if pdw_day:
+                if l_ <= pdl_a[i] + tl and h_ >= pdl_a[i] - tl and c_ > pdl_a[i]:
+                    exBull = True
+                if h_ >= pdh_a[i] - tl and l_ <= pdh_a[i] + tl and c_ < pdh_a[i]:
+                    exBear = True
+            if pdw_week:
+                if l_ <= pwl_a[i] + tl and h_ >= pwl_a[i] - tl and c_ > pwl_a[i]:
+                    exBull = True
+                if h_ >= pwh_a[i] - tl and l_ <= pwh_a[i] + tl and c_ < pwh_a[i]:
+                    exBear = True
+        lvBull = False
+        lvBear = False
+        if lvl_mode > 0:
+            if lvl_type == 0 or lvl_type == 2:
+                if _round_hit(l_, c_, atr, lvl_tol, True):
+                    lvBull = True
+                if _round_hit(h_, c_, atr, lvl_tol, False):
+                    lvBear = True
+            if lvl_type == 1 or lvl_type == 2:
+                if _cluster_hit(pivL, npL, l_, c_, atr, lvl_tol, True):
+                    lvBull = True
+                if _cluster_hit(pivH, npH, h_, c_, atr, lvl_tol, False):
+                    lvBear = True
+        supBull = inSup
+        supBear = inRes
+        reqBull = True
+        reqBear = True
+        if pdw_mode == 1:
+            supBull = supBull or exBull
+            supBear = supBear or exBear
+        elif pdw_mode == 2:
+            reqBull = reqBull and exBull
+            reqBear = reqBear and exBear
+        if lvl_mode == 1:
+            supBull = supBull or lvBull
+            supBear = supBear or lvBear
+        elif lvl_mode == 2:
+            reqBull = reqBull and lvBull
+            reqBear = reqBear and lvBear
+
+        # ---- grading
+        bullCore = int(supBull) + int(bullEMA) + int(bullExh)
+        bearCore = int(supBear) + int(bearEMA) + int(bearExh)
+        rawBull = 0
+        if (not isChop) and gBull and bullRej and (bullEMA or not use_ema) and reqBull:
+            if bullCore == 3 and (c_ > emaF or not use_ema):
+                rawBull = 4 if bullVolSurge else 3
+            elif bullCore == 2:
+                rawBull = 2
+            elif bullCore == 1 and adx >= adx_floor_c:
+                rawBull = 1
+        rawBear = 0
+        if (not isChop) and gBear and bearRej and (bearEMA or not use_ema) and reqBear:
+            if bearCore == 3 and (c_ < emaF or not use_ema):
+                rawBear = 4 if bearVolSurge else 3
+            elif bearCore == 2:
+                rawBear = 2
+            elif bearCore == 1 and adx >= adx_floor_c:
+                rawBear = 1
+        finalBull = 0
+        if rawBull > 0 and (i - lastBullBar >= cooldown):
+            finalBull = rawBull
+            lastBullBar = i
+        finalBear = 0
+        if rawBear > 0 and (i - lastBearBar >= cooldown):
+            finalBear = rawBear
+            lastBearBar = i
+
+        # ---- registry modules M1 / M2 / M4  (role 1 filter: veto the entry; role 2: +-1 grade)
+        adjBull = 0
+        adjBear = 0
+        blkBull = False
+        blkBear = False
+        if m1_role > 0:
+            ap = atrp_a[i]
+            s1 = 0
+            b1 = False
+            if ap == ap:
+                if ap < m1_lo:
+                    b1 = True
+                elif ap > m1_hi:
+                    s1 = -1
+                    b1 = True
+                else:
+                    s1 = 1
+            if m1_role == 1:
+                blkBull = blkBull or b1
+                blkBear = blkBear or b1
+            else:
+                adjBull += s1
+                adjBear += s1
+        if m4_role > 0:
+            slp = adxsl_a[i]
+            rising = slp > 0
+            fading = adx > 30 and slp < 0
+            s4 = 1 if rising else (-1 if fading else 0)
+            if m4_role == 1:
+                blkBull = blkBull or fading
+                blkBear = blkBear or fading
+            else:
+                adjBull += s4
+                adjBear += s4
+        if m2_role > 0:
+            cc = m2c_a[i]
+            ee = m2e_a[i]
+            e3 = m2e3_a[i]
+            alBull = cc > ee and ee > e3
+            alBear = cc < ee and ee < e3
+            if m2_role == 1:
+                blkBull = blkBull or (not alBull)
+                blkBear = blkBear or (not alBear)
+            else:
+                adjBull += 1 if alBull else (-1 if alBear else 0)
+                adjBear += 1 if alBear else (-1 if alBull else 0)
+        gB = finalBull
+        gS = finalBear
+        if gB > 0 and adjBull != 0:
+            gB = min(4, max(0, gB + adjBull))
+        if gS > 0 and adjBear != 0:
+            gS = min(4, max(0, gS + adjBear))
+        allowBull = gB > 0 and allow_g[gB] and direction != 2 and not blkBull
+        allowBear = gS > 0 and allow_g[gS] and direction != 1 and not blkBear
+
+        # ---- structure / stop
+        swH10 = swH_a[i]
+        swL10 = swL_a[i]
+        recLow = rLo_a[i]
+        recHi = rHi_a[i]
+        confPL = cPL_a[i]
+        confPH = cPH_a[i]
+        bullBOS = c_ > swH10 or brokeResUp
+        bearBOS = c_ < swL10 or brokeSupDn
+        bullSL = np.nan
+        bearSL = np.nan
+        if allowBull:
+            if stop_mode == 0:
+                bullSL = _pmin(recLow, _nz(actSupBot, recLow)) - slBuf * (1.05 if gB <= 2 else 1.0)
+            else:
+                bullSL = c_ - sl_atr_mult * atr
+        if allowBear:
+            if stop_mode == 0:
+                bearSL = _pmax(recHi, _nz(actResTop, recHi)) + slBuf * (1.05 if gS <= 2 else 1.0)
+            else:
+                bearSL = c_ + sl_atr_mult * atr
+
+        # ---- ledger reset
+        if trDir != 0 and nu == 0:
+            trDir = 0
+            trEntryPrice = np.nan
+            trInitRisk = np.nan
+            unifiedStop = np.nan
+            structAnchor = np.nan
+            trPeak = np.nan
+            stage = 0
+            pushedInitial = False
+            pulledBack = False
+            beLocked = False
+            bosReady = False
+
+        new_exit = False
+        # ---- LONG manager
+        if psize_pos:
+            trPeak = h_ if trPeak != trPeak else max(trPeak, h_)
+            curR = (h_ - trEntryPrice) / trInitRisk if (trInitRisk == trInitRisk and trInitRisk > 0) else 0.0
+            if not beLocked:
+                if curR >= be_trigger:
+                    pushedInitial = True
+                if pushedInitial and (l_ <= trPeak - atr * 0.35 or l_ <= emaFU) and l_ > unifiedStop:
+                    pulledBack = True
+                bullSpring = pulledBack and c_ > o_ and (c_ > h1 or c_ >= l_ + candleRange * 0.65) and c_ > trEntryPrice + atr * 0.15
+                if bullSpring and tr2:
+                    springFloor = _pmin(l1, l_) - atr * 0.25
+                    unifiedStop = _pmax(avgEp + mintick * 2, _pmin(springFloor, c_ - atr * 0.35))
+                    beLocked = True
+                    stage = 2
+            if bullBOS and curR >= 0.80:
+                bosReady = True
+                brokenRef = brokenFloor if not (brokenFloor != brokenFloor) else swL10
+                structAnchor = brokenRef if structAnchor != structAnchor else _pmax(structAnchor, brokenRef)
+                bosTrail = _pmax(structAnchor - atr * wick_tol, emaFL - atr * (wick_tol * 0.75))
+                if tr3 and bosTrail > unifiedStop:
+                    unifiedStop = bosTrail
+                    stage = 3
+            if tr4 and beLocked and not (confPL != confPL) and confPL > avgEp and c_ > emaF:
+                hlTrail = _pmin(confPL, emaFL) - atr * wick_tol
+                if hlTrail > unifiedStop:
+                    unifiedStop = hlTrail
+                    stage = 4
+            if tr5 and beLocked and curR >= 2.5 and dualOB and (h_ - emaF) > atr * climax_atr:
+                climaxTrail = _pmax(emaFL, _pmin(l1, l_) - atr * 0.30)
+                if climaxTrail > unifiedStop:
+                    unifiedStop = climaxTrail
+                    stage = 5
+            retest = (touchFast or inSup) and bullRej and (not isChop)
+            if pyr_on and opentr < max_units and beLocked and bosReady and retest and (i - lastPyrBar >= pyr_gap):
+                pyrAnchor = _pmin(recLow, _nz(structAnchor, recLow)) - atr * wick_tol
+                safeStop = _pmax(unifiedStop, pyrAnchor)
+                pyrRisk = _pmax(c_ - safeStop, atr * 0.45)
+                pe = True
+                pe_dir = 1
+                pe_g = int(u_g[0])
+                pe_risk = pyrRisk
+                pe_sig = i
+                pe_unit = opentr + 1
+                pe_qty = (0.75 * pyr_ratio) / pyrRisk if pyrRisk > 0 else 0.0
+                unifiedStop = safeStop
+                bosReady = False
+                lastPyrBar = i
+            if exit_flip and gS >= 3:
+                pca = True
+            new_exit = True
+        # ---- SHORT manager
+        if psize_neg:
+            trPeak = l_ if trPeak != trPeak else min(trPeak, l_)
+            curR = (trEntryPrice - l_) / trInitRisk if (trInitRisk == trInitRisk and trInitRisk > 0) else 0.0
+            if not beLocked:
+                if curR >= be_trigger:
+                    pushedInitial = True
+                if pushedInitial and (h_ >= trPeak + atr * 0.35 or h_ >= emaFL) and h_ < unifiedStop:
+                    pulledBack = True
+                bearSpring = pulledBack and c_ < o_ and (c_ < l1 or c_ <= h_ - candleRange * 0.65) and c_ < trEntryPrice - atr * 0.15
+                if bearSpring and tr2:
+                    springCeil = _pmax(h1, h_) + atr * 0.25
+                    unifiedStop = _pmin(avgEp - mintick * 2, _pmax(springCeil, c_ + atr * 0.35))
+                    beLocked = True
+                    stage = 2
+            if bearBOS and curR >= 0.80:
+                bosReady = True
+                brokenRef = brokenCeil if not (brokenCeil != brokenCeil) else swH10
+                structAnchor = brokenRef if structAnchor != structAnchor else _pmin(structAnchor, brokenRef)
+                bosTrail = _pmin(structAnchor + atr * wick_tol, emaFU + atr * (wick_tol * 0.75))
+                if tr3 and bosTrail < unifiedStop:
+                    unifiedStop = bosTrail
+                    stage = 3
+            if tr4 and beLocked and not (confPH != confPH) and confPH < avgEp and c_ < emaF:
+                lhTrail = _pmax(confPH, emaFU) + atr * wick_tol
+                if lhTrail < unifiedStop:
+                    unifiedStop = lhTrail
+                    stage = 4
+            if tr5 and beLocked and curR >= 2.5 and dualOS and (emaF - l_) > atr * climax_atr:
+                climaxTrail = _pmin(emaFU, _pmax(h1, h_) + atr * 0.30)
+                if climaxTrail < unifiedStop:
+                    unifiedStop = climaxTrail
+                    stage = 5
+            retest = (touchFast or inRes) and bearRej and (not isChop)
+            if pyr_on and opentr < max_units and beLocked and bosReady and retest and (i - lastPyrBar >= pyr_gap):
+                pyrAnchor = _pmax(recHi, _nz(structAnchor, recHi)) + atr * wick_tol
+                safeStop = _pmin(unifiedStop, pyrAnchor)
+                pyrRisk = _pmax(safeStop - c_, atr * 0.45)
+                pe = True
+                pe_dir = -1
+                pe_g = int(u_g[0])
+                pe_risk = pyrRisk
+                pe_sig = i
+                pe_unit = opentr + 1
+                pe_qty = (0.75 * pyr_ratio) / pyrRisk if pyrRisk > 0 else 0.0
+                unifiedStop = safeStop
+                bosReady = False
+                lastPyrBar = i
+            if exit_flip and gB >= 3:
+                pca = True
+            new_exit = True
+
+        if new_exit:
+            st = unifiedStop
+            if st == st:
+                st = np.rint(st / mintick) * mintick
+            eo_on = True
+            eo_stop = st
+            eo_stage = stage if beLocked else 1
+
+        # ---- initial entry
+        if nu == 0 and trDir == 0:
+            if allowBull and bullSL == bullSL and bullSL < c_:
+                rpu = c_ - bullSL
+                pe = True
+                pe_dir = 1
+                pe_g = gB
+                pe_risk = rpu
+                pe_sig = i
+                pe_unit = 1
+                pe_qty = risk_tier[gB] / rpu
+                trDir = 1
+                trEntryPrice = c_
+                trInitRisk = rpu
+                unifiedStop = bullSL
+                stage = 1
+                trPeak = c_
+            elif allowBear and bearSL == bearSL and bearSL > c_:
+                rpu = bearSL - c_
+                pe = True
+                pe_dir = -1
+                pe_g = gS
+                pe_risk = rpu
+                pe_sig = i
+                pe_unit = 1
+                pe_qty = risk_tier[gS] / rpu
+                trDir = -1
+                trEntryPrice = c_
+                trInitRisk = rpu
+                unifiedStop = bearSL
+                stage = 1
+                trPeak = c_
+
+        # ---- confirmed pivots become known levels (after this bar's use)
+        if confPL == confPL:
+            pivL[iL] = confPL
+            iL = (iL + 1) % 8
+            if npL < 8:
+                npL += 1
+        if confPH == confPH:
+            pivH[iH] = confPH
+            iH = (iH + 1) % 8
+            if npH < 8:
+                npH += 1
+
+        if want_log:
+            lg[i, 0] = gB
+            lg[i, 1] = gS
+            lg[i, 2] = 1.0 if allowBull else 0.0
+            lg[i, 3] = 1.0 if allowBear else 0.0
+            lg[i, 4] = unifiedStop
+            lg[i, 5] = nzn
+            lg[i, 6] = (1.0 if pe else 0.0) + (1.0 if pca else 0.0)
+            ssum = 0.0
+            for k in range(nzn):
+                ssum += zt[k] + zb[k] + zm[k] + zs[k]
+            lg[i, 7] = ssum
+    return tr[:ntr], lg
+
+
+# =========================================================================== python wrapper
+TRADE_COLS = ["sig_idx", "entry_idx", "exit_idx", "direction", "grade", "unit", "entry_px", "exit_px",
+              "risk", "reason", "r_gross"]
+# reason: 1 stopped at initial stop, 2 BE spring, 3 BOS trail, 4 HL/LH trail, 5 climax lock (= stage of
+# the stop that was hit), 6 close on opposite A/A+ signal (exit on flip).
+# grade: 1 C, 2 B, 3 A, 4 A+ (pyramid units carry the grade of the initial unit; unit = 2, 3).
+
+
+def _j_map(ht, t, leak=False):
+    k = np.searchsorted(ht, t, side="right") - 1
+    j = k - 1
+    if leak:
+        j = k.copy()
+    j = np.where(k < 0, -1, j)
+    return np.where(j < 0, -1, j)
+
+
+def _gather(arr, j, fill=np.nan):
+    out = np.full(len(j), fill, dtype=np.float64)
+    ok = j >= 0
+    out[ok] = arr[j[ok]]
+    return out
+
+
+class Series:
+    """One instrument/timeframe pair.  `htf`/`htf2` = (ts_open_ns, o, h, l, c) arrays; htf2 is the
+    optional weekly series for module M2 with m2_tf = 1.  Indicator arrays are memoised per
+    parameter value, so a sweep over many configs on the same series only recomputes what changed."""
+
+    def __init__(self, ts, o, h, l, c, v, htf, tick, profile=DEFAULT_PROFILE, htf2=None, htf_leak=False):
+        self.ts = np.ascontiguousarray(ts, dtype=np.int64)
+        self.o, self.h, self.l, self.c = (np.ascontiguousarray(x, dtype=np.float64) for x in (o, h, l, c))
+        self.v = np.ascontiguousarray(v, dtype=np.float64)
+        self.htf = tuple(np.ascontiguousarray(x, dtype=np.int64 if k == 0 else np.float64) for k, x in enumerate(htf))
+        self.htf2 = None if htf2 is None else tuple(
+            np.ascontiguousarray(x, dtype=np.int64 if k == 0 else np.float64) for k, x in enumerate(htf2))
+        self.tick = float(tick)
+        self.profile = tuple(float(x) for x in profile)
+        self.htf_leak = htf_leak     # NEGATIVE CONTROL ONLY (leakage tests)
+        self.n = len(self.c)
+        self._cache = {}
+
+    def _get(self, key, fn):
+        d = self._cache
+        if key in d:
+            return d[key]
+        if len(d) > 300:
+            d.clear()
+        d[key] = val = fn()
+        return val
+
+    # ---- feature builders (all vectorised / njit)
+    def _htf_block(self, L, R, atr_len):
+        def build():
+            ht, _, hh, hl, hc = self.htf
+            ph = ind.pivot_high(hh, L, R, 0)
+            pl = ind.pivot_low(hl, L, R, 0)
+            ha = ind.atr(hh, hl, hc, atr_len)
+            j = _j_map(ht, self.ts, self.htf_leak)
+            jj = np.maximum(j, 0)
+            vph = np.where(j >= 0, ph[jj], np.nan)
+            vpl = np.where(j >= 0, pl[jj], np.nan)
+            va = np.where(j >= 0, ha[jj], np.nan)
+            tph = np.where((j >= 0) & ~np.isnan(vph), j - R, -1).astype(np.int64)
+            tpl = np.where((j >= 0) & ~np.isnan(vpl), j - R, -1).astype(np.int64)
+            return j, vph, vpl, va, tph, tpl
+        return self._get(("htf", L, R, atr_len, self.htf_leak), build)
+
+    def _m2_block(self, N, tf):
+        def build():
+            src = self.htf if tf == 0 else self.htf2
+            if src is None:
+                raise ValueError("m2_tf=1 needs a weekly series (htf2)")
+            ht, _, _, _, hc = src
+            em = ind.ema(hc, N)
+            j = _j_map(ht, self.ts, self.htf_leak)
+            e3src = np.full(len(em), np.nan)
+            e3src[3:] = em[:-3]
+            return _gather(hc, j), _gather(em, j), _gather(e3src, j)
+        return self._get(("m2", N, tf, self.htf_leak), build)
+
+    def htf_index(self, cfg: Config):
+        """HTF bar index visible at each entry bar (-1 = none); for the leakage tests."""
+        return self._htf_block(int(cfg.htf_pivot_left), int(cfg.htf_pivot_right), int(cfg.atr_len))[0]
+
+    def _features(self, q):
+        g = lambda n: q[IDX[n]]
+        ts, h, l, c, v = self.ts, self.h, self.l, self.c, self.v
+        atr_len = int(g("atr_len"))
+        f = {}
+        f["atr"] = self._get(("atr", atr_len), lambda: ind.atr(h, l, c, atr_len))
+        f["emaF"] = self._get(("ema", int(g("ema_fast"))), lambda: ind.ema(c, int(g("ema_fast"))))
+        f["emaS"] = self._get(("ema", int(g("ema_slow"))), lambda: ind.ema(c, int(g("ema_slow"))))
+
+        def chop_box():
+            sumtr = ind.rsum(ind.tr(h, l, c, True), 14)
+            rng14 = np.maximum(ind.highest(h, 14) - ind.lowest(l, 14), self.tick)
+            with np.errstate(divide="ignore", invalid="ignore"):
+                chop = 100.0 * np.log10(sumtr / rng14) / math.log10(14.0)
+            return chop, ind.highest(h, 20) - ind.lowest(l, 20), ind.dmi(h, l, c, 14, 14)[2]
+        f["chop"], f["boxH"], f["adx"] = self._get(("chopbox",), chop_box)
+        sl_, ss_ = int(g("r_fast_len")), int(g("r_fast_smooth"))
+        ll_, ls_ = int(g("r_slow_len")), int(g("r_slow_smooth"))
+        f["sR"] = self._get(("pr", sl_, ss_), lambda: ind.percent_r(h, l, c, sl_, ss_, False))
+        f["lR"] = self._get(("pr", ll_, ls_), lambda: ind.percent_r(h, l, c, ll_, ls_, False))
+        bl = int(g("bos_lookback"))
+        f["swH"] = self._get(("swH", bl), lambda: ind.highest(ind.shift(h, 1), bl))
+        f["swL"] = self._get(("swL", bl), lambda: ind.lowest(ind.shift(l, 1), bl))
+        f["rLo"] = self._get(("lo6",), lambda: ind.lowest(l, 6))
+        f["rHi"] = self._get(("hi6",), lambda: ind.highest(h, 6))
+        cp = int(g("conf_pivot"))
+        f["cPL"] = self._get(("cpl", cp), lambda: ind.pivot_low(l, cp, cp, 0))
+        f["cPH"] = self._get(("cph", cp), lambda: ind.pivot_high(h, cp, cp, 0))
+        f["volSma"] = self._get(("vsma",), lambda: ind.sma(v, 20))
+        f["rngSma"] = self._get(("rsma",), lambda: ind.sma(h - l, 20))
+        j, f["hph"], f["hpl"], f["hatr"], f["htph"], f["htpl"] = self._htf_block(
+            int(g("htf_pivot_left")), int(g("htf_pivot_right")), atr_len)
+        if g("pdw_mode") > 0.5:
+            f["pdh"], f["pdl"], f["pwh"], f["pwl"] = self._get(("prevlv",), lambda: prev_levels(ts, h, l)[0:4])
+        else:
+            f["pdh"] = f["pdl"] = f["pwh"] = f["pwl"] = self._get(("nan",), lambda: np.full(self.n, np.nan))
+        nanv = self._get(("nan",), lambda: np.full(self.n, np.nan))
+        if g("m1_role") > 0.5:
+            L = int(g("m1_L"))
+            f["atrp"] = self._get(("atrp", L), lambda: percentrank(ind.atr(h, l, c, 14), L))
+        else:
+            f["atrp"] = nanv
+        if g("m2_role") > 0.5:
+            f["m2c"], f["m2e"], f["m2e3"] = self._m2_block(int(g("m2_N")), int(g("m2_tf")))
+        else:
+            f["m2c"] = f["m2e"] = f["m2e3"] = nanv
+        if g("m4_role") > 0.5:
+            k = int(g("m4_k"))
+            f["adxsl"] = self._get(("adxsl", k), lambda: f["adx"] - ind.shift(f["adx"], k))
+        else:
+            f["adxsl"] = nanv
+        return f
+
+    def run(self, cfg, last_i=None, want_log=False):
+        """cfg: Config or a float64 parameter vector.  Returns the trade array (ntr x 11, columns
+        TRADE_COLS), sorted by (exit_idx, entry_idx, unit); with want_log also the per-bar log."""
+        q = to_vector(cfg) if isinstance(cfg, Config) else np.asarray(cfg, dtype=np.float64)
+        f = self._features(q)
+        li = self.n - 1 if last_i is None else min(self.n - 1, int(last_i))
+        tr, lg = _core(q, self.o, self.h, self.l, self.c, self.v, f["atr"], f["emaF"], f["emaS"], f["chop"],
+                       f["boxH"], f["adx"], f["sR"], f["lR"], f["swH"], f["swL"], f["rLo"], f["rHi"],
+                       f["cPL"], f["cPH"], f["volSma"], f["rngSma"], f["hph"], f["hpl"], f["hatr"],
+                       f["htph"], f["htpl"], f["pdh"], f["pdl"], f["pwh"], f["pwl"], f["atrp"],
+                       f["m2c"], f["m2e"], f["m2e3"], f["adxsl"], self.tick, self.profile[0],
+                       self.profile[1], self.profile[2], li, bool(want_log))
+        if len(tr):
+            order = np.lexsort((tr[:, 5], tr[:, 1], tr[:, 2]))
+            tr = tr[order]
+        return (tr, lg) if want_log else tr
+
+
+def trades_df(tr):
+    import pandas as pd
+    return pd.DataFrame(tr, columns=TRADE_COLS)

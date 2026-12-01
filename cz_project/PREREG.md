@@ -1,6 +1,6 @@
 # PREREG.md — CZ confluence strategy search
 
-**Status: DRAFT v0.3 — owner decisions of 2026-12-01 incorporated; thresholds accepted as proposed; frozen once the [INV] fields are filled. No backtest has been run.**
+**Status: DRAFT v0.4 — owner decisions of 2026-12-01 incorporated; thresholds accepted as proposed; frozen once the [INV] fields are filled. No backtest has been run.**
 Written 2026-12-01, before any strategy result exists and before the archive
 has been opened (the archives were not yet downloadable; see `open_issues.md` OI-01).
 Fields marked **[INV]** are finalised from the inventory (coverage facts only,
@@ -224,14 +224,29 @@ changes for usage on TradingView … least usage possible and best results." Thi
    (entry, exit, initial risk, grade, unit). Costs, slippage stress, sizing rules, the portfolio
    risk cap and all metrics are applied afterwards by cheap scripts. Sizing and cost variants
    therefore need no re-simulation (they still count in N).
-4. **Compute tiers (tradeability/liquidity only, fixed before any result):**
-   - Tier 1 — all world series that pass section 3 (FX, crypto, indices, index CFDs): searched in full.
-   - Tier 2 — U.S. stocks and ETFs: the 300 stocks and 100 ETFs with the highest median daily
-     dollar volume measured on each series' *train* window of the daily archive. Searched in full.
-   - Tier 3 — all other U.S. series: run once with the final champion and BASE only, and reported
-     (so nothing is hidden), but not optimised on. Reason: ~13,400 U.S. series × 3 frequencies
-     would consume the whole budget on illiquid names the owner's broker mostly does not offer.
-   **[INV]** counts per tier.
+4. **No liquidity tiers (owner decision 2026-12-01 c, replacing the v0.3 tiers).** Every series that
+   passes section 3 is searched, including small U.S. stocks and ETFs. The owner's hypothesis: the
+   edge may live in a less-followed instrument, which would then be traded on its own.
+   Registered safeguards, because picking the best of ~30,000 series is the strongest form of
+   selection bias this project can commit:
+   - A cell (instrument × pair × configuration) that looks good is a *candidate*. It becomes a
+     finding only if it passes Benjamini–Hochberg across **all** cells tested, the deflated Sharpe
+     at the full N, and then vault and test, each read once. Expect most top-ranked cells to be
+     chance; the correction is what says which are not.
+   - Single-instrument champions are allowed (owner decision) but must additionally pass a
+     **neighbour check**: the same configuration must be net positive on validation for at least
+     60% of that instrument's peers (same asset-class folder, nearest 20 by median dollar volume or,
+     for FX/crypto, sharing a currency). An edge with no relatives is recorded as unexplained and
+     not promoted.
+   - Costs scale with liquidity (cost_model.yaml cm-0.2): spread assumption per U.S. series is set
+     from its median dollar volume on the train window. The +1 tick gate stays; "robust to small
+     slippage" is tested, not assumed.
+   - Short-sale availability and borrow cost on small stocks are not modelled; long-only and
+     short-only results are reported separately for stocks.
+   Compute: Stage 1 runs every series × pair with the 16 registered configurations. If the
+   measured simulator speed makes that exceed 40% of the budget, the 5-minute U.S. stage-1 pass
+   uses the first 8 of the 16 configurations (decided from the speed measurement alone, before
+   results). **[INV]**
 5. **LLM usage:** one Sonnet call to port the simulator to numba; pipeline, search, gates,
    figures are scripts written once. Per cycle: at most one Sonnet (search/mutation combined),
    one Haiku (labels + captions), and Opus only for the gatekeeper rationale when a candidate

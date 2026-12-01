@@ -1,0 +1,1125 @@
+{
+ "n_series": 32,
+ "series": [
+  "hourly:currencies:AUDCAD",
+  "hourly:currencies:AUDCHF",
+  "hourly:currencies:AUDEUR",
+  "hourly:currencies:AUDGBP",
+  "hourly:crypto:1INCH.V",
+  "hourly:crypto:AAVE.V",
+  "hourly:crypto:ACH.V",
+  "hourly:crypto:ADA.V",
+  "hourly:indices:^AEX",
+  "hourly:indices:^AOR",
+  "hourly:indices_cfd:^UKLC",
+  "hourly:indices_cfd:^USBC",
+  "hourly:us_stocks:AACG.US",
+  "hourly:us_stocks:AAL.US",
+  "hourly:us_stocks:AAOI.US",
+  "hourly:us_stocks:AAON.US",
+  "5min:currencies:AUDCAD",
+  "5min:currencies:AUDCHF",
+  "5min:currencies:AUDEUR",
+  "5min:currencies:AUDGBP",
+  "5min:crypto:0G.V",
+  "5min:crypto:1INCH.V",
+  "5min:crypto:2Z.V",
+  "5min:crypto:A.V",
+  "5min:indices:^AEX",
+  "5min:indices:^AOR",
+  "5min:indices_cfd:^AULC",
+  "5min:indices_cfd:^CHLC",
+  "5min:us_stocks:AAL.US",
+  "5min:us_stocks:AAOI.US",
+  "5min:us_stocks:AAON.US",
+  "5min:us_stocks:AAPL.US"
+ ],
+ "n_params": 65,
+ "params_with_no_effect_on_any_series": [],
+ "invariant_violations": 0,
+ "seconds": 18.1,
+ "rows": {
+  "use_sr=0": {
+   "param": "use_sr",
+   "value": 0.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 9437,
+   "invariant_violations": 0
+  },
+  "use_ema=0": {
+   "param": "use_ema",
+   "value": 0.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 19408,
+   "invariant_violations": 0
+  },
+  "use_pctr=0": {
+   "param": "use_pctr",
+   "value": 0.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12062,
+   "invariant_violations": 0
+  },
+  "direction=1": {
+   "param": "direction",
+   "value": 1.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 6289,
+   "invariant_violations": 0
+  },
+  "direction=2": {
+   "param": "direction",
+   "value": 2.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 6432,
+   "invariant_violations": 0
+  },
+  "htf_pivot_left=2": {
+   "param": "htf_pivot_left",
+   "value": 2.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12372,
+   "invariant_violations": 0
+  },
+  "htf_pivot_left=8": {
+   "param": "htf_pivot_left",
+   "value": 8.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12610,
+   "invariant_violations": 0
+  },
+  "htf_pivot_right=1": {
+   "param": "htf_pivot_right",
+   "value": 1.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12729,
+   "invariant_violations": 0
+  },
+  "htf_pivot_right=5": {
+   "param": "htf_pivot_right",
+   "value": 5.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 11892,
+   "invariant_violations": 0
+  },
+  "sr_mult=0.15": {
+   "param": "sr_mult",
+   "value": 0.15,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12267,
+   "invariant_violations": 0
+  },
+  "sr_mult=0.45": {
+   "param": "sr_mult",
+   "value": 0.45,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12409,
+   "invariant_violations": 0
+  },
+  "max_zones=8": {
+   "param": "max_zones",
+   "value": 8.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 11657,
+   "invariant_violations": 0
+  },
+  "max_zones=32": {
+   "param": "max_zones",
+   "value": 32.0,
+   "context": {},
+   "series_changed": 30,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 13487,
+   "invariant_violations": 0
+  },
+  "atr_len=7": {
+   "param": "atr_len",
+   "value": 7.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12302,
+   "invariant_violations": 0
+  },
+  "atr_len=30": {
+   "param": "atr_len",
+   "value": 30.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12338,
+   "invariant_violations": 0
+  },
+  "scale=0.5": {
+   "param": "scale",
+   "value": 0.5,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 11793,
+   "invariant_violations": 0
+  },
+  "scale=2": {
+   "param": "scale",
+   "value": 2.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 10955,
+   "invariant_violations": 0
+  },
+  "ema_fast=20": {
+   "param": "ema_fast",
+   "value": 20.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 17247,
+   "invariant_violations": 0
+  },
+  "ema_fast=100": {
+   "param": "ema_fast",
+   "value": 100.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 9473,
+   "invariant_violations": 0
+  },
+  "ema_slow=100": {
+   "param": "ema_slow",
+   "value": 100.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 11943,
+   "invariant_violations": 0
+  },
+  "ema_slow=300": {
+   "param": "ema_slow",
+   "value": 300.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12218,
+   "invariant_violations": 0
+  },
+  "ema_band_mult=0.15": {
+   "param": "ema_band_mult",
+   "value": 0.15,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 11720,
+   "invariant_violations": 0
+  },
+  "ema_band_mult=0.45": {
+   "param": "ema_band_mult",
+   "value": 0.45,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 13207,
+   "invariant_violations": 0
+  },
+  "chop_mode=0": {
+   "param": "chop_mode",
+   "value": 0.0,
+   "context": {},
+   "series_changed": 28,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12684,
+   "invariant_violations": 0
+  },
+  "chop_mode=2": {
+   "param": "chop_mode",
+   "value": 2.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 8657,
+   "invariant_violations": 0
+  },
+  "chop_mode=3": {
+   "param": "chop_mode",
+   "value": 3.0,
+   "context": {},
+   "series_changed": 30,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12751,
+   "invariant_violations": 0
+  },
+  "chop_thr=55": {
+   "param": "chop_thr",
+   "value": 55.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 11831,
+   "invariant_violations": 0
+  },
+  "chop_thr=68": {
+   "param": "chop_thr",
+   "value": 68.0,
+   "context": {},
+   "series_changed": 27,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12626,
+   "invariant_violations": 0
+  },
+  "chop_adx_thr=15": {
+   "param": "chop_adx_thr",
+   "value": 15.0,
+   "context": {},
+   "series_changed": 27,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12590,
+   "invariant_violations": 0
+  },
+  "chop_adx_thr=25": {
+   "param": "chop_adx_thr",
+   "value": 25.0,
+   "context": {},
+   "series_changed": 25,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12288,
+   "invariant_violations": 0
+  },
+  "box_mult=2": {
+   "param": "box_mult",
+   "value": 2.0,
+   "context": {},
+   "series_changed": 21,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12485,
+   "invariant_violations": 0
+  },
+  "box_mult=3.5": {
+   "param": "box_mult",
+   "value": 3.5,
+   "context": {},
+   "series_changed": 31,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 11279,
+   "invariant_violations": 0
+  },
+  "r_fast_len=10": {
+   "param": "r_fast_len",
+   "value": 10.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12408,
+   "invariant_violations": 0
+  },
+  "r_fast_len=34": {
+   "param": "r_fast_len",
+   "value": 34.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12422,
+   "invariant_violations": 0
+  },
+  "r_slow_len=60": {
+   "param": "r_slow_len",
+   "value": 60.0,
+   "context": {},
+   "series_changed": 31,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12478,
+   "invariant_violations": 0
+  },
+  "r_slow_len=160": {
+   "param": "r_slow_len",
+   "value": 160.0,
+   "context": {},
+   "series_changed": 24,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12461,
+   "invariant_violations": 0
+  },
+  "r_thr=10": {
+   "param": "r_thr",
+   "value": 10.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12017,
+   "invariant_violations": 0
+  },
+  "r_thr=30": {
+   "param": "r_thr",
+   "value": 30.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 13044,
+   "invariant_violations": 0
+  },
+  "r_fast_smooth=1": {
+   "param": "r_fast_smooth",
+   "value": 1.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 13175,
+   "invariant_violations": 0
+  },
+  "r_fast_smooth=9": {
+   "param": "r_fast_smooth",
+   "value": 9.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12372,
+   "invariant_violations": 0
+  },
+  "r_slow_smooth=1": {
+   "param": "r_slow_smooth",
+   "value": 1.0,
+   "context": {},
+   "series_changed": 20,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12466,
+   "invariant_violations": 0
+  },
+  "r_slow_smooth=9": {
+   "param": "r_slow_smooth",
+   "value": 9.0,
+   "context": {},
+   "series_changed": 24,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12462,
+   "invariant_violations": 0
+  },
+  "vol_on=0": {
+   "param": "vol_on",
+   "value": 0.0,
+   "context": {},
+   "series_changed": 17,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12461,
+   "invariant_violations": 0
+  },
+  "vol_factor=0.7": {
+   "param": "vol_factor",
+   "value": 0.7,
+   "context": {},
+   "series_changed": 8,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12461,
+   "invariant_violations": 0
+  },
+  "vol_factor=1.3": {
+   "param": "vol_factor",
+   "value": 1.3,
+   "context": {},
+   "series_changed": 14,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12461,
+   "invariant_violations": 0
+  },
+  "zero_vol_mode=1": {
+   "param": "zero_vol_mode",
+   "value": 1.0,
+   "context": {},
+   "series_changed": 15,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12461,
+   "invariant_violations": 0
+  },
+  "bos_lookback=5": {
+   "param": "bos_lookback",
+   "value": 5.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12784,
+   "invariant_violations": 0
+  },
+  "bos_lookback=20": {
+   "param": "bos_lookback",
+   "value": 20.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12060,
+   "invariant_violations": 0
+  },
+  "conf_pivot=4": {
+   "param": "conf_pivot",
+   "value": 4.0,
+   "context": {},
+   "series_changed": 31,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12461,
+   "invariant_violations": 0
+  },
+  "pdw_mode=1": {
+   "param": "pdw_mode",
+   "value": 1.0,
+   "context": {},
+   "series_changed": 28,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12570,
+   "invariant_violations": 0
+  },
+  "pdw_mode=2": {
+   "param": "pdw_mode",
+   "value": 2.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 1988,
+   "invariant_violations": 0
+  },
+  "pdw_tol=0.1": {
+   "param": "pdw_tol",
+   "value": 0.1,
+   "context": {
+    "pdw_mode": 1
+   },
+   "series_changed": 19,
+   "series_total": 32,
+   "trades_base": 12570,
+   "trades_alt": 12554,
+   "invariant_violations": 0
+  },
+  "pdw_tol=0.5": {
+   "param": "pdw_tol",
+   "value": 0.5,
+   "context": {
+    "pdw_mode": 1
+   },
+   "series_changed": 18,
+   "series_total": 32,
+   "trades_base": 12570,
+   "trades_alt": 12598,
+   "invariant_violations": 0
+  },
+  "pdw_day=0": {
+   "param": "pdw_day",
+   "value": 0.0,
+   "context": {
+    "pdw_mode": 1
+   },
+   "series_changed": 24,
+   "series_total": 32,
+   "trades_base": 12570,
+   "trades_alt": 12469,
+   "invariant_violations": 0
+  },
+  "pdw_week=0": {
+   "param": "pdw_week",
+   "value": 0.0,
+   "context": {
+    "pdw_mode": 1
+   },
+   "series_changed": 16,
+   "series_total": 32,
+   "trades_base": 12570,
+   "trades_alt": 12561,
+   "invariant_violations": 0
+  },
+  "lvl_mode=1": {
+   "param": "lvl_mode",
+   "value": 1.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 13538,
+   "invariant_violations": 0
+  },
+  "lvl_mode=2": {
+   "param": "lvl_mode",
+   "value": 2.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 6643,
+   "invariant_violations": 0
+  },
+  "lvl_type=0": {
+   "param": "lvl_type",
+   "value": 0.0,
+   "context": {
+    "lvl_mode": 1
+   },
+   "series_changed": 31,
+   "series_total": 32,
+   "trades_base": 13538,
+   "trades_alt": 12719,
+   "invariant_violations": 0
+  },
+  "lvl_type=1": {
+   "param": "lvl_type",
+   "value": 1.0,
+   "context": {
+    "lvl_mode": 1
+   },
+   "series_changed": 30,
+   "series_total": 32,
+   "trades_base": 13538,
+   "trades_alt": 13462,
+   "invariant_violations": 0
+  },
+  "lvl_tol=0.1": {
+   "param": "lvl_tol",
+   "value": 0.1,
+   "context": {
+    "lvl_mode": 1
+   },
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 13538,
+   "trades_alt": 12878,
+   "invariant_violations": 0
+  },
+  "lvl_tol=0.5": {
+   "param": "lvl_tol",
+   "value": 0.5,
+   "context": {
+    "lvl_mode": 1
+   },
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 13538,
+   "trades_alt": 13961,
+   "invariant_violations": 0
+  },
+  "g_c=0": {
+   "param": "g_c",
+   "value": 0.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 8964,
+   "invariant_violations": 0
+  },
+  "g_b=0": {
+   "param": "g_b",
+   "value": 0.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 5498,
+   "invariant_violations": 0
+  },
+  "g_a=0": {
+   "param": "g_a",
+   "value": 0.0,
+   "context": {},
+   "series_changed": 17,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12381,
+   "invariant_violations": 0
+  },
+  "g_ap=0": {
+   "param": "g_ap",
+   "value": 0.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12183,
+   "invariant_violations": 0
+  },
+  "adx_floor_c=15": {
+   "param": "adx_floor_c",
+   "value": 15.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 13970,
+   "invariant_violations": 0
+  },
+  "adx_floor_c=30": {
+   "param": "adx_floor_c",
+   "value": 30.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 10234,
+   "invariant_violations": 0
+  },
+  "cooldown=3": {
+   "param": "cooldown",
+   "value": 3.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 13293,
+   "invariant_violations": 0
+  },
+  "cooldown=30": {
+   "param": "cooldown",
+   "value": 30.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 9824,
+   "invariant_violations": 0
+  },
+  "rej_scale=0.75": {
+   "param": "rej_scale",
+   "value": 0.75,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12964,
+   "invariant_violations": 0
+  },
+  "rej_scale=1.25": {
+   "param": "rej_scale",
+   "value": 1.25,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 11343,
+   "invariant_violations": 0
+  },
+  "stop_mode=1": {
+   "param": "stop_mode",
+   "value": 1.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 14833,
+   "invariant_violations": 0
+  },
+  "sl_mult=0.3": {
+   "param": "sl_mult",
+   "value": 0.3,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 13115,
+   "invariant_violations": 0
+  },
+  "sl_mult=1.2": {
+   "param": "sl_mult",
+   "value": 1.2,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 11163,
+   "invariant_violations": 0
+  },
+  "sl_atr_mult=1": {
+   "param": "sl_atr_mult",
+   "value": 1.0,
+   "context": {
+    "stop_mode": 1
+   },
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 14833,
+   "trades_alt": 15781,
+   "invariant_violations": 0
+  },
+  "sl_atr_mult=3.5": {
+   "param": "sl_atr_mult",
+   "value": 3.5,
+   "context": {
+    "stop_mode": 1
+   },
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 14833,
+   "trades_alt": 10872,
+   "invariant_violations": 0
+  },
+  "tr2=0": {
+   "param": "tr2",
+   "value": 0.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 7035,
+   "invariant_violations": 0
+  },
+  "tr3=0": {
+   "param": "tr3",
+   "value": 0.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12374,
+   "invariant_violations": 0
+  },
+  "tr4=0": {
+   "param": "tr4",
+   "value": 0.0,
+   "context": {},
+   "series_changed": 31,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12429,
+   "invariant_violations": 0
+  },
+  "tr5=0": {
+   "param": "tr5",
+   "value": 0.0,
+   "context": {},
+   "series_changed": 31,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12280,
+   "invariant_violations": 0
+  },
+  "wick_tol=0.3": {
+   "param": "wick_tol",
+   "value": 0.3,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12558,
+   "invariant_violations": 0
+  },
+  "wick_tol=1.2": {
+   "param": "wick_tol",
+   "value": 1.2,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12355,
+   "invariant_violations": 0
+  },
+  "be_trigger=0.5": {
+   "param": "be_trigger",
+   "value": 0.5,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12795,
+   "invariant_violations": 0
+  },
+  "be_trigger=1.2": {
+   "param": "be_trigger",
+   "value": 1.2,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 10990,
+   "invariant_violations": 0
+  },
+  "climax_atr=2.5": {
+   "param": "climax_atr",
+   "value": 2.5,
+   "context": {},
+   "series_changed": 20,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12467,
+   "invariant_violations": 0
+  },
+  "climax_atr=4": {
+   "param": "climax_atr",
+   "value": 4.0,
+   "context": {},
+   "series_changed": 29,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12431,
+   "invariant_violations": 0
+  },
+  "exit_flip=0": {
+   "param": "exit_flip",
+   "value": 0.0,
+   "context": {},
+   "series_changed": 7,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12452,
+   "invariant_violations": 0
+  },
+  "pyr_on=0": {
+   "param": "pyr_on",
+   "value": 0.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 8500,
+   "invariant_violations": 0
+  },
+  "max_units=1": {
+   "param": "max_units",
+   "value": 1.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 8500,
+   "invariant_violations": 0
+  },
+  "pyr_ratio=0.5": {
+   "param": "pyr_ratio",
+   "value": 0.5,
+   "context": {},
+   "series_changed": 17,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12465,
+   "invariant_violations": 0
+  },
+  "pyr_ratio=1": {
+   "param": "pyr_ratio",
+   "value": 1.0,
+   "context": {},
+   "series_changed": 11,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12457,
+   "invariant_violations": 0
+  },
+  "pyr_gap=3": {
+   "param": "pyr_gap",
+   "value": 3.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12664,
+   "invariant_violations": 0
+  },
+  "pyr_gap=12": {
+   "param": "pyr_gap",
+   "value": 12.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12070,
+   "invariant_violations": 0
+  },
+  "m1_role=1": {
+   "param": "m1_role",
+   "value": 1.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 8882,
+   "invariant_violations": 0
+  },
+  "m1_role=2": {
+   "param": "m1_role",
+   "value": 2.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 11891,
+   "invariant_violations": 0
+  },
+  "m1_L=1000": {
+   "param": "m1_L",
+   "value": 1000.0,
+   "context": {
+    "m1_role": 1
+   },
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 8882,
+   "trades_alt": 9070,
+   "invariant_violations": 0
+  },
+  "m1_lo=35": {
+   "param": "m1_lo",
+   "value": 35.0,
+   "context": {
+    "m1_role": 1
+   },
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 8882,
+   "trades_alt": 7102,
+   "invariant_violations": 0
+  },
+  "m1_hi=70": {
+   "param": "m1_hi",
+   "value": 70.0,
+   "context": {
+    "m1_role": 1
+   },
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 8882,
+   "trades_alt": 7080,
+   "invariant_violations": 0
+  },
+  "m2_role=1": {
+   "param": "m2_role",
+   "value": 1.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 10922,
+   "invariant_violations": 0
+  },
+  "m2_role=2": {
+   "param": "m2_role",
+   "value": 2.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12412,
+   "invariant_violations": 0
+  },
+  "m2_N=50": {
+   "param": "m2_N",
+   "value": 50.0,
+   "context": {
+    "m2_role": 1
+   },
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 10922,
+   "trades_alt": 10162,
+   "invariant_violations": 0
+  },
+  "m2_tf=1": {
+   "param": "m2_tf",
+   "value": 1.0,
+   "context": {
+    "m2_role": 1
+   },
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 10922,
+   "trades_alt": 5570,
+   "invariant_violations": 0
+  },
+  "m4_role=1": {
+   "param": "m4_role",
+   "value": 1.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 11450,
+   "invariant_violations": 0
+  },
+  "m4_role=2": {
+   "param": "m4_role",
+   "value": 2.0,
+   "context": {},
+   "series_changed": 32,
+   "series_total": 32,
+   "trades_base": 12461,
+   "trades_alt": 12001,
+   "invariant_violations": 0
+  },
+  "m4_k=6": {
+   "param": "m4_k",
+   "value": 6.0,
+   "context": {
+    "m4_role": 1
+   },
+   "series_changed": 31,
+   "series_total": 32,
+   "trades_base": 11450,
+   "trades_alt": 11540,
+   "invariant_violations": 0
+  }
+ }
+}

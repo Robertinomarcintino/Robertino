@@ -266,3 +266,10 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 - Negative: hourly fx below 1 under every variant (0.56–0.84); U.S. stocks and ETFs best validation PF 0.37–0.50 on 1H entries and 0.81 / 1.07 on daily; 5m/15m pairs best validation PF: fx 0.29–0.41, U.S. 0.33–0.39, metals 0.58–0.95, crypto 0.88–1.04, index 1.24–1.78 (index only; small samples).
 - C6-0001: two candidates frozen under portfolio rule v2 (runs/C6-0001/). METALS-4H: f 0.0471% per unit, validation 823 trades over 187 days, PF 2.55, +30.9%, max DD 7.6%, positive months 3 of 7. TREND-D: f 0.0144% per unit (95th percentile of concurrent open units 416), validation 49,536 trades, PF 1.69, CAGR 8.3%, max DD 23.8%, positive months 46.3%, R² 0.61, long +13,783R / short +9,021R.
 - Both fail section 11 validation gates (PREREG 25). Vault read once each as an edge check only.
+
+## 2026-12-01 — PINE-0002 — cz_v5_research.pine written for the owner's TradingView testing; vault NOT read
+
+- The vault read for the two frozen candidates was not executed (blocked pending owner review, as the brief requires when a candidate reaches vault). No spent markers exist; vault and test are unread.
+- Owner asked for the Pine script to test himself. `cz_v5_research.pine` = cz_v4_research.pine patched programmatically: input group 6 with entry types E3 / E4 / E8 (default on), v3.4 graded entries (default off), V5 stop (bar extreme ∓ 0.5 ATR or 1.5 ATR, default) or v3.4 structure stop, exit mode chandelier (default) / hybrid / v3.4 5-stage. Defaults reproduce research variant V5b with G1 on.
+- Known differences from the research simulator: TradingView's ta.percentrank is used for the squeeze rank; an invalid stop on the chosen entry type does not fall through to the next type; sizing uses the script's equity-based lot calculation (the simulator works in R).
+- NOT compiled by the project (TradingView connector over quota). Not a champion: both V5 candidates fail the section 11 gates on validation (PREREG 25).

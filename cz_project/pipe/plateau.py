@@ -41,6 +41,9 @@ def moved(vec, n, k):
 
 
 def vkey(v):
+    v = fs.pad_vector(v)
+    if np.array_equal(v[fs.N_LEGACY:], fs.default_vector()[fs.N_LEGACY:]):
+        v = v[:fs.N_LEGACY]      # keys of pre-P2-0003 (legacy-length) vectors stay unchanged
     return hashlib.sha1(np.nan_to_num(v, nan=-9e9).round(9).tobytes()).hexdigest()[:16]
 
 

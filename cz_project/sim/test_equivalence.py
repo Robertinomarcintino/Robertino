@@ -17,7 +17,7 @@ from sim import fastsim as fs
 from sim import stooq_loader as sl
 from sim.replica import Config as RC, SymInfo, run_replica
 
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "runs", "P2-0002")
+OUT = os.environ.get("CZ_OUT_DIR") or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "runs", "P2-0002")
 
 
 def replica_trades(case):

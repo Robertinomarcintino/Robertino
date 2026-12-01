@@ -44,7 +44,7 @@ def check_invariants(tr):
     if len(tr) == 0:
         return True
     ok = np.all(tr[:, 1] > tr[:, 0]) and np.all(tr[:, 2] >= tr[:, 1]) and np.all(np.isin(tr[:, 3], (-1, 1)))
-    ok = ok and np.all((tr[:, 4] >= 1) & (tr[:, 4] <= 4)) and np.all(tr[:, 8] > 0) and np.all(np.isin(tr[:, 9], (1, 2, 3, 4, 5, 6)))
+    ok = ok and np.all((tr[:, 4] >= 1) & (tr[:, 4] <= 4)) and np.all(tr[:, 8] > 0) and np.all(np.isin(tr[:, 9], (1, 2, 3, 4, 5, 6, 7)))
     ok = ok and np.all(np.isfinite(tr[:, 6:9]))
     return bool(ok)
 
@@ -58,7 +58,7 @@ def main():
     dflt = fs.Config()
     rows = {}
     t0 = time.time()
-    for name in fs.PARAM_NAMES:
+    for name in fs.LEGACY_PARAM_NAMES:   # appended P2-0003 variants are tested in test_variants.py
         d = getattr(dflt, name)
         ctx = CONTEXT.get(name, {})
         base_cfg = fs.Config(**ctx)

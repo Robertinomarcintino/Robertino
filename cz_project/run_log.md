@@ -133,3 +133,9 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 - PREREG.md → v1.3, section 19: hypotheses H1–H7 registered with test arms and falsification conditions before validation is read.
 - Simulator Agent (Sonnet) adding three default-off parameters for H2, H3, H7 (run P2-0003: regression, equivalence, leakage).
 - Agents so far: 8 Sonnet calls (two were resumes of the pipeline engineer), 0 Haiku, 0 Opus sub-calls, 0 Fable.
+
+## 2026-12-01 — P2-0003 — simulator extended for H2, H3, H7; C2-0001 started — rule arms on BASE, train
+
+- sim/fastsim.py: four default-off parameters appended (pyr_min_stop_atr, min_init_stop_atr, lock_after_r, lock_frac); vector 65 → 69 with a single padding helper so vectors already persisted by the running optimisation stay valid. Evidence in runs/P2-0003/: pre-vs-post trade arrays exactly equal at default and 5 seeded random configs on 32 series; equivalence with the replica 31/32 as before; leakage (a), (b) pass with each new rule on; 46 pipeline tests pass. A signal skipped by H3 still consumes the cooldown (matches the script's cooldown-on-raw-signal behaviour).
+- C2-0001 started: PREREG 19 arms on BASE (A0 + H1, H2, H3, H4, H5, H6a, H6b, H7, HC), train windows, pairs 1W-1D, 1D-1H, 4H-1H, 1D-4H, cost model cm-0.3. Arm definitions in runs/C2-0001/arm_configs.json. H4 is implemented with the nearest existing setting (chop_mode OR, CHOP ≥ 61.8, ADX threshold at its minimum 15), i.e. it also blocks ADX < 15 — a slight widening of the registered rule, noted here.
+- Counts toward N: 10 arms × 4 pairs = 40 variants (A0 duplicates BASE under cm-0.3).

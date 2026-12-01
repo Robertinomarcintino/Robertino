@@ -16,7 +16,7 @@ from . import configs as cfgmod
 
 
 def select(trials: pd.DataFrame, k=10):
-    pcols = ["p_" + n for n in fs.PARAM_NAMES]
+    pcols = ["p_" + n for n in fs.LEGACY_PARAM_NAMES]
     base = {c[1]: c[2] for c in cfgmod.load_configs("runs/P1-0002/stage1_configs.json")}
     out = {}
     for study, g in trials.groupby("study"):
@@ -25,7 +25,10 @@ def select(trials: pd.DataFrame, k=10):
         g = g.drop_duplicates(subset=pcols)
         chosen = []
         for _, r in g.head(k).iterrows():
-            v = {n: (None if pd.isna(r["p_" + n]) else float(r["p_" + n])) for n in fs.PARAM_NAMES}
+            v = {n: (None if pd.isna(r["p_" + n]) else float(r["p_" + n])) for n in fs.LEGACY_PARAM_NAMES}
+            for n in fs.PARAM_NAMES[fs.N_LEGACY:]:      # appended P2-0003 parameters: absent/NaN in old rows -> default
+                if "p_" + n in r and not pd.isna(r["p_" + n]):
+                    v[n] = float(r["p_" + n])
             chosen.append(dict(name=f"{study}#t{int(r.trial)}", trial=int(r.trial), params=v))
         refs = [dict(name=n, trial=None, params=cfgmod._vec_to_dict(base[n]))
                 for n in ("BASE", "BASE_LONG", "BASE_SHORT")]
@@ -38,7 +41,7 @@ def main():
     ap.add_argument("--runs", default="runs/S2-0001")
     a = ap.parse_args()
     t = pd.read_parquet(Path(a.runs) / "trials.parquet")
-    doc = dict(rule="PREREG 18.4", param_names=fs.PARAM_NAMES, studies=select(t))
+    doc = dict(rule="PREREG 18.4", param_names=fs.LEGACY_PARAM_NAMES, studies=select(t))
     (Path(a.runs) / "forward_configs.json").write_text(json.dumps(doc, indent=1))
     print(f"{len(doc['studies'])} studies; forwarded trials: {sum(s['n_passing_selected'] for s in doc['studies'].values())}")
 

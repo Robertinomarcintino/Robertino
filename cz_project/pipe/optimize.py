@@ -36,7 +36,7 @@ N_STARTUP = 40
 TRIALS = {"D": 300, "H": 300, "M": 100}
 UNIVERSES = ["fx", "commodity", "crypto", "index", "us_stock", "us_etf"]
 FIXED = {"zero_vol_mode": 1.0, "m2_tf": 0.0}     # as for the Sobol set
-SEARCHED = [n for n in fs.PARAM_NAMES if n not in FIXED]
+SEARCHED = [n for n in fs.LEGACY_PARAM_NAMES if n not in FIXED]   # appended P2-0003 variants are NOT searched
 NSTAT = 12   # n0 n1 n2 | s0 s1 s2 | base_net gw gl | n_trades | trading | failed
 
 
@@ -235,7 +235,7 @@ def rebuild_parquet(out):
     recs = []
     for r in rows:
         d = {k: v for k, v in r.items() if k != "params"}
-        for n, x in zip(fs.PARAM_NAMES, r["params"]):
+        for n, x in zip(fs.PARAM_NAMES, r["params"]):   # zip: legacy-length rows simply stop early
             d["p_" + n] = float("nan") if x is None else x
         recs.append(d)
     pd.DataFrame(recs).sort_values(["study", "trial"]).to_parquet(out / "trials.parquet", index=False)

@@ -128,9 +128,24 @@ class Config:
     m2_tf: float = 0           # 0 signal (HTF) series, 1 weekly series (needs htf2)
     m4_role: float = 0
     m4_k: float = 3
+    # ---- P2-0003 variant parameters (APPENDED at the end of the vector; all default OFF = old behaviour;
+    #      NOT in the optimiser search space / Sobol set -- tested later as explicit registered variants)
+    pyr_min_stop_atr: float = 0.45  # H2: pyramid add only if (close - safe stop)[long] / (safe stop - close)[short]
+                                    #     >= this x ATR; <= 0.45 = off (the script floors the add's risk at 0.45 ATR
+                                    #     and still takes the add); > 0.45: the add is skipped (bosReady stays armed)
+    min_init_stop_atr: float = 0.0  # H3: skip an initial entry whose stop distance (signal close to initial stop)
+                                    #     < this x ATR; 0 = off.  A skipped signal STILL consumes the cooldown
+                                    #     (lastBullBar/lastBearBar are set on every raw signal, before this filter,
+                                    #     exactly like the grade filter / registry vetoes).
+    lock_after_r: float = 0.0       # H7: once MFE (running max of curR, h/l based) >= this many R, the unified stop is
+                                    #     floored at entry +- lock_frac x MFE (price), ratcheting; 0 = off
+    lock_frac: float = 0.5          # H7: fraction of the MFE locked.  Exit reason code 7 = stop hit at the lock level
 
 
 PARAM_NAMES = [f.name for f in fields(Config)]
+N_EXT = 4                                   # number of appended variant parameters
+LEGACY_PARAM_NAMES = PARAM_NAMES[:-N_EXT]   # vector layout before P2-0003 (what the optimiser persists/searches)
+N_LEGACY = len(LEGACY_PARAM_NAMES)
 IDX = {n: i for i, n in enumerate(PARAM_NAMES)}
 for _n, _i in IDX.items():          # compile-time constants for the njit core
     globals()["I_" + _n] = _i
@@ -159,11 +174,28 @@ BOUNDS = {
     "m2_role": (0, 2, "c"), "m2_N": (20, 50, "i"), "m2_tf": (0, 1, "c"),
     "m4_role": (0, 2, "c"), "m4_k": (3, 6, "i"),
 }
-assert set(BOUNDS) == set(PARAM_NAMES), set(BOUNDS) ^ set(PARAM_NAMES)
+assert set(BOUNDS) == set(LEGACY_PARAM_NAMES), set(BOUNDS) ^ set(LEGACY_PARAM_NAMES)
+# ranges of the appended variant parameters (kept OUT of BOUNDS on purpose: BOUNDS = search space)
+EXT_BOUNDS = {"pyr_min_stop_atr": (0.45, 2.0, "f"), "min_init_stop_atr": (0.0, 2.5, "f"),
+              "lock_after_r": (0.0, 3.0, "f"),      # 0 = off, otherwise 1.5..3.0
+              "lock_frac": (0.3, 0.7, "f")}
+assert set(EXT_BOUNDS) == set(PARAM_NAMES[N_LEGACY:])
 
 
 def default_vector() -> np.ndarray:
     return np.array([float(getattr(Config(), n)) for n in PARAM_NAMES], dtype=np.float64)
+
+
+def pad_vector(v) -> np.ndarray:
+    """The single place that handles vector length: a vector of the pre-P2-0003 length (or any length
+    >= N_LEGACY and <= len(PARAM_NAMES)) is padded with the defaults of the appended parameters."""
+    v = np.asarray(v, dtype=np.float64)
+    n = len(PARAM_NAMES)
+    if len(v) == n:
+        return v
+    if len(v) < N_LEGACY or len(v) > n:
+        raise ValueError(f"parameter vector has length {len(v)}; expected {N_LEGACY} (legacy) .. {n}")
+    return np.concatenate([v, default_vector()[len(v):]])
 
 
 def to_vector(cfg: Config) -> np.ndarray:
@@ -171,6 +203,7 @@ def to_vector(cfg: Config) -> np.ndarray:
 
 
 def from_vector(v) -> Config:
+    v = pad_vector(v)
     return Config(**{n: float(v[i]) for i, n in enumerate(PARAM_NAMES)})
 
 
@@ -451,6 +484,11 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
     m1_hi = p[I_m1_hi]
     m2_role = int(p[I_m2_role] + 0.5)
     m4_role = int(p[I_m4_role] + 0.5)
+    pyr_min_stop_atr = p[I_pyr_min_stop_atr]
+    min_init_stop_atr = p[I_min_init_stop_atr]
+    lock_after_r = p[I_lock_after_r]
+    lock_frac = p[I_lock_frac]
+    lock_on = lock_after_r > 0.0
     risk_tier = np.array([0.0, 0.40, 0.75, 1.00, 1.25])   # nominal weights only (REF tiers C,B,A,A+)
 
     # ---------------- state
@@ -477,6 +515,8 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
     structAnchor = np.nan
     lastPyrBar = -999
     trPeak = np.nan
+    mfeR = 0.0                   # running max of curR (H7 lock rule)
+    lockLvl = np.nan             # current H7 lock level (log only)
     lastDualOB = -1
     lastDualOS = -1
     lastFastOB = -1
@@ -515,7 +555,7 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
     tr = np.empty((1024, 11))
     ntr = 0
     logn = n if want_log else 1
-    lg = np.full((logn, 8), np.nan)
+    lg = np.full((logn, 9), np.nan)
 
     for i in range(last_i + 1):
         o_, h_, l_, c_, v_ = o[i], h[i], l[i], c[i], v[i]
@@ -871,6 +911,7 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
             unifiedStop = np.nan
             structAnchor = np.nan
             trPeak = np.nan
+            mfeR = 0.0
             stage = 0
             pushedInitial = False
             pulledBack = False
@@ -878,6 +919,7 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
             bosReady = False
 
         new_exit = False
+        lockLvl = np.nan
         # ---- LONG manager
         if psize_pos:
             trPeak = h_ if trPeak != trPeak else max(trPeak, h_)
@@ -911,21 +953,31 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
                 if climaxTrail > unifiedStop:
                     unifiedStop = climaxTrail
                     stage = 5
+            if lock_on:   # H7: ratcheting profit lock (uses MFE up to this bar's high only; active from next bar)
+                mfeR = max(mfeR, curR)
+                if mfeR >= lock_after_r:
+                    lockLvl = trEntryPrice + lock_frac * mfeR * trInitRisk
+                    if lockLvl > unifiedStop:
+                        unifiedStop = lockLvl
+                        stage = 7
+                    else:
+                        lockLvl = unifiedStop
             retest = (touchFast or inSup) and bullRej and (not isChop)
             if pyr_on and opentr < max_units and beLocked and bosReady and retest and (i - lastPyrBar >= pyr_gap):
                 pyrAnchor = _pmin(recLow, _nz(structAnchor, recLow)) - atr * wick_tol
                 safeStop = _pmax(unifiedStop, pyrAnchor)
-                pyrRisk = _pmax(c_ - safeStop, atr * 0.45)
-                pe = True
-                pe_dir = 1
-                pe_g = int(u_g[0])
-                pe_risk = pyrRisk
-                pe_sig = i
-                pe_unit = opentr + 1
-                pe_qty = (0.75 * pyr_ratio) / pyrRisk if pyrRisk > 0 else 0.0
-                unifiedStop = safeStop
-                bosReady = False
-                lastPyrBar = i
+                if not (pyr_min_stop_atr > 0.45 and (c_ - safeStop) < pyr_min_stop_atr * atr):   # H2
+                    pyrRisk = _pmax(c_ - safeStop, atr * 0.45)
+                    pe = True
+                    pe_dir = 1
+                    pe_g = int(u_g[0])
+                    pe_risk = pyrRisk
+                    pe_sig = i
+                    pe_unit = opentr + 1
+                    pe_qty = (0.75 * pyr_ratio) / pyrRisk if pyrRisk > 0 else 0.0
+                    unifiedStop = safeStop
+                    bosReady = False
+                    lastPyrBar = i
             if exit_flip and gS >= 3:
                 pca = True
             new_exit = True
@@ -962,21 +1014,31 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
                 if climaxTrail < unifiedStop:
                     unifiedStop = climaxTrail
                     stage = 5
+            if lock_on:   # H7 (short)
+                mfeR = max(mfeR, curR)
+                if mfeR >= lock_after_r:
+                    lockLvl = trEntryPrice - lock_frac * mfeR * trInitRisk
+                    if lockLvl < unifiedStop:
+                        unifiedStop = lockLvl
+                        stage = 7
+                    else:
+                        lockLvl = unifiedStop
             retest = (touchFast or inRes) and bearRej and (not isChop)
             if pyr_on and opentr < max_units and beLocked and bosReady and retest and (i - lastPyrBar >= pyr_gap):
                 pyrAnchor = _pmax(recHi, _nz(structAnchor, recHi)) + atr * wick_tol
                 safeStop = _pmin(unifiedStop, pyrAnchor)
-                pyrRisk = _pmax(safeStop - c_, atr * 0.45)
-                pe = True
-                pe_dir = -1
-                pe_g = int(u_g[0])
-                pe_risk = pyrRisk
-                pe_sig = i
-                pe_unit = opentr + 1
-                pe_qty = (0.75 * pyr_ratio) / pyrRisk if pyrRisk > 0 else 0.0
-                unifiedStop = safeStop
-                bosReady = False
-                lastPyrBar = i
+                if not (pyr_min_stop_atr > 0.45 and (safeStop - c_) < pyr_min_stop_atr * atr):   # H2
+                    pyrRisk = _pmax(safeStop - c_, atr * 0.45)
+                    pe = True
+                    pe_dir = -1
+                    pe_g = int(u_g[0])
+                    pe_risk = pyrRisk
+                    pe_sig = i
+                    pe_unit = opentr + 1
+                    pe_qty = (0.75 * pyr_ratio) / pyrRisk if pyrRisk > 0 else 0.0
+                    unifiedStop = safeStop
+                    bosReady = False
+                    lastPyrBar = i
             if exit_flip and gB >= 3:
                 pca = True
             new_exit = True
@@ -987,11 +1049,11 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
                 st = np.rint(st / mintick) * mintick
             eo_on = True
             eo_stop = st
-            eo_stage = stage if beLocked else 1
+            eo_stage = stage if (beLocked or stage == 7) else 1
 
         # ---- initial entry
         if nu == 0 and trDir == 0:
-            if allowBull and bullSL == bullSL and bullSL < c_:
+            if allowBull and bullSL == bullSL and bullSL < c_ and (min_init_stop_atr <= 0.0 or (c_ - bullSL) >= min_init_stop_atr * atr):   # H3
                 rpu = c_ - bullSL
                 pe = True
                 pe_dir = 1
@@ -1006,7 +1068,7 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
                 unifiedStop = bullSL
                 stage = 1
                 trPeak = c_
-            elif allowBear and bearSL == bearSL and bearSL > c_:
+            elif allowBear and bearSL == bearSL and bearSL > c_ and (min_init_stop_atr <= 0.0 or (bearSL - c_) >= min_init_stop_atr * atr):   # H3
                 rpu = bearSL - c_
                 pe = True
                 pe_dir = -1
@@ -1046,6 +1108,7 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
             for k in range(nzn):
                 ssum += zt[k] + zb[k] + zm[k] + zs[k]
             lg[i, 7] = ssum
+            lg[i, 8] = lockLvl
     return tr[:ntr], lg
 
 
@@ -1053,7 +1116,8 @@ def _core(p, o, h, l, c, v, atr_a, emaF_a, emaS_a, chop_a, boxH_a, adx_a, sR_a, 
 TRADE_COLS = ["sig_idx", "entry_idx", "exit_idx", "direction", "grade", "unit", "entry_px", "exit_px",
               "risk", "reason", "r_gross"]
 # reason: 1 stopped at initial stop, 2 BE spring, 3 BOS trail, 4 HL/LH trail, 5 climax lock (= stage of
-# the stop that was hit), 6 close on opposite A/A+ signal (exit on flip).
+# the stop that was hit), 6 close on opposite A/A+ signal (exit on flip), 7 stop hit at the H7 profit-lock
+# level (lock_after_r > 0; the binding stop was the lock floor entry +- lock_frac x MFE).
 # grade: 1 C, 2 B, 3 A, 4 A+ (pyramid units carry the grade of the initial unit; unit = 2, 3).
 
 
@@ -1190,7 +1254,7 @@ class Series:
     def run(self, cfg, last_i=None, want_log=False):
         """cfg: Config or a float64 parameter vector.  Returns the trade array (ntr x 11, columns
         TRADE_COLS), sorted by (exit_idx, entry_idx, unit); with want_log also the per-bar log."""
-        q = to_vector(cfg) if isinstance(cfg, Config) else np.asarray(cfg, dtype=np.float64)
+        q = to_vector(cfg) if isinstance(cfg, Config) else pad_vector(cfg)
         f = self._features(q)
         li = self.n - 1 if last_i is None else min(self.n - 1, int(last_i))
         tr, lg = _core(q, self.o, self.h, self.l, self.c, self.v, f["atr"], f["emaF"], f["emaS"], f["chop"],

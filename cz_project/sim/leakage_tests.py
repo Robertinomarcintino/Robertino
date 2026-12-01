@@ -165,5 +165,163 @@ def main(argv):
     return 0 if all(r["passed"] for r in results) else 1
 
 
+# ============================================================================ fastsim (P2-0002)
+# The same two tests against sim/fastsim.py.  Run:  python -I sim/leakage_tests.py --fastsim
+#   (a) future perturbation: everything after chart bar t and every HTF/weekly bar from the one that
+#       contains t onward is replaced by random bars (test harness only, never saved); the per-bar log
+#       (grades, allow flags, stop, zone count, pending orders, zone checksum) up to t and the trades
+#       closed by t must be identical.
+#   (b) HTF close: for every chart bar the HTF bar used has closed (HTF close time = open of the next
+#       HTF bar <= chart bar open <= chart bar close); sampled bars are recomputed by brute force from
+#       HTF bars 0..j only (pivots, ATR, and the M2 EMA/close/EMA[3 bars earlier], daily and weekly).
+# Negative controls: a deliberately leaky mapping (htf_leak) must fail both.
+
+def _fs():
+    from sim import fastsim as fs
+    from sim import stooq_loader as sl
+    return fs, sl
+
+
+def _perturb_np(S, t, rng, fs):
+    """Return a new fastsim.Series whose bars after t (and HTF/weekly bars from the one containing t) are random."""
+    n = S.n
+    o, h, l, c, v = S.o.copy(), S.h.copy(), S.l.copy(), S.c.copy(), S.v.copy()
+    m = n - t - 1
+    if m > 0:
+        scale = float(c[t])
+        cc = scale * np.exp(np.cumsum(rng.normal(0.0, 0.02, m)))
+        oo = np.concatenate([[scale], cc[:-1]]) * (1 + rng.normal(0, 0.003, m))
+        hh = np.maximum(oo, cc) * (1 + np.abs(rng.normal(0, 0.004, m)))
+        ll = np.minimum(oo, cc) * (1 - np.abs(rng.normal(0, 0.004, m)))
+        o[t + 1:], h[t + 1:], l[t + 1:], c[t + 1:] = oo, hh, ll, cc
+        v[t + 1:] = rng.integers(1, 10000, m)
+
+    def pert_htf(arrs):
+        ht, ho, hh_, hl, hc = (a.copy() for a in arrs)
+        k = max(int(np.searchsorted(ht, S.ts[t], side="right") - 1), 0)
+        mm = len(ht) - k
+        if mm > 0:
+            sc = float(hc[max(k - 1, 0)])
+            c2 = sc * np.exp(np.cumsum(rng.normal(0.0, 0.03, mm)))
+            o2 = np.concatenate([[sc], c2[:-1]])
+            ho[k:], hc[k:] = o2, c2
+            hh_[k:] = np.maximum(o2, c2) * (1 + np.abs(rng.normal(0, 0.006, mm)))
+            hl[k:] = np.minimum(o2, c2) * (1 - np.abs(rng.normal(0, 0.006, mm)))
+        return ht, ho, hh_, hl, hc
+
+    return fs.Series(S.ts, o, h, l, c, v, pert_htf(S.htf), S.tick, S.profile,
+                     htf2=None if S.htf2 is None else pert_htf(S.htf2), htf_leak=S.htf_leak)
+
+
+def test_a_fast(S, cfg, n_samples=200, seed=20261201, min_bar=300):
+    fs, _ = _fs()
+    rng = np.random.default_rng(seed)
+    base_tr, base_lg = S.run(cfg, want_log=True)
+    n = S.n
+    lo_t = min(min_bar, n // 3)
+    ts = np.sort(rng.choice(np.arange(lo_t, n - 2), size=min(n_samples, n - 2 - lo_t), replace=False))
+    fails = []
+    for t in ts:
+        S2 = _perturb_np(S, int(t), rng, fs)
+        tr2, lg2 = S2.run(cfg, last_i=int(t), want_log=True)
+        same_log = np.array_equal(lg2[: t + 1], base_lg[: t + 1], equal_nan=True)
+        b = base_tr[base_tr[:, 2] <= t] if len(base_tr) else base_tr
+        same_tr = b.shape == tr2.shape and np.array_equal(b, tr2, equal_nan=True)
+        if not (same_log and same_tr):
+            first = int(np.argmax(~np.all((lg2[: t + 1] == base_lg[: t + 1]) | (np.isnan(lg2[: t + 1]) & np.isnan(base_lg[: t + 1])), axis=1))) if not same_log else -1
+            fails.append({"t": int(t), "first_diff_bar": first, "log_equal": bool(same_log), "trades_equal": bool(same_tr)})
+    return {"samples": int(len(ts)), "failures": len(fails), "first_failures": fails[:5], "passed": len(fails) == 0,
+            "trades_in_series": int(len(base_tr))}
+
+
+def test_b_fast(S, cfg, n_samples=500, seed=7):
+    fs, _ = _fs()
+    from sim import indicators as ind
+    j = S.htf_index(cfg)
+    ht = S.htf[0]
+    ok = j >= 0
+    full_viol = int(np.sum([(jj + 1 >= len(ht)) or (ht[jj + 1] > t) for jj, t in zip(j[ok], S.ts[ok])]))
+    rng = np.random.default_rng(seed)
+    idx = rng.choice(np.arange(S.n), size=min(n_samples, S.n), replace=False)
+    L_, R_, A_ = int(cfg.htf_pivot_left), int(cfg.htf_pivot_right), int(cfg.atr_len)
+    blk = S._htf_block(L_, R_, A_)
+    _, vph, vpl, va, tph, tpl = blk
+    _, _, hh, hl, hc = S.htf
+    bad = 0
+    for i in idx:
+        jj = int(j[i])
+        if jj < 0:
+            continue
+        sub_h, sub_l, sub_c = hh[: jj + 1], hl[: jj + 1], hc[: jj + 1]
+        eph = ind.pivot_high(sub_h, L_, R_, 0)[-1]
+        epl = ind.pivot_low(sub_l, L_, R_, 0)[-1]
+        ea = ind.atr(sub_h, sub_l, sub_c, A_)[-1]
+        for e, g in ((eph, vph[i]), (epl, vpl[i])):
+            if not ((np.isnan(e) and np.isnan(g)) or e == g):
+                bad += 1
+        if not ((np.isnan(ea) and np.isnan(va[i])) or abs(ea - va[i]) <= 1e-12 * max(1.0, abs(ea))):
+            bad += 1
+        # M2 (both the signal series and, if present, the weekly series), N = 20 and 50
+        for tf, src in ((0, S.htf), (1, S.htf2)):
+            if src is None:
+                continue
+            jt = int(np.searchsorted(src[0], S.ts[i], side="right") - 2)
+            for N in (20, 50):
+                c_i, e_i, e3_i = S._m2_block(N, tf)
+                if jt < 0:
+                    if not (np.isnan(c_i[i]) and np.isnan(e_i[i])):
+                        bad += 1
+                    continue
+                em = ind.ema(src[4][: jt + 1], N)
+                exp = (src[4][jt], em[-1], em[-4] if jt >= 3 else np.nan)
+                for e, g in zip(exp, (c_i[i], e_i[i], e3_i[i])):
+                    if not ((np.isnan(e) and np.isnan(g)) or abs(e - g) <= 1e-12 * max(1.0, abs(e))):
+                        bad += 1
+    return {"chart_bars": int(S.n), "bars_with_htf": int(ok.sum()), "full_scan_violations": full_viol,
+            "sampled": int(len(idx)), "sample_value_mismatches": int(bad),
+            "passed": full_viol == 0 and bad == 0}
+
+
+def main_fastsim():
+    fs, sl = _fs()
+    picks = []
+    allp = {f: sl.pick(f) for f in ("hourly", "5min")}
+    for f, cls in (("hourly", "currencies"), ("hourly", "crypto"), ("hourly", "indices"), ("hourly", "us_stocks"),
+                   ("5min", "currencies"), ("5min", "us_stocks")):
+        picks.append([p for p in allp[f] if p["cls"] == cls][0])
+    rng = np.random.default_rng(1201)
+    cfgs = [("default", fs.Config())] + [(f"random{k + 1}", fs.random_config(rng, weekly=True)) for k in range(3)]
+    results = []
+    for p in picks:
+        case = sl.build_case(p, cap=30000)          # test-size cap; first 30000 real bars, unmodified
+        S = sl.fast_series(case, fs)
+        for cname, cfg in cfgs:
+            r = {"series": f"{p['freq']}:{p['cls']}:{case['ticker']}", "config": cname, "bars": int(S.n)}
+            r["a_future_perturbation"] = test_a_fast(S, cfg)
+            r["b_htf_close"] = test_b_fast(S, cfg)
+            r["passed"] = bool(r["a_future_perturbation"]["passed"] and r["b_htf_close"]["passed"])
+            results.append(r)
+            print(r["series"], cname, "PASS" if r["passed"] else "FAIL", r["a_future_perturbation"]["failures"],
+                  r["b_htf_close"]["full_scan_violations"], r["b_htf_close"]["sample_value_mismatches"], flush=True)
+    # negative control: leaky HTF mapping must be detected by both tests
+    case = sl.build_case(picks[0], cap=30000)
+    Sl = sl.fast_series(case, fs, htf_leak=True)
+    ca = test_a_fast(Sl, fs.Config(), n_samples=40)
+    cb = test_b_fast(Sl, fs.Config())
+    ctrl = {"series": f"{picks[0]['freq']}:{picks[0]['cls']}:{case['ticker']}", "a_detects_leak": not ca["passed"],
+            "a_failures": ca["failures"], "b_detects_leak": not cb["passed"], "b_full_scan_violations": cb["full_scan_violations"]}
+    out = {"cells": results, "negative_control_leaky_htf": ctrl,
+           "passed": bool(all(r["passed"] for r in results) and ctrl["a_detects_leak"] and ctrl["b_detects_leak"])}
+    out_dir = os.path.join(os.path.dirname(OUT), "P2-0002")
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "leakage.json"), "w") as f:
+        json.dump(out, f, indent=1)
+    print("negative control", ctrl)
+    print("ALL PASSED" if out["passed"] else "FAILED")
+    return 0 if out["passed"] else 1
+
+
 if __name__ == "__main__":
+    if "--fastsim" in sys.argv:
+        sys.exit(main_fastsim())
     sys.exit(main(sys.argv[1:]))

@@ -96,3 +96,14 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 - Dry run (train, first 25 series per archive and pair, 18 configs): 6,300 cells, 0 failures, 90,561 trades, 18.9 s. Only counts were inspected. It counts toward N: N = 162 variants (18 configs × 9 pairs), same variants as S1-0001.
 - S1-0001 started: stage 1, train windows only, all eligible series × 9 pairs × 18 configurations, cost model cm-0.2.
 - Agents so far: 5 Sonnet calls, 0 Haiku, 0 Opus sub-calls, 0 Fable.
+
+## 2026-12-01 — S1-0001 (completed) — stage 1, train windows only, cost model cm-0.2
+
+- 12,011 markets; 50,267 market × pair combinations; 162 variants (18 configs × 9 pairs); 904,806 backtests; 16,171,547 trades; 0 failures; 19.4 min wall on 4 cores. Leakage guard flag max_loaded_ts ≤ window end: true. Files: runs/S1-0001/cells.parquet, variants_train.csv, base_by_class_direction.csv, run_meta.json; progress.md.
+- Result on train: 3 of the 129 variants with ≥ 300 trades are net positive after costs (1W-1D #15 pooled PF 1.366; 1W-1D #6 and #12 PF 1.059). REF and BASE are net negative in all nine pairs (pooled PF 0.25–0.77). Configs #4, #9, #14 produced no trades and #3, #11 almost none (degenerate draws).
+- REF and BASE trade identically (the zero-volume rule only changes the A/A+ label, not which trades are taken).
+- BASE by class (base_by_class_direction.csv): gross expectancy is near zero for FX, crypto and U.S. stocks on every pair; positive on train for indices (1W-1D long +0.44R gross, short +0.27R; 1D-1H long +0.23R) and for the metal pairs long on 1D-4H (+0.36R) and 1D-1H (+0.14R). Costs dominate intraday: median cost per trade 0.92R on FX 1H-5m and 0.32R on U.S. stocks 1H-5m.
+- These are train-window observations on a baseline, not findings. Index and metal long results coincide with long upward drift in those markets and with survivorship in the index list.
+- Defect found: class tick floors in cm-0.2 can exceed the real price increment → cost_model.yaml cm-0.3 (PREREG 18.5). Stage-1 numbers stay as logged under cm-0.2.
+- PREREG.md → v1.2: section 18 (stage-2/3 rules) registered before any stage-2 trial; validation unread.
+- N = 162. Pipeline engineer (same Sonnet agent, resumed) building pipe/optimize.py and starting S2-0001.

@@ -1,17 +1,18 @@
-# cost_model.yaml  --  version cm-0.2 (assumptions; see PREREG.md section 15)
+# cost_model.yaml  --  version cm-0.3 (assumptions; see PREREG.md sections 15 and 18.5)
 #
 # Stooq holds prices, not broker costs. EVERY number below is an ASSUMPTION
 # approximating Pepperstone Razor; none is a measurement. No instrument is
 # "verified on Razor" until the owner confirms it (razor_verified.yaml, empty today).
-version: cm-0.2
+version: cm-0.3
 status: draft
 
 # Tick size: Stooq files carry no tick metadata. tick = smallest non-zero price
-# increment observed in the series (inventory column min_tick_obs), floored at
-# the class minimum below. Logged per instrument.
+# increment observed in the series (inventory column min_tick_obs). The class
+# value below is a FALLBACK used only when no increment can be observed (cm-0.3;
+# in cm-0.2 it was a floor, which overstated cost on low-priced instruments).
 tick:
   source: observed_min_increment
-  floor: {fx: 0.00001, fx_jpy: 0.001, index: 0.1, commodity: 0.01, us_stock: 0.01, crypto: 0.01, other: 0.01}
+  fallback: {fx: 0.00001, fx_jpy: 0.001, index: 0.1, commodity: 0.01, us_stock: 0.01, crypto: 0.01, other: 0.01}
 
 # Round-turn cost = spread (paid once, half on each side) + commission.
 # Spread is in price units where an instrument is listed, else in basis points of price.

@@ -1,6 +1,6 @@
 # PREREG.md — CZ confluence strategy search
 
-**Status: v1.1 — direction configs added to stage 1 (section 17), before any result; [INV] fields resolved from inventory run P0-0004 (coverage only); frozen at this commit. Sections 15 and 16 override earlier sections where they differ. No backtest has been run.**
+**Status: v1.2 — stage-2 rules (section 18) registered after stage 1 train results and before any stage-2 trial or any validation read; v1.1 direction configs added to stage 1 (section 17), before any result; [INV] fields resolved from inventory run P0-0004 (coverage only); frozen at this commit. Sections 15 and 16 override earlier sections where they differ. No backtest has been run.**
 Written 2026-12-01, before any strategy result exists and before the archive
 has been opened (the archives were not yet downloadable; see `open_issues.md` OI-01).
 Fields marked **[INV]** are finalised from the inventory (coverage facts only,
@@ -317,3 +317,33 @@ configuration the long and short legs are also reported separately. Note: a long
 the same as the long leg of a both-directions run (an open short blocks or flips a long signal),
 which is why both are run. In stage 2 direction stays a free parameter. For stocks, short-only and
 short-leg results carry the caveat that borrow availability and cost are not modelled (OI-08).
+
+## 18. Stage 2 and stage 3 rules (registered 2026-12-01 after S1-0001 train results; validation unread)
+
+What stage 1 showed on train (run S1-0001, cost model cm-0.2): 3 of 129 variants with ≥ 300 trades
+were net positive; BASE was net negative in every pair; gross expectancy was near zero for most
+asset classes and costs dominated on intraday pairs. This section fixes how the search continues.
+
+1. **Universes.** Per pair, one optimisation per cost class: fx, commodity (XAU/XAG/XPT/XPD pairs),
+   crypto, index, U.S. stocks, U.S. ETFs. No pooled-all universe (it would be dominated by U.S.
+   stocks). Every class is optimised regardless of its stage-1 result.
+2. **Optimiser.** Optuna TPE, seed 20261201, 40 random start-up trials. Trials per pair × universe:
+   300 on tracks D and H, 100 on track M (exploratory). Search space = section 7 + registry
+   modules M1, M2, M4. Each trial is one variant and counts in N.
+3. **Train objective (scalar, fixed):** split each series' train window into three equal calendar
+   thirds; compute pooled expectancy (R per trade) at +1 tick cost in each third;
+   score = min(third expectancies) × min(1, sqrt(trades / 3000)). Trials with < 300 trades or
+   < 10 series trading (or < 3 for universes with fewer than 30 series) score −1.
+   Reason: rewards an edge that exists in every part of train and survives +1 tick, not a peak.
+4. **To validation (stage 3):** per pair × universe, the 10 best distinct trials that pass the
+   train gates (net R > 0, PF ≥ 1.15 at base cost) — plus BASE, BASE long-only and BASE short-only
+   for reference. Fewer than 10 passing means fewer go forward; none passing is a reported result.
+   The Pareto front, weighting and gates of sections 10–11 then apply on validation, at universe
+   (portfolio) level. Per-instrument cells of those forwarded configurations are tested with
+   Benjamini–Hochberg across all cells; single-instrument candidates also need the neighbour check (15.4).
+   No per-instrument optimisation is run: with ~12,000 markets it would manufacture winners.
+5. **Cost model correction → cm-0.3 (defect fix, logged):** the class tick floors in cm-0.2 could
+   exceed an instrument's real price increment (e.g. floor 0.1 on an index priced near 20), inflating
+   cost and the +1 tick stress for low-priced instruments. From cm-0.3 the tick is the observed
+   minimum price increment of the series; the class floor is used only when no increment can be
+   observed. Stage-1 numbers remain as logged under cm-0.2; stage 2 onward uses cm-0.3.

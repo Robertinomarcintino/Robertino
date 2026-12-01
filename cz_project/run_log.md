@@ -233,3 +233,9 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 - V4: 50 closed trades (31 initial, 19 adds), PF 2.517, 52% winners, net +339.05 on 1,000, max drawdown 86.42 intrabar / 75.96 close-to-close; first trade 2026-01-29 (backtest starts 2025-10-01); no trades in 2026-04 and 2026-08. v3.4 same chart: 305 trades, PF 1.427, 45.2% winners.
 - Every V4 trade is 0.1 lots: the minimum lot is binding on a 1,000 account, so risk-based sizing is not operating (worst single loss 49.75 = 4.98% of capital). Per-lot comparison computed from both exports is in the chat reply.
 - Cocoa 15m was not in the data the gate was derived from, so this is an independent check of G1 on one market with 50 trades; not a validation.
+
+## 2026-12-01 — STOP — owner instruction "stop with everything"
+
+- All computations killed; the pipeline engineer agent (cycle-2 task) stopped mid-task; no scheduled check-ins remain. Nothing is running.
+- State at stop: cycle 1 closed (validation read, 0 of 478 candidates passed the registered gates). Cycle 2 (PREREG 22) was registered but NOT completed: its code (portfolio rule v2, cycle2.py, gate/plateau extensions, track_m.py) is partly written and unreviewed; no cycle-2 result exists. Vault and test windows were never read (no spent markers). N = 7,099 (cycle-2's 12 candidates not evaluated).
+- Deliverables at stop: PREREG.md v1.6, run_log.md, open_issues.md, inventory (runs/P0-0004), stage-1/2/3 outputs, studies R1/R2, cz_v4_research.pine (research build, compiled and run by the owner on Cocoa 15m; not a validated champion), owner exports in owner_data/. No final_report.md, no champion.pine, no red-team audit.

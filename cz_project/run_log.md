@@ -226,3 +226,10 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 
 - Owner asked for the indicator so he can test commodity futures manually on TradingView. `cz_v4_research.pine` = reference v3.4 patched programmatically (reference untouched) with an input group "5. V4 Trend Gates": G1 momentum gate (default ON, auto threshold 5.2 / 4.75 / 5.5 by chart timeframe), G2 EMA-200 slope gate (off), H3 minimum stop (off), G3 pyramid gate (off), H2 add-stop floor (0.45 = v3.4), zero-volume fix (on). With all gates off it is intended to behave as v3.4.
 - NOT compiled or backtested by the project: the TradingView connector is still over quota. Not a champion: no candidate has passed the gates. Gate thresholds are untested on 5m/15m charts and on commodities.
+
+## 2026-12-01 — OWN-0002 — owner's TradingView export: CZ-4.0 research build on PEPPERSTONE:COCOA 15m
+
+- File owner_data/CZ-4.0_PEPPERSTONE_COCOA_15m_2026-12-01.xlsx. The V4 script compiled and ran on TradingView (owner's run). Settings: G1 on (auto threshold), all other gates off, zero-volume fix on, initial capital 1,000 (v3.4 export used 100,000), commission 0.02%, slippage 0.
+- V4: 50 closed trades (31 initial, 19 adds), PF 2.517, 52% winners, net +339.05 on 1,000, max drawdown 86.42 intrabar / 75.96 close-to-close; first trade 2026-01-29 (backtest starts 2025-10-01); no trades in 2026-04 and 2026-08. v3.4 same chart: 305 trades, PF 1.427, 45.2% winners.
+- Every V4 trade is 0.1 lots: the minimum lot is binding on a 1,000 account, so risk-based sizing is not operating (worst single loss 49.75 = 4.98% of capital). Per-lot comparison computed from both exports is in the chat reply.
+- Cocoa 15m was not in the data the gate was derived from, so this is an independent check of G1 on one market with 50 trades; not a validation.

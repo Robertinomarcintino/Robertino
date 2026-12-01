@@ -177,3 +177,9 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 - U.S. stocks and ETFs remain net negative under every arm (best PF 0.69 and 0.86).
 - Caveat: gate thresholds were derived from BASE trades on these same train windows, so this run is in-sample confirmation, not evidence. Gates cut trades to roughly 20–25% (G1) and 5–10% (V4) of A0.
 - N so far: 162 (S1) + 40 (C2) + 32 (C3) = 234, plus stage-2 trials.
+
+## 2026-12-01 17:04 — S2-0001 interrupted and resumed
+
+- The cloud machine was suspended while the session was idle (uptime reset; last optimiser log line 15:47). The optimisation stopped at 30 of 43 studies, 6,044 trials logged; the data cache and trial log survived. Resumed with the documented command; per the resume rule the sampler of the interrupted study is re-seeded with 20261201 + trials done.
+- Earlier runtime projection (4–5 h) was wrong: at the measured rate (1D-1H fx: 300 trials on 1,324 series in 1,121 s) about 7.5 h of compute remained at 15:45, roughly 90% of it U.S. stock and ETF studies.
+- Lesson logged: detached runs do not survive session idleness; a harness-tracked watcher is kept alive alongside long runs.

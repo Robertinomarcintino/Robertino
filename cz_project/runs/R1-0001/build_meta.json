@@ -1,0 +1,100 @@
+{
+ "run_id": "R1-0001",
+ "series": 39,
+ "series_without_trades": 9,
+ "rows": 1846,
+ "unit1": 1247,
+ "data_hashes": {
+  "data-3": "a6c4f09b",
+  "data-6": "3e32d182",
+  "data-4": "ea534d62",
+  "h_us_txt": "316045ee",
+  "data-5": "d0328548",
+  "data": "681a92b0"
+ },
+ "s1_run": "S1-0001",
+ "s1_cost_model": "cm-0.2",
+ "wall": 5.6,
+ "sample": [
+  {
+   "pair": "1D-1H",
+   "grp": "commodity",
+   "series": 156
+  },
+  {
+   "pair": "1D-1H",
+   "grp": "crypto",
+   "series": 181
+  },
+  {
+   "pair": "1D-1H",
+   "grp": "fx",
+   "series": 1324
+  },
+  {
+   "pair": "1D-1H",
+   "grp": "index",
+   "series": 59
+  },
+  {
+   "pair": "1D-1H",
+   "grp": "us_etf",
+   "series": 480
+  },
+  {
+   "pair": "1D-1H",
+   "grp": "us_stock",
+   "series": 1475
+  },
+  {
+   "pair": "1D-4H",
+   "grp": "commodity",
+   "series": 124
+  },
+  {
+   "pair": "1D-4H",
+   "grp": "crypto",
+   "series": 181
+  },
+  {
+   "pair": "1D-4H",
+   "grp": "fx",
+   "series": 866
+  },
+  {
+   "pair": "1D-4H",
+   "grp": "index",
+   "series": 17
+  },
+  {
+   "pair": "1W-1D",
+   "grp": "commodity",
+   "series": 168
+  },
+  {
+   "pair": "1W-1D",
+   "grp": "crypto",
+   "series": 180
+  },
+  {
+   "pair": "1W-1D",
+   "grp": "fx",
+   "series": 1654
+  },
+  {
+   "pair": "1W-1D",
+   "grp": "index",
+   "series": 74
+  },
+  {
+   "pair": "1W-1D",
+   "grp": "us_etf",
+   "series": 290
+  },
+  {
+   "pair": "1W-1D",
+   "grp": "us_stock",
+   "series": 946
+  }
+ ]
+}

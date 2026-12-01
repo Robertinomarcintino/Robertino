@@ -19,6 +19,8 @@ BL = ["A", "B", "C", "D", "E", "F", "H", "H1", "P", "P1", "X", "XT"]
 
 
 def matched(label, ver):
+    if label == "BENCH_A":
+        return "B"
     if label.startswith("BENCH"):
         return None
     k = label.split(":")[0]
@@ -290,7 +292,7 @@ def boot(S, ser, T):
     ser["sid"] = ser.stem + "|" + ser.series_row.astype(str) + "|" + ser.pair
     groups = {k: g for k, g in S2.groupby(["pair", "grp", "label", "version"], observed=True)}
     rows = []
-    want = T[(T.half == 0) & (T.n >= THIN) & ~T.label.str.startswith("BENCH")][["pair", "grp", "label", "version"]]
+    want = T[(T.half == 0) & (T.n >= THIN) & (~T.label.str.startswith("BENCH") | (T.label == "BENCH_A"))][["pair", "grp", "label", "version"]]
     for (pair, grp), wsub in want.groupby(["pair", "grp"]):
         pm = MAIN3 if pair == "POOL3" else [pair]
         gm = GRPS if grp == "ALL" else [grp]
@@ -387,7 +389,8 @@ def main():
         mod[f"stable_net_vs{v}"] = (np.sign(mod[f"net_vs{v}_h1"]) == np.sign(mod[f"net_vs{v}_h2"])) & mod[f"net_vs{v}_h1"].notna()
     bt = boot(S, ser, D[D.half == 0].assign(thin=lambda x: x.n < THIN))
     mod = mod.merge(bt, on=["pair", "grp", "label", "version"], how="left")
-    save(wide[wide.label.str.startswith("BENCH")], "T0_benchmarks")
+    bw = wide[wide.label.str.startswith("BENCH")].merge(bt[bt.label == "BENCH_A"], on=["pair", "grp", "label", "version"], how="left")
+    save(bw, "T0_benchmarks")
     save(mod, "T1_modules_by_pair_class")
     P = mod[(mod.pair == "POOL3") & (mod.grp == "ALL") & ~mod.thin].sort_values("net", ascending=False)
     save(P, "T3_ranking_pooled_main_pairs")
@@ -452,3 +455,28 @@ def figs():
 if __name__ == "__main__":
     main()
     figs()
+
+
+def direction_split():
+    """T7: long vs short managed net R for the headline modules (G1 versions) vs the matched benchmarks; main pairs."""
+    want = ["E3:squeeze breakout", "E4:pullback all", "E4:depth>3", "E8:NR7", "E5:rtT", "E1b:strong(nt>=3)", "E2xb:breakout strong"]
+    rows = []
+    for pair in MAIN3:
+        ev = pd.read_parquet(TMP / f"events_{pair}.parquet", columns=["mod", "var", "nt", "age", "depth", "emat", "d", "mg", "cost_r", "g1", "stack",
+                                                                      "runner3", "half", "jump", "valid", "grp", "ext"])
+        ev = ev[ev.valid & ~ev.jump & ev.mg.notna()]
+        ev = ev[~((ev.mg.abs() > 20) | (ev.cost_r > 3.0))].reset_index(drop=True)
+        ev["net"] = ev.mg - ev.cost_r
+        L = labels(ev)
+        L["BENCH_X"] = ((ev["mod"] == "BENCH") & (ev["var"] == "X")).values
+        L["BENCH_XT"] = ((ev["mod"] == "BENCH") & (ev["var"] == "XT")).values
+        L["BENCH_B"] = ((ev["mod"] == "BENCH") & (ev["var"] == "B")).values
+        for lab in want + ["BENCH_X", "BENCH_XT", "BENCH_B"]:
+            sub = ev[L[lab]]
+            if not lab.startswith("BENCH"):
+                sub = sub[sub.g1.astype(bool)]
+            for (g, d), s in sub.groupby(["grp", "d"]):
+                rows.append(dict(pair=pair, label=lab + ("" if lab.startswith("BENCH") else " +G1"), grp=g, dir="long" if d > 0 else "short",
+                                 n=len(s), net=float(s.net.mean()), pf=pf_from(s.net.clip(lower=0).sum(), -s.net.clip(upper=0).sum()),
+                                 net_h1=float(s.net[s.half == 1].mean()), net_h2=float(s.net[s.half == 2].mean()), runner3=float(s.runner3.mean())))
+    save(pd.DataFrame(rows), "T7_direction_split")

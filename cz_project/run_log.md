@@ -245,3 +245,11 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 - Owner released the stop: research entry methods, test, build the indicator. PREREG.md → v1.7, section 23 (modules E1–E9, one outcome definition, build rule) registered before the study runs. Cycle 2 of section 22 suspended; vault/test unread.
 - Analyst agent (Sonnet, resumed) running the event study; outputs runs/R3-0001/.
 - Still open for the plan: (1) replica verification needs the Cocoa 15m chart-data export or the TradingView connector after its quota resets; (2) commodity data needs the owner's Stooq commodities pack (OI-16).
+
+## 2026-12-01 — R3-0001 (completed) — entry-method event study, train only
+
+- Outputs runs/R3-0001/ (T0–T7 tables, logistic table, 3 figures, findings.md saved by the orchestrator, condensed). ~33M events.
+- Supported: squeeze breakout in momentum direction (pooled net +0.406R, PF 1.47, n=85,552; halves +0.650 / +0.125; +0.62R [0.57, 0.66] over a matched random bar; 1W-1D +0.551R, PF 1.61); pullback continuation in G1 (+0.123R, PF 1.14; deep pullbacks +0.175R); NR7 continuation in G1 (+0.098R, PF 1.13).
+- Not supported: multi-touch level rejection (−0.076R vs a random rejection bar, CI excludes 0; touch count and level age irrelevant), level breakout + retest, liquidity sweeps, %R exhaustion dips, value-area rejection, plain G1 as an entry, the multi-timeframe stack on top of G1, squeeze breakout without G1 (−0.078R).
+- Hourly fx net negative for every entry type; 15m pairs net negative for every entry type (cost ≈ 0.6R per trade).
+- Per PREREG 23.3 the three supported types (E3, E4, E8) qualify to be built; decision recorded here. Simulator Agent briefed to add them.

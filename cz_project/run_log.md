@@ -114,3 +114,9 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 - 43 pair × universe studies; 300 trials (tracks D, H) or 100 (track M) each; running detached, resumable with: `python3 -m pipe.optimize --out runs/S2-0001 --jobs 4`.
 - Choices where PREREG 18 was silent, accepted: zero_vol_mode and m2_tf fixed as in the Sobol set; a train third with no trades scores −1; TPE re-seeded with 20261201 + trials done on resume; forwarding requires a valid score.
 - Every trial counts in N; N is updated from trials.parquet when the run ends. Validation unread.
+
+## 2026-12-01 — R1-0001 started — trade-anatomy study, train windows only (owner request)
+
+- Owner objected to random configurations and asked for research into where to buy/sell, how long to hold runners, pyramiding, and stop placement that does not cut good trades.
+- Started a descriptive study on BASE's stage-1 train trades (Sonnet, new Forensic/Research role — reason: the owner asked for evidence-driven rule design; the roster's Forensic agent only labels losses): unmanaged excursion paths (MFE/MAE), stop-width trade-off, time-to-profit, what the 5-stage trail captured, pyramid add outcomes, entry-context tables; each table shown for both halves of train. Output: runs/R1-0001/ and at most 10 rule hypotheses with falsification conditions. No validation data. Rules derived from it are new registered variants and count in N.
+- Clarification logged: the 14 random stage-1 configurations were a coverage sample only; stage 2 (running) is a guided optimiser, not random search.

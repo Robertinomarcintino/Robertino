@@ -221,3 +221,8 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 - Optimised stage-2 configurations, train median PF → validation median PF (uncapped): 1W-1D index 5.08 → 2.16; 1D-1H index 1.92 → 1.68; 4H-1H index 2.14 → 1.69; 4H-1H commodity 1.64 → 1.88; 1W-1D crypto 3.75 → 1.32; 1W-1D fx 3.68 → 1.14; 1W-1D commodity 1.98 → 1.06; 1D-1H commodity 1.82 → 0.90; 1D-4H commodity 2.54 → 0.96; 1D-4H fx 1.44 → 0.65; 4H-1H fx 1.33 → 0.64; 1D-4H index 1.24 → 0.54; 1D-4H crypto 1.26 → 0.67.
 - Owner instruction received during the run: keep 5m and 15m in development for scalping.
 - PREREG.md → v1.6, section 22: cycle 1 closed with no passing candidate; cycle 2 registered (portfolio rule v2, 12 fixed candidates, vault judges; Track M arms).
+
+## 2026-12-01 — PINE-0001 — cz_v4_research.pine written for the owner's manual testing
+
+- Owner asked for the indicator so he can test commodity futures manually on TradingView. `cz_v4_research.pine` = reference v3.4 patched programmatically (reference untouched) with an input group "5. V4 Trend Gates": G1 momentum gate (default ON, auto threshold 5.2 / 4.75 / 5.5 by chart timeframe), G2 EMA-200 slope gate (off), H3 minimum stop (off), G3 pyramid gate (off), H2 add-stop floor (0.45 = v3.4), zero-volume fix (on). With all gates off it is intended to behave as v3.4.
+- NOT compiled or backtested by the project: the TradingView connector is still over quota. Not a champion: no candidate has passed the gates. Gate thresholds are untested on 5m/15m charts and on commodities.

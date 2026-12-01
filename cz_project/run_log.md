@@ -196,3 +196,12 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 - Owner asked whether to focus on the single markets with the best PF. Test on S1-0001 BASE trades, TradingView-style costs: each market's train window split at its midpoint; markets with ≥ 20 trades in both halves; file runs/S1-0001/base_market_persistence_train_halves.csv.
 - Top 10% of markets by first-half PF → their pooled PF in the first half / in the second half / all markets in the second half: 4H-15m 1.55 / 0.57 / 0.52; 1H-15m 1.70 / 0.61 / 0.51; 1H-5m 2.08 / 0.81 / 0.55; 1D-1H 2.98 / 1.02 / 0.83; 1D-4H 2.71 / 0.76 / 0.82; 1W-1D 2.96 / 1.15 / 1.08. Rank correlation of market PF between halves: 0.18, 0.22, 0.21, 0.11, 0.04 (p 0.44), −0.00 (p 0.96).
 - Reading: the best individual markets of one period are close to average in the next; selecting single markets by past PF does not carry forward on this strategy. Group-level differences (asset class) are the persistent part.
+
+## 2026-12-01 — OWN-0001 — owner's TradingView export: CZ-3.4 on PEPPERSTONE:COCOA 15m
+
+- File owner_data/CZ-3.4_PEPPERSTONE_COCOA_15m_2026-12-01.xlsx (TradingView Strategy Tester export; trade list flattened to cocoa_15m_trades_flat.csv). This is TradingView's own backtest, not the Python replica. Settings in the file: default inputs, initial capital 100,000, commission 0.02%, slippage 0, trading range 2025-10-09 → 2026-12-01.
+- 305 closed trades (198 initial units, 107 pyramid adds); net +38,945 USD; PF 1.427; 45.2% winners. Long PF 1.58 (128), short PF 1.33 (177). First half of the period PF 1.32 (129 trades), second half PF 1.50 (176). 9 of 14 calendar months positive; best month 24.2% of positive-month profit. The 10 largest trades equal 83% of net profit.
+- By unit: initial units PF 1.33; pyramid adds PF 1.62. By grade: C PF 1.08 (77 trades), B 1.43 (109), A 2.62 (5), A+ 1.30 (7).
+- By exit: Climax Lock 84 exits, +113,230; initial stop 77 exits, −59,031; BE Spring 87 exits, −12,507; BOS trail 30 exits, +1,567; Higher-Low / Lower-High trail 27 exits, −4,314.
+- Sensitivity to an additional round-turn spread (points × quantity subtracted per trade; the backtest has none): 2 pts PF 1.36; 4 pts 1.30; 6 pts 1.24; 8 pts 1.18; 10 pts 1.13; 15 pts 1.02.
+- The export contains no price bars, so the replica cannot yet be run on the same bars; trade-by-trade verification still open (OI-13). Cocoa is not in the Stooq archive.

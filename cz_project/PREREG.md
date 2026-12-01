@@ -1,6 +1,6 @@
 # PREREG.md — CZ confluence strategy search
 
-**Status: v1.8 — V5 variant family registered (section 24); v1.7 entry-method research registered (section 23); v1.6 cycle 1 closed with no passing candidate; cycle 2 registered (section 22); v1.5 focus decision and validation candidate set (section 21), fixed before the validation read; v1.4 entry/add gates from study R2-0001 (section 20); v1.3 cycle-2 rule variants from the train-only trade study (section 19); v1.2 stage-2 rules (section 18) registered after stage 1 train results and before any stage-2 trial or any validation read; v1.1 direction configs added to stage 1 (section 17), before any result; [INV] fields resolved from inventory run P0-0004 (coverage only); frozen at this commit. Sections 15 and 16 override earlier sections where they differ. No backtest has been run.**
+**Status: v1.9 — V5 candidates frozen and their status fixed before the vault read (section 25); v1.8 V5 variant family registered (section 24); v1.7 entry-method research registered (section 23); v1.6 cycle 1 closed with no passing candidate; cycle 2 registered (section 22); v1.5 focus decision and validation candidate set (section 21), fixed before the validation read; v1.4 entry/add gates from study R2-0001 (section 20); v1.3 cycle-2 rule variants from the train-only trade study (section 19); v1.2 stage-2 rules (section 18) registered after stage 1 train results and before any stage-2 trial or any validation read; v1.1 direction configs added to stage 1 (section 17), before any result; [INV] fields resolved from inventory run P0-0004 (coverage only); frozen at this commit. Sections 15 and 16 override earlier sections where they differ. No backtest has been run.**
 Written 2026-12-01, before any strategy result exists and before the archive
 has been opened (the archives were not yet downloadable; see `open_issues.md` OI-01).
 Fields marked **[INV]** are finalised from the inventory (coverage facts only,
@@ -497,3 +497,29 @@ validation net R per trade at +1 tick among variants with validation PF ≥ 1.2,
 PF ≥ 1.2 on the chosen pair. That candidate is then judged on vault once and test once (gates of
 section 11 with portfolio rule v2; deflated Sharpe at N). Validation has been read before, so it
 only selects; vault and test judge.
+
+## 25. V5 selection outcome and vault read (2026-12-01; written before any vault read)
+
+Run C5-0001 (8 variants × 9 pairs, train then validation, 72 variants, N = 7,171) and the selection
+rule of section 24 (runs/C5-0001/selection_table.csv) give:
+
+- **Rule's choice: V5b (new entry types only, R3 stop, chandelier exit, G1) on 1D-4H metal pairs**
+  — candidate `C4:V5b:METALS-4H`. Validation net R per trade at +1 tick 0.750, 823 trades, PF 2.55.
+- **Second candidate, declared here before the vault is read: `C4:V5b:TREND-D`** — the same variant on
+  1W-1D across metal pairs, crypto, fx and indices (49,536 validation trades, PF 1.69, 0.459R per
+  trade at +1 tick). Reason: the rule's choice rests on 187 days of validation and one correlated
+  group (gold and silver quoted in many currencies; validation longs +721R, shorts −104R); the daily
+  set is the broad result. Two candidates means two looks at the vault; evidence from either is to
+  be read with that in mind.
+
+**Status under the section 11 gates on validation, portfolio rule v2 (runs/C6-0001/candidates_validation.csv):
+both candidates FAIL and neither can become `champion.pine`.**
+METALS-4H: positive months 42.9% (needs ≥ 55%), best month 58.7% of positive-month profit (needs ≤ 30%),
+R² 0.38 (needs ≥ 0.80); max drawdown 7.6%. TREND-D: max drawdown 23.8% (needs ≤ 20%), positive months
+46.3%, R² 0.61. These are properties of a low-win-rate trend system (35–46% winners, payoff ≈ 3) and
+are not relaxed.
+
+**Vault read, once per candidate, as an out-of-sample edge check only** (not a promotion): the
+question it answers is whether the positive expectancy survives on unseen data. The gate script
+reports all vault gates; a candidate failing any of them stays failed and test is not read for it.
+The risk fraction f is frozen from train + validation (runs/C6-0001/frozen.json).

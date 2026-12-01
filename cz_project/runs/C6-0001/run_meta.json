@@ -1,0 +1,25 @@
+{
+ "run_id": "C6-0001",
+ "git_commit": "7b47e906c7d07617f582cbbcf4a6f0c9c536141a+dirty",
+ "data_hashes": {
+  "data-3": [
+   "a6c4f09b3be1ad2c91a81c2107e4676dd3c5d78ed3d8dc710f95e91d848d1957"
+  ],
+  "data-6": [
+   "3e32d182de3feacd33fea58b7a1f5f33b32cac6c477c14841e195d19cc04ba15"
+  ],
+  "data-4": [
+   "ea534d622c02a486176de65b4f37754b46e2a24bd1a1e5985b18532969a4bd8f"
+  ],
+  "h_us_txt": [
+   "316045eed71dc404f36d6bcb9517e20bc2530f474dbf8f5d45034120b382569a"
+  ],
+  "data-5": [
+   "d0328548f6ea4379cf6cd55cd043b7c8865623d87f84205e19664b91674c0d9d"
+  ],
+  "data": [
+   "681a92b09df3f815ff3f2742a7d6027eaf81626dec5fcaae6b9806d960490533"
+  ]
+ },
+ "cost_model_version": "cm-0.3"
+}

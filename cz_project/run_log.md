@@ -258,3 +258,11 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 
 - sim/fastsim.py vector 75 → 90, all new parameters default off. Evidence runs/P2-0005/: pre-vs-post regression exactly equal on 192 cells; equivalence 31/32; leakage passes with each feature on; 54 pipeline tests pass; signal bars match the study's reference implementation 100% (E3, gate off), 99.3% (E3 with G1), 98.3% (E4), 97.4% (E8) on 8 series — the gap is the simulator's one-bar-older signal-timeframe mapping, the more conservative of the two.
 - PREREG.md → v1.8, section 24: eight V5 variants, selection rule and judging fixed before running. N = 7,171.
+
+## 2026-12-01 — C5-0001 (completed) and C6-0001 — V5 variants on train and validation; candidates frozen
+
+- C5-0001: 8 V5 variants × 9 pairs, all eligible series, train then validation; 0 failures; files runs/C5-0001/v5_by_pair_universe.csv, selection_table.csv. N = 7,171.
+- Validation PF (pooled, no cap) for V5b: 1W-1D fx 1.71, index 1.74, metals 1.43, crypto 1.21; 1D-1H metals 1.72, index 1.79, crypto 1.00, fx 0.83; 4H-1H index 1.97, metals 1.40, crypto 1.04, fx 0.65; 1D-4H metals 2.55, fx 0.86, crypto 0.75, index 0.25 (42 trades). Train PF for the same cells is close (e.g. 1W-1D fx 1.75 train / 1.71 validation). Reference V5a (script entries + G1) is similar on PF but with roughly a quarter to half the trades.
+- Negative: hourly fx below 1 under every variant (0.56–0.84); U.S. stocks and ETFs best validation PF 0.37–0.50 on 1H entries and 0.81 / 1.07 on daily; 5m/15m pairs best validation PF: fx 0.29–0.41, U.S. 0.33–0.39, metals 0.58–0.95, crypto 0.88–1.04, index 1.24–1.78 (index only; small samples).
+- C6-0001: two candidates frozen under portfolio rule v2 (runs/C6-0001/). METALS-4H: f 0.0471% per unit, validation 823 trades over 187 days, PF 2.55, +30.9%, max DD 7.6%, positive months 3 of 7. TREND-D: f 0.0144% per unit (95th percentile of concurrent open units 416), validation 49,536 trades, PF 1.69, CAGR 8.3%, max DD 23.8%, positive months 46.3%, R² 0.61, long +13,783R / short +9,021R.
+- Both fail section 11 validation gates (PREREG 25). Vault read once each as an edge check only.

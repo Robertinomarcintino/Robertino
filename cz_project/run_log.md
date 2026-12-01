@@ -183,3 +183,10 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 - The cloud machine was suspended while the session was idle (uptime reset; last optimiser log line 15:47). The optimisation stopped at 30 of 43 studies, 6,044 trials logged; the data cache and trial log survived. Resumed with the documented command; per the resume rule the sampler of the interrupted study is re-seeded with 20261201 + trials done.
 - Earlier runtime projection (4–5 h) was wrong: at the measured rate (1D-1H fx: 300 trials on 1,324 series in 1,121 s) about 7.5 h of compute remained at 15:45, roughly 90% of it U.S. stock and ETF studies.
 - Lesson logged: detached runs do not survive session idleness; a harness-tracked watcher is kept alive alongside long runs.
+
+## 2026-12-01 17:20 — S2-0001 PAUSED by owner instruction; replica-vs-TradingView question open
+
+- Owner: results below PF 1 contradict his TradingView experience; "don't continue till we figure this out". Optimisation stopped (resumable) at 35 of 43 studies, 6,813 trials logged. No further search runs until the owner releases the hold.
+- TradingView connector tried again (search of own scripts): TOOL_QUOTA_EXCEEDED, daily limit. Direct comparison still not possible today (OI-13).
+- New table runs/S1-0001/base_pf_tv_costs_vs_model_costs.csv (BASE, S1-0001 train trades): per-market PF recomputed with TradingView-style costs (0.02% per side, no spread, no slippage) next to the project cost model. Pooled PF under TradingView-style costs: 4H-15m 0.536, 1H-15m 0.528, 1H-5m 0.552, 1D-1H 0.865, 1D-4H 0.863, 1W-1D 1.063. Share of markets (≥ 30 trades) with PF > 1 / > 1.5 under those costs: 4H-15m 15.9% / 4.6%; 1H-15m 15.6% / 4.8%; 1D-1H 38.1% / 16.2%; 1D-4H 39.7% / 16.7%; 1W-1D 52.4% / 21.0%. Best single market PF 3.1–8.1 depending on pair.
+- Reading: a single market with PF 1.5 is produced by the replica too, on a minority of markets; this does not prove the replica correct. Proof requires the trade-by-trade comparison (owner's exported trade list + chart data, or the connector after quota reset).

@@ -1,6 +1,6 @@
 # PREREG.md — CZ confluence strategy search
 
-**Status: v1.0 — [INV] fields resolved from inventory run P0-0004 (coverage only); frozen at this commit. Sections 15 and 16 override earlier sections where they differ. No backtest has been run.**
+**Status: v1.1 — direction configs added to stage 1 (section 17), before any result; [INV] fields resolved from inventory run P0-0004 (coverage only); frozen at this commit. Sections 15 and 16 override earlier sections where they differ. No backtest has been run.**
 Written 2026-12-01, before any strategy result exists and before the archive
 has been opened (the archives were not yet downloadable; see `open_issues.md` OI-01).
 Fields marked **[INV]** are finalised from the inventory (coverage facts only,
@@ -307,3 +307,13 @@ de-duplication is needed.
    hourly, 888 5-minute. Not excluded (small stocks and crypto do move that much). Any candidate
    cell's trades that span such a bar are flagged in forensics, and a candidate whose net R depends
    on flagged trades fails the robustness check.
+
+## 17. Direction (owner request 2026-12-01, registered before any result)
+
+Direction is already a search dimension (section 7: long+short, long-only, short-only). To make
+the answer explicit from the first pass, stage 1 has 18 configurations instead of 16: #16 = BASE
+long-only and #17 = BASE short-only are appended; #0–#15 are unchanged. For every both-directions
+configuration the long and short legs are also reported separately. Note: a long-only run is not
+the same as the long leg of a both-directions run (an open short blocks or flips a long signal),
+which is why both are run. In stage 2 direction stays a free parameter. For stocks, short-only and
+short-leg results carry the caveat that borrow availability and cost are not modelled (OI-08).

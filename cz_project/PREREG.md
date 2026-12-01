@@ -1,0 +1,204 @@
+# PREREG.md — CZ confluence strategy search
+
+**Status: DRAFT v0.1 — not approved. No backtest has been run.**
+Written 2026-12-01, before any strategy result exists and before the archive
+has been opened (the archives were not yet downloadable; see `open_issues.md` OI-01).
+Fields marked **[INV]** are finalised from the inventory (coverage facts only,
+never performance) and frozen before the first backtest. After approval this
+file is frozen by git commit hash; any later change is a new registered version
+with a reason in `run_log.md`, and applies only to cycles started after it.
+
+## 1. Questions
+
+a) Which instrument × timeframe-pair cells show an out-of-sample edge?
+b) Which configurations are most robust within those?
+c) Can the strongest be written as Pine v6 whose TradingView backtest matches the Python replica?
+
+"No configuration survives" is a complete answer.
+
+## 2. Data and hash
+
+Source: Drive `/stooq_raw`, read from the zips into a local cache; never extracted to Drive.
+Data hash = the SHA-256 of each archive (`archives.json`); every run log, figure footer and
+leaderboard row carries it. A hash mismatch halts the run.
+
+| Archive | Native | Resampled |
+|---|---|---|
+| data-5.zip | 5m | 15m |
+| data-4.zip | 1H | 4H |
+| data-3.zip | 1D | 1W |
+| h_us_txt.zip | 1H | 4H, 1D |
+
+`data.zip` and `data-6.zip` are also in the folder but not in the brief: inventoried and
+reported, **not used** unless you say so (OI-02).
+
+Resampling: aggregate real bars only (O first, H max, L min, C last, V sum), bins anchored to
+the instrument's own session; a higher-timeframe bar is formed only from bars that exist.
+4H bins are anchored to the session open, matching TradingView (confirmed in Phase 2).
+No bar is generated, filled or interpolated.
+
+## 3. Exclusions (technical only; each logged with a count)
+
+1. Unparseable files.
+2. Synthetic indices (`^_…`).
+3. Bond and money-market instruments: by folder path. U.S. bond/money-market ETFs cannot be
+   identified from Stooq paths; they are excluded only via an explicit ticker list you approve (OI-05).
+4. Insufficient history, per instrument × entry timeframe, after a 600-bar indicator warm-up:
+   fewer than **15 calendar months** of span, or fewer than **3,000** entry-timeframe bars,
+   or fewer than **120** signal-timeframe bars. **[INV]** — thresholds are confirmed or
+   revised once, from coverage counts only, before any backtest.
+5. Data-quality: series with non-positive prices, or with more than 1% of bars duplicated /
+   out of order / OHLC-inconsistent. Split/adjustment jump candidates (|log return| > 0.40) are
+   counted and reported; a series is excluded only if a jump is confirmed as an artifact
+   (documented per series), never because of its backtest.
+
+No exclusion is based on backtest results or on how likely an instrument seems to work.
+Stage-1 screening (section 8) prioritises compute; it does not remove anything from the report.
+
+## 4. Splits (chronological, per instrument and entry timeframe)
+
+- Test: the final 3 calendar months ending at that series' last bar. Exact dates logged per series.
+- Of the history before the test window (after warm-up), by bar count: Train = first 55%,
+  Validation = next 25%, Vault = the rest.
+- Positions open at a boundary are attributed to the window of their entry bar; a 1-signal-bar
+  embargo follows each boundary (no new entries).
+- Walk-forward: 5 rolling folds over train+validation (each fold: 60% in-sample, 20% out),
+  used only for the stability check.
+- Vault and test are each read once per champion candidate, by `gate.py`, which writes a
+  `spent` marker; a second read for the same candidate ID is refused by code.
+- Test is judged only with ≥ 20 trades (portfolio level). Fewer = "inconclusive" whatever its
+  sign: reported, and the candidate cannot be promoted to `champion.pine`.
+
+Known tension (OI-03): if the 5m archive spans less than 15 months, every pair with a 5m or
+15m entry timeframe fails rule 3.4 and is reported as "not testable on this archive".
+That is decided by coverage, before results, and will be stated in the inventory report.
+
+## 5. Timeframe pairs
+
+Signal (HTF zone/pivot source) → entry (chart) timeframe:
+1D→4H, 1D→1H, 1D→15m, 4H→1H, 4H→15m, 1H→15m, 1H→5m, 15m→5m. All eight are searched.
+Interpretation registered here: the *signal* timeframe feeds the script's HTF S/R layer
+(`resolvedHTF`); all other layers and all orders run on the *entry* timeframe. This matches
+the reference script's structure. The 1W resample is available as an added HTF context
+module only; it is not a ninth pair.
+
+## 6. Baselines and the zero-volume rule
+
+- **REF** = `reference/cz_v3_4.pine` exactly as supplied. Used for simulator parity only.
+- **BASE** = REF with one registered change: the zero-volume rule. In REF,
+  `risingVol = not hasVol or (…)`, so a bar with volume 0 *passes* volume confirmation and
+  upgrades A to A+. That contradicts the project rule. In BASE, when volume is 0/NA, volume
+  confirmation is replaced by the range-expansion proxy:
+  `range > range[1] and range >= 0.85 * sma(range, 20)` (same shape as the volume test).
+  BASE is variant #1 and counts toward N. REF-on-Stooq is also run and logged as variant #0.
+- Instrument profile multipliers (SR/EMA/SL) are chosen by asset class from the folder path,
+  mirroring the script's auto-detect table; "Manual Custom" for classes it does not name.
+
+## 7. Search space (dimensions; all toggles/params logged per variant)
+
+| Group | Dimensions |
+|---|---|
+| S/R zones | on/off; pivot left 2–8, right 1–5; SR width mult 0.15–0.45; max zones 8–32 |
+| EMA | on/off as regime; fast 20–100; slow 100–300; band mult 0.15–0.45 |
+| %R | on/off; fast len 10–34; slow len 60–160; threshold 10–30; smoothing 1–9 |
+| Volume / proxy | on/off for A+; vol-vs-SMA factor 0.7–1.3 |
+| Swing structure | BOS lookback 5–20; pivot 2/2–4/4 |
+| Prev day/week H-L | on/off as an extra core condition; tolerance 0.1–0.5 ATR |
+| Price reaction levels | on/off; round-number / prior-pivot cluster, tolerance 0.1–0.5 ATR |
+| Grades traded | any subset of {C, B, A, A+}; ADX floor for C 15–30 |
+| Entry | next-bar market (REF); cooldown 3–30 bars; rejection-bar thresholds ±25% of REF |
+| Stop | structure + buffer (REF) with SL mult 0.3–1.2; or ATR multiple 1.0–3.5 |
+| Trail | each of stages 2–5 on/off; wick tolerance 0.3–1.2 ATR; BE trigger 0.5–1.2R; climax 2.5–4.0 ATR |
+| Exit on flip | on/off |
+| Chop filter | tight-box; CHOP≥thr AND ADX<thr (REF); CHOP≥thr OR ADX<thr; off. CHOP 55–68, ADX 15–25, box 2.0–3.5 ATR |
+| Pyramiding | 1–3 units; size ratio 0.5–1.0; min bars between adds 3–12; each unit carries its own R |
+| Sizing | fixed 0.5% / 1% / 2%; grade-tiered (REF tiers); volatility-scaled (risk ∝ 1/ATR-percentile, clipped 0.5×–1.5×) |
+| Direction | long+short, long-only, short-only |
+| Added indicators | none registered yet (the registry list in the brief is empty). Each future module: definition, ranges, tested in all four roles, verified against TradingView before use. |
+
+A **variant** = one fully specified configuration × timeframe pair × universe definition.
+Every variant evaluated on any data counts in **N**, including failures, stage-1 samples,
+plateau-grid neighbours and sizing variants.
+
+## 8. Search method
+
+- Stage 1 (train only): every included instrument × pair runs REF, BASE and 14 further
+  configurations drawn once by a seeded Sobol sequence (seed 20261201) over section 7.
+- Stage 2 (train only): Optuna TPE, multi-objective, per pair, on the *pooled* universe and
+  on asset-class sub-universes. Compute is prioritised to the cells in the top 30% by stage-1
+  median train score; all cells stay in the report.
+- Stage 3: survivors of the train gates are evaluated on validation. Validation builds the
+  Pareto front; it is never used by the optimiser.
+- Convergence: stop when the validation Pareto front's hypervolume changes < 2% for
+  2 consecutive cycles, or at the budget.
+- Budget: **300 CPU-hours** total and **10 cycles** maximum, ≤ 40 CPU-hours per cycle
+  (4 cores here ⇒ ≈ 10 h wall per cycle). Human review every 3 cycles and whenever a
+  candidate reaches vault.
+
+## 9. Metrics
+
+All in R (1R = initial risk of that unit; pyramid units each carry their own R), net of
+`cost_model.yaml` at base slippage. Net R, profit factor, win rate, average win/average loss
+(R:R), expectancy, max drawdown in R on the portfolio curve, R² of cumulative R against time
+(daily sampling), share of positive months, share of positive R from the best month.
+Sharpe for the deflated Sharpe ratio is computed on daily portfolio R.
+Portfolio: one equity curve, max concurrent open risk **6R-equivalent (6% at 1% base risk)**,
+max 3 units per instrument, signals beyond the cap skipped and counted.
+
+## 10. Champion selection (weighting fixed here)
+
+Pareto front on validation over: net R, PF, win rate, R:R, max DD (R), R².
+Each front member gets its percentile rank within the front per metric (higher = better;
+DD inverted). Score =
+0.25·netR + 0.20·PF + 0.20·maxDD + 0.15·R² + 0.10·winRate + 0.10·R:R.
+Highest score that satisfies every hard constraint is the champion candidate. Ties: fewer
+free parameters changed from BASE wins. The weights are not changed after results exist.
+
+## 11. Promotion gates (evaluated by `gate.py`; thresholds fixed here)
+
+| Gate | Threshold |
+|---|---|
+| Trades | portfolio: ≥ 300 train, ≥ 100 validation, ≥ 50 vault; per instrument × pair: ≥ 100 over full history to be reported as a cell-level result; test ≥ 20 to be judged |
+| Train | net R > 0, PF ≥ 1.15 |
+| Validation | net R > 0, PF ≥ 1.20 |
+| Vault | net R > 0, PF ≥ 1.10 |
+| Test | net R > 0, PF ≥ 1.00 (only if ≥ 20 trades) |
+| Cost stress | net R > 0 at +1 tick on validation and on vault (+2 ticks, 0.1·ATR and 2×/3× spread reported) |
+| Monthly | ≥ 55% of months positive on validation and on vault; best month ≤ 30% of total positive R |
+| Drawdown | portfolio max DD ≤ 20R and net R / max DD ≥ 2.0 on validation; max DD ≤ 20R on vault |
+| Stability | R² of cumulative R ≥ 0.80 on validation; ≥ 4 of 5 walk-forward folds net positive |
+| Multiple testing | deflated Sharpe ratio ≥ 0.95 at the recorded N; Benjamini–Hochberg at q = 0.10 across instrument × pair cells on validation p-values (one-sided t-test of mean trade R > 0, Newey–West adjusted) |
+| Cross-instrument | among instruments with ≥ 30 validation trades (at least 5 such required): ≥ 60% net positive, and the champion stays net positive on validation with its best instrument removed |
+| Plateau | one-step neighbourhood of every numeric parameter (one-at-a-time, plus the full 2-D grid of the two most sensitive): ≥ 80% of neighbours net positive on validation and the median neighbour keeps ≥ 50% of the champion's validation net R |
+| Red team | no unresolved finding |
+
+A configuration positive on one instrument only is recorded as "candidate for further study".
+
+## 12. Leakage and simulator validation (halt on any failure)
+
+- a) Future-perturbation: randomise all bars after t for 200 sampled t per series sample; signals ≤ t unchanged.
+- b) HTF close: every HTF value used at entry-bar t comes from an HTF bar whose close time ≤ close of t (REF uses `lookahead_on` with a `[1]` offset — the non-repainting form; the replica asserts it).
+- c) Python vs Pine on REF, on bars pulled from TradingView (`get_ohlcv`) and backtested there (`run_pine_backtest`): identical trade count, ≥ 98% of entry and exit timestamps identical, net PnL within 2%. Minimum 3 symbols × 2 timeframes, each with ≥ 30 trades; symbols proposed in OI-06 for your confirmation.
+- d) Each indicator module (ATR, EMA, DMI/ADX, pivots, %R, CHOP) matches TradingView on the same bars to 1e-6 relative after warm-up.
+
+Execution model replicated from REF as written, including: market entries fill at next-bar
+open; `strategy.exit` stops are first placed on the bar after the fill, so the entry bar
+itself carries no stop; gap-through stops fill at the open; R is measured from the *signal
+close* (`trEntryPrice := close`), not the fill; intrabar order follows TradingView's
+open→nearer-extreme assumption. These are parity facts, flagged in OI-07 as things a real
+account would not reproduce exactly.
+
+## 13. Re-evaluation and retirement
+
+Monthly: append data, run the frozen champion on that month only, log it. Retire when two
+consecutive months fall below (mean − 2 sd) of its historical monthly R, or live drawdown
+exceeds 1.5 × its historical max DD. Replacements come only from a new registered cycle.
+
+## 14. What needs your decision before this is frozen
+
+1. Thresholds in sections 3.4, 9, 10 and 11 (all are proposals).
+2. Budget in section 8.
+3. `data.zip` / `data-6.zip`: use or ignore (OI-02).
+4. Bond-ETF ticker list approach (OI-05).
+5. TradingView parity symbols (OI-06) and which instruments you confirm on Razor.
+6. Any added indicators for the registry (currently none).

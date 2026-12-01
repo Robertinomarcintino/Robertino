@@ -1,0 +1,679 @@
+//@version=6
+strategy("CZ-EMA-%R 5-Stage Structural Trail + Visual Ledger [v3.4]", shorttitle="CZ-3.4", overlay=true, initial_capital=1000, default_qty_type=strategy.fixed, default_qty_value=1, pyramiding=3, margin_long=5, margin_short=5, commission_type=strategy.commission.percent, commission_value=0.02, max_boxes_count=500, max_lines_count=500, max_labels_count=500, calc_on_every_tick=false)
+
+// ============================================================================
+// 0. 5-STAGE STRUCTURAL TRAILING SL, BOS PYRAMIDING & VISUAL LEDGER
+// ============================================================================
+const string grpExec = "0. 5-Stage Structural Trail, BOS Pyramid & Ledger"
+bool showTradeBoxes  = input.bool(true, "Draw Visual SL Risk Box & Profit Box for Every Trade", group=grpExec)
+bool showTradeTags   = input.bool(true, "Show Entry, BE Spring, BOS Trail, Pyramid & Win/Loss Badges", group=grpExec)
+bool enablePyramid   = input.bool(true, "Enable Pyramiding on Confirmed BOS / Broken S/R Retests", group=grpExec)
+int maxUnits         = input.int(3, "Max Stacked Units per Trend Runner", minval=1, maxval=3, group=grpExec)
+float pyrSizeRatio   = input.float(0.75, "Pyramid Unit Size Multiplier (vs Unit 1 Risk)", minval=0.25, maxval=1.5, step=0.05, group=grpExec)
+float wickTolAtr     = input.float(0.65, "Wick-Hunting Tolerance Behind Broken Structure (ATR)", minval=0.2, maxval=2.0, step=0.05, group=grpExec)
+bool climaxTighten   = input.bool(true, "Stage 5: Tighten Trail on Parabolic Climax Exhaustion (>3.2 ATR)", group=grpExec)
+bool exitOnFlip      = input.bool(true, "Close Runner if Confirmed Opposite A/A+ Signal Fires", group=grpExec)
+
+float riskPctAPlus   = input.float(1.25, "Base Risk %: A+ Setup", minval=0.1, maxval=5.0, step=0.05, group=grpExec)
+float riskPctA       = input.float(1.00, "Base Risk %: A Setup", minval=0.1, maxval=5.0, step=0.05, group=grpExec)
+float riskPctB       = input.float(0.75, "Base Risk %: B Setup", minval=0.1, maxval=5.0, step=0.05, group=grpExec)
+float riskPctC       = input.float(0.40, "Base Risk %: C Setup (EMA Pullback)", minval=0.1, maxval=5.0, step=0.05, group=grpExec)
+float minQtyOverride = input.float(0.01, "Minimum Contract / Lot Floor (Use 0.01 for CFDs/FX, 1 for Futures)", minval=0.001, step=0.01, group=grpExec, tooltip="Prevents TradingView from canceling orders when fractional risk sizing on a 1,000 EUR account is smaller than 1 full contract.")
+
+// ============================================================================
+// 1. INSTRUMENT VOLATILITY CALIBRATION
+// ============================================================================
+const string grpMarket = "1. Instrument Volatility Calibration"
+string marketProfile = input.string("Auto-Detect Symbol", "Instrument Volatility Profile", options=["Auto-Detect Symbol", "Gold / Silver (XAU, XAG)", "Soft Commodities (Cocoa, Coffee)", "Energy (WTI, Brent, NatGas)", "US Indices (NAS100, US500, US30, JP225)", "Crypto (BTC, ETH, Alts)", "Major Forex (EURUSD, USDCAD)", "Manual Custom"], group=grpMarket)
+float manualScale    = input.float(1.0, "Manual Global Zone/SL Scale", minval=0.2, maxval=4.0, step=0.05, group=grpMarket)
+int atrLen           = input.int(14, "ATR Period", minval=1, group=grpMarket)
+bool showDashboard   = input.bool(true, "Show Live 5-Stage Trail & Risk Dashboard", group=grpMarket)
+
+// ============================================================================
+// 2. HIGHER-TIMEFRAME (HTF) S/R BLUE ZONES
+// ============================================================================
+const string grpSR = "2. Higher-Timeframe S/R Blue Zones"
+bool showSR        = input.bool(true, "Show HTF S/R Blue Zones", group=grpSR)
+string htfMode     = input.string("Auto HTF (15m->4H, 1H->1D)", "S/R Timeframe Source", options=["Auto HTF (15m->4H, 1H->1D)", "240", "D", "60", "W", "Chart"], group=grpSR)
+int htfPivotLeft   = input.int(3, "HTF Swing Lookback (HTF Bars Left)", minval=2, maxval=20, group=grpSR)
+int htfPivotRight  = input.int(2, "HTF Swing Confirmation (HTF Bars Right)", minval=1, maxval=10, group=grpSR)
+int maxZones       = input.int(16, "Max Active HTF Zones", minval=6, maxval=40, group=grpSR)
+color srFillCol    = input.color(color.rgb(33, 110, 243), "Blue Zone Color", group=grpSR)
+int srTransp       = input.int(85, "Blue Zone Transparency", minval=0, maxval=100, group=grpSR)
+
+// ============================================================================
+// 3. EMA 50/200 BANDS & ANTI-CHOP FILTER
+// ============================================================================
+const string grpEMA  = "3. EMA 50/200 Dynamic Bands & Chop Filter"
+bool showEMAZones    = input.bool(true, "Show EMA Shaded Bands", group=grpEMA)
+int emaFastLen       = input.int(50, "Fast EMA Length", minval=1, group=grpEMA)
+color emaFastCol     = input.color(#E67E22, "Fast EMA Color", group=grpEMA)
+int emaSlowLen       = input.int(200, "Slow EMA Length", minval=1, group=grpEMA)
+color emaSlowCol     = input.color(#ECF0F1, "Slow EMA Color", group=grpEMA)
+int emaTransp        = input.int(87, "EMA Band Transparency", minval=0, maxval=100, group=grpEMA)
+float chopIdxThresh  = input.float(61.5, "Choppiness Index Lockout Threshold", minval=50.0, maxval=75.0, step=0.5, group=grpEMA)
+bool shadeChopZones  = input.bool(false, "Tint Background During Sideways Chop", group=grpEMA)
+
+// ============================================================================
+// 4. %R TREND EXHAUSTION & SIGNAL VISIBILITY
+// ============================================================================
+const string grpSig = "4. %R Exhaustion & Grade Filters"
+int exhThreshold    = input.int(20, "%R Exhaustion Threshold", minval=5, maxval=45, group=grpSig)
+int shortLength     = input.int(21, "Fast %R Length", minval=2, group=grpSig)
+int shortSmoothLen  = input.int(7, "Fast %R Smoothing Length", minval=1, group=grpSig)
+int longLength      = input.int(112, "Slow %R Length", minval=10, group=grpSig)
+int longSmoothLen   = input.int(3, "Slow %R Smoothing Length", minval=1, group=grpSig)
+bool showGradeC     = input.bool(true, "Trade & Show C Setups (Clean EMA Pullbacks)", group=grpSig)
+bool showGradeB     = input.bool(true, "Trade & Show B Setups (EMA + S/R or EMA + %R)", group=grpSig)
+bool showGradeA     = input.bool(true, "Trade & Show A Setups (3-Layer Trend Stack)", group=grpSig)
+bool showGradeAPlus = input.bool(true, "Trade & Show A+ Setups (3-Layer + Rising Vol)", group=grpSig)
+int signalCooldown  = input.int(10, "Cooldown Between Initial Entries (Bars)", minval=3, maxval=50, group=grpSig)
+bool showTrailLine  = input.bool(true, "Plot Live Unified Trailing Stop-Loss Line", group=grpSig)
+
+// ============================================================================
+// VOLATILITY, SYMBOL & POSITION SIZING HELPER (FIXED FOR COMMODITIES & INDICES)
+// ============================================================================
+float chartAtr = ta.atr(atrLen)
+string tkr     = str.upper(syminfo.ticker)
+string desc    = str.upper(syminfo.description)
+
+string resolvedProfile = marketProfile
+if marketProfile == "Auto-Detect Symbol"
+    if str.contains(tkr, "XAU") or str.contains(tkr, "GOLD") or str.contains(tkr, "XAG") or str.contains(tkr, "GC1")
+        resolvedProfile := "Gold / Silver (XAU, XAG)"
+    else if str.contains(tkr, "CC1") or str.contains(tkr, "COCOA") or str.contains(desc, "COCOA") or str.contains(tkr, "KC1") or str.contains(desc, "COFFEE")
+        resolvedProfile := "Soft Commodities (Cocoa, Coffee)"
+    else if str.contains(tkr, "OIL") or str.contains(tkr, "CL1") or str.contains(tkr, "WTI") or str.contains(tkr, "UKOIL") or str.contains(tkr, "NG1")
+        resolvedProfile := "Energy (WTI, Brent, NatGas)"
+    else if str.contains(tkr, "NAS") or str.contains(tkr, "US100") or str.contains(tkr, "NQ") or str.contains(tkr, "SPX") or str.contains(tkr, "US500") or str.contains(tkr, "US30") or str.contains(tkr, "DAX") or str.contains(tkr, "JAPAN") or str.contains(tkr, "NI225") or str.contains(tkr, "JP225") or syminfo.type == "index"
+        resolvedProfile := "US Indices (NAS100, US500, US30, JP225)"
+    else if syminfo.type == "crypto" or str.contains(tkr, "BTC") or str.contains(tkr, "ETH") or str.contains(tkr, "SOL")
+        resolvedProfile := "Crypto (BTC, ETH, Alts)"
+    else if syminfo.type == "forex"
+        resolvedProfile := "Major Forex (EURUSD, USDCAD)"
+    else
+        resolvedProfile := "Manual Custom"
+
+float baseSrMult  = 0.25
+float baseEmaMult = 0.28
+float baseSlMult  = 0.58
+
+if resolvedProfile == "Gold / Silver (XAU, XAG)"
+    baseSrMult  := 0.25
+    baseEmaMult := 0.28
+    baseSlMult  := 0.60
+else if resolvedProfile == "Soft Commodities (Cocoa, Coffee)"
+    baseSrMult  := 0.28
+    baseEmaMult := 0.32
+    baseSlMult  := 0.72
+else if resolvedProfile == "Energy (WTI, Brent, NatGas)"
+    baseSrMult  := 0.26
+    baseEmaMult := 0.30
+    baseSlMult  := 0.65
+else if resolvedProfile == "US Indices (NAS100, US500, US30, JP225)"
+    baseSrMult  := 0.28
+    baseEmaMult := 0.30
+    baseSlMult  := 0.62
+else if resolvedProfile == "Crypto (BTC, ETH, Alts)"
+    baseSrMult  := 0.30
+    baseEmaMult := 0.35
+    baseSlMult  := 0.78
+else if resolvedProfile == "Major Forex (EURUSD, USDCAD)"
+    baseSrMult  := 0.22
+    baseEmaMult := 0.25
+    baseSlMult  := 0.48
+
+// Exact Contract/Lot Calculator respecting syminfo.mincontract & pointvalue
+f_calcUnits(float riskPercent, float stopDistance) =>
+    float ptVal      = math.max(nz(syminfo.pointvalue, 1.0), 0.0001)
+    float minStep    = math.max(nz(syminfo.mincontract, minQtyOverride), minQtyOverride)
+    // Futures symbols (e.g. CC1!, GC1!, NQ1!) require whole-integer contracts (>= 1)
+    if syminfo.type == "futures"
+        minStep := math.max(minStep, 1.0)
+    float riskCash   = math.max(strategy.equity, 100.0) * (riskPercent / 100.0)
+    float rawUnits   = riskCash / math.max(stopDistance * ptVal, syminfo.mintick * ptVal)
+    float steppedQty = math.floor(rawUnits / minStep) * minStep
+    math.max(steppedQty, minStep)
+
+string resolvedHTF = timeframe.period
+if htfMode == "Auto HTF (15m->4H, 1H->1D)"
+    int tfSec = timeframe.in_seconds(timeframe.period)
+    if not na(tfSec)
+        if tfSec <= 300
+            resolvedHTF := "60"
+        else if tfSec <= 1800
+            resolvedHTF := "240"
+        else if tfSec <= 14400
+            resolvedHTF := "D"
+        else
+            resolvedHTF := "W"
+else if htfMode != "Chart"
+    resolvedHTF := htfMode
+
+// ============================================================================
+// LAYER 1: HTF S/R ZONES + BROKEN S/R FLIP DETECTION
+// ============================================================================
+f_htfPivots() =>
+    float hPh     = ta.pivothigh(high, htfPivotLeft, htfPivotRight)
+    float hPl     = ta.pivotlow(low, htfPivotLeft, htfPivotRight)
+    float hAtr    = ta.atr(atrLen)
+    int   hTimePh = not na(hPh) ? time[htfPivotRight] : na
+    int   hTimePl = not na(hPl) ? time[htfPivotRight] : na
+    [hPh[1], hPl[1], hAtr[1], hTimePh[1], hTimePl[1]]
+
+[htfPh, htfPl, htfAtr, htfPhTime, htfPlTime] = request.security(syminfo.tickerid, resolvedHTF, f_htfPivots(), lookahead=barmerge.lookahead_on)
+
+float effectiveHtfAtr = nz(htfAtr, chartAtr * 2.5)
+float srHalfWidth     = math.min(effectiveHtfAtr * baseSrMult * manualScale, chartAtr * 1.45 * manualScale)
+float emaHalfWidth    = chartAtr * baseEmaMult * manualScale
+float slBaseBuffer    = chartAtr * baseSlMult  * manualScale
+
+type SRZone
+    box   zBox
+    float top
+    float bottom
+    float mid
+    int   strength
+    bool  wasInside
+
+var array<SRZone> srZones = array.new<SRZone>()
+var int lastPhTime = -1
+var int lastPlTime = -1
+
+f_registerHTFZone(float level, float halfW) =>
+    float nTop = level + halfW
+    float nBot = level - halfW
+    bool merged = false
+    int sz = array.size(srZones)
+    if sz > 0
+        for i = 0 to sz - 1
+            SRZone z = array.get(srZones, i)
+            if nBot <= z.top + halfW * 0.65 and nTop >= z.bottom - halfW * 0.65
+                float newMid = (z.mid * z.strength + level) / (z.strength + 1)
+                z.mid      := newMid
+                z.top      := newMid + halfW * 1.15
+                z.bottom   := newMid - halfW * 1.15
+                z.strength += 2
+                if not na(z.zBox)
+                    box.set_top(z.zBox, z.top)
+                    box.set_bottom(z.zBox, z.bottom)
+                merged := true
+                break
+    if not merged
+        if array.size(srZones) >= maxZones
+            int removeIdx = 0
+            float worstScore = 1e12
+            for i = 0 to array.size(srZones) - 1
+                SRZone cand = array.get(srZones, i)
+                float distPenalty = math.abs(close - cand.mid) / math.max(chartAtr, syminfo.mintick)
+                float keepScore   = cand.strength * 20.0 - distPenalty * 0.15
+                if keepScore < worstScore
+                    worstScore := keepScore
+                    removeIdx  := i
+            SRZone dropped = array.remove(srZones, removeIdx)
+            if not na(dropped.zBox)
+                box.delete(dropped.zBox)
+        box b = na
+        if showSR
+            b := box.new(math.max(0, bar_index - 250), nTop, bar_index + 10, nBot, extend=extend.both, bgcolor=color.new(srFillCol, srTransp), border_color=color.new(srFillCol, math.max(0, srTransp - 35)), border_width=1)
+        array.push(srZones, SRZone.new(b, nTop, nBot, level, 2, false))
+
+if not na(htfPh) and not na(htfPhTime) and htfPhTime != lastPhTime and not na(srHalfWidth)
+    lastPhTime := htfPhTime
+    f_registerHTFZone(htfPh, srHalfWidth)
+
+if not na(htfPl) and not na(htfPlTime) and htfPlTime != lastPlTime and not na(srHalfWidth)
+    lastPlTime := htfPlTime
+    f_registerHTFZone(htfPl, srHalfWidth)
+
+bool  inSupportSR     = false
+bool  inResistSR      = false
+bool  brokeResistUp   = false
+bool  brokeSupportDn  = false
+float activeSupBottom = na
+float activeResTop    = na
+float brokenZoneFloor = na
+float brokenZoneCeil  = na
+
+int zCount = array.size(srZones)
+if zCount > 0
+    for i = 0 to zCount - 1
+        SRZone z = array.get(srZones, i)
+        if not na(z.zBox)
+            box.set_right(z.zBox, bar_index + 8)
+        bool touched = high >= z.bottom and low <= z.top
+        if touched and not z.wasInside
+            z.strength  += 1
+            z.wasInside := true
+        else if not touched
+            z.wasInside := false
+
+        if touched and close > z.bottom and low <= z.top
+            inSupportSR     := true
+            activeSupBottom := na(activeSupBottom) ? z.bottom : math.min(activeSupBottom, z.bottom)
+        if touched and close < z.top and high >= z.bottom
+            inResistSR      := true
+            activeResTop    := na(activeResTop) ? z.top : math.max(activeResTop, z.top)
+
+        if close > z.top and close[1] <= z.top
+            brokeResistUp   := true
+            brokenZoneFloor := z.bottom
+        if close < z.bottom and close[1] >= z.bottom
+            brokeSupportDn  := true
+            brokenZoneCeil  := z.top
+
+// ============================================================================
+// LAYER 2: EMA 50/200 BANDS, REGIME & CHOP LOCKOUT
+// ============================================================================
+float emaFast = ta.ema(close, emaFastLen)
+float emaSlow = ta.ema(close, emaSlowLen)
+
+float emaFastUpper = emaFast + emaHalfWidth
+float emaFastLower = emaFast - emaHalfWidth
+float emaSlowUpper = emaSlow + emaHalfWidth * 1.15
+float emaSlowLower = emaSlow - emaHalfWidth * 1.15
+
+plot(emaFast, "EMA 50 Center", color=emaFastCol, linewidth=2)
+plot(emaSlow, "EMA 200 Center", color=emaSlowCol, linewidth=2)
+
+pFastUp = plot(showEMAZones ? emaFastUpper : na, "EMA 50 Upper", color=color.new(emaFastCol, math.min(100, emaTransp + 8)), editable=false)
+pFastDn = plot(showEMAZones ? emaFastLower : na, "EMA 50 Lower", color=color.new(emaFastCol, math.min(100, emaTransp + 8)), editable=false)
+fill(pFastUp, pFastDn, color=showEMAZones ? color.new(emaFastCol, emaTransp) : na, title="EMA 50 Zone Fill")
+
+pSlowUp = plot(showEMAZones ? emaSlowUpper : na, "EMA 200 Upper", color=color.new(emaSlowCol, math.min(100, emaTransp + 8)), editable=false)
+pSlowDn = plot(showEMAZones ? emaSlowLower : na, "EMA 200 Lower", color=color.new(emaSlowCol, math.min(100, emaTransp + 8)), editable=false)
+fill(pSlowUp, pSlowDn, color=showEMAZones ? color.new(emaSlowCol, emaTransp) : na, title="EMA 200 Zone Fill")
+
+float sumTr14   = math.sum(ta.tr(true), 14)
+float range14   = math.max(ta.highest(high, 14) - ta.lowest(low, 14), syminfo.mintick)
+float chopIndex = 100.0 * math.log10(sumTr14 / range14) / math.log10(14.0)
+float boxHeight = ta.highest(high, 20) - ta.lowest(low, 20)
+bool tightBox   = boxHeight < (chartAtr * 2.5)
+[diPlus, diMinus, adxVal] = ta.dmi(14, 14)
+
+bool isSidewaysChop = tightBox or (chopIndex >= chopIdxThresh and adxVal < 20)
+bgcolor(shadeChopZones and isSidewaysChop ? color.new(#FF9800, 94) : na, title="Chop Lockout Tint")
+
+float emaFastSlope = emaFast - emaFast[3]
+float emaSlowSlope = emaSlow - emaSlow[5]
+
+bool strictBullRegime = emaFast > emaSlow and emaSlowSlope >= -chartAtr * 0.05 and close >= emaSlowLower
+bool strictBearRegime = emaFast < emaSlow and emaSlowSlope <= chartAtr * 0.05 and close <= emaSlowUpper
+
+bool touchFastZone = high >= emaFastLower and low <= emaFastUpper
+bool touchSlowZone = high >= emaSlowLower and low <= emaSlowUpper
+
+bool bullEMACond = not isSidewaysChop and strictBullRegime and ((touchFastZone and close > emaFast) or (touchSlowZone and close > emaSlow))
+bool bearEMACond = not isSidewaysChop and strictBearRegime and ((touchFastZone and close < emaFast) or (touchSlowZone and close < emaSlow))
+
+// ============================================================================
+// LAYER 3: %R TREND EXHAUSTION (21 / 112)
+// ============================================================================
+f_percentR(int len) =>
+    float hh = ta.highest(high, len)
+    float ll = ta.lowest(low, len)
+    float denom = hh - ll
+    denom != 0.0 ? 100.0 * (close - hh) / denom : -50.0
+
+float s_percentR = ta.ema(f_percentR(shortLength), shortSmoothLen)
+float l_percentR = ta.ema(f_percentR(longLength), longSmoothLen)
+
+bool dualOB = s_percentR >= -exhThreshold and l_percentR >= -exhThreshold
+bool dualOS = s_percentR <= -100 + exhThreshold and l_percentR <= -100 + exhThreshold
+
+int barsSinceDualOB = ta.barssince(dualOB)
+int barsSinceDualOS = ta.barssince(dualOS)
+int barsSinceFastOB = ta.barssince(s_percentR >= -exhThreshold)
+int barsSinceFastOS = ta.barssince(s_percentR <= -100 + exhThreshold)
+
+bool fastHookUp   = s_percentR > s_percentR[1]
+bool fastHookDown = s_percentR < s_percentR[1]
+
+bool bullExhaustionActive = ((dualOS or (not na(barsSinceDualOS) and barsSinceDualOS <= 3)) and fastHookUp) or (strictBullRegime and (s_percentR <= -100 + exhThreshold or (not na(barsSinceFastOS) and barsSinceFastOS <= 2)) and fastHookUp)
+bool bearExhaustionActive = ((dualOB or (not na(barsSinceDualOB) and barsSinceDualOB <= 3)) and fastHookDown) or (strictBearRegime and (s_percentR >= -exhThreshold or (not na(barsSinceFastOB) and barsSinceFastOB <= 2)) and fastHookDown)
+
+// ============================================================================
+// LAYER 4: DATA-CALIBRATED ENTRY GRADING (C, B, A, A+)
+// ============================================================================
+float candleRange  = math.max(high - low, syminfo.mintick)
+float bodySize     = math.abs(close - open)
+float lowerWick    = math.min(open, close) - low
+float upperWick    = high - math.max(open, close)
+bool meaningfulBar = candleRange >= chartAtr * 0.38
+
+bool bullRejection = meaningfulBar and close >= low + candleRange * 0.56 and (close > open and bodySize >= candleRange * 0.28 or lowerWick >= candleRange * 0.45) and close > close[1]
+bool bearRejection = meaningfulBar and close <= high - candleRange * 0.56 and (close < open and bodySize >= candleRange * 0.28 or upperWick >= candleRange * 0.45) and close < close[1]
+
+float volSma      = ta.sma(volume, 20)
+bool hasVol       = not na(volume) and volume > 0
+bool risingVol    = not hasVol or (volume > volume[1] and volume >= volSma * 0.85)
+bool bullVolSurge = risingVol and bullRejection
+bool bearVolSurge = risingVol and bearRejection
+
+int bullCoreScore = (inSupportSR ? 1 : 0) + (bullEMACond ? 1 : 0) + (bullExhaustionActive ? 1 : 0)
+int bearCoreScore = (inResistSR  ? 1 : 0) + (bearEMACond ? 1 : 0) + (bearExhaustionActive ? 1 : 0)
+
+int rawBullGrade = 0
+if not isSidewaysChop and strictBullRegime and bullRejection and bullEMACond
+    if bullCoreScore == 3 and close > emaFast
+        rawBullGrade := bullVolSurge ? 4 : 3
+    else if bullCoreScore == 2
+        rawBullGrade := 2
+    else if bullCoreScore == 1 and adxVal >= 20
+        rawBullGrade := 1
+
+int rawBearGrade = 0
+if not isSidewaysChop and strictBearRegime and bearRejection and bearEMACond
+    if bearCoreScore == 3 and close < emaFast
+        rawBearGrade := bearVolSurge ? 4 : 3
+    else if bearCoreScore == 2
+        rawBearGrade := 2
+    else if bearCoreScore == 1 and adxVal >= 20
+        rawBearGrade := 1
+
+var int lastBullBar = -999
+var int lastBearBar = -999
+
+int finalBullGrade = 0
+if rawBullGrade > 0 and (bar_index - lastBullBar >= signalCooldown)
+    finalBullGrade := rawBullGrade
+    lastBullBar    := bar_index
+
+int finalBearGrade = 0
+if rawBearGrade > 0 and (bar_index - lastBearBar >= signalCooldown)
+    finalBearGrade := rawBearGrade
+    lastBearBar    := bar_index
+
+bool allowBull = (finalBullGrade == 4 and showGradeAPlus) or (finalBullGrade == 3 and showGradeA) or (finalBullGrade == 2 and showGradeB) or (finalBullGrade == 1 and showGradeC)
+bool allowBear = (finalBearGrade == 4 and showGradeAPlus) or (finalBearGrade == 3 and showGradeA) or (finalBearGrade == 2 and showGradeB) or (finalBearGrade == 1 and showGradeC)
+
+f_gradeText(int g) =>
+    g == 4 ? "A+" : g == 3 ? "A" : g == 2 ? "B" : "C"
+
+f_riskPct(int g) =>
+    g == 4 ? riskPctAPlus : g == 3 ? riskPctA : g == 2 ? riskPctB : riskPctC
+
+// ============================================================================
+// 5-STAGE STRUCTURAL TRAILING SL + BOS PYRAMIDING + VISUAL LEDGER
+// ============================================================================
+float swingHigh10     = ta.highest(high[1], 10)
+float swingLow10      = ta.lowest(low[1], 10)
+float recentSwingLow  = ta.lowest(low, 6)
+float recentSwingHi   = ta.highest(high, 6)
+float confPivotLow    = ta.pivotlow(low, 2, 2)
+float confPivotHigh   = ta.pivothigh(high, 2, 2)
+
+bool bullBOS = close > swingHigh10 or brokeResistUp
+bool bearBOS = close < swingLow10  or brokeSupportDn
+
+float bullSLPrice = allowBull ? (math.min(recentSwingLow, nz(activeSupBottom, recentSwingLow)) - slBaseBuffer * (finalBullGrade <= 2 ? 1.05 : 1.0)) : na
+float bearSLPrice = allowBear ? (math.max(recentSwingHi, nz(activeResTop, recentSwingHi)) + slBaseBuffer * (finalBearGrade <= 2 ? 1.05 : 1.0)) : na
+
+var int    trDir           = 0
+var float  trEntryPrice    = na
+var float  trInitRisk      = na
+var float  unifiedStop     = na
+var string trailStage      = "Flat"
+var bool   pushedInitial   = false
+var bool   pulledBack      = false
+var bool   beLocked        = false
+var bool   bosReadyForPyr  = false
+var float  structAnchor    = na
+var int    lastPyrBar      = -999
+var float  trPeakPrice     = na
+
+var box    activeRiskBox   = na
+var box    activeProfitBox = na
+
+// Close Trade Ledger Box & Print Outcome Badge
+if trDir != 0 and strategy.position_size == 0
+    float exitP = close
+    if strategy.closedtrades > 0
+        exitP := strategy.closedtrades.exit_price(strategy.closedtrades - 1)
+    float pnlPerUnit = trDir == 1 ? (exitP - trEntryPrice) : (trEntryPrice - exitP)
+    float rMultiple  = not na(trInitRisk) and trInitRisk > 0 ? pnlPerUnit / trInitRisk : 0.0
+
+    if not na(activeRiskBox)
+        box.set_right(activeRiskBox, bar_index)
+    if not na(activeProfitBox)
+        box.set_right(activeProfitBox, bar_index)
+        float profTop = trDir == 1 ? math.max(trEntryPrice, exitP) : trEntryPrice
+        float profBot = trDir == 1 ? trEntryPrice : math.min(trEntryPrice, exitP)
+        box.set_top(activeProfitBox, profTop)
+        box.set_bottom(activeProfitBox, profBot)
+        color pCol = rMultiple > 0.15 ? #00E676 : rMultiple < -0.15 ? #FF5252 : #90A4AE
+        box.set_bgcolor(activeProfitBox, color.new(pCol, 82))
+        box.set_border_color(activeProfitBox, color.new(pCol, 35))
+
+    if showTradeTags
+        bool isWin  = rMultiple > 0.15
+        bool isLoss = rMultiple < -0.15
+        string resLbl = isWin ? ("✅ WIN +" + str.tostring(rMultiple, "#.1") + "R") : isLoss ? ("❌ STOPPED " + str.tostring(rMultiple, "#.1") + "R") : "⚪ BE EXIT (0.0R)"
+        color  resCol = isWin ? #00C853 : isLoss ? #D50000 : #546E7A
+        label.new(bar_index, exitP, text=resLbl, style=trDir == 1 ? label.style_label_down : label.style_label_up, color=resCol, textcolor=color.white, size=size.small)
+
+    trDir           := 0
+    trEntryPrice    := na
+    trInitRisk      := na
+    unifiedStop     := na
+    trailStage      := "Flat"
+    pushedInitial   := false
+    pulledBack      := false
+    beLocked        := false
+    bosReadyForPyr  := false
+    structAnchor    := na
+    trPeakPrice     := na
+    activeRiskBox   := na
+    activeProfitBox := na
+
+// ============================================================================
+// 5-STAGE LONG TRAILING STOP & PYRAMID MANAGER
+// ============================================================================
+if strategy.position_size > 0
+    float avgEp = strategy.position_avg_price
+    trPeakPrice := na(trPeakPrice) ? high : math.max(trPeakPrice, high)
+    float curR  = not na(trInitRisk) and trInitRisk > 0 ? (high - trEntryPrice) / trInitRisk : 0.0
+
+    if showTradeBoxes and not na(activeRiskBox)
+        box.set_right(activeRiskBox, bar_index + 1)
+    if showTradeBoxes and not na(activeProfitBox)
+        box.set_right(activeProfitBox, bar_index + 1)
+        box.set_top(activeProfitBox, math.max(trEntryPrice, trPeakPrice))
+
+    // STAGE 2: Double-Bottom / Pullback Spring -> Break-Even Lock
+    if not beLocked
+        if curR >= 0.70
+            pushedInitial := true
+        if pushedInitial and (low <= trPeakPrice - chartAtr * 0.35 or low <= emaFastUpper) and low > unifiedStop
+            pulledBack := true
+        bool bullSpring = pulledBack and close > open and (close > high[1] or close >= low + candleRange * 0.65) and close > trEntryPrice + chartAtr * 0.15
+        if bullSpring
+            float springFloor = math.min(low[1], low) - chartAtr * 0.25
+            unifiedStop := math.max(avgEp + syminfo.mintick * 2, math.min(springFloor, close - chartAtr * 0.35))
+            beLocked    := true
+            trailStage  := "2: BE Spring"
+            if showTradeTags
+                label.new(bar_index, low, text="🛡️ BE SPRING", style=label.style_label_up, color=#0288D1, textcolor=color.white, size=size.tiny)
+
+    // STAGE 3: Confirmed BOS or Penetration/Continuation of Resistance Zone
+    if bullBOS and curR >= 0.80
+        bosReadyForPyr := true
+        float brokenRef = not na(brokenZoneFloor) ? brokenZoneFloor : swingLow10
+        structAnchor    := na(structAnchor) ? brokenRef : math.max(structAnchor, brokenRef)
+        float bosTrail  = math.max(structAnchor - chartAtr * wickTolAtr, emaFastLower - chartAtr * (wickTolAtr * 0.75))
+        if bosTrail > unifiedStop
+            unifiedStop := bosTrail
+            trailStage  := "3: BOS / S-R Flip"
+            if showTradeTags and beLocked
+                label.new(bar_index, low, text="📐 BOS TRAIL", style=label.style_label_up, color=#1976D2, textcolor=color.white, size=size.tiny)
+
+    // STAGE 4: Confirmed Structural Higher-Low Pivot Staircase
+    if beLocked and not na(confPivotLow) and confPivotLow > avgEp and close > emaFast
+        float hlTrail = math.min(confPivotLow, emaFastLower) - chartAtr * wickTolAtr
+        if hlTrail > unifiedStop
+            unifiedStop := hlTrail
+            trailStage  := "4: Higher-Low Trail"
+
+    // STAGE 5: Parabolic Climax Exhaustion Tighten
+    if climaxTighten and beLocked and curR >= 2.5 and dualOB and (high - emaFast) > chartAtr * 3.2
+        float climaxTrail = math.max(emaFastLower, math.min(low[1], low) - chartAtr * 0.30)
+        if climaxTrail > unifiedStop
+            unifiedStop := climaxTrail
+            trailStage  := "5: Climax Lock"
+
+    // PYRAMID SCALE-IN ON BOS RETEST
+    bool retestTrigger = (touchFastZone or inSupportSR) and bullRejection and not isSidewaysChop
+    if enablePyramid and strategy.opentrades < maxUnits and beLocked and bosReadyForPyr and retestTrigger and (bar_index - lastPyrBar >= 6)
+        float pyrAnchor = math.min(recentSwingLow, nz(structAnchor, recentSwingLow)) - chartAtr * wickTolAtr
+        float safeStop  = math.max(unifiedStop, pyrAnchor)
+        float pyrRisk   = math.max(close - safeStop, chartAtr * 0.45)
+        float pyrUnits  = f_calcUnits(riskPctB * pyrSizeRatio, pyrRisk)
+        int unitNum     = strategy.opentrades + 1
+        strategy.entry("L_UNIT_" + str.tostring(unitNum), strategy.long, qty=pyrUnits, comment="PYR_L#" + str.tostring(unitNum))
+        unifiedStop    := safeStop
+        bosReadyForPyr := false
+        lastPyrBar     := bar_index
+        if showTradeTags
+            label.new(bar_index, low, text="➕ PYR #" + str.tostring(unitNum), style=label.style_label_up, color=#00BFA5, textcolor=color.white, size=size.tiny)
+
+    if exitOnFlip and finalBearGrade >= 3
+        strategy.close_all(comment="EXIT|OPPOSITE_A")
+
+    strategy.exit("TrailExitL", stop=unifiedStop, comment_loss=beLocked ? "EXIT|" + trailStage : "EXIT|STOPPED_SL")
+
+// ============================================================================
+// 5-STAGE SHORT TRAILING STOP & PYRAMID MANAGER
+// ============================================================================
+if strategy.position_size < 0
+    float avgEp = strategy.position_avg_price
+    trPeakPrice := na(trPeakPrice) ? low : math.min(trPeakPrice, low)
+    float curR  = not na(trInitRisk) and trInitRisk > 0 ? (trEntryPrice - low) / trInitRisk : 0.0
+
+    if showTradeBoxes and not na(activeRiskBox)
+        box.set_right(activeRiskBox, bar_index + 1)
+    if showTradeBoxes and not na(activeProfitBox)
+        box.set_right(activeProfitBox, bar_index + 1)
+        box.set_bottom(activeProfitBox, math.min(trEntryPrice, trPeakPrice))
+
+    // STAGE 2: Double-Top / Pullback Spring -> Break-Even Lock
+    if not beLocked
+        if curR >= 0.70
+            pushedInitial := true
+        if pushedInitial and (high >= trPeakPrice + chartAtr * 0.35 or high >= emaFastLower) and high < unifiedStop
+            pulledBack := true
+        bool bearSpring = pulledBack and close < open and (close < low[1] or close <= high - candleRange * 0.65) and close < trEntryPrice - chartAtr * 0.15
+        if bearSpring
+            float springCeil = math.max(high[1], high) + chartAtr * 0.25
+            unifiedStop := math.min(avgEp - syminfo.mintick * 2, math.max(springCeil, close + chartAtr * 0.35))
+            beLocked    := true
+            trailStage  := "2: BE Spring"
+            if showTradeTags
+                label.new(bar_index, high, text="🛡️ BE SPRING", style=label.style_label_down, color=#0288D1, textcolor=color.white, size=size.tiny)
+
+    // STAGE 3: Confirmed BOS or Penetration/Continuation of Support Zone
+    if bearBOS and curR >= 0.80
+        bosReadyForPyr := true
+        float brokenRef = not na(brokenZoneCeil) ? brokenZoneCeil : swingHigh10
+        structAnchor    := na(structAnchor) ? brokenRef : math.min(structAnchor, brokenRef)
+        float bosTrail  = math.min(structAnchor + chartAtr * wickTolAtr, emaFastUpper + chartAtr * (wickTolAtr * 0.75))
+        if bosTrail < unifiedStop
+            unifiedStop := bosTrail
+            trailStage  := "3: BOS / S-R Flip"
+            if showTradeTags and beLocked
+                label.new(bar_index, high, text="📐 BOS TRAIL", style=label.style_label_down, color=#1976D2, textcolor=color.white, size=size.tiny)
+
+    // STAGE 4: Confirmed Structural Lower-High Pivot Staircase
+    if beLocked and not na(confPivotHigh) and confPivotHigh < avgEp and close < emaFast
+        float lhTrail = math.max(confPivotHigh, emaFastUpper) + chartAtr * wickTolAtr
+        if lhTrail < unifiedStop
+            unifiedStop := lhTrail
+            trailStage  := "4: Lower-High Trail"
+
+    // STAGE 5: Parabolic Climax Exhaustion Tighten
+    if climaxTighten and beLocked and curR >= 2.5 and dualOS and (emaFast - low) > chartAtr * 3.2
+        float climaxTrail = math.min(emaFastUpper, math.max(high[1], high) + chartAtr * 0.30)
+        if climaxTrail < unifiedStop
+            unifiedStop := climaxTrail
+            trailStage  := "5: Climax Lock"
+
+    bool retestTrigger = (touchFastZone or inResistSR) and bearRejection and not isSidewaysChop
+    if enablePyramid and strategy.opentrades < maxUnits and beLocked and bosReadyForPyr and retestTrigger and (bar_index - lastPyrBar >= 6)
+        float pyrAnchor = math.max(recentSwingHi, nz(structAnchor, recentSwingHi)) + chartAtr * wickTolAtr
+        float safeStop  = math.min(unifiedStop, pyrAnchor)
+        float pyrRisk   = math.max(safeStop - close, chartAtr * 0.45)
+        float pyrUnits  = f_calcUnits(riskPctB * pyrSizeRatio, pyrRisk)
+        int unitNum     = strategy.opentrades + 1
+        strategy.entry("S_UNIT_" + str.tostring(unitNum), strategy.short, qty=pyrUnits, comment="PYR_S#" + str.tostring(unitNum))
+        unifiedStop    := safeStop
+        bosReadyForPyr := false
+        lastPyrBar     := bar_index
+        if showTradeTags
+            label.new(bar_index, high, text="➕ PYR #" + str.tostring(unitNum), style=label.style_label_down, color=#00BFA5, textcolor=color.white, size=size.tiny)
+
+    if exitOnFlip and finalBullGrade >= 3
+        strategy.close_all(comment="EXIT|OPPOSITE_A")
+
+    strategy.exit("TrailExitS", stop=unifiedStop, comment_loss=beLocked ? "EXIT|" + trailStage : "EXIT|STOPPED_SL")
+
+// ============================================================================
+// INITIAL UNIT #1 ENTRY + CREATE VISUAL SL RISK BOX & PROFIT BOX
+// ============================================================================
+if strategy.position_size == 0 and trDir == 0
+    if allowBull and not na(bullSLPrice) and bullSLPrice < close
+        float riskPerUnit = close - bullSLPrice
+        float orderUnits  = f_calcUnits(f_riskPct(finalBullGrade), riskPerUnit)
+        string gTxt       = f_gradeText(finalBullGrade)
+        strategy.entry("L_UNIT_1", strategy.long, qty=orderUnits, comment="OPEN_L#1|" + gTxt + "|QTY:" + str.tostring(orderUnits, "#.##"))
+
+        trDir         := 1
+        trEntryPrice  := close
+        trInitRisk    := riskPerUnit
+        unifiedStop   := bullSLPrice
+        trailStage    := "1: Initial Risk"
+        trPeakPrice   := close
+
+        if showTradeBoxes
+            activeRiskBox   := box.new(bar_index, close, bar_index + 2, bullSLPrice, bgcolor=color.new(#FF5252, 82), border_color=color.new(#FF5252, 40), border_width=1)
+            activeProfitBox := box.new(bar_index, close, bar_index + 2, close, bgcolor=color.new(#00E676, 86), border_color=color.new(#00E676, 45), border_width=1)
+        if showTradeTags
+            color bg = finalBullGrade == 4 ? #00C853 : finalBullGrade == 3 ? #2ECC71 : finalBullGrade == 2 ? #26A69A : #455A64
+            label.new(bar_index, low, text="▶ LONG " + gTxt, style=label.style_label_up, color=bg, textcolor=color.white, size=finalBullGrade >= 3 ? size.normal : size.small)
+
+    else if allowBear and not na(bearSLPrice) and bearSLPrice > close
+        float riskPerUnit = bearSLPrice - close
+        float orderUnits  = f_calcUnits(f_riskPct(finalBearGrade), riskPerUnit)
+        string gTxt       = f_gradeText(finalBearGrade)
+        strategy.entry("S_UNIT_1", strategy.short, qty=orderUnits, comment="OPEN_S#1|" + gTxt + "|QTY:" + str.tostring(orderUnits, "#.##"))
+
+        trDir         := -1
+        trEntryPrice  := close
+        trInitRisk    := riskPerUnit
+        unifiedStop   := bearSLPrice
+        trailStage    := "1: Initial Risk"
+        trPeakPrice   := close
+
+        if showTradeBoxes
+            activeRiskBox   := box.new(bar_index, bearSLPrice, bar_index + 2, close, bgcolor=color.new(#FF5252, 82), border_color=color.new(#FF5252, 40), border_width=1)
+            activeProfitBox := box.new(bar_index, close, bar_index + 2, close, bgcolor=color.new(#00E676, 86), border_color=color.new(#00E676, 45), border_width=1)
+        if showTradeTags
+            color bg = finalBearGrade == 4 ? #D50000 : finalBearGrade == 3 ? #E74C3C : finalBearGrade == 2 ? #EF5350 : #455A64
+            label.new(bar_index, high, text="▶ SHORT " + gTxt, style=label.style_label_down, color=bg, textcolor=color.white, size=finalBearGrade >= 3 ? size.normal : size.small)
+
+// Live Unified Trailing Stop Line
+plot(showTrailLine and strategy.position_size != 0 ? unifiedStop : na, "Live Unified Trailing SL", color=strategy.position_size > 0 ? #00E676 : #FF5252, style=plot.style_stepline, linewidth=2)
+
+// Dashboard
+var table dash = table.new(position.top_right, 2, 5, bgcolor=color.new(#131722, 12), border_color=color.new(color.gray, 60), border_width=1)
+if barstate.islast and showDashboard
+    table.cell(dash, 0, 0, "Profile / HTF", text_color=color.gray, text_size=size.tiny, text_halign=text.align_left)
+    table.cell(dash, 1, 0, resolvedProfile + " [" + resolvedHTF + "]", text_color=color.white, text_size=size.tiny, text_halign=text.align_right)
+    table.cell(dash, 0, 1, "Market Regime", text_color=color.gray, text_size=size.tiny, text_halign=text.align_left)
+    string rTxt = isSidewaysChop ? "CHOP LOCKED" : strictBullRegime ? "BULL TREND ▲" : strictBearRegime ? "BEAR TREND ▼" : "NEUTRAL"
+    color  rCol = isSidewaysChop ? #FFB300 : strictBullRegime ? #00E676 : strictBearRegime ? #FF5252 : color.silver
+    table.cell(dash, 1, 1, rTxt, text_color=rCol, text_size=size.tiny, text_halign=text.align_right)
+    table.cell(dash, 0, 2, "Trail Stage", text_color=color.gray, text_size=size.tiny, text_halign=text.align_left)
+    table.cell(dash, 1, 2, trailStage, text_color=beLocked ? #00E676 : #FFB300, text_size=size.tiny, text_halign=text.align_right)
+    table.cell(dash, 0, 3, "Unified Stop", text_color=color.gray, text_size=size.tiny, text_halign=text.align_left)
+    table.cell(dash, 1, 3, not na(unifiedStop) ? str.tostring(unifiedStop, format.mintick) : "Flat", text_color=#64B5F6, text_size=size.tiny, text_halign=text.align_right)
+    table.cell(dash, 0, 4, "Stacked Units", text_color=color.gray, text_size=size.tiny, text_halign=text.align_left)
+    table.cell(dash, 1, 4, str.tostring(strategy.opentrades) + " / " + str.tostring(maxUnits) + (bosReadyForPyr ? " [BOS READY]" : ""), text_color=bosReadyForPyr ? #00E676 : color.silver, text_size=size.tiny, text_halign=text.align_right)

@@ -1,0 +1,59 @@
+# cost_model.yaml  --  version cm-0.1 (DRAFT, awaiting approval with PREREG.md)
+#
+# Stooq holds prices, not broker costs. EVERY number below is an ASSUMPTION
+# approximating Pepperstone Razor; none is a measurement. No instrument is
+# "verified on Razor" until the owner confirms it (razor_verified.yaml, empty today).
+version: cm-0.1
+status: draft
+
+# Tick size: Stooq files carry no tick metadata. tick = smallest non-zero price
+# increment observed in the series (inventory column min_tick_obs), floored at
+# the class minimum below. Logged per instrument.
+tick:
+  source: observed_min_increment
+  floor: {fx: 0.00001, fx_jpy: 0.001, index: 0.1, commodity: 0.01, us_stock: 0.01, crypto: 0.01, other: 0.01}
+
+# Round-turn cost = spread (paid once, half on each side) + commission.
+# Spread is in price units where an instrument is listed, else in basis points of price.
+classes:
+  fx:
+    commission: {type: per_lot_round_turn, usd: 7.0, lot_units: 100000}
+    spread_default_bps: 0.5          # majors, assumed
+    spread_minor_bps: 1.5            # crosses / minors, assumed
+    spread_exotic_bps: 8.0           # assumed
+  index:
+    commission: {type: none}
+    spread_default_bps: 1.0          # assumed
+    spread_points: {nas100: 1.0, us500: 0.4, us30: 2.0, ger40: 1.2, uk100: 1.0, jp225: 7.0}   # assumed
+  commodity:
+    commission: {type: none}
+    spread_default_bps: 3.0          # assumed
+    spread_points: {xauusd: 0.12, xagusd: 0.02, wti: 0.025, brent: 0.03, natgas: 0.003}       # assumed
+  crypto:
+    commission: {type: none}
+    spread_default_bps: 10.0         # assumed
+  us_stock:
+    commission: {type: per_share_per_side, usd: 0.02}
+    spread_default_bps: 2.0          # assumed; floor one tick
+  other:                             # any class not listed: non-US stocks, futures, etc.
+    commission: {type: none}
+    spread_default_bps: 5.0          # assumed
+
+# Slippage is applied per fill (entry and exit), adverse.
+slippage:
+  base_ticks: 0
+  stress_ticks: [0, 1, 2]
+  stress_atr_fraction: 0.1           # alternative stress: 0.1 x ATR(14) of the entry timeframe per fill
+  gate: "net R > 0 at +1 tick on validation and on vault"
+
+# Spread stress (reported, not gated): multiply every spread by these factors.
+spread_stress_multipliers: [1.0, 2.0, 3.0]
+
+# Not modelled (logged in open_issues.md OI-08): overnight financing / swap,
+# borrow cost and short-sale constraints on stocks, dividends on CFD positions.
+not_modelled: [swap_financing, stock_borrow, cfd_dividend_adjustments]
+
+# Minimum size. A trade whose minimum lot would risk more than the target risk
+# is logged "untradeable at this size" and reported separately (never silently filled).
+min_lot: {fx: 0.01, index: 0.1, commodity: 0.01, crypto: 0.01, us_stock: 1, other: 1}
+account: {start_equity: 1000, currency: EUR}   # from the reference script (initial_capital=1000)

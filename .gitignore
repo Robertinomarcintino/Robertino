@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.zip
+stooq_cache/
+cz_project/cache/
+cz_project/runs/*/raw/
+.ipynb_checkpoints/

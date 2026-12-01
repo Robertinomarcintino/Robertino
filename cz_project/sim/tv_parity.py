@@ -119,15 +119,22 @@ def main():
             bars, htf, symi, meta = load_cell(sym, tf)
             tvb = parse_tv_backtest(os.path.join(TV_BARS, stem(sym, tf) + "_backtest.json"))
         except (FileNotFoundError, NotImplementedError) as e:
-            rec["status"] = f"NOT RUN: {type(e).__name__}: {e}"
+            rec["status"] = f"{type(e).__name__}: {e}"
             results.append(rec)
             continue
-        raise NotImplementedError  # completed after backtest layout is known
-    json.dump(results, open(os.path.join(OUT, "parity_results.json"), "w"), indent=1)
-
-
-if __name__ == "__main__":
-    main()
+        # tvb = {"trades": DataFrame(direction, entry_time, exit_time, pnl, qty, entry_price, exit_price), ...}
+        tv = tvb["trades"]
+        t_end = int(bars["time"].iloc[-1])
+        cfg = Config()
+        rep, info = run_replica(bars, htf, cfg, symi)
+        rep = rep[rep.exit_time <= t_end].copy()
+        rec.update(bars=len(bars), t0=int(bars["time"].iloc[0]), t1=t_end, htf_audit=info["htf_audit"],
+                   compare=compare(tv, rep), mismatches=list_mismatches(tv, rep, bars["time"].to_numpy()))
+        rep.to_csv(os.path.join(OUT, f"replica_trades_{stem(sym, tf).replace(':', '_')}.csv"), index=False)
+        results.append(rec)
+    json.dump(results, open(os.path.join(OUT, "parity_results.json"), "w"), indent=1, default=str)
+    write_report(results, os.path.join(OUT, "parity_report.md"))
+    return results
 
 
 # --------------------------------------------------------------------------- report
@@ -141,6 +148,10 @@ def write_report(results: list[dict], path: str):
          "Every number below is computed from files in `tv_bars/` (raw TradingView MCP results) by `sim/tv_parity.py`;",
          "the machine-readable twin is `runs/P2-0001/parity_results.json`.",
          "Criteria (PREREG 12c): identical trade count, >=98% entry and >=98% exit timestamps matching, net PnL within 2%.",
+         "", ("**PHASE 2 GATE: NOT PASSED - no cell could be run.** TradingView MCP daily quota was exhausted "
+              "(see `runs/P2-0001/tv_tool_log.md` for the verbatim error); no backtest or bar pull for the 6 cells exists. "
+              "No number in this report is estimated." if not any('compare' in r for r in results) else
+              "Gate = every listed cell PASS."),
          "", "| Symbol | TF | Bars | Date range (UTC) | TV trades | Replica trades | Entry match % | Exit match % | TV net PnL | Replica net PnL | PnL diff % | Result |",
          "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in results:
@@ -170,3 +181,7 @@ def write_report(results: list[dict], path: str):
                 L.append(f"| {m['kind']} | {_ts(m['entry_time'])} | {m['direction']} | {m['detail']} | {m.get('cause', 'undiagnosed')} |")
         L.append("")
     open(path, "w").write("\n".join(L))
+
+
+if __name__ == "__main__":
+    main()

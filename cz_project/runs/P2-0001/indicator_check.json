@@ -1,0 +1,11 @@
+{
+  "status": "NOT RUN",
+  "reason": "TradingView MCP daily quota exhausted (TOOL_QUOTA_EXCEEDED) before any run-pine-indicator call could be made; see runs/P2-0001/tv_tool_log.md",
+  "ready": {
+    "pine_script": "sim/indicator_check.pine (plots atr14, ema50/200, tr, DI+/-, ADX, pivots 3/2 and 2/2, highest/lowest, %R raw+smoothed, CHOP, barssince, sma(volume,20), quantised-price pivots for tie semantics, mintick/mincontract/pointvalue/type)",
+    "python": "sim/indicators.py",
+    "comparison_script": "not yet written: depends on the raw run-pine-indicator JSON layout, which has not been seen",
+    "tolerance": "1e-6 relative after warm-up (PREREG 12d)"
+  },
+  "verified": "nothing against TradingView. Internal sanity only (EMA identical to pandas ewm(adjust=False); RMA recursion identical to hand recursion)."
+}

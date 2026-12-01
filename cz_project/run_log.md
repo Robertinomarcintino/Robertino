@@ -38,3 +38,13 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 - `build_inventory.py` changed to skip macOS zip metadata (`__MACOSX/`, `.DS_Store`). Inventory run P0-0004 started (in progress).
 - Simulator Agent work in progress under sim/, tv_bars/, runs/P2-0001/ — committed as work in progress, not yet reviewed, no parity claim.
 - N = 0.
+
+## 2026-12-01 — P2-0001 — simulator written; TradingView parity NOT RUN (quota)
+
+- Simulator Agent (Sonnet) wrote sim/indicators.py, replica.py, tvdata.py, tv_parity.py (backtest parser still a stub), leakage_tests.py, indicator_check.pine.
+- `validate_pine_script` on the unmodified reference: valid, 0 errors, 0 warnings. Symbols OANDA:EURUSD, PEPPERSTONE:NAS100, OANDA:XAUUSD resolve.
+- Parity (leakage test c) and indicator verification (d): NOT RUN — TradingView MCP returned TOOL_QUOTA_EXCEEDED (daily usage limit) on the first backtest call; verbatim in runs/P2-0001/tv_tool_log.md. Neither passed nor failed. Phase 2 gate is NOT passed; no search may run.
+- Leakage tests (a), (b): pass on one harness cell only (real EURUSD daily bars from TradingView, weekly HTF aggregated from them; 200 sampled t, 0 failures; a deliberately leaky variant is detected). To be re-run on Stooq series and parity cells.
+- Seven replica assumptions are unverified until parity runs (pivot tie rule, %R na case, stop rounding to tick, commission timing in equity, stop coverage of later pyramid units, indicator warm-up before date_from, mincontract/pointvalue). Logged as OI-13.
+- Estimated need to finish the gate: about 25 TradingView calls.
+- N = 0.

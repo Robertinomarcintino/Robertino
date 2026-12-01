@@ -10,3 +10,8 @@ Verbatim records of tool behaviour. Times are session order, not wall clock.
    Notice at the time: "More than half of your daily tool-call quota has been used."
 4. run-pine-backtest OANDA:EURUSD 1h (include_trades=200, full source) ->
    tool_pre_invoke blocked by plugin ToolQuotaPlugin: TOOL_QUOTA_EXCEEDED - Tool call quota exceeded (You've reached your daily usage limit, and a 10-minute MCP cooldown has been enabled. Increase your usage limits to 50 calls per minute and 500 calls per day with the AI Add-on: https://www.tradingview.com/chart/?order_ai_addon=ai_addon&source=mcp)
+5. After ~3 more cooldown-blocked probes (each returned "MCP cooldown is currently active. You can make another call in N mins"), a probe made after the cooldown lifted returned:
+   tool_pre_invoke blocked by plugin ToolQuotaPlugin: TOOL_QUOTA_EXCEEDED - Tool call quota exceeded (You've reached your daily usage limit, and a 10-minute MCP cooldown has been enabled. Increase your usage limits to 50 calls per minute and 500 calls per day with the AI Add-on: https://www.tradingview.com/chart/?order_ai_addon=ai_addon&source=mcp)
+   => the DAILY quota is exhausted; the cooldown re-arms immediately. No further TradingView calls were attempted (not circumvented).
+Calls that succeeded this session: 1 validate, 3 search-symbols (+1 filtered), 6 get-ohlcv (2 probes of 3 bars, 2 summary probes, 1 daily 1500-bar pull saved as tv_bars/OANDA_EURUSD_1D_ohlcv_probe.json, 1 summary probe of 5000). Zero backtests and zero indicator runs succeeded.
+Quota was already "more than half used" before this session started (notice in the 1st ohlcv result), so the budget available to the session was small.

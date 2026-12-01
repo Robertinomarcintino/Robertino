@@ -1,0 +1,32 @@
+[
+ {
+  "symbol": "OANDA:EURUSD",
+  "tf": "60",
+  "status": "FileNotFoundError: OANDA_EURUSD_60"
+ },
+ {
+  "symbol": "OANDA:EURUSD",
+  "tf": "15",
+  "status": "FileNotFoundError: OANDA_EURUSD_15"
+ },
+ {
+  "symbol": "PEPPERSTONE:NAS100",
+  "tf": "60",
+  "status": "FileNotFoundError: PEPPERSTONE_NAS100_60"
+ },
+ {
+  "symbol": "PEPPERSTONE:NAS100",
+  "tf": "15",
+  "status": "FileNotFoundError: PEPPERSTONE_NAS100_15"
+ },
+ {
+  "symbol": "OANDA:XAUUSD",
+  "tf": "60",
+  "status": "FileNotFoundError: OANDA_XAUUSD_60"
+ },
+ {
+  "symbol": "OANDA:XAUUSD",
+  "tf": "15",
+  "status": "FileNotFoundError: OANDA_XAUUSD_15"
+ }
+]

@@ -1,0 +1,9 @@
+config_name,cells_better,cells_worse,median_delta_exp,cells_net_positive,cells_net_positive_at_p1
+A0_BASE,0,0,0.0,9,9
+G1_mom,17,5,0.0547,10,10
+G2_slope,13,9,0.0195,7,7
+G3_add_gate,14,8,0.0064,9,9
+G1_H3,19,3,0.0678,10,10
+G2_H3,13,9,0.0236,8,8
+G1_G2_H3,17,5,0.0722,9,9
+V4,17,5,0.0659,10,10

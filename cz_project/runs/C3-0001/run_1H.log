@@ -1,12 +1,1 @@
-Traceback (most recent call last):
-  File "<frozen runpy>", line 203, in _run_module_as_main
-  File "<frozen runpy>", line 88, in _run_code
-  File "/home/user/Robertino/cz_project/pipe/run_stage.py", line 243, in <module>
-    main()
-    ~~~~^^
-  File "/home/user/Robertino/cz_project/pipe/run_stage.py", line 194, in main
-    cfgs = cfgmod.load_configs(a.configs)
-  File "/home/user/Robertino/cz_project/pipe/configs.py", line 80, in load_configs
-    assert doc["param_names"] == fs.PARAM_NAMES[:len(doc["param_names"])] and len(doc["param_names"]) >= fs.N_LEGACY, \
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: config file does not match fastsim.Config
+{"cells_expected": 171504, "cells_run": 171504, "series_pairs_failed": 0, "trades_total": 3106799, "wall_seconds": 215.7, "max_loaded_ts_le_window_end": true}

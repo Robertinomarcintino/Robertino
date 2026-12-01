@@ -168,3 +168,12 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 
 - sim/fastsim.py: six default-off parameters appended (sig_mom_thr, sig_mom_n, ema200_slope_thr, pyr_gate, pyr_gate_slope_thr, pyr_gate_atr_ratio); vector 69 → 75, older vectors padded. Evidence runs/P2-0004/: pre-vs-post trade arrays exactly equal at default and 5 seeded random configs on 32 series; equivalence 31/32; leakage (a), (b) pass with each gate on; 0 gate violations on independent recomputation; 46 pipeline tests pass. Signals blocked by G1/G2 consume the cooldown; a G3-blocked add stays armed.
 - C3-0001 started: PREREG 20 arms on BASE (A0, G1, G2, G3, G1+H3, G2+H3, G1+G2+H3, V4), train windows, pairs 1W-1D, 1D-4H, 1D-1H, 4H-1H with the registered pair-specific thresholds; cm-0.3. Counts toward N: 8 arms × 4 pairs = 32 variants (A0 repeats).
+
+## 2026-12-01 — C3-0001 (completed) — gate arms on BASE, train windows, cm-0.3
+
+- First launch failed before any backtest (arm files had parameters in the wrong order; rejected by the config consistency check); files fixed and rerun. 243,544 backtests, 0 failures, 4,138,980 trades. Files: runs/C3-0001/{1D,4H,1H}/cells.parquet, gates_train_by_universe.csv, gates_train_summary.csv.
+- Versus A0 across 22 pair × universe cells (expectancy per trade): G1 momentum gate better in 17, worse in 5, median +0.055R; G1+H3 19/3, +0.068R; G1+G2+H3 17/5, +0.072R; V4 17/5, +0.066R; G2 alone 13/9, +0.020R; G3 add gate alone 14/8, +0.006R. Net-positive cells: A0 9, G1 10, G1+H3 10, V4 10, G2 7.
+- Largest train improvements: 1W-1D fx PF 1.18 → 2.04 (G1) → 2.46 (G1+G2+H3); 1W-1D commodity 1.32 → 1.94 → 2.37; 1D-1H commodity 0.86 → 1.49 (G1); 1D-1H index 1.23 → 1.61 (G1); 1D-1H fx 0.61 → 1.00 (G1+G2+H3). Worse: 1W-1D crypto 1.31 → 0.77 (G1); 1D-4H index 1.52 → 0.79 with G2 (35–95 trades); U.S. ETFs on 1H entries.
+- U.S. stocks and ETFs remain net negative under every arm (best PF 0.69 and 0.86).
+- Caveat: gate thresholds were derived from BASE trades on these same train windows, so this run is in-sample confirmation, not evidence. Gates cut trades to roughly 20–25% (G1) and 5–10% (V4) of A0.
+- N so far: 162 (S1) + 40 (C2) + 32 (C3) = 234, plus stage-2 trials.

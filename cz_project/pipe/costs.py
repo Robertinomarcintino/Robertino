@@ -1,4 +1,4 @@
-"""Gross trades -> net R per cost_model.yaml (cm-0.2).  All numbers are the yaml's assumptions.
+"""Gross trades -> net R per cost_model.yaml (cm-0.3).  All numbers are the yaml's assumptions.
 round-turn cost (price units) = spread_mult*spread + commission + 2*slippage_ticks*tick  [or 2*0.1*ATR]
 net R = gross R - cost / risk (risk = initial risk distance of the unit, price units)."""
 from __future__ import annotations
@@ -40,11 +40,14 @@ def cost_class(region: str, asset_class: str, symbol: str) -> str:
 
 
 def tick_for(cls: str, symbol: str, min_tick_obs: float) -> float:
-    fl = CM["tick"]["floor"]
+    """cm-0.3: tick = the series' observed minimum increment; the class value is only a FALLBACK used when
+    no increment can be observed (missing / NaN / <= 0)."""
+    t = float(min_tick_obs) if min_tick_obs is not None else float("nan")
+    if np.isfinite(t) and t > 0:
+        return t
+    fb = CM["tick"]["fallback"]
     key = "fx_jpy" if (cls == "fx" and "jpy" in symbol.lower()) else cls
-    f = fl.get(key, fl["other"])
-    t = float(min_tick_obs) if min_tick_obs and min_tick_obs > 0 else 0.0
-    return max(t, f)
+    return float(fb.get(key, fb["other"]))
 
 
 def fx_tier(symbol: str) -> str:

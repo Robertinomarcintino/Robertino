@@ -64,9 +64,13 @@ def test_costs_classes():
     for ac in ("indices", "indices cfds", "stooq stocks indices"):
         assert costs.cost_class("world", ac, "^ndx") == "index"
     assert costs.cost_class("us", "nyse etfs", "spy.us") == "us_stock"
-    assert costs.tick_for("fx", "usdjpy", 0.0001) == 0.001
+    assert costs.tick_for("fx", "usdjpy", 0.0001) == 0.0001          # observed increment wins (cm-0.3)
     assert costs.tick_for("fx", "eurusd", 0.00001) == 0.00001
-    assert costs.tick_for("index", "^ndx", 0.01) == 0.1
+    assert costs.tick_for("index", "^ndx", 0.01) == 0.01
+    for bad in (None, float("nan"), 0.0, -1.0):                      # fallback only if nothing observed
+        assert costs.tick_for("index", "^ndx", bad) == 0.1
+        assert costs.tick_for("fx", "usdjpy", bad) == 0.001
+        assert costs.tick_for("us_stock", "x.us", bad) == 0.01
 
 
 def test_costs_numbers():
@@ -86,7 +90,7 @@ def test_costs_numbers():
     assert n.spread_points == 1.0
     o = costs.make_spec("world", "indices", "^bvp", 0.01)
     assert o.spread_points is None and abs(o.round_turn(np.array([1000.0]))[0] - 1000 * 1e-4) < 1e-9
-    assert abs(o.round_turn(np.array([0.5]))[0] - 0.1) < 1e-12    # floor: 1 tick = 0.1
+    assert abs(o.round_turn(np.array([0.5]))[0] - 0.01) < 1e-12    # floor: 1 observed tick = 0.01
     u = costs.make_spec("us", "nyse stocks", "zzz.us", 0.01)
     assert u.spread_bps == 15.0 and abs(u.round_turn(np.array([10.0]))[0] - (10 * 15e-4 + 0.04)) < 1e-12
     assert costs.us_spread_bps(2e8) == 2 and costs.us_spread_bps(5e6) == 15 and costs.us_spread_bps(5e4) == 100

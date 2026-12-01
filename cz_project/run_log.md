@@ -107,3 +107,10 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 - Defect found: class tick floors in cm-0.2 can exceed the real price increment → cost_model.yaml cm-0.3 (PREREG 18.5). Stage-1 numbers stay as logged under cm-0.2.
 - PREREG.md → v1.2: section 18 (stage-2/3 rules) registered before any stage-2 trial; validation unread.
 - N = 162. Pipeline engineer (same Sonnet agent, resumed) building pipe/optimize.py and starting S2-0001.
+
+## 2026-12-01 — S2-0001 started — stage 2 optimisation, train windows only, cost model cm-0.3
+
+- pipe/optimize.py and pipe/forward.py written (33 tests pass: objective, resumability, truncation guard, forward selection); costs.py updated to cm-0.3 tick rule.
+- 43 pair × universe studies; 300 trials (tracks D, H) or 100 (track M) each; running detached, resumable with: `python3 -m pipe.optimize --out runs/S2-0001 --jobs 4`.
+- Choices where PREREG 18 was silent, accepted: zero_vol_mode and m2_tf fixed as in the Sobol set; a train third with no trades scores −1; TPE re-seeded with 20261201 + trials done on resume; forwarding requires a valid score.
+- Every trial counts in N; N is updated from trials.parquet when the run ends. Validation unread.

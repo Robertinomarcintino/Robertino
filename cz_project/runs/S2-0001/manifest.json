@@ -1,0 +1,387 @@
+{
+ "run_id": "S2-0001",
+ "seed": 20261201,
+ "n_startup": 40,
+ "window": "train",
+ "data_hashes": {
+  "data-3": [
+   "a6c4f09b3be1ad2c91a81c2107e4676dd3c5d78ed3d8dc710f95e91d848d1957"
+  ],
+  "data-6": [
+   "3e32d182de3feacd33fea58b7a1f5f33b32cac6c477c14841e195d19cc04ba15"
+  ],
+  "data-4": [
+   "ea534d622c02a486176de65b4f37754b46e2a24bd1a1e5985b18532969a4bd8f"
+  ],
+  "h_us_txt": [
+   "316045eed71dc404f36d6bcb9517e20bc2530f474dbf8f5d45034120b382569a"
+  ],
+  "data-5": [
+   "d0328548f6ea4379cf6cd55cd043b7c8865623d87f84205e19664b91674c0d9d"
+  ],
+  "data": [
+   "681a92b09df3f815ff3f2742a7d6027eaf81626dec5fcaae6b9806d960490533"
+  ]
+ },
+ "cost_model_version": "cm-0.3",
+ "cost_model_sha256": "eb1e48bf5188df5342287e9c330573486ae469b686137751d7b44a40f8f602bd",
+ "git_commit": "c33871ceed90926e1fb7bcd7e3c95d88d82e0d12+dirty",
+ "splits_sha256": "69475ce5533a9c2a528a2ba6a0a10b1b6c46fe38daf7270d1cbe51f433977d0e",
+ "jobs": 4,
+ "n_studies": 43,
+ "max_trials_cap": 0,
+ "studies": {
+  "1D-4H__index": {
+   "pair": "1D-4H",
+   "universe": "index",
+   "n_series": 17,
+   "target": 300,
+   "trials_done": 300,
+   "status": "done",
+   "n_loaded": 17,
+   "n_load_failed": 0,
+   "truncation_guard_ok": true,
+   "wall_seconds": 64.2
+  },
+  "4H-15m__index": {
+   "pair": "4H-15m",
+   "universe": "index",
+   "n_series": 32,
+   "target": 100,
+   "trials_done": 0,
+   "status": "running",
+   "n_loaded": 32,
+   "n_load_failed": 0,
+   "truncation_guard_ok": true
+  },
+  "1H-15m__index": {
+   "pair": "1H-15m",
+   "universe": "index",
+   "n_series": 32,
+   "target": 100,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "1D-1H__index": {
+   "pair": "1D-1H",
+   "universe": "index",
+   "n_series": 59,
+   "target": 300,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "4H-1H__index": {
+   "pair": "4H-1H",
+   "universe": "index",
+   "n_series": 59,
+   "target": 300,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "1H-5m__index": {
+   "pair": "1H-5m",
+   "universe": "index",
+   "n_series": 70,
+   "target": 100,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "15m-5m__index": {
+   "pair": "15m-5m",
+   "universe": "index",
+   "n_series": 70,
+   "target": 100,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "1W-1D__index": {
+   "pair": "1W-1D",
+   "universe": "index",
+   "n_series": 74,
+   "target": 300,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "1D-4H__commodity": {
+   "pair": "1D-4H",
+   "universe": "commodity",
+   "n_series": 124,
+   "target": 300,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "4H-15m__commodity": {
+   "pair": "4H-15m",
+   "universe": "commodity",
+   "n_series": 124,
+   "target": 100,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "1H-15m__commodity": {
+   "pair": "1H-15m",
+   "universe": "commodity",
+   "n_series": 124,
+   "target": 100,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "1D-1H__commodity": {
+   "pair": "1D-1H",
+   "universe": "commodity",
+   "n_series": 156,
+   "target": 300,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "4H-1H__commodity": {
+   "pair": "4H-1H",
+   "universe": "commodity",
+   "n_series": 156,
+   "target": 300,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "1H-5m__commodity": {
+   "pair": "1H-5m",
+   "universe": "commodity",
+   "n_series": 156,
+   "target": 100,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "15m-5m__commodity": {
+   "pair": "15m-5m",
+   "universe": "commodity",
+   "n_series": 156,
+   "target": 100,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "1W-1D__commodity": {
+   "pair": "1W-1D",
+   "universe": "commodity",
+   "n_series": 168,
+   "target": 300,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "1D-15m__crypto": {
+   "pair": "1D-15m",
+   "universe": "crypto",
+   "n_series": 178,
+   "target": 100,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "4H-15m__crypto": {
+   "pair": "4H-15m",
+   "universe": "crypto",
+   "n_series": 178,
+   "target": 100,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "1H-15m__crypto": {
+   "pair": "1H-15m",
+   "universe": "crypto",
+   "n_series": 178,
+   "target": 100,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "1W-1D__crypto": {
+   "pair": "1W-1D",
+   "universe": "crypto",
+   "n_series": 180,
+   "target": 300,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "1D-1H__crypto": {
+   "pair": "1D-1H",
+   "universe": "crypto",
+   "n_series": 181,
+   "target": 300,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "4H-1H__crypto": {
+   "pair": "4H-1H",
+   "universe": "crypto",
+   "n_series": 181,
+   "target": 300,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "1D-4H__crypto": {
+   "pair": "1D-4H",
+   "universe": "crypto",
+   "n_series": 181,
+   "target": 300,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "1H-5m__crypto": {
+   "pair": "1H-5m",
+   "universe": "crypto",
+   "n_series": 372,
+   "target": 100,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "15m-5m__crypto": {
+   "pair": "15m-5m",
+   "universe": "crypto",
+   "n_series": 372,
+   "target": 100,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "4H-15m__fx": {
+   "pair": "4H-15m",
+   "universe": "fx",
+   "n_series": 856,
+   "target": 100,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "1H-15m__fx": {
+   "pair": "1H-15m",
+   "universe": "fx",
+   "n_series": 856,
+   "target": 100,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "1D-4H__fx": {
+   "pair": "1D-4H",
+   "universe": "fx",
+   "n_series": 866,
+   "target": 300,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "1D-1H__fx": {
+   "pair": "1D-1H",
+   "universe": "fx",
+   "n_series": 1324,
+   "target": 300,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "4H-1H__fx": {
+   "pair": "4H-1H",
+   "universe": "fx",
+   "n_series": 1324,
+   "target": 300,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "1H-5m__fx": {
+   "pair": "1H-5m",
+   "universe": "fx",
+   "n_series": 1326,
+   "target": 100,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "15m-5m__fx": {
+   "pair": "15m-5m",
+   "universe": "fx",
+   "n_series": 1326,
+   "target": 100,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "1H-5m__us_etf": {
+   "pair": "1H-5m",
+   "universe": "us_etf",
+   "n_series": 1543,
+   "target": 100,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "15m-5m__us_etf": {
+   "pair": "15m-5m",
+   "universe": "us_etf",
+   "n_series": 1543,
+   "target": 100,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "1W-1D__fx": {
+   "pair": "1W-1D",
+   "universe": "fx",
+   "n_series": 1654,
+   "target": 300,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "1W-1D__us_etf": {
+   "pair": "1W-1D",
+   "universe": "us_etf",
+   "n_series": 1747,
+   "target": 300,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "1D-1H__us_etf": {
+   "pair": "1D-1H",
+   "universe": "us_etf",
+   "n_series": 2796,
+   "target": 300,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "4H-1H__us_etf": {
+   "pair": "4H-1H",
+   "universe": "us_etf",
+   "n_series": 2796,
+   "target": 300,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "1W-1D__us_stock": {
+   "pair": "1W-1D",
+   "universe": "us_stock",
+   "n_series": 3994,
+   "target": 300,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "1H-5m__us_stock": {
+   "pair": "1H-5m",
+   "universe": "us_stock",
+   "n_series": 5166,
+   "target": 100,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "15m-5m__us_stock": {
+   "pair": "15m-5m",
+   "universe": "us_stock",
+   "n_series": 5166,
+   "target": 100,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "1D-1H__us_stock": {
+   "pair": "1D-1H",
+   "universe": "us_stock",
+   "n_series": 6203,
+   "target": 300,
+   "trials_done": 0,
+   "status": "pending"
+  },
+  "4H-1H__us_stock": {
+   "pair": "4H-1H",
+   "universe": "us_stock",
+   "n_series": 6203,
+   "target": 300,
+   "trials_done": 0,
+   "status": "pending"
+  }
+ },
+ "updated": "2026-12-01 13:45:33"
+}

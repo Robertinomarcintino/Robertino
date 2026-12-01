@@ -1,0 +1,5 @@
+kind,n,med_t_pf,med_w_pf,val_pos_share,g_val,hard
+BASE ref,48,0.852,0.843,0.333,10,0
+BASE+arm,256,1.033,1.027,0.52,84,0
+forwarded,122,1.846,1.176,0.631,56,0
+top+arm,52,1.675,1.08,0.462,19,0

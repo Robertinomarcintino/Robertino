@@ -1,6 +1,6 @@
 # PREREG.md — CZ confluence strategy search
 
-**Status: v1.5 — focus decision and validation candidate set (section 21), fixed before the validation read; v1.4 entry/add gates from study R2-0001 (section 20); v1.3 cycle-2 rule variants from the train-only trade study (section 19); v1.2 stage-2 rules (section 18) registered after stage 1 train results and before any stage-2 trial or any validation read; v1.1 direction configs added to stage 1 (section 17), before any result; [INV] fields resolved from inventory run P0-0004 (coverage only); frozen at this commit. Sections 15 and 16 override earlier sections where they differ. No backtest has been run.**
+**Status: v1.6 — cycle 1 closed with no passing candidate; cycle 2 registered (section 22); v1.5 focus decision and validation candidate set (section 21), fixed before the validation read; v1.4 entry/add gates from study R2-0001 (section 20); v1.3 cycle-2 rule variants from the train-only trade study (section 19); v1.2 stage-2 rules (section 18) registered after stage 1 train results and before any stage-2 trial or any validation read; v1.1 direction configs added to stage 1 (section 17), before any result; [INV] fields resolved from inventory run P0-0004 (coverage only); frozen at this commit. Sections 15 and 16 override earlier sections where they differ. No backtest has been run.**
 Written 2026-12-01, before any strategy result exists and before the archive
 has been opened (the archives were not yet downloadable; see `open_issues.md` OI-01).
 Fields marked **[INV]** are finalised from the inventory (coverage facts only,
@@ -417,3 +417,39 @@ project lead has a free hand. Decisions taken under that mandate, on train evide
    no commodities other than metal pairs in the archive, while the owner's own positive TradingView
    backtest is on Pepperstone Cocoa 15m (run_log OWN-0001), a market and timeframe this archive
    cannot test; Track H has 27 months of history.
+
+## 22. Cycle 1 result and cycle 2 registration (2026-12-01, after the validation read S3-0001)
+
+**Cycle 1 result, as registered: no candidate passes.** 478 candidates, 0 pass all gates
+(runs/S3-0001/leaderboard.csv). Gate pass counts: trades 361, train 251, validation 169, cost 248,
+cross-instrument 31, stability 53, drawdown 35, monthly 1, multiple testing 0 (highest deflated
+Sharpe 0.881 against the 0.95 requirement at N = 7,099). This stands and is not revised.
+
+**A flaw in the registered portfolio rule was exposed, and is stated rather than repaired in place:**
+section 9's cap of 6 open units, applied to universes of 17 to 1,822 instruments, skipped a median
+of 36% to 98% of trades per study. The capped curve is therefore not what any trader of these
+groups would hold, and the monthly and drawdown gates were computed on it. Diagnostics without the
+cap (runs/S3-0001/uncapped_pooled_validation.csv, arms_validation_uncapped_summary.csv) are
+post-hoc and labelled as such: BASE validation PF above 1 in 6 of 16 studies; BASE + momentum gate
+(G1) in 11 of 16 and better than BASE in 12 of 16; optimised stage-2 configurations lost most of
+their train PF outside indices.
+
+**Cycle 2 (new registered cycle; validation is now selection data, vault and test are untouched):**
+
+1. Portfolio rule v2: every admitted unit risks the same fraction f of equity; no unit cap; max 3
+   units per instrument. f is set once per candidate so that the 95th percentile of concurrent open
+   units × f = 6% of equity, measured on train + validation. Curves, drawdown and monthly statistics
+   are in % of equity. Months with no closed trade are excluded from the positive-month share.
+   Drawdown gate: max drawdown ≤ 20% of equity. All other gate thresholds unchanged, including
+   deflated Sharpe ≥ 0.95 at the running N and Benjamini–Hochberg.
+2. Candidates (fixed here, 3 rule sets × 4 market groups = 12, each a variant in N):
+   rule sets R1 = BASE + G1; R2 = BASE + G1 + H3; R3 = BASE + V4. Market groups:
+   D-TREND = index + metal pairs + fx on 1W-1D; H-TREND = index + metal pairs on 1D-1H;
+   H4-TREND = index + metal pairs on 4H-1H; ALL-TREND = the three together as one portfolio.
+   Groups and rule sets were chosen with knowledge of validation; that is why validation cannot
+   judge them and vault must.
+3. Champion = highest section-10 score on validation under portfolio v2 among the 12 that pass the
+   train and validation gates. It goes to plateau, then vault once, then test once. Failure retires it.
+4. Track M stays in development by owner instruction (5m and 15m for scalping): the section 19 and
+   20 arms are run on the 5m/15m pairs with the 1H thresholds, train then validation; exploratory,
+   50/25/25 split, holdout read once for the best arm per pair. Cannot produce `champion.pine` (16.1).

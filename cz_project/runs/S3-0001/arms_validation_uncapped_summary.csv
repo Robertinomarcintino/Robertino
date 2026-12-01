@@ -1,0 +1,16 @@
+arm,studies_better_than_BASE,studies_worse,studies_val_pf_above_1,median_val_pf
+BASE+G1_mom,12,4,11,1.321
+BASE+G1_H3,11,5,11,1.217
+BASE+V4,11,5,10,1.113
+BASE+G2_slope,12,4,10,1.141
+BASE+H3_min_stop,10,6,6,0.954
+BASE+H6b_be_off,6,10,7,0.894
+BASE+H1_pyr_off,6,10,5,0.933
+BASE+H2_add_stop_floor,9,7,6,0.936
+BASE+H7_lock,6,10,6,0.917
+BASE+H5_htf_aligned,10,6,8,0.999
+BASE+H4_chop_cap,8,8,6,0.93
+BASE+G3_add_gate,11,5,6,0.962
+BASE_LONG,9,7,9,1.085
+BASE_SHORT,7,9,4,0.811
+BASE,0,0,6,0.927

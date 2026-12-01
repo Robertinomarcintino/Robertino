@@ -1,0 +1,34 @@
+{
+ "run_id": "S3-0001",
+ "window": "validation",
+ "n_total": 7099,
+ "n_candidates": 478,
+ "n_cells": 150482,
+ "forward": "runs/S3-0001/focus_forward_configs.json",
+ "forward_sha256": "d115475652e2d8f0fbac7530b5fd0da2fdba73f084ce9298a3b5cee8ba0d6c70",
+ "data_hashes": {
+  "data-3": [
+   "a6c4f09b3be1ad2c91a81c2107e4676dd3c5d78ed3d8dc710f95e91d848d1957"
+  ],
+  "data-6": [
+   "3e32d182de3feacd33fea58b7a1f5f33b32cac6c477c14841e195d19cc04ba15"
+  ],
+  "data-4": [
+   "ea534d622c02a486176de65b4f37754b46e2a24bd1a1e5985b18532969a4bd8f"
+  ],
+  "h_us_txt": [
+   "316045eed71dc404f36d6bcb9517e20bc2530f474dbf8f5d45034120b382569a"
+  ],
+  "data-5": [
+   "d0328548f6ea4379cf6cd55cd043b7c8865623d87f84205e19664b91674c0d9d"
+  ],
+  "data": [
+   "681a92b09df3f815ff3f2742a7d6027eaf81626dec5fcaae6b9806d960490533"
+  ]
+ },
+ "cost_model_version": "cm-0.3",
+ "git_commit": "9d78f45b52d2e48be2e796c726ccabe0cdd8e832+dirty",
+ "jobs": 4,
+ "wall_seconds": 664.3,
+ "dsr_note": "V = max(var of candidate Sharpes in study, 1/(T-1)); see pipe/stats.py"
+}

@@ -1,0 +1,21 @@
+1W-1D__fx: 33 configs in 203s
+1W-1D__commodity: 33 configs in 25s
+1W-1D__crypto: 33 configs in 12s
+1W-1D__index: 33 configs in 14s
+1D-4H__fx: 33 configs in 72s
+1D-4H__commodity: 33 configs in 8s
+1D-4H__crypto: 25 configs in 19s
+1D-4H__index: 33 configs in 2s
+1D-1H__fx: 19 configs in 69s
+1D-1H__commodity: 33 configs in 19s
+1D-1H__crypto: 19 configs in 22s
+1D-1H__index: 33 configs in 5s
+4H-1H__fx: 33 configs in 145s
+4H-1H__commodity: 33 configs in 21s
+4H-1H__crypto: 19 configs in 21s
+4H-1H__index: 33 configs in 6s
+{"n_candidates": 478, "n_cells": 150482, "wall_seconds": 664.3}
+
+real	11m5.921s
+user	32m57.640s
+sys	0m16.622s

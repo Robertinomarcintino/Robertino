@@ -1,6 +1,6 @@
 # PREREG.md — CZ confluence strategy search
 
-**Status: DRAFT v0.2 — owner decisions of 2026-12-01 incorporated; thresholds accepted as proposed; frozen once the [INV] fields are filled. No backtest has been run.**
+**Status: DRAFT v0.3 — owner decisions of 2026-12-01 incorporated; thresholds accepted as proposed; frozen once the [INV] fields are filled. No backtest has been run.**
 Written 2026-12-01, before any strategy result exists and before the archive
 has been opened (the archives were not yet downloadable; see `open_issues.md` OI-01).
 Fields marked **[INV]** are finalised from the inventory (coverage facts only,
@@ -205,3 +205,34 @@ exceeds 1.5 × its historical max DD. Replacements come only from a new register
 5. Agent structure: `AGENTS.md`.
 
 Still open: bond-ETF ticker list (OI-05), [INV] fields.
+
+## 15. Owner decision 2026-12-01 (b): TradingView parity moved to the end; lowest-usage design
+
+Owner: "we don't need to run it on TradingView … run it on our Python data and then just do the
+changes for usage on TradingView … least usage possible and best results." This replaces the
+"no search until TradingView parity passes" gate of section 12c. Registered consequences:
+
+1. **Search runs on the Python simulator and Stooq bars.** Leakage tests (a) and (b) still run
+   before every cycle and still halt the run. 12c and 12d are run **once, for the final champion
+   only**: its Pine v6 is backtested on TradingView and compared with the replica on the same bars
+   (same pass criteria). Until then every result is labelled "Python simulator, not
+   TradingView-verified". A champion that fails that final comparison is not delivered as `champion.pine`.
+2. **Risk accepted and stated in every leaderboard:** seven TradingView behaviours are assumptions
+   in the simulator (OI-13). They affect fills at the margin, not the direction of signals; the
+   final comparison is what tests them.
+3. **Simulator split for cost:** signals and trade management produce a trade list in R
+   (entry, exit, initial risk, grade, unit). Costs, slippage stress, sizing rules, the portfolio
+   risk cap and all metrics are applied afterwards by cheap scripts. Sizing and cost variants
+   therefore need no re-simulation (they still count in N).
+4. **Compute tiers (tradeability/liquidity only, fixed before any result):**
+   - Tier 1 — all world series that pass section 3 (FX, crypto, indices, index CFDs): searched in full.
+   - Tier 2 — U.S. stocks and ETFs: the 300 stocks and 100 ETFs with the highest median daily
+     dollar volume measured on each series' *train* window of the daily archive. Searched in full.
+   - Tier 3 — all other U.S. series: run once with the final champion and BASE only, and reported
+     (so nothing is hidden), but not optimised on. Reason: ~13,400 U.S. series × 3 frequencies
+     would consume the whole budget on illiquid names the owner's broker mostly does not offer.
+   **[INV]** counts per tier.
+5. **LLM usage:** one Sonnet call to port the simulator to numba; pipeline, search, gates,
+   figures are scripts written once. Per cycle: at most one Sonnet (search/mutation combined),
+   one Haiku (labels + captions), and Opus only for the gatekeeper rationale when a candidate
+   reaches vault. Fable once, for the final candidate.

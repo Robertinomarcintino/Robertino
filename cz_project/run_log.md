@@ -48,3 +48,8 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 - Seven replica assumptions are unverified until parity runs (pivot tie rule, %R na case, stop rounding to tick, commission timing in equity, stop coverage of later pyramid units, indicator warm-up before date_from, mincontract/pointvalue). Logged as OI-13.
 - Estimated need to finish the gate: about 25 TradingView calls.
 - N = 0.
+
+## 2026-12-01 — P0-0005 — owner decision: no TradingView gate before search; lowest-usage design
+
+- Owner instructed: run on Python + Stooq data, adapt for TradingView afterwards, minimise usage. PREREG.md → DRAFT v0.3, section 15: TradingView parity moved to a single final-champion check; simulator split (trade list in R, then post-hoc cost/sizing/portfolio); compute tiers by liquidity; LLM budget per cycle reduced. This deviates from the original brief's "no search until parity passes" by owner decision; results are labelled "not TradingView-verified" until the final check.
+- N = 0.

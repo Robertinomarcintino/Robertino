@@ -5,3 +5,5 @@ stooq_cache/
 cz_project/cache/
 cz_project/runs/*/raw/
 .ipynb_checkpoints/
+cz_project/runs/*/trades/
+cz_project/runs/*/dryrun/trades/

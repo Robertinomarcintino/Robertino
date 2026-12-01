@@ -86,3 +86,13 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 ## 2026-12-01 — P0-0007 — owner request: long-only / short-only / combinations
 
 - PREREG.md → v1.1, section 17: stage-1 set extended from 16 to 18 configurations (BASE long-only, BASE short-only appended; #0–#15 unchanged); long and short legs reported separately. Registered before any result exists. Pipeline engineer instructed accordingly. N = 0.
+
+## 2026-12-01 — P1-0002 — pipeline built; S1-0001 started — stage 1, train windows
+
+- Pipeline engineer (Sonnet) wrote pipe/ (data, resample, pairs, splits, configs, costs, metrics, run_stage) with 28 passing tests incl. the leakage guard (train run never loads a bar after train end; vault/test/holdout refused).
+- Registered artefacts: runs/P1-0002/splits.parquet, stage1_configs.json (18 configurations: #0 REF, #1 BASE, #2–#15 Sobol seed 20261201, #16 BASE long-only, #17 BASE short-only), eligibility_by_pair.md.
+- Eligible series per pair: 1W-1D 7,817; 1D-1H 10,719; 4H-1H 10,719; 1D-4H 1,188; 1D-15m 178; 4H-15m 1,190; 1H-15m 1,190; 1H-5m 8,633; 15m-5m 8,633.
+- Implementation choices made by the engineer, accepted and registered here: drawn configs force zero_vol_mode=1 and m2_tf=0 and ema_slow>ema_fast; weekend bars join the next week for non-crypto; FX spread tier by G10 membership; trades still open at a window cut are dropped (right-censoring — a known small bias, same for every variant).
+- Dry run (train, first 25 series per archive and pair, 18 configs): 6,300 cells, 0 failures, 90,561 trades, 18.9 s. Only counts were inspected. It counts toward N: N = 162 variants (18 configs × 9 pairs), same variants as S1-0001.
+- S1-0001 started: stage 1, train windows only, all eligible series × 9 pairs × 18 configurations, cost model cm-0.2.
+- Agents so far: 5 Sonnet calls, 0 Haiku, 0 Opus sub-calls, 0 Fable.

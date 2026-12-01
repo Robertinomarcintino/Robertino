@@ -24,3 +24,8 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 - PREREG.md → DRAFT v0.2 (decisions recorded; no threshold changed). AGENTS.md written. Roster changes with reasons: added Symbol Mapper (Haiku); forensic labelling moved to Haiku with Sonnet spot-check.
 - Started in parallel (neither needs the Stooq archive): Simulator Agent (Sonnet) on the replica + TradingView parity, run P2-0001; Mutator (Sonnet) on `indicator_registry.md`.
 - N = 0. No backtest on Stooq data.
+
+## 2026-12-01 — P0-0003 — indicator registry drafted (no data, no backtest)
+
+- Mutator (Sonnet) wrote `indicator_registry.md`: 5 modules (M1 ATR-percentile regime, M2 HTF trend alignment, M3 session filter — conditional on timestamp confirmation, M4 ADX slope, M5 anchored VWAP — conditional on real volume), 17 script-weakness hypotheses and 5 module hypotheses each with a falsification condition, 6 first combinations, and the exclusions. Written before any result exists. Not yet reviewed line-by-line by the orchestrator; it is frozen together with PREREG.md.
+- N = 0.

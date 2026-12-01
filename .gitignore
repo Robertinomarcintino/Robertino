@@ -14,3 +14,4 @@ cz_project/runs/S2-0001/trials.parquet
 cz_project/runs/S2-0001/manifest.json
 cz_project/runs/S2-0001/run.log
 cz_project/runs/R1-0001/trade_level.parquet
+cz_project/runs/R2-0001/*.parquet

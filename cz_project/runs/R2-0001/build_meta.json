@@ -1,0 +1,15 @@
+{
+ "run_id": "R2-0001",
+ "series": 6720,
+ "wall": 293.9,
+ "seed": 20261201,
+ "ndraw": 5,
+ "data_hashes": {
+  "data-3": "a6c4f09b",
+  "data-6": "3e32d182",
+  "data-4": "ea534d62",
+  "h_us_txt": "316045ee",
+  "data-5": "d0328548",
+  "data": "681a92b0"
+ }
+}

@@ -1,6 +1,6 @@
 # PREREG.md — CZ confluence strategy search
 
-**Status: v1.3 — cycle-2 rule variants from the train-only trade study (section 19); v1.2 stage-2 rules (section 18) registered after stage 1 train results and before any stage-2 trial or any validation read; v1.1 direction configs added to stage 1 (section 17), before any result; [INV] fields resolved from inventory run P0-0004 (coverage only); frozen at this commit. Sections 15 and 16 override earlier sections where they differ. No backtest has been run.**
+**Status: v1.4 — entry/add gates from study R2-0001 (section 20); v1.3 cycle-2 rule variants from the train-only trade study (section 19); v1.2 stage-2 rules (section 18) registered after stage 1 train results and before any stage-2 trial or any validation read; v1.1 direction configs added to stage 1 (section 17), before any result; [INV] fields resolved from inventory run P0-0004 (coverage only); frozen at this commit. Sections 15 and 16 override earlier sections where they differ. No backtest has been run.**
 Written 2026-12-01, before any strategy result exists and before the archive
 has been opened (the archives were not yet downloadable; see `open_issues.md` OI-01).
 Fields marked **[INV]** are finalised from the inventory (coverage facts only,
@@ -370,3 +370,21 @@ How they are tested (fixed now):
 4. Every arm × configuration × pair × universe is a variant and counts in N.
 5. Explicitly not pursued, because the study found no stable evidence: stop-width changes, time
    stops, grade / ADX / ATR-percentile / hour-of-day filters, and long-only justified by drift.
+
+## 20. Entry and add gates from study R2-0001 (registered 2026-12-01; validation unread)
+
+Source: runs/R2-0001/findings.md. The study found that the script's entry trigger is no better
+than a random bar inside the same EMA regime, and that the only entry-time information with a
+stable (weak to moderate) relation to outcome is higher-timeframe momentum, EMA200 slope,
+volatility contraction and stop distance. Registered arms, thresholds fixed at the study's values:
+
+- G1 momentum gate: d × (close_sig − close_sig[50]) / ATR14_sig ≥ 5.2 (1D-1H and 4H-1H), 4.75 (1D-4H), 5.5 (1W-1D).
+- G2 trend-quality gate: d × (EMA200 − EMA200[20]) / ATR14 ≥ 0.98 (1H entries), 0.88 (4H), 1.06 (1D).
+- G3 add gate: a pyramid unit is added only if G2 holds and ATR14/ATR100 ≤ 0.88 at the add bar.
+- Combination arms: G1+H3, G2+H3, G1+G2+H3, G1+G2+H3+G3+H2 ("V4": both gates, minimum stop, gated adds with the add-stop floor).
+- 4H-1H uses the 1D-1H thresholds (not separately studied; stated here).
+
+Tested exactly like section 19: on BASE and on the forwarded stage-2 configurations, train first,
+then validation paired with the unchanged configuration; same falsification condition. Every arm
+counts in N. Not built, because the study did not support them: S/R-zone or pivot entries,
+breakout entries, %R-state entries, ADX / trend-age / efficiency-ratio filters, open-profit-timed adds.

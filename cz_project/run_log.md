@@ -157,3 +157,9 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 
 - Owner asked for real redesign: trade only clear trends, enter at swings/pivots/exhaustion near zones, pyramid only into runners, better entries. Before changing the logic, a second descriptive train-only study (same analyst agent, resumed): (1) script entries vs random entries and vs regime-matched random entries; (2) which features known at the signal bar predict a runner (+3R before −1R), incl. long-horizon momentum, breakout proximity, pullback depth, volatility contraction, trend age, efficiency ratio — with one out-of-half logistic check; (3) outcomes of adds taken only after +1R/+2R at a pullback; (4) ranges vs trends via efficiency ratio.
 - Design rule fixed now: a redesigned entry/add rule ("v4") is implemented only for rules the study marks as supported in both halves of train; it is then a registered variant family tested on validation like everything else.
+
+## 2026-12-01 — R2-0001 (completed) — entry benchmark, runner predictors, pyramiding (train only)
+
+- Outputs runs/R2-0001/ (14 csv, 5 figures, findings.md saved by the orchestrator in condensed form).
+- Script entries vs random bars in the same regime: runner rate 13.5% vs 13.6% (1D-1H), 13.6% vs 13.2% (1D-4H), 15.3% vs 17.7% (1W-1D). Out-of-half AUC of a 22-feature runner model 0.60–0.63; stop distance alone 0.63–0.66. Supported (weak–moderate): HTF 50-bar momentum, EMA200 slope, volatility contraction, minimum stop distance. Not supported: S/R or pivot entries, breakout entries, %R state, ADX, trend age, efficiency ratio, open-profit-timed adds.
+- PREREG.md → v1.4, section 20: gates G1, G2, G3 and combination arms incl. "V4" registered before validation is read. Simulator Agent resumed to add the gate parameters (default off).

@@ -1,6 +1,6 @@
 # PREREG.md — CZ confluence strategy search
 
-**Status: v1.2 — stage-2 rules (section 18) registered after stage 1 train results and before any stage-2 trial or any validation read; v1.1 direction configs added to stage 1 (section 17), before any result; [INV] fields resolved from inventory run P0-0004 (coverage only); frozen at this commit. Sections 15 and 16 override earlier sections where they differ. No backtest has been run.**
+**Status: v1.3 — cycle-2 rule variants from the train-only trade study (section 19); v1.2 stage-2 rules (section 18) registered after stage 1 train results and before any stage-2 trial or any validation read; v1.1 direction configs added to stage 1 (section 17), before any result; [INV] fields resolved from inventory run P0-0004 (coverage only); frozen at this commit. Sections 15 and 16 override earlier sections where they differ. No backtest has been run.**
 Written 2026-12-01, before any strategy result exists and before the archive
 has been opened (the archives were not yet downloadable; see `open_issues.md` OI-01).
 Fields marked **[INV]** are finalised from the inventory (coverage facts only,
@@ -347,3 +347,26 @@ asset classes and costs dominated on intraday pairs. This section fixes how the 
    cost and the +1 tick stress for low-priced instruments. From cm-0.3 the tick is the observed
    minimum price increment of the series; the class floor is used only when no increment can be
    observed. Stage-1 numbers remain as logged under cm-0.2; stage 2 onward uses cm-0.3.
+
+## 19. Cycle 2: rule variants from the trade-anatomy study R1-0001 (registered 2026-12-01; validation unread)
+
+Source: runs/R1-0001/findings.md (BASE trades, train windows only, 243,180 unit-1 trades).
+Seven hypotheses H1–H7 are registered exactly as written there, each with its falsification
+condition. Three need new simulator parameters (default off): H2 `pyr_min_stop_atr`,
+H3 `min_init_stop_atr`, H7 `lock_after_r` / `lock_frac`.
+
+How they are tested (fixed now):
+1. Arms: A0 = the configuration unchanged; then each rule alone — H1 pyramids off; H2 add-stop floor
+   1.2 ATR; H3 minimum initial stop 1.5 ATR; H4 chop block at CHOP ≥ 61.8 regardless of ADX;
+   H5 signal-timeframe EMA50 slope aligned; H6a break-even trigger 1.2R; H6b break-even stage off;
+   H7 profit lock after +2R at 0.5 × MFE — and one combined arm HC = H1 + H3 + H7 (the three with
+   the clearest mechanism; chosen before any result).
+2. Applied to: BASE, and to each configuration forwarded from stage 2 (section 18.4), on every
+   pair × universe of tracks D and H. Train first; the arms then go to validation together with
+   their A0, so each rule is judged as a paired difference on the same trades universe.
+3. A rule is kept only if it meets its falsification condition on validation (net R and PF both
+   better than A0 at equal or lower max drawdown, universe level; filters must also raise expectancy
+   per retained trade). Rules are not tuned further after validation is read.
+4. Every arm × configuration × pair × universe is a variant and counts in N.
+5. Explicitly not pursued, because the study found no stable evidence: stop-width changes, time
+   stops, grade / ADX / ATR-percentile / hour-of-day filters, and long-only justified by drift.

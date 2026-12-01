@@ -80,6 +80,10 @@ def med(x):
 
 def load():
     t = pd.read_parquet(OUT / "trade_level.parquet")
+    jd = t[t.unit == 1].groupby(["pair", "grp"], observed=True).agg(n_unit1=("jump", "size"), n_jump=("jump", "sum")).reset_index()
+    jd["share_jump"] = jd.n_jump / jd.n_unit1
+    jd.to_csv(OUT / "T1_excluded_jump_trades.csv", index=False)
+    t = t[~t.jump].reset_index(drop=True)
     t["grp"] = pd.Categorical(t.grp, GRPS)
     t["dir"] = np.where(t.direction > 0, "long", "short")
     return t
@@ -230,6 +234,22 @@ def table_D(u):
          "D_management_capture")
 
 
+def table_D2(u):
+    """how far and how long winners run (managed path): MFE reached during the hold and bars held."""
+    def fn(s):
+        w2, w3 = s.r_gross >= 2, s.r_gross >= 3
+        r = dict(n=len(s), p_mfe_ge2=float((s.mfe_hold >= 2).mean()), p_mfe_ge3=float((s.mfe_hold >= 3).mean()),
+                 p_mfe_ge5=float((s.mfe_hold >= 5).mean()), p_mfe_ge8=float((s.mfe_hold >= 8).mean()),
+                 mfe_q90=float(np.nanpercentile(s.mfe_hold, 90)), mfe_q99=float(np.nanpercentile(s.mfe_hold, 99)),
+                 n_exit_ge2R=int(w2.sum()), hold_q25_exit_ge2R=float(np.percentile(s.hold_bars[w2], 25)) if w2.any() else np.nan,
+                 hold_q50_exit_ge2R=float(np.percentile(s.hold_bars[w2], 50)) if w2.any() else np.nan,
+                 hold_q75_exit_ge2R=float(np.percentile(s.hold_bars[w2], 75)) if w2.any() else np.nan,
+                 n_exit_ge3R=int(w3.sum()), hold_q50_exit_ge3R=float(np.percentile(s.hold_bars[w3], 50)) if w3.any() else np.nan,
+                 sum_R_exit_ge2R=float(s.r_gross[w2].sum()), sum_R_all=float(s.r_gross.sum()))
+        return r
+    save(agg3(with_all(u), ["pair", "grp"], fn, [("p_mfe_ge3", "frac"), ("hold_q50_exit_ge2R", "rel")]), "D2_winner_run_length")
+
+
 def table_E(t):
     p = t.copy()
     p["w"] = p.u1_grade.map(TIER)
@@ -301,6 +321,7 @@ def bucketize(u):
     B["ema_dist_atr"] = pd.cut(d.f_emadist, [-1e9, -1, 0, 1, 2, 1e9], labels=["<-1", "-1..0", "0..1", "1..2", ">2"]).astype(str)
     B["htf_ema50_slope"] = d.f_htf.map({1.0: "with trade", -1.0: "against", 0.0: "flat"}).fillna("na")
     B["rej_range_atr"] = pd.cut(d.f_rej, [0, 0.75, 1.0, 1.5, 2.5, 1e9], labels=["<0.75", "0.75-1", "1-1.5", "1.5-2.5", ">=2.5"]).astype(str)
+    B["stop_dist_atr"] = pd.cut(d.risk_atr, [0, 1.5, 2.0, 2.5, 3.0, 1e9], labels=["<1.5", "1.5-2", "2-2.5", "2.5-3", ">=3"]).astype(str)
     B["dir"] = d.dir
     hr = d.f_hour.astype(int).astype(str).str.zfill(2)
     B["hour_warsaw"] = hr.where(d.pair != "1W-1D", "na")
@@ -342,6 +363,7 @@ def main():
     table_B(u)
     table_C(u)
     table_D(u)
+    table_D2(u)
     table_E(t)
     table_F(u)
 
@@ -364,6 +386,13 @@ def _plt():
 
 def rd(name):
     return pd.read_csv(OUT / f"{name}.csv")
+
+
+ORDER = {"adx": ["<20", "20-25", "25-35", ">=35"], "chop": ["<38.2", "38.2-50", "50-61.8", ">=61.8"],
+         "atr_pct252": ["0-25", "25-50", "50-75", "75-100"], "ema_dist_atr": ["<-1", "-1..0", "0..1", "1..2", ">2"],
+         "htf_ema50_slope": ["against", "with trade"], "stop_dist_atr": ["<1.5", "1.5-2", "2-2.5", "2.5-3", ">=3"], "rej_range_atr": ["<0.75", "0.75-1", "1-1.5", "1.5-2.5", ">=2.5"],
+         "grade": ["g1 C", "g2 B", "g3 A", "g4 A+"],
+         "core": ["1 EMA only", "2 EMA+%R", "3 EMA+S/R", "4 all three", "5 all three+vol"]}
 
 
 def figs():
@@ -392,7 +421,7 @@ def figs():
                 ax[0, j].plot(s.cut_lose, s.surv_win2, "-o", ms=3, color=cols[g], label=g)
                 ax[1, j].plot(s.stop_width, s.exp21_perrisk, "-o", ms=3, color=cols[g], label=g)
         ax[0, j].set_xlabel("share of never-+1R losers cut (MAE55 >= stop)"); ax[0, j].set_ylabel("share of +2R winners surviving")
-        ax[0, j].set_title(f"{p}: stop widths 0.5..2.0 x script stop (points, left to right = wide to narrow)", fontsize=7)
+        ax[0, j].set_title(f"{p}: stop widths 0.5..2.0 x script stop (left = wide stop, right = narrow)", fontsize=7)
         ax[1, j].axhline(0, color="k", lw=.5); ax[1, j].set_xlabel("stop width x script stop"); ax[1, j].set_ylabel("E[R per risk], fixed stop, exit bar 21")
     ax[0, 0].legend(fontsize=6); fig.tight_layout(rect=(0, 0.03, 1, 1)); _footer(fig); fig.savefig(FIG / "B_stop_tradeoff.png", dpi=130); plt.close(fig)
     # C
@@ -448,7 +477,10 @@ def figs():
     fig, ax = plt.subplots(2, 4, figsize=(14, 6.5))
     for a, ft in zip(ax.ravel(), feats):
         for p, mk, col in zip(pairs, "os^", ["#1b6ca8", "#c0392b", "#2e8b57"]):
-            s = F[(F.feature == ft) & (F.pair == p) & (F.grp == "ALL")].sort_values("bucket")
+            s = F[(F.feature == ft) & (F.pair == p) & (F.grp == "ALL")].copy()
+            order = ORDER.get(ft)
+            s["o"] = s.bucket.map({b: i for i, b in enumerate(order)}) if order else range(len(s))
+            s = s.sort_values("o")
             s = s[s.n >= THIN]
             a.plot(s.bucket, s.mean_r_gross, "-" + mk, color=col, label=p)
             a.plot(s.bucket, s.mean_r_gross_h1, ":", color=col, alpha=.6); a.plot(s.bucket, s.mean_r_gross_h2, "--", color=col, alpha=.6)

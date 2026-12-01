@@ -1,9 +1,9 @@
 {
  "run_id": "R1-0001",
- "series": 39,
- "series_without_trades": 9,
- "rows": 1846,
- "unit1": 1247,
+ "series": 6737,
+ "series_without_trades": 1438,
+ "rows": 360128,
+ "unit1": 245296,
  "data_hashes": {
   "data-3": "a6c4f09b",
   "data-6": "3e32d182",
@@ -14,7 +14,7 @@
  },
  "s1_run": "S1-0001",
  "s1_cost_model": "cm-0.2",
- "wall": 5.6,
+ "wall": 252.5,
  "sample": [
   {
    "pair": "1D-1H",

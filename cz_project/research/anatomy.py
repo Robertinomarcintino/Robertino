@@ -239,9 +239,20 @@ def series_block(ixrow, sp, tr: pd.DataFrame, grp: str):
     # 21-bar drift baseline over the whole train window (ATR units, all bars, not only entries)
     lo = int(sp["i_warm"])
     tt = np.arange(max(lo, 14), n - 21)
-    dr = np.nanmean((c[tt + 21] - c[tt]) / atr[tt]) if len(tt) > 50 else np.nan
+    ratio = np.clip((c[tt + 21] - c[tt]) / np.where(atr[tt] > 0, atr[tt], np.nan), -15, 15)   # clipped: tiny-ATR bars
+    dr = np.nanmean(ratio) if len(tt) > 50 and np.isfinite(ratio).any() else np.nan
     out = tr[["stem", "series_row", "symbol", "sig_idx", "entry_idx", "exit_idx", "entry_ts", "exit_ts", "direction",
               "grade", "unit", "entry_px", "exit_px", "risk", "reason", "atr14", "r_gross", "r_net"]].copy()
+    # PREREG 16.7 flag: any bar with |log return| > 0.40 or log(high/low) > 0.69 inside the trade's span
+    # (fill .. max(exit, fill+54) + 55 bars) -> split/adjustment jumps and bad ticks; excluded from the tables
+    with np.errstate(divide="ignore", invalid="ignore"):
+        lr = np.abs(np.log(c[1:] / c[:-1]))
+        rg = np.log(h / l)
+    badbar = np.r_[False, np.nan_to_num(lr, nan=9.0, posinf=9.0) > 0.40] | (np.nan_to_num(rg, nan=9.0, posinf=9.0) > 0.69) \
+        | ~(np.isfinite(c) & (c > 0))
+    cs = np.r_[0, np.cumsum(badbar)]
+    hi_i = np.minimum(np.maximum(x, e + MAXH - 1) + MAXH, n - 1)
+    out["jump"] = (cs[hi_i + 1] - cs[e]) > 0
     out["pair"] = sp["pair"]
     out["grp"] = grp
     out["t_warm"] = int(sp["t_warm"])

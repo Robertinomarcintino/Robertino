@@ -125,3 +125,11 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 
 - pipe/portfolio.py, stats.py, validate.py, plateau.py, gate.py, figures.py, windows.py, evalcore.py; 46 tests pass (train window as stand-in; gate refusals tested: second read, test before vault, test after failed vault, <20 test trades = inconclusive).
 - Resolutions of PREREG ambiguities, accepted and registered: DSR trial variance V = max(variance of the study's candidate Sharpes, 1/(T−1)); BH across all instrument cells, candidate-level gate = portfolio Newey–West p-value with BH across candidates plus DSR ≥ 0.95; plateau steps numeric parameters only, 2-D grid 3×3; "single-instrument" = fewer than 5 instruments with ≥ 30 trades; walk-forward folds are fractional positions per series; track M gate uses holdout with vault thresholds; Pareto set = candidates passing every gate except plateau and red team.
+
+## 2026-12-01 — R1-0001 (completed) — trade-anatomy study, BASE, train windows only
+
+- Outputs: runs/R1-0001/ (17 csv tables, 7 figures, trade_level.parquet, findings.md saved by the orchestrator from the analyst's text). 6,737 series-pairs; 243,180 unit-1 trades after excluding 2,116 jump trades. Costs in net figures are cm-0.2.
+- Main observations (train): entries show almost no directional edge (median MFE/MAE at 21 bars 0.78R/0.80R on 1D-1H); results come from exit skew (initial stops 44.4% of trades, −71.8k R; climax-lock exits 9.3%, +43.6k R); stop width is a symmetric trade-off, not a lever; time stops are contradicted; pyramid adds are net negative (position-level add contribution −0.40R net on 1D-1H, both halves); entries with a wider initial stop do less badly; long-vs-short difference on 1W-1D is below the passive drift of the same series.
+- PREREG.md → v1.3, section 19: hypotheses H1–H7 registered with test arms and falsification conditions before validation is read.
+- Simulator Agent (Sonnet) adding three default-off parameters for H2, H3, H7 (run P2-0003: regression, equivalence, leakage).
+- Agents so far: 8 Sonnet calls (two were resumes of the pipeline engineer), 0 Haiku, 0 Opus sub-calls, 0 Fable.

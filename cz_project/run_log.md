@@ -16,3 +16,11 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 - Wrote DRAFT `PREREG.md`, `cost_model.yaml` (cm-0.1), `open_issues.md`.
 - Not done: `inventory.parquet`, quality counts, [INV] fields. No backtest of any kind has been run. N = 0.
 - Agents used: none spawned (orchestrator only). Approximate usage: one session, no Opus/Fable sub-calls.
+
+## 2026-12-01 — P0-0002 — owner decisions; parallel streams started
+
+- Owner: access "done"; use all data in the folder; parity/universe = all matching OANDA and Pepperstone instruments; project proposes added indicators; split work across cost-appropriate agents.
+- GitHub push now succeeds. Drive: all six zips and the folder still report visibility PRIVATE; download re-tried for all six, all returned the sign-in page (OI-01 still blocking the inventory).
+- PREREG.md → DRAFT v0.2 (decisions recorded; no threshold changed). AGENTS.md written. Roster changes with reasons: added Symbol Mapper (Haiku); forensic labelling moved to Haiku with Sonnet spot-check.
+- Started in parallel (neither needs the Stooq archive): Simulator Agent (Sonnet) on the replica + TradingView parity, run P2-0001; Mutator (Sonnet) on `indicator_registry.md`.
+- N = 0. No backtest on Stooq data.

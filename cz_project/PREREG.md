@@ -1,6 +1,6 @@
 # PREREG.md — CZ confluence strategy search
 
-**Status: DRAFT v0.1 — not approved. No backtest has been run.**
+**Status: DRAFT v0.2 — owner decisions of 2026-12-01 incorporated; thresholds accepted as proposed; frozen once the [INV] fields are filled. No backtest has been run.**
 Written 2026-12-01, before any strategy result exists and before the archive
 has been opened (the archives were not yet downloadable; see `open_issues.md` OI-01).
 Fields marked **[INV]** are finalised from the inventory (coverage facts only,
@@ -29,8 +29,10 @@ leaderboard row carries it. A hash mismatch halts the run.
 | data-3.zip | 1D | 1W |
 | h_us_txt.zip | 1H | 4H, 1D |
 
-`data.zip` and `data-6.zip` are also in the folder but not in the brief: inventoried and
-reported, **not used** unless you say so (OI-02).
+`data.zip` and `data-6.zip` are also in the folder. Owner decision 2026-12-01: **use all data in
+the folder.** Their frequency and content are determined by the inventory; a series that appears
+in more than one archive is de-duplicated by (symbol, frequency), keeping the longest history and
+logging the overlap and any disagreement between copies. **[INV]**
 
 Resampling: aggregate real bars only (O first, H max, L min, C last, V sum), bins anchored to
 the instrument's own session; a higher-timeframe bar is formed only from bars that exist.
@@ -114,7 +116,7 @@ module only; it is not a ninth pair.
 | Pyramiding | 1–3 units; size ratio 0.5–1.0; min bars between adds 3–12; each unit carries its own R |
 | Sizing | fixed 0.5% / 1% / 2%; grade-tiered (REF tiers); volatility-scaled (risk ∝ 1/ATR-percentile, clipped 0.5×–1.5×) |
 | Direction | long+short, long-only, short-only |
-| Added indicators | none registered yet (the registry list in the brief is empty). Each future module: definition, ranges, tested in all four roles, verified against TradingView before use. |
+| Added indicators | Owner decision 2026-12-01: the project proposes them. Modules, ranges, roles and hypotheses are fixed in `indicator_registry.md` before any backtest; each is verified against TradingView before use and tested in all four roles. Later additions are new registered versions. |
 
 A **variant** = one fully specified configuration × timeframe pair × universe definition.
 Every variant evaluated on any data counts in **N**, including failures, stage-1 samples,
@@ -178,7 +180,7 @@ A configuration positive on one instrument only is recorded as "candidate for fu
 
 - a) Future-perturbation: randomise all bars after t for 200 sampled t per series sample; signals ≤ t unchanged.
 - b) HTF close: every HTF value used at entry-bar t comes from an HTF bar whose close time ≤ close of t (REF uses `lookahead_on` with a `[1]` offset — the non-repainting form; the replica asserts it).
-- c) Python vs Pine on REF, on bars pulled from TradingView (`get_ohlcv`) and backtested there (`run_pine_backtest`): identical trade count, ≥ 98% of entry and exit timestamps identical, net PnL within 2%. Minimum 3 symbols × 2 timeframes, each with ≥ 30 trades; symbols proposed in OI-06 for your confirmation.
+- c) Python vs Pine on REF, on bars pulled from TradingView (`get_ohlcv`) and backtested there (`run_pine_backtest`): identical trade count, ≥ 98% of entry and exit timestamps identical, net PnL within 2%. Owner decision 2026-12-01: parity symbols are the OANDA and Pepperstone instruments on TradingView that match Stooq symbols. Gate: OANDA:EURUSD, PEPPERSTONE:NAS100, OANDA:XAUUSD on 1H and 15m must all pass before any search; the remaining matched instruments are run in batches and every result is logged (a failing instrument is excluded from champion eligibility until diagnosed, and reported).
 - d) Each indicator module (ATR, EMA, DMI/ADX, pivots, %R, CHOP) matches TradingView on the same bars to 1e-6 relative after warm-up.
 
 Execution model replicated from REF as written, including: market entries fill at next-bar
@@ -194,11 +196,12 @@ Monthly: append data, run the frozen champion on that month only, log it. Retire
 consecutive months fall below (mean − 2 sd) of its historical monthly R, or live drawdown
 exceeds 1.5 × its historical max DD. Replacements come only from a new registered cycle.
 
-## 14. What needs your decision before this is frozen
+## 14. Owner decisions (2026-12-01)
 
-1. Thresholds in sections 3.4, 9, 10 and 11 (all are proposals).
-2. Budget in section 8.
-3. `data.zip` / `data-6.zip`: use or ignore (OI-02).
-4. Bond-ETF ticker list approach (OI-05).
-5. TradingView parity symbols (OI-06) and which instruments you confirm on Razor.
-6. Any added indicators for the registry (currently none).
+1. Thresholds, weighting and budget: accepted as proposed (no change requested).
+2. All archives in `/stooq_raw` are used.
+3. "Razor-matched" universe = Stooq symbols with a matching `PEPPERSTONE:` symbol on TradingView; "OANDA-matched" likewise. The mapping table is built after the inventory and published. Leaderboards mark each instrument Razor-matched / OANDA-matched / unmatched. Matching by symbol is weaker than the owner confirming an instrument on his account and is labelled as such.
+4. Indicator registry is proposed by the project (`indicator_registry.md`).
+5. Agent structure: `AGENTS.md`.
+
+Still open: bond-ETF ticker list (OI-05), [INV] fields.

@@ -1,0 +1,5 @@
+{"cells_expected": 304430, "cells_run": 304430, "series_pairs_failed": 0, "trades_total": 12320743, "wall_seconds": 387.7, "max_loaded_ts_le_window_end": true}
+
+real	6m29.835s
+user	12m7.640s
+sys	0m7.128s

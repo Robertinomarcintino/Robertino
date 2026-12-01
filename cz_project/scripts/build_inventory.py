@@ -101,8 +101,8 @@ def main():
     for zp in sorted(cache.glob("*.zip")):
         with zipfile.ZipFile(zp) as z:
             for info in z.infolist():
-                if info.is_dir():
-                    continue
+                if info.is_dir() or info.filename.startswith("__MACOSX/") or info.filename.endswith(".DS_Store"):
+                    continue  # macOS zip metadata, not series files
                 (tasks if info.filename.lower().endswith(".txt") else skipped).append((str(zp), info.filename))
     rows = Parallel(n_jobs=a.jobs, batch_size=200, verbose=1)(delayed(inspect)(z, m) for z, m in tasks)
     inv = pd.DataFrame(rows)

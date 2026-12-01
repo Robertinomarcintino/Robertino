@@ -1,0 +1,29 @@
+[
+ {
+  "cell": "HARNESS_OANDA_EURUSD_1D_probe+weeklyAgg",
+  "bars": 1500,
+  "htf_bars": 302,
+  "a_future_perturbation": {
+   "samples": 200,
+   "failures": 0,
+   "first_failures": [],
+   "passed": true
+  },
+  "b_htf_close": {
+   "chart_bars": 1500,
+   "bars_with_htf": 1495,
+   "full_scan_violations": 0,
+   "sampled": 500,
+   "sample_close_violations": 0,
+   "sample_value_mismatches": 0,
+   "passed": true
+  },
+  "negative_control_leaky_htf": {
+   "a_detects_leak": true,
+   "a_failures": 6,
+   "b_detects_leak": true,
+   "b_full_scan_violations": 1500
+  },
+  "passed": true
+ }
+]

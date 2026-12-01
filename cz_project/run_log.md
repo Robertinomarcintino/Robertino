@@ -29,3 +29,12 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 
 - Mutator (Sonnet) wrote `indicator_registry.md`: 5 modules (M1 ATR-percentile regime, M2 HTF trend alignment, M3 session filter — conditional on timestamp confirmation, M4 ADX slope, M5 anchored VWAP — conditional on real volume), 17 script-weakness hypotheses and 5 module hypotheses each with a falsification condition, 6 first combinations, and the exclusions. Written before any result exists. Not yet reviewed line-by-line by the orchestrator; it is frozen together with PREREG.md.
 - N = 0.
+
+## 2026-12-01 — P0-0004 — archives fetched; inventory started
+
+- Owner opened Drive link access. All six archives downloaded; sizes match Drive. Data hash (sha256 prefixes; full values in the cache's archives.json and, once built, in runs/P0-0004/inventory_summary.md):
+  data-3 a6c4f09b3be1ad2c, data-4 ea534d622c02a486, data-5 d0328548f6ea4379, h_us_txt 316045eed71dc404, data-6 3e32d182de3feacd, data 681a92b09df3f815.
+- Content by folder listing: data-3 world daily, data-4 world hourly, data-5 world 5m, h_us_txt US hourly, data-6 US daily, data US 5m.
+- `build_inventory.py` changed to skip macOS zip metadata (`__MACOSX/`, `.DS_Store`). Inventory run P0-0004 started (in progress).
+- Simulator Agent work in progress under sim/, tv_bars/, runs/P2-0001/ — committed as work in progress, not yet reviewed, no parity claim.
+- N = 0.

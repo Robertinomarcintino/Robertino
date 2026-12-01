@@ -239,3 +239,9 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 - All computations killed; the pipeline engineer agent (cycle-2 task) stopped mid-task; no scheduled check-ins remain. Nothing is running.
 - State at stop: cycle 1 closed (validation read, 0 of 478 candidates passed the registered gates). Cycle 2 (PREREG 22) was registered but NOT completed: its code (portfolio rule v2, cycle2.py, gate/plateau extensions, track_m.py) is partly written and unreviewed; no cycle-2 result exists. Vault and test windows were never read (no spent markers). N = 7,099 (cycle-2's 12 candidates not evaluated).
 - Deliverables at stop: PREREG.md v1.6, run_log.md, open_issues.md, inventory (runs/P0-0004), stage-1/2/3 outputs, studies R1/R2, cz_v4_research.pine (research build, compiled and run by the owner on Cocoa 15m; not a validated champion), owner exports in owner_data/. No final_report.md, no champion.pine, no red-team audit.
+
+## 2026-12-01 — R3-0001 started — entry-method research (train only), owner instruction to resume
+
+- Owner released the stop: research entry methods, test, build the indicator. PREREG.md → v1.7, section 23 (modules E1–E9, one outcome definition, build rule) registered before the study runs. Cycle 2 of section 22 suspended; vault/test unread.
+- Analyst agent (Sonnet, resumed) running the event study; outputs runs/R3-0001/.
+- Still open for the plan: (1) replica verification needs the Cocoa 15m chart-data export or the TradingView connector after its quota resets; (2) commodity data needs the owner's Stooq commodities pack (OI-16).

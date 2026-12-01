@@ -1,6 +1,6 @@
 # PREREG.md — CZ confluence strategy search
 
-**Status: v1.6 — cycle 1 closed with no passing candidate; cycle 2 registered (section 22); v1.5 focus decision and validation candidate set (section 21), fixed before the validation read; v1.4 entry/add gates from study R2-0001 (section 20); v1.3 cycle-2 rule variants from the train-only trade study (section 19); v1.2 stage-2 rules (section 18) registered after stage 1 train results and before any stage-2 trial or any validation read; v1.1 direction configs added to stage 1 (section 17), before any result; [INV] fields resolved from inventory run P0-0004 (coverage only); frozen at this commit. Sections 15 and 16 override earlier sections where they differ. No backtest has been run.**
+**Status: v1.7 — entry-method research registered (section 23); v1.6 cycle 1 closed with no passing candidate; cycle 2 registered (section 22); v1.5 focus decision and validation candidate set (section 21), fixed before the validation read; v1.4 entry/add gates from study R2-0001 (section 20); v1.3 cycle-2 rule variants from the train-only trade study (section 19); v1.2 stage-2 rules (section 18) registered after stage 1 train results and before any stage-2 trial or any validation read; v1.1 direction configs added to stage 1 (section 17), before any result; [INV] fields resolved from inventory run P0-0004 (coverage only); frozen at this commit. Sections 15 and 16 override earlier sections where they differ. No backtest has been run.**
 Written 2026-12-01, before any strategy result exists and before the archive
 has been opened (the archives were not yet downloadable; see `open_issues.md` OI-01).
 Fields marked **[INV]** are finalised from the inventory (coverage facts only,
@@ -453,3 +453,24 @@ their train PF outside indices.
 4. Track M stays in development by owner instruction (5m and 15m for scalping): the section 19 and
    20 arms are run on the 5m/15m pairs with the 1H thresholds, train then validation; exploratory,
    50/25/25 split, holdout read once for the best arm per pair. Cannot produce `champion.pine` (16.1).
+
+## 23. Entry-method research R3-0001 (registered 2026-12-01 before it runs; train windows only)
+
+Owner instruction: research better entries (multi-touch pivot levels, breakouts with confirmation,
+volume profile, multi-timeframe confirmation, exhaustion, sweeps), test them, combine what is
+genuine, build it into the indicator. Cycle 2 of section 22 is suspended, not cancelled: its 12
+candidates were never evaluated and vault and test remain unread.
+
+1. Event study on train windows, trending groups (index, metal pairs, fx, crypto) on 1W-1D, 1D-4H,
+   1D-1H; 4H-15m and 1H-15m exploratory. Entry modules E1–E9 exactly as briefed to the analyst
+   (run_log R3-0001): multi-touch level rejection; level breakout + retest; squeeze breakout;
+   momentum pullback; price/volume-profile reaction; exhaustion dip; liquidity sweep; narrow-range
+   continuation; each with and without the multi-timeframe stack and the momentum gate G1.
+2. One outcome definition for all modules and for the benchmarks (script entries; random bar in
+   regime; random bar with G1): fixed stop ≥ 1.5 ATR, fixed chandelier exit, base costs.
+3. A module is built into the indicator only if it beats the random-bar-with-G1 benchmark on managed
+   net R per trade with a bootstrap interval excluding zero, in both halves of train, on at least
+   two of the three main pairs. At most three entry types are built. Combination is limited to a
+   confirmation count and one out-of-half logistic check.
+4. The resulting indicator version is a new variant family: selected on validation, judged on
+   vault then test once each, counted in N.

@@ -58,3 +58,11 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 
 - Owner: small slippage should not matter to a real edge; do not focus on the most liquid markets; a single smaller stock or other instrument may be the one to trade. PREREG.md → DRAFT v0.4: liquidity tiers removed; all series searched; single-instrument champions allowed with a neighbour check; full-N multiple-testing correction unchanged. cost_model.yaml → cm-0.2: U.S. stock spread assumption scales with dollar volume.
 - N = 0.
+
+## 2026-12-01 — P0-0004 (completed) — inventory; P1-0001 started — bar cache
+
+- Inventory P0-0004 complete: 48,014 series files, 47,178 parsed, 836 empty; outputs in runs/P0-0004/ (inventory.parquet, inventory_summary.md, inventory_exclusions.csv, eligibility_native.csv). Data hash in the summary header.
+- Coverage: daily goes back decades; hourly 2024-08-24 → 2026-11-28 (~27 months); 5-minute 2026-06-29 → 2026-11-30 (~5 months).
+- PREREG.md → v1.0 (frozen): section 16 resolves [INV]: three tracks (D full protocol with new pair 1W→1D; H full protocol on 27 months; M exploratory only); minimum bars revised 3,000 → 1,000 from coverage; Warsaw clock; volume facts; resampling anchors; survivorship and jump counts.
+- `scripts/build_cache.py` written; cache build P1-0001 running.
+- Compiled-simulator port (Sonnet) still running. N = 0.

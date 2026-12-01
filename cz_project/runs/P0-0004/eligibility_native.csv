@@ -1,0 +1,19 @@
+freq,grp,series,nonpos,q_bad,short,eligible,med_bars
+5 min,cryptocurrencies,396,0,0,396,0,10121.0
+5 min,currencies,1568,0,0,1568,0,13190.0
+5 min,indices,56,0,0,56,0,8911.0
+5 min,indices cfds,15,0,0,15,0,24456.0
+5 min,us etfs,3944,0,0,3944,0,2061.0
+5 min,us stocks,9440,0,0,9440,0,4539.0
+daily,cryptocurrencies,396,0,0,216,180,36.0
+daily,currencies,1822,0,0,0,1822,8293.0
+daily,indices,59,0,0,0,59,8793.0
+daily,indices cfds,15,0,0,0,15,3394.0
+daily,us etfs,3945,13,0,2185,1747,1352.0
+daily,us stocks,9450,5,0,5451,3994,1282.0
+hourly,cryptocurrencies,396,0,0,215,181,844.0
+hourly,currencies,1570,0,0,90,1480,5809.0
+hourly,indices,56,0,0,0,56,4096.5
+hourly,indices cfds,15,0,0,12,3,2080.0
+hourly,us etfs,3944,0,0,1148,2796,3182.0
+hourly,us stocks,9441,0,0,3234,6207,3535.0

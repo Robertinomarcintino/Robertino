@@ -290,7 +290,12 @@ def main_fastsim():
                    ("5min", "currencies"), ("5min", "us_stocks")):
         picks.append([p for p in allp[f] if p["cls"] == cls][0])
     rng = np.random.default_rng(1201)
-    cfgs = [("default", fs.Config())] + [(f"random{k + 1}", fs.random_config(rng, weekly=True)) for k in range(3)]
+    cfgs = [("default", fs.Config())]
+    probe = sl.fast_series(sl.build_case(picks[0], cap=30000), fs)
+    while len(cfgs) < 4:          # draw random configs; keep those that trade (>=20 trades on the probe series)
+        cand = fs.random_config(rng, weekly=True)
+        if len(probe.run(cand)) >= 20:
+            cfgs.append((f"random{len(cfgs)}", cand))
     results = []
     for p in picks:
         case = sl.build_case(p, cap=30000)          # test-size cap; first 30000 real bars, unmodified

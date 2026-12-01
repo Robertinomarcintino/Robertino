@@ -1,0 +1,14 @@
+{
+ "series": "5min:currencies:AUDCAD",
+ "bars": 31158,
+ "numba": "0.68.1",
+ "jit_compile_and_first_runs_seconds": 0.4,
+ "default_cold_seconds_median": 0.038050814999905924,
+ "default_cold_bars_per_second": 818852.3688671854,
+ "default_warm_seconds_median": 0.005084432000103334,
+ "default_warm_bars_per_second": 6128118.145619168,
+ "random_configs_cold_seconds_median": 0.06697135350009376,
+ "random_configs_cold_bars_per_second": 465243.695574353,
+ "backtests_per_hour_per_core_cold_default": 94610.32569233801,
+ "note": "single thread; 4 processes scale ~linearly (joblib)"
+}

@@ -1,6 +1,6 @@
 # PREREG.md — CZ confluence strategy search
 
-**Status: DRAFT v0.4 — owner decisions of 2026-12-01 incorporated; thresholds accepted as proposed; frozen once the [INV] fields are filled. No backtest has been run.**
+**Status: v1.0 — [INV] fields resolved from inventory run P0-0004 (coverage only); frozen at this commit. Sections 15 and 16 override earlier sections where they differ. No backtest has been run.**
 Written 2026-12-01, before any strategy result exists and before the archive
 has been opened (the archives were not yet downloadable; see `open_issues.md` OI-01).
 Fields marked **[INV]** are finalised from the inventory (coverage facts only,
@@ -251,3 +251,59 @@ changes for usage on TradingView … least usage possible and best results." Thi
    figures are scripts written once. Per cycle: at most one Sonnet (search/mutation combined),
    one Haiku (labels + captions), and Opus only for the gatekeeper rationale when a candidate
    reaches vault. Fable once, for the final candidate.
+
+## 16. [INV] resolution from inventory run P0-0004 (coverage facts only; no backtest existed)
+
+Inventory: 48,014 series files; 47,178 parsed; 836 empty files (unparseable). Excluded by path:
+619 bond / money-market series files, 31 synthetic-index files. No duplicate or out-of-order
+timestamps in any archive. Archives do not overlap (each is one frequency × region), so no
+de-duplication is needed.
+
+**History depth decides the design:**
+
+| Archive | Frequency | First bar | Last bar | Typical span |
+|---|---|---|---|---|
+| data-3 (world), data-6 (U.S.) | daily | decades back | 2026-11-27 | world median 11,358 days; U.S. median 1,940 days |
+| data-4 (world), h_us_txt (U.S.) | hourly | 2024-08-24/26 | 2026-11-27/28 | 823 days (~27 months) |
+| data-5 (world), data (U.S.) | 5-minute | 2026-06-29 | 2026-11-27/30 | 151–154 days (~5 months) |
+
+1. **Three tracks, by coverage.**
+   - **Track D (daily entry) — full protocol.** New pair **1W→1D** (weekly bars resampled from
+     daily). The brief's eight pairs have no daily-entry pair, but daily is the only frequency with
+     enough history for the full train/validation/vault/test design, so it is added here, before
+     any result. This is the only track where the splits are long enough to be convincing.
+   - **Track H (hourly and 4H entry: 1D→1H, 4H→1H, 1D→4H) — full protocol, short history.**
+     About 27 months: roughly 13 months train, 6 validation, 5 vault, 3 test. Every Track H result
+     is labelled "27-month history".
+   - **Track M (5m and 15m entry: 1D→15m, 4H→15m, 1H→15m, 1H→5m, 15m→5m) — exploratory only.**
+     Five months cannot hold a 3-month test plus train/validation/vault; section 3.4 excludes these
+     pairs from the full protocol. They are run with a 50/25/25 chronological split
+     (train / validation / holdout, by bars), labelled exploratory, counted in N, and reported.
+     A Track M result cannot produce a champion or `champion.pine`. It becomes testable properly
+     as monthly data accumulates (section 13).
+2. **Minimum history (section 3.4), revised once as that section allows:** span ≥ 15 calendar
+   months (unchanged); ≥ **1,000** entry-timeframe bars after the 600-bar warm-up (was 3,000 —
+   3,000 would remove U.S. stocks from the hourly track, where a 27-month series has about 3,500
+   bars in total); ≥ 120 signal-timeframe bars (unchanged). Track M uses ≥ 3,000 bars, no span rule.
+   Native-timeframe eligibility before resampling (span and bar rule, positive prices):
+   daily — currencies 1,822; indices 59; index CFDs 15; crypto 180; U.S. stocks 3,994; U.S. ETFs 1,747.
+   hourly — currencies 1,480; indices 56; index CFDs 3; crypto 181; U.S. stocks 6,207; U.S. ETFs 2,796.
+   (`runs/P0-0004/eligibility_native.csv`; counts for resampled 4H/1W/15m are fixed by the Phase 1 cache.)
+3. **Time zone.** U.S. hourly bars run 15:00–22:00/23:00 and U.S. 5-minute bars start 15:30,
+   i.e. Stooq's clock is Warsaw local time, not exchange time or UTC. Kept as-is; sessions are
+   derived from each series' own bars. Module M3 (session filter) is defined in Warsaw clock hours.
+4. **Volume.** 2,157 of the world daily series, 1,784 world hourly and 1,783 world 5-minute series
+   have zero volume on every bar (FX, most indices): on these the A+ grade exists only through the
+   range-expansion proxy (BASE). Module M5 (anchored VWAP) is restricted to U.S. series and crypto with volume.
+5. **Resampling anchors.** 4H and 15m bars: for exchange-session instruments, bins start at each
+   day's first bar; for 24-hour instruments, fixed clock bins (00, 04, 08 … Warsaw time). Weekly:
+   Monday–Friday (Monday–Sunday for crypto). Daily HTF for intraday entries is resampled from the
+   intraday bars themselves. A higher-timeframe bar is visible only after its last constituent bar closes.
+6. **Survivorship.** Series whose last bar is more than 30 days before the archive end: 189 daily,
+   193 hourly U.S. series (211 on 5-minute). The archive is essentially a list of instruments alive in
+   late 2026; names delisted earlier are absent. Track D stock results over long histories are
+   therefore biased upward by an unknown amount (OI-09), most of all for long-only variants.
+7. **Split/adjustment jumps.** Series with at least one |log return| > 0.40: 3,927 daily, 1,983
+   hourly, 888 5-minute. Not excluded (small stocks and crypto do move that much). Any candidate
+   cell's trades that span such a bar are flagged in forensics, and a candidate whose net R depends
+   on flagged trades fails the robustness check.

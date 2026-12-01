@@ -51,7 +51,7 @@
     "failures": 0,
     "first_failures": [],
     "passed": true,
-    "trades_in_series": 0
+    "trades_in_series": 93
    },
    "b_htf_close": {
     "chart_bars": 13903,
@@ -72,7 +72,7 @@
     "failures": 0,
     "first_failures": [],
     "passed": true,
-    "trades_in_series": 93
+    "trades_in_series": 57
    },
    "b_htf_close": {
     "chart_bars": 13903,
@@ -135,7 +135,7 @@
     "failures": 0,
     "first_failures": [],
     "passed": true,
-    "trades_in_series": 0
+    "trades_in_series": 115
    },
    "b_htf_close": {
     "chart_bars": 19789,
@@ -156,7 +156,7 @@
     "failures": 0,
     "first_failures": [],
     "passed": true,
-    "trades_in_series": 115
+    "trades_in_series": 84
    },
    "b_htf_close": {
     "chart_bars": 19789,
@@ -219,7 +219,7 @@
     "failures": 0,
     "first_failures": [],
     "passed": true,
-    "trades_in_series": 0
+    "trades_in_series": 42
    },
    "b_htf_close": {
     "chart_bars": 5189,
@@ -240,7 +240,7 @@
     "failures": 0,
     "first_failures": [],
     "passed": true,
-    "trades_in_series": 42
+    "trades_in_series": 19
    },
    "b_htf_close": {
     "chart_bars": 5189,
@@ -303,7 +303,7 @@
     "failures": 0,
     "first_failures": [],
     "passed": true,
-    "trades_in_series": 0
+    "trades_in_series": 26
    },
    "b_htf_close": {
     "chart_bars": 3286,
@@ -324,7 +324,7 @@
     "failures": 0,
     "first_failures": [],
     "passed": true,
-    "trades_in_series": 26
+    "trades_in_series": 53
    },
    "b_htf_close": {
     "chart_bars": 3286,
@@ -387,7 +387,7 @@
     "failures": 0,
     "first_failures": [],
     "passed": true,
-    "trades_in_series": 0
+    "trades_in_series": 179
    },
    "b_htf_close": {
     "chart_bars": 30000,
@@ -408,7 +408,7 @@
     "failures": 0,
     "first_failures": [],
     "passed": true,
-    "trades_in_series": 179
+    "trades_in_series": 123
    },
    "b_htf_close": {
     "chart_bars": 30000,
@@ -471,7 +471,7 @@
     "failures": 0,
     "first_failures": [],
     "passed": true,
-    "trades_in_series": 0
+    "trades_in_series": 63
    },
    "b_htf_close": {
     "chart_bars": 8390,
@@ -492,7 +492,7 @@
     "failures": 0,
     "first_failures": [],
     "passed": true,
-    "trades_in_series": 63
+    "trades_in_series": 45
    },
    "b_htf_close": {
     "chart_bars": 8390,

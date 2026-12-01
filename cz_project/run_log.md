@@ -66,3 +66,14 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 - PREREG.md → v1.0 (frozen): section 16 resolves [INV]: three tracks (D full protocol with new pair 1W→1D; H full protocol on 27 months; M exploratory only); minimum bars revised 3,000 → 1,000 from coverage; Warsaw clock; volume facts; resampling anchors; survivorship and jump counts.
 - `scripts/build_cache.py` written; cache build P1-0001 running.
 - Compiled-simulator port (Sonnet) still running. N = 0.
+
+## 2026-12-01 — P2-0002 — compiled simulator (fastsim): equivalence, leakage, speed
+
+- Simulator Agent (Sonnet) wrote sim/fastsim.py (numba; trades in R; no costs/sizing inside) + tests. Evidence in runs/P2-0002/.
+- Equivalence with the Python replica at default config: 31 of 32 real series trade-for-trade equal; 1 series (^UKLC hourly) differs on 2 of 178 trades. Variant check: 179 of 192 (12 settings × 16 series) equal; all 13 differences start inside multi-unit positions.
+- Cause (accepted, logged OI-15): the script's average entry price is quantity-weighted and quantities depend on equity and lot rounding, which fastsim does not simulate; it uses nominal weights, which can flip the stage-4 `confPivot > avgEp` test in pyramided positions.
+- Leakage tests (a) future-perturbation and (b) HTF-close: pass in all 24 cells (6 series × default + 3 random configs, 200 sampled t each); leaky negative control detected.
+- Speed, single thread, 31,158-bar 5-minute series: 0.82M bars/s cold, 6.1M bars/s warm, 0.47M bars/s random configs cold.
+- All 65 parameters exercised without error; each changes the trade list on at least 7 of 32 series.
+- Not verified against TradingView (owner decision, PREREG 15). No performance statistic was computed. N = 0.
+- Started: pipeline engineer (Sonnet) writing pipe/ (resampling, splits, stage-1 configs, costs, metrics, guarded stage runner), run P1-0002. Agents so far: 4 Sonnet calls, 0 Haiku, 0 Opus sub-calls, 0 Fable.

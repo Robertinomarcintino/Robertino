@@ -7,11 +7,5 @@ cz_project/runs/*/raw/
 .ipynb_checkpoints/
 cz_project/runs/*/trades/
 cz_project/runs/*/dryrun/trades/
-# live outputs of the running stage-2 optimisation; removed from this list and committed when the run ends
-cz_project/runs/S2-0001/studies/
-cz_project/runs/S2-0001/trials.jsonl
-cz_project/runs/S2-0001/trials.parquet
-cz_project/runs/S2-0001/manifest.json
-cz_project/runs/S2-0001/run.log
 cz_project/runs/R1-0001/trade_level.parquet
 cz_project/runs/R2-0001/*.parquet

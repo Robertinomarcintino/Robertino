@@ -205,3 +205,9 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 - By exit: Climax Lock 84 exits, +113,230; initial stop 77 exits, −59,031; BE Spring 87 exits, −12,507; BOS trail 30 exits, +1,567; Higher-Low / Lower-High trail 27 exits, −4,314.
 - Sensitivity to an additional round-turn spread (points × quantity subtracted per trade; the backtest has none): 2 pts PF 1.36; 4 pts 1.30; 6 pts 1.24; 8 pts 1.18; 10 pts 1.13; 15 pts 1.02.
 - The export contains no price bars, so the replica cannot yet be run on the same bars; trade-by-trade verification still open (OI-13). Cocoa is not in the Stooq archive.
+
+## 2026-12-01 — P3-0002 — owner mandate; focus decision; validation candidate set frozen
+
+- Owner gave the project lead a free hand to develop, test and deliver; asked to keep the indicator's good parts (EMA, exhaustion, climax lock). stooq.com added to the environment's allowed hosts to fetch commodity futures; the site answers automated requests with a browser-verification challenge, which was not circumvented — commodity data still missing (OI-16).
+- PREREG.md → v1.5, section 21: stage 2 stopped at 35/43 studies (U.S. groups not optimised — recorded departure from 18.1); focus on 16 group-level studies; 478 validation candidates in runs/S3-0001/focus_forward_configs.json; N = 7,099. Committed before validation is read.
+- `pipe.forward` run on S2-0001: 36 studies, 144 forwarded trials (1D-1H fx, 1D-1H crypto, 4H-1H crypto: no trial passed the train gates; only BASE references forwarded there).

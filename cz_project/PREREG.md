@@ -1,6 +1,6 @@
 # PREREG.md — CZ confluence strategy search
 
-**Status: v1.4 — entry/add gates from study R2-0001 (section 20); v1.3 cycle-2 rule variants from the train-only trade study (section 19); v1.2 stage-2 rules (section 18) registered after stage 1 train results and before any stage-2 trial or any validation read; v1.1 direction configs added to stage 1 (section 17), before any result; [INV] fields resolved from inventory run P0-0004 (coverage only); frozen at this commit. Sections 15 and 16 override earlier sections where they differ. No backtest has been run.**
+**Status: v1.5 — focus decision and validation candidate set (section 21), fixed before the validation read; v1.4 entry/add gates from study R2-0001 (section 20); v1.3 cycle-2 rule variants from the train-only trade study (section 19); v1.2 stage-2 rules (section 18) registered after stage 1 train results and before any stage-2 trial or any validation read; v1.1 direction configs added to stage 1 (section 17), before any result; [INV] fields resolved from inventory run P0-0004 (coverage only); frozen at this commit. Sections 15 and 16 override earlier sections where they differ. No backtest has been run.**
 Written 2026-12-01, before any strategy result exists and before the archive
 has been opened (the archives were not yet downloadable; see `open_issues.md` OI-01).
 Fields marked **[INV]** are finalised from the inventory (coverage facts only,
@@ -388,3 +388,32 @@ Tested exactly like section 19: on BASE and on the forwarded stage-2 configurati
 then validation paired with the unchanged configuration; same falsification condition. Every arm
 counts in N. Not built, because the study did not support them: S/R-zone or pivot entries,
 breakout entries, %R-state entries, ADX / trend-age / efficiency-ratio filters, open-profit-timed adds.
+
+## 21. Focus and validation candidate set (2026-12-01; decided before validation is read)
+
+Owner instruction: find the trending markets where the strategy works, keep what is good in the
+indicator (EMA regime, exhaustion, climax-lock exit), develop and hand over the product; the
+project lead has a free hand. Decisions taken under that mandate, on train evidence only:
+
+1. **Stage 2 stopped at 35 of 43 studies (6,813 trials).** Not optimised: the eight U.S. stock and
+   ETF studies. Reason: every configuration, arm and gate tested was net negative on those groups
+   on train (best pooled PF 0.69 stocks, 0.86 ETFs), and they were ~90% of remaining compute.
+   This departs from 18.1 ("every class is optimised") and is recorded as such. U.S. groups and all
+   5m/15m-entry groups are reported as negative train results and are not developed further.
+2. **Focus set:** universes fx, commodity (metal pairs), crypto, index × pairs 1W-1D, 1D-4H, 1D-1H,
+   4H-1H = 16 studies. Selection is by asset-class group, never by individual market: on train,
+   the top 10% of markets by first-half PF fell back to the average in the second half
+   (runs/S1-0001/base_market_persistence_train_halves.csv).
+3. **Candidates read on validation, per study** (file runs/S3-0001/focus_forward_configs.json, 478
+   candidates): the forwarded stage-2 configurations (18.4) with BASE, BASE long-only, BASE
+   short-only; BASE with each arm of sections 19 and 20 (16 arms); and the study's best forwarded
+   configuration with G1, H3, G1+H3 and V4 (52 new variants). Gates, Pareto front, weighting and
+   multiple-testing correction exactly as sections 10, 11, 15.4, with N = 7,099
+   (162 stage 1 + 40 + 32 arm runs + 6,813 stage-2 trials + 52).
+4. **After the read nothing is tuned.** The champion is the highest section-10 score among
+   candidates passing the gates; it goes to plateau, then vault once, then test once. If no
+   candidate passes, that is the result.
+5. **Known limits carried into the result:** simulator not verified against TradingView (OI-13);
+   no commodities other than metal pairs in the archive, while the owner's own positive TradingView
+   backtest is on Pepperstone Cocoa 15m (run_log OWN-0001), a market and timeframe this archive
+   cannot test; Track H has 27 months of history.

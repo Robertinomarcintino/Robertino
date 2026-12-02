@@ -1,0 +1,203 @@
+# PLAN — MetaTrader 5 bot for Pepperstone Razor
+
+**Status: DRAFT v0.1 — proposed 2026-12-02, not yet confirmed by the owner.**
+Nothing is tested until the owner confirms sections 2–6. After confirmation this file is frozen:
+the version and its SHA-256 are written to `run_log.md`, and any later change is a new version,
+approved by the owner *before* the results it affects exist.
+
+This project is independent of `cz_project/`. No data, rule or result from there is evidence here.
+
+---
+
+## 1. Objective
+
+One MQL5 Expert Advisor for a Pepperstone MT5 Razor account, unattended on VPS, that is **proven**
+in the sense of section 6 on data it was not developed on, after real costs. If no candidate can be
+proven, the deliverable is a clear "no edge found" report and the project stops.
+
+Wanted behaviour: stay in trends, precise entries, add only to genuine runners, let winners run,
+cut losers early without choking good trades, stay out of chop.
+
+## 2. How results are measured (fixed conventions)
+
+| Item | Convention |
+|---|---|
+| Trade | one **episode**: from first entry until the position is flat. Pyramid adds and partial exits belong to the episode. |
+| Win | episode net result > 0 after spread, commission, swap and slippage |
+| Win rate (WR) | wins / episodes |
+| Profit factor (PF) | sum of winning episodes / abs(sum of losing episodes), net |
+| Reward-to-risk (RR) | average winning episode / abs(average losing episode), net |
+| Standard sizing | 0.5% of current equity risked per episode at entry (distance to the hard stop). Adds are allowed only while total open risk of the episode stays ≤ 0.5%. Portfolio open risk ≤ 4%. Start equity 10,000 in account currency. |
+| Max drawdown (MDD) | largest peak-to-trough fall of **daily marked-to-market equity** (open positions included) at standard sizing, in % |
+| Annual return | compound annual growth of equity at standard sizing, net |
+| Monthly result | change of marked-to-market equity per calendar month (server time) |
+| Hard stop | every candidate must have a defined worst-case exit, so risk per episode exists. Schemes without one (grid, martingale, averaging) are analysed in the catalogue but cannot become candidates. |
+| Unit of comparison | a candidate = exact rules + parameters + instrument group (≥ 5 instruments) + timeframe(s) + direction mode, declared before it is tested |
+
+Identity to keep in mind: `PF = WR / (1 − WR) × RR`. The three cannot all sit at their minimum.
+
+## 3. Minimum thresholds (gates) and scoring formula — **to be confirmed by the owner**
+
+### 3.1 Thresholds
+
+A candidate must meet **every** line, at standard sizing, net of costs, on the whole instrument group.
+
+| # | Metric | Minimum to pass | "Excellent" (full marks in the score) |
+|---|---|---|---|
+| T1 | Win rate | ≥ 40% | 65% |
+| T2 | Profit factor | ≥ 1.30 | 2.20 |
+| T3 | Reward-to-risk | ≥ 1.20 | 3.00 |
+| T4 | Max drawdown | ≤ 15% | 5% |
+| T5 | Annual return ÷ max drawdown | ≥ 1.0 | 3.0 |
+| T6 | Profitable months | ≥ 60% of months | 85% |
+| T7 | No single month carries it | best month ≤ 25% of total net profit | — |
+| T8 | Slippage stress (section 5) | still net profitable and PF ≥ 1.15 | — |
+| T9 | Number of trades | ≥ 200 on validation, ≥ 60 on the sealed period | — |
+
+### 3.2 Score (one number, used only to rank candidates that pass the gates)
+
+For each scored metric, `u = clip((value − minimum) / (excellent − minimum), 0, 1)` (for drawdown the
+direction is reversed), and `s = 0.2 + 0.8·u`. Then
+
+    Score = 100 × s_PF^0.20 × s_MDD^0.20 × s_months^0.20 × s_WR^0.15 × s_RR^0.15 × s_ret/DD^0.10
+
+- Range: 20 (every metric exactly at its minimum) to 100 (every metric excellent).
+- It is a weighted geometric mean, so a candidate cannot buy a high score with one outstanding
+  metric while another is poor. Values beyond "excellent" earn nothing extra, which removes the
+  incentive to chase one extreme number.
+- Weights: profit factor, drawdown and monthly steadiness 20% each; win rate and reward-to-risk
+  15% each; return per unit of drawdown 10%.
+
+### 3.3 How the champion is chosen
+
+1. On **development data only** (walk-forward, section 4), compute all metrics per candidate.
+2. Drop candidates that fail any gate T1–T8 on development.
+3. Report the set of best trade-offs (no other candidate is at least as good on all six metrics and
+   better on one) with the score of each. N (all variants tried so far) is shown on every leaderboard.
+4. Validation slots (maximum 3 for the whole project, section 6): slot 1 = highest score; slots 2
+   and 3 = next highest scores that differ from the slots already filled in strategy family or
+   instrument group.
+5. **Champion = the candidate with the highest development score among those that pass validation.**
+   Validation and the sealed period only say pass or fail. They never rank.
+
+## 4. Data and splits
+
+Source: only bars, ticks and symbol specifications exported from the owner's Pepperstone MT5
+terminal. Times stay in broker server time as exported. Real bars may be resampled; nothing is
+generated, filled or altered. Every data file is identified by SHA-256 in the export manifest.
+
+One calendar split for **all** instruments (markets move together, so different dates per instrument
+would leak the sealed period of one into the development of another):
+
+| Period | Dates (server time) | Use |
+|---|---|---|
+| Development | start of history → 2022-11-30 | all research, screening, parameter choice (walk-forward) |
+| Validation | 2022-12-01 → 2025-11-30 (36 months) | judges up to 3 registered candidates, once each |
+| Sealed | 2025-12-01 → export date (≈ 12 months) | judges the champion, once |
+| Forward | after the export date | demo trading in phase 9 |
+
+- **The sealed period is physically withheld.** The export script writes every bar from 2025-12-01
+  onward, and all current-price snapshot fields, to a separate folder that stays on the owner's PC.
+  It is only ever used inside the Strategy Tester for the one sealed run. Exception, stated here in
+  advance: spread statistics (no prices) from recent ticks are used for the cost map.
+- **Validation is locked by code.** The simulator's data loader stops at 2022-11-30 unless
+  `gate.py` has written a validation marker for a registered candidate; each marker can be spent once.
+- Short-history rule (decided by data depth only, before any strategy result): an instrument and
+  timeframe is used for discovery only if it has ≥ 36 months of development data. If, for a
+  timeframe, more than half of the core instruments fail that, the validation period for that
+  timeframe is 2023-12-01 → 2025-11-30 (24 months) and development ends 2023-11-30. The inventory
+  in phase 1 settles this and the result is logged before phase 3.
+- Development walk-forward: rolling 36 months in-sample, next 12 months out-of-sample, step 12
+  months (18 / 6 / 6 where the short-history rule applies). Development metrics are those of the
+  joined out-of-sample folds. Rules with no fitted parameters use the same folds as time slices.
+- A trade belongs to the period of its first entry. Indicators may warm up on earlier data.
+
+## 5. Costs (cost model `cm-mt5-0.1`, filled from measured values in phase 1–2)
+
+| Component | Base case | Stress case |
+|---|---|---|
+| Spread | real: tick data in the Strategy Tester; in the simulator the measured spread for that instrument, weekday and hour | as base |
+| Commission | exactly as charged on the account (measured from tester deals and account history, never from memory) | as base |
+| Swap | from the exported specification, incl. triple-swap day | swap cost × 1.5 on the paying side |
+| Slippage | none beyond real ticks | simulator: every fill worsened by 50% of that instrument's median spread for that hour (at least 1 point); tester: "random delay" execution mode |
+
+An instrument is marked "not affordable" on a timeframe, and excluded there, when its round-trip
+cost (median spread plus commission) exceeds 15% of the median bar range (high − low) of that
+timeframe over the development period. The phase-1 cost map lists this for every instrument.
+
+Every idea is compared with a neutral benchmark under identical conditions: random entries with the
+same direction mix, trade frequency, stop, exit and cost rules (1,000 real-data resamples, seed
+logged). An idea counts only for what it adds over that benchmark.
+
+## 6. What "proven" means
+
+A candidate is proven only if it passes all of the following **on validation, and then the champion
+again on the sealed period**. Checked by `gate.py`, not by opinion.
+
+| # | Test | Validation (36 months) | Sealed (≈ 12 months) |
+|---|---|---|---|
+| P1 | Thresholds T1–T9 | all | all |
+| P2 | Walk-forward folds | ≥ 4 of 6 half-years net profitable | ≥ 3 of 4 quarters net profitable |
+| P3 | Across instruments | ≥ 60% of the group's instruments net profitable; no instrument > 35% of net profit | same |
+| P4 | Parameter neighbours | every parameter moved one declared step up and down (default ±15%): each neighbour net profitable with PF ≥ 1.15 | same |
+| P5 | Luck, corrected for trials | one-sided test that mean daily net return > 0 (block bootstrap of the real daily returns, 10,000 resamples, 10-day blocks, seed logged): p ≤ 0.05 / 3 = 0.0167 | not applied (12 months is too short to carry it); P1–P4 must hold |
+| P6 | Red team | no open finding on look-ahead, leakage, selection bias or cost errors | — |
+| P7 | Authority | numbers come from the Strategy Tester ("Every tick based on real ticks"), and the simulator reproduces those trades | same |
+
+Correction for the number of variants tried:
+- Every variant ever run is counted in `reports/registry.csv`; N appears on every leaderboard.
+- Selection among N happens on development data only. The validation test P5 is out-of-sample for
+  that selection, so its only multiplicity is the number of candidates sent to validation: at most
+  **3 for the whole project**, corrected by Bonferroni (0.05 / 3). The deflated Sharpe ratio for N
+  is reported for information on every development leaderboard.
+- More validation attempts require a new PLAN version approved before any new result, with the
+  correction widened to the new total.
+- The sealed period is opened once, for the champion. If it fails, the project reports failure.
+  Thresholds are never loosened after results are seen.
+
+## 7. Known limits (stated before any result)
+
+1. **These gates are strict.** P5 on 36 months needs a net Sharpe ratio of roughly 1.2 or more. A
+   real but modest edge can fail. That is the price of "bulletproof"; the owner confirms it knowingly.
+2. **A 12-month sealed period has limited power.** A genuinely good strategy can fail it through an
+   ordinary bad year (false negative). It will not be re-run.
+3. **The model's own knowledge.** The lead model's training covers general market history up to
+   about mid-2026, which overlaps validation and part of the sealed period. To keep that out:
+   rules are derived from development data only and written down with their evidence; direction
+   and instrument choices need a development-period justification; the red team checks specifically
+   for hindsight design. The demo period in phase 9 is the only data nobody has seen.
+4. **Swap history is not available.** Today's swap rates are applied to the past; the stress case
+   widens them.
+5. **Tick history depth is unknown** until the export; it limits how far back "real ticks" tests go.
+
+## 8. Budget
+
+| Item | Limit |
+|---|---|
+| Variants run in the simulator, whole project (N) | 5,000. Raising it is an owner decision logged before the extra runs. |
+| Candidates sent to validation | 3 |
+| Sealed runs | 1 |
+| Owner round trips | target ≤ 2 per phase; every request batched |
+| Models | as in the brief: lead Fable 5.2; modules Sonnet; report parsing Haiku; red team Fable 5.2 in a separate session, once per final candidate. Scripts do the computing. |
+| Session usage | stop at 80% of a usage allowance and resume in the next window |
+
+## 9. Phases and checkpoints
+
+0 setup → 1 data and cost map → 2 test bench (tester ↔ simulator) → 3 market analysis, track A
+(**go / no-go**) → 4 strategy development, track B → 5 screening → 6 proof (**go / no-go**) →
+7 red team → 8 production bot → 9 demo and VPS. The owner approves each step to the next.
+No real money is traded on the project's instruction.
+
+## 10. Rules of conduct
+
+1. Every reported number comes from a logged run (run ID + data hash).
+2. Market data is never generated, interpolated or modified.
+3. No rule, exclusion, gate or parameter is changed after seeing results in order to pass. A change
+   is a new logged variant.
+4. Validation and the sealed period judge, never choose.
+5. Every variant counts toward N.
+6. Negative results are reported in full.
+7. Missing or uncertain: logged in `run_log.md` under "Open issues", that step skipped, work continues.
+8. Instrument facts come from the exported specifications, never from memory.
+9. Nothing the broker prohibits is built on. Doubtful techniques go to the owner to confirm with
+   Pepperstone first.

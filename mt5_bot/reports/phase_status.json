@@ -1,0 +1,16 @@
+{
+  "updated": "2026-12-02",
+  "plan_version": "DRAFT v0.1 (not confirmed)",
+  "phases": [
+    {"id": 0, "name": "Setup", "percent": 90, "note": "folder, PLAN draft, owner guide, export scripts done; waiting for owner confirmation of thresholds"},
+    {"id": 1, "name": "Data and cost map", "percent": 0, "note": "waiting for the owner's export"},
+    {"id": 2, "name": "Test bench", "percent": 0, "note": ""},
+    {"id": 3, "name": "Market analysis (track A)", "percent": 0, "note": ""},
+    {"id": 4, "name": "Strategy development (track B)", "percent": 0, "note": ""},
+    {"id": 5, "name": "Screening", "percent": 0, "note": ""},
+    {"id": 6, "name": "Proof", "percent": 0, "note": ""},
+    {"id": 7, "name": "Red team", "percent": 0, "note": ""},
+    {"id": 8, "name": "Production bot", "percent": 0, "note": ""},
+    {"id": 9, "name": "Demo and VPS", "percent": 0, "note": ""}
+  ]
+}

@@ -12,3 +12,6 @@ cz_project/runs/R2-0001/*.parquet
 cz_project/runs/R3-0001/tmp/
 cz_project/runs/*/*.parquet.tmp
 cz_project/runs/**/trades/
+mt5_bot/data/*
+!mt5_bot/data/README.md
+*.npz

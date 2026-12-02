@@ -49,7 +49,7 @@ This collects the trading hours of every symbol, which Python cannot read.
    If it shows errors: copy the error lines, send them to me, and continue with step 5 anyway.
 7. Close MetaEditor. In MetaTrader 5, left panel **Navigator → Scripts**, right-click **Scripts →
    Refresh**, then double-click **ExportSessions**. Any chart may be open; it does not matter which.
-8. A message box appears after a few seconds telling how many symbols were written. Click OK.
+8. After a few seconds (up to a minute) an alert window says how many symbols were written. Close it.
 
 ## Step 5 — Quick test (5 min)
 
@@ -57,10 +57,9 @@ This collects the trading hours of every symbol, which Python cannot read.
 2. Open `C:\mt5_bot_repo\mt5_bot\export\` and double-click **`run_quick_test.bat`**.
    If Windows shows "Windows protected your PC", click **More info → Run anyway**.
 3. A black window installs what is needed and tests a handful of symbols. It takes a few minutes.
-4. When it ends it names a zip file in `C:\mt5_bot_data_quicktest\1_send_now_small\`.
-   **Send me that zip in the chat** and tell me what the last lines in the black window say.
-   If you prefer not to wait for my answer, go straight on to step 6; if the quick test showed no
-   red error lines it is safe to do so.
+4. When it ends with **DONE.** it names a zip file in `C:\mt5_bot_data_quicktest\1_send_now_small\`.
+   **Send me that zip in the chat.** If it did not end with DONE, also copy me the last 20 lines.
+5. You do not have to wait for my answer: if it ended with DONE, go straight on to step 6.
 
 ## Step 6 — Full export (start it, then leave the PC on)
 

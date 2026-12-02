@@ -12,6 +12,7 @@ Format: `date | type | id | what | result / decision`. Types: OWNER, DECISION, R
 | 2026-12-02 | DECISION | D-004 | Export tiers: "core" (everything except share-like groups) gets M1–D1; "bulk" (path matches share/stock/equit/etf, or a group with > 150 symbols) gets H1 and D1. M1 and M5 stay on the owner's PC until requested, to keep uploads small. Bar files store prices as integer points with a verified lossless round trip. | Implemented in `export/`. |
 | 2026-12-02 | DECISION | D-005 | Export scripts written by the Data module (Sonnet) from the lead's specification, tested here against a fake `MetaTrader5` module (test fixture only, no market data), reviewed by the lead. | See `export/README.md`. |
 | 2026-12-02 | DECISION | D-006 | Google Drive connector not used for data: it returns file content as text into the model's context, unusable for hundreds of MB. Small results come back as a chat attachment; bulk bars need a private GitHub data repository (owner to approve). | Asked in the phase-0 message. |
+| 2026-12-02 | RUN | T-001 | Export tooling test suite against the fake terminal (`cd mt5_bot/export && python -m pytest -q`), script version mt5export 1.0.1. | 42 passed. No real-terminal run yet (I-001). Lead review changes listed in `export/README.md`. |
 
 ## Open issues
 

@@ -45,6 +45,10 @@ def write_findings(study, repo, export_name, acc, inv_run, inv_res, cm_run, cm_r
         L += ["## 2. Key counts", "", md_table(inv.groupby(["tier", "tf", "status"]).size().reset_index(name="units")), "",
               "Symbols in symbols_static.tsv: %d." % inv_res["n_symbols"], "",
               "## 3. Short-history decision (PLAN section 4, core instruments only)", ""]
+        if export_name.endswith("quicktest"):
+            L += ["**Quick test: the decision rests on the few core instruments the quick test exported. It is "
+                  "indicative only and must be taken from the full export.** M1 and M5 rows come from the "
+                  "inventory only (files stay on the owner's PC).", ""]
         L += [md_table(pd.DataFrame(inv_res["decisions"]), "%.3f"), "",
               "The decision for M15 and H1 applies to the resampled M30 and H4. It is settled by this inventory "
               "and must be logged in run_log.md before phase 3.", ""]

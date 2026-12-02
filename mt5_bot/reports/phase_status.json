@@ -11,20 +11,20 @@
     {
       "id": 1,
       "name": "Data and cost map",
-      "percent": 0,
-      "note": "waiting for the owner's quick test, then the full export"
+      "percent": 30,
+      "note": "tools ready and tested (export script, acceptance check, inventory, cost map); no data yet: waiting for the owner's quick test"
     },
     {
       "id": 2,
       "name": "Test bench",
-      "percent": 0,
-      "note": ""
+      "percent": 10,
+      "note": "scoring, proof tests and gate written and tested; simulator and bench Expert Advisor not started"
     },
     {
       "id": 3,
       "name": "Market analysis (track A)",
-      "percent": 0,
-      "note": ""
+      "percent": 5,
+      "note": "pre-registration drafted (21 families, about 311 definitions); no analysis run"
     },
     {
       "id": 4,

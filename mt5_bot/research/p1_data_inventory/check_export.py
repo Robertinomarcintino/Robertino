@@ -408,7 +408,7 @@ def run_checks(repo, export_name, workers=1):
                     hash_bad.append("%s: decompressed %d bytes %s.. vs manifest %s bytes %s.." % (
                         label, r["size"], r["sha"][:12], mf[mrel][0], mf[mrel][1][:12]))
         add = C.add
-        add("bars", "every .bars.gz decodes (load_bars_bin)", "FAIL" if (decode_bad or digest_bad) else "PASS",
+        add("bars", "every .bars.gz decodes (format validator)", "FAIL" if (decode_bad or digest_bad) else "PASS",
             "%d of %d files failed" % (len(decode_bad) + len(digest_bad), len(res)),
             len(decode_bad) + len(digest_bad), decode_bad + digest_bad)
         add("bars", "n == n_presealed", "FAIL" if cnt_bad else "PASS", "%d mismatch" % len(cnt_bad),
@@ -707,10 +707,10 @@ def run_checks(repo, export_name, workers=1):
 
 
 # ---------------------------------------------------------------------------------------------
-def md_table(df, floatfmt="%.1f"):
+def md_table(df, floatfmt="%.1f", index=False):
     if df is None or len(df) == 0:
         return "(empty)\n"
-    d = df.reset_index() if df.index.name or not isinstance(df.index, pd.RangeIndex) else df
+    d = df.reset_index() if index else df
     cols = list(d.columns)
     out = ["| " + " | ".join(str(c) for c in cols) + " |", "|" + "---|" * len(cols)]
     for _, r in d.iterrows():
@@ -755,7 +755,7 @@ def render_report(run, export_name, C, T, info):
                         ("load_seconds", "load_seconds distribution by timeframe"),
                         ("projection", "Projection of the full run (arithmetic, inputs shown)")):
         if name in T:
-            L += ["", "## " + title, "", md_table(T[name])]
+            L += ["", "## " + title, "", md_table(T[name], index=name in ("tier_by_group", "load_seconds"))]
     if "projection" in info:
         p = info["projection"]
         L += ["", "Projection statement: this is an arithmetic projection, not a measurement. Sum over tier and "

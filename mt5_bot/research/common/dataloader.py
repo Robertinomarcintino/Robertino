@@ -58,12 +58,18 @@ def find_bars_file(repo, export_name, tf, file_name):
 
 
 def _check_marker(candidate_id, marker_dir):
+    """Validation bars are released only while gate.py's marker for this candidate is open:
+    `validation_open_<id>.json` exists and `validation_spent_<id>.json` does not (the judge writes
+    the spent file; after that the period is closed again for this candidate)."""
     if not candidate_id or not _CAND_RE.match(str(candidate_id)):
         raise PermissionError("validation period needs a registered candidate_id")
     d = Path(marker_dir) if marker_dir is not None else DEFAULT_MARKER_DIR
     m = d / ("validation_open_%s.json" % candidate_id)
     if not m.is_file():
         raise PermissionError("validation is locked: no marker %s (written by gate.py)" % m.name)
+    spent = d / ("validation_spent_%s.json" % candidate_id)
+    if spent.is_file():
+        raise PermissionError("validation is closed: marker for %s is spent" % candidate_id)
 
 
 def _decode(path):

@@ -156,7 +156,7 @@ def range_table(repo, export_name, units, issues):
             if src == r.tf and len(df):
                 todo.append((dst, resample_bars(df, sec)))
         for tf, d in todo:
-            rng = ((d["high"] - d["low"]) / pt).values
+            rng = np.round(((d["high"] - d["low"]) / pt).values, 6)    # removes float noise only
             rows.append({"symbol": r.symbol, "tf": tf, "n_bars_dev": int(len(d)),
                          "median_range_points": float(np.median(rng)) if len(d) else np.nan})
     return pd.DataFrame(rows)
@@ -219,9 +219,10 @@ def build(repo, export_name, run, commission_path=None, out_dir=None, top_n=30):
     liq = tick[tick["symbol"].isin(core)].groupby("symbol")["n_ticks"].sum().sort_values(ascending=False).head(top_n)
     if len(liq):
         names = list(liq.index)
-        nc = 5
+        nc = min(5, len(names))
         nr = int(np.ceil(len(names) / nc))
-        fig, axes = plt.subplots(nr, nc, figsize=(3.3 * nc, 2.0 * nr + 1.4), squeeze=False)
+        fh = 2.3 * nr + 2.2
+        fig, axes = plt.subplots(nr, nc, figsize=(3.3 * nc + 1.2, fh), squeeze=False)
         im = None
         for ax in axes.ravel():
             ax.axis("off")
@@ -246,9 +247,9 @@ def build(repo, export_name, run, commission_path=None, out_dir=None, top_n=30):
         fig.suptitle("Tick spread: median per weekday x hour, relative to the symbol's overall median\n"
                      "(colour = log2 ratio, red = costlier than usual; panel title gives the overall median in "
                      "points); %d most liquid core symbols by tick count" % len(names), fontsize=10)
-        cax = fig.add_axes([0.92, 0.25, 0.012, 0.5])
+        cax = fig.add_axes([0.93, 0.25, 0.012, 0.5])
         fig.colorbar(im, cax=cax, label="log2(bucket median / overall median)")
-        fig.subplots_adjust(left=0.05, right=0.9, top=0.88, bottom=0.07, hspace=0.55, wspace=0.25)
+        fig.subplots_adjust(left=0.06, right=0.91, top=1 - 1.3 / fh, bottom=0.8 / fh, hspace=0.6, wspace=0.25)
         fig.text(0.01, 0.005, footer, fontsize=6)
         fig.savefig(out / "fig_spread_heatmap.png", dpi=130)
         plt.close(fig)
@@ -262,9 +263,8 @@ def build(repo, export_name, run, commission_path=None, out_dir=None, top_n=30):
         ax.set_yticks(range(len(sel)))
         ax.set_yticklabels(sel["symbol"], fontsize=6)
         ax.axvline(THRESHOLD, color="k", ls="--", lw=1)
-        ax.set_xscale("log")
         ax.set_xlabel("cost ratio = median tick spread (points) / median H1 bar range (points) [%s], "
-                      "log scale; dashed line = %.2f (PLAN s.5)" % (
+                      "dashed line = %.2f (PLAN s.5)" % (
                           "spread only, commission not yet measured" if (sel["ratio_basis"] == "spread_only").all()
                           else "spread + commission", THRESHOLD), fontsize=7)
         ax.set_title("Cost ratio at H1, ranked (red = not affordable)%s" % (
@@ -303,6 +303,7 @@ def build(repo, export_name, run, commission_path=None, out_dir=None, top_n=30):
     L += ["## Symbols by top_group and timeframe", "", md_table(cnt[["top_group", "tf", "affordable", "not_affordable",
                                                                  "no_data"]]), ""]
     tot = cm.groupby("tf", observed=True)["not_affordable"].value_counts().unstack(fill_value=0).reset_index()
+    tot = tot.rename(columns={"no": "affordable", "yes": "not_affordable"})
     L += ["## All symbols", "", md_table(tot), ""]
     if "m1_spread_median_to_2022" in cm.columns:
         s2 = summ.dropna(subset=["m1_spread_median_to_2022", "m1_spread_median_2023_on"]) \

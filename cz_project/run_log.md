@@ -273,3 +273,8 @@ Append-only. One entry per run or decision. Result numbers appear only with a ru
 - Owner asked for the Pine script to test himself. `cz_v5_research.pine` = cz_v4_research.pine patched programmatically: input group 6 with entry types E3 / E4 / E8 (default on), v3.4 graded entries (default off), V5 stop (bar extreme ∓ 0.5 ATR or 1.5 ATR, default) or v3.4 structure stop, exit mode chandelier (default) / hybrid / v3.4 5-stage. Defaults reproduce research variant V5b with G1 on.
 - Known differences from the research simulator: TradingView's ta.percentrank is used for the squeeze rank; an invalid stop on the chosen entry type does not fall through to the next type; sizing uses the script's equity-based lot calculation (the simulator works in R).
 - NOT compiled by the project (TradingView connector over quota). Not a champion: both V5 candidates fail the section 11 gates on validation (PREREG 25).
+
+## 2026-12-02 — owner decision: move development to MetaTrader 5 / MQL5 on Pepperstone
+
+- Owner will develop a new strategy as an MQL5 Expert Advisor (Pepperstone MT5, later Pepperstone VPS) instead of TradingView Pine. The Pine research builds stay as they are; vault and test remain unread.
+- Wrote `mt5_project/FABLE_PROMPT.md`: a brief for a Fable 5.2 session to run the new project (goal, phase-one evidence, environment constraint, rules, setup, phases 0–6, working style).

@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-02",
-  "plan_version": "v1.0 frozen 2026-12-02 (sha256 eae20772\u2026)",
+  "plan_version": "v1.1 frozen 2026-12-02 (sha256 66ed4482\u2026)",
   "phases": [
     {
       "id": 0,
@@ -12,7 +12,7 @@
       "id": 1,
       "name": "Data and cost map",
       "percent": 55,
-      "note": "two quick tests received; second passed acceptance (run P1-0002); export script 1.1.1 final; waiting for the owner's full export (about a day)"
+      "note": "two quick tests received and verified; full export running on the owner's Mac since 2026-12-02 19:40 (about a day)"
     },
     {
       "id": 2,
@@ -22,13 +22,13 @@
     },
     {
       "id": 3,
-      "name": "Market analysis (track A)",
+      "name": "Market behaviour study",
       "percent": 5,
-      "note": "pre-registration drafted (21 families, about 311 definitions); no analysis run"
+      "note": "programme drafted (yardsticks, atlas A1-A7, discovery engine); engine being built; nothing run"
     },
     {
       "id": 4,
-      "name": "Strategy development (track B)",
+      "name": "Strategy development",
       "percent": 0,
       "note": ""
     },

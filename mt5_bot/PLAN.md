@@ -1,6 +1,15 @@
 # PLAN — MetaTrader 5 bot for Pepperstone Razor
 
-**Status: v1.0 — FROZEN 2026-12-02, before any data or result existed.**
+**Status: v1.1 — FROZEN 2026-12-02, before any strategy result existed.**
+
+Changes from v1.0 (owner instruction O-008: derive new strategies from market behaviour instead of
+re-testing known families, and search widely): (1) §3.3 and §4: the development period is split
+into *discovery* and *confirmation*; (2) §8: the search budget is raised and a confirmation budget
+added; (3) §9: content of phase 3. **Thresholds T1–T9, the score, the cost model and the proof
+tests P1–P7 are unchanged.** At the time of this change the only data seen were two quick-test
+exports used to check the export itself (run log DT-001 to DT-003); no strategy had been run.
+
+History of v1.0, kept for the record:
 Proposed to the owner on 2026-12-02 as draft v0.1. The owner did not change it and then delegated
 all project decisions to the lead ("full independency", run log O-003); the lead froze it under that
 delegation, unchanged in substance from the draft he was shown. The SHA-256 of this file is in
@@ -72,15 +81,20 @@ direction is reversed), and `s = 0.2 + 0.8·u`. Then
 
 ### 3.3 How the champion is chosen
 
-1. On **development data only** (walk-forward, section 4), compute all metrics per candidate.
-2. Drop candidates that fail any gate T1–T8 on development.
-3. Report the set of best trade-offs (no other candidate is at least as good on all six metrics and
-   better on one) with the score of each. N (all variants tried so far) is shown on every leaderboard.
-4. Validation slots (maximum 3 for the whole project, section 6): slot 1 = highest score; slots 2
-   and 3 = next highest scores that differ from the slots already filled in strategy family or
-   instrument group.
-5. **Champion = the candidate with the highest development score among those that pass validation.**
-   Validation and the sealed period only say pass or fail. They never rank.
+1. **Discovery** (development data up to 2018-12-31): ideas are generated, searched and tuned here,
+   limited only by the budget in section 8. Results on discovery data are never evidence by
+   themselves, because the best of many trials always looks good.
+2. **Confirmation** (development data 2019-01-01 → 2022-11-30): at most 30 fully specified
+   candidates over the whole project are run here, once each, with nothing fitted. All metrics of a
+   candidate are those of this period. Candidates that fail any gate T1–T8 here are dropped.
+3. Report the set of best trade-offs among confirmed candidates (no other candidate is at least as
+   good on all six metrics and better on one) with the score of each, and how much each result
+   shrank from discovery to confirmation. N (all variants tried so far) is on every leaderboard.
+4. Validation slots (maximum 3 for the whole project, section 6): slot 1 = highest confirmation
+   score; slots 2 and 3 = next highest scores that differ from the slots already filled in
+   strategy family or instrument group.
+5. **Champion = the candidate with the highest confirmation score among those that pass
+   validation.** Validation and the sealed period only say pass or fail. They never rank.
 
 ## 4. Data and splits
 
@@ -93,7 +107,8 @@ would leak the sealed period of one into the development of another):
 
 | Period | Dates (server time) | Use |
 |---|---|---|
-| Development | start of history → 2022-11-30 | all research, screening, parameter choice (walk-forward) |
+| Development: discovery | start of history → 2018-12-31 | market study, idea search, tuning (walk-forward) |
+| Development: confirmation | 2019-01-01 → 2022-11-30 (47 months) | up to 30 frozen candidates, once each; ranks them |
 | Validation | 2022-12-01 → 2025-11-30 (36 months) | judges up to 3 registered candidates, once each |
 | Sealed | 2025-12-01 → export date (≈ 12 months) | judges the champion, once |
 | Forward | after the export date | demo trading in phase 9 |
@@ -109,9 +124,14 @@ would leak the sealed period of one into the development of another):
   timeframe, more than half of the core instruments fail that, the validation period for that
   timeframe is 2023-12-01 → 2025-11-30 (24 months) and development ends 2023-11-30. The inventory
   in phase 1 settles this and the result is logged before phase 3.
-- Development walk-forward: rolling 36 months in-sample, next 12 months out-of-sample, step 12
-  months (18 / 6 / 6 where the short-history rule applies). Development metrics are those of the
-  joined out-of-sample folds. Rules with no fitted parameters use the same folds as time slices.
+- Inside discovery, any fitted parameter is chosen by walk-forward: rolling 36 months in-sample,
+  next 12 months out-of-sample, step 12 months (18 / 6 / 6 where the short-history rule applies).
+  The metrics that count for selection (section 3.3) are those of the confirmation period.
+- **Confirmation is locked by code** like validation: the data loader returns it only for a
+  registered candidate with an unspent confirmation marker from `gate.py`.
+- An instrument is used for discovery on a timeframe only with ≥ 36 months of data before
+  2019-01-01. Instruments with shorter history may still belong to a candidate's group for
+  confirmation, validation and the sealed period.
 - A trade belongs to the period of its first entry. Indicators may warm up on earlier data.
 
 ## 5. Costs (cost model `cm-mt5-0.1`, filled from measured values in phase 1–2)
@@ -171,12 +191,17 @@ Correction for the number of variants tried:
 4. **Swap history is not available.** Today's swap rates are applied to the past; the stress case
    widens them.
 5. **Tick history depth is unknown** until the export; it limits how far back "real ticks" tests go.
+6. **A wide search inflates its own best result.** With up to 200,000 variants tried on discovery
+   data, the best discovery numbers will be too good to be true by construction. Expect them to
+   shrink on confirmation; candidates are ranked only by what survives there, and judged only by
+   validation and the sealed period.
 
 ## 8. Budget
 
 | Item | Limit |
 |---|---|
-| Variants run in the simulator, whole project (N) | 5,000. Raising it is an owner decision logged before the extra runs. |
+| Variants evaluated on discovery data, whole project (N) | 200,000, counted as definition × instrument group (raised from 5,000 on owner instruction O-008, before any run). Raising it again is logged before the extra runs. |
+| Candidates run on confirmation data | 30 |
 | Candidates sent to validation | 3 |
 | Sealed runs | 1 |
 | Owner round trips | target ≤ 2 per phase; every request batched |
@@ -185,8 +210,9 @@ Correction for the number of variants tried:
 
 ## 9. Phases and checkpoints
 
-0 setup → 1 data and cost map → 2 test bench (tester ↔ simulator) → 3 market analysis, track A
-(**go / no-go**) → 4 strategy development, track B → 5 screening → 6 proof (**go / no-go**) →
+0 setup → 1 data and cost map → 2 test bench (tester ↔ simulator) → 3 market behaviour study,
+with a few known rules kept only as yardsticks (**go / no-go**) → 4 strategy development from
+what the study shows → 5 screening → 6 proof (**go / no-go**) →
 7 red team → 8 production bot → 9 demo and VPS.
 
 Authority (owner instruction O-003, 2026-12-02): the lead works independently. At each checkpoint

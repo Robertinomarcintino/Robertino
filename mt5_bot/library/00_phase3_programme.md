@@ -1,0 +1,63 @@
+# Phase 3 programme — strategies derived from market behaviour
+
+**Status: DRAFT v0.2, 2026-12-02.** Replaces the earlier draft that planned to test 21 known
+strategy families (owner instruction O-008: do not re-test what is already known; build new
+strategies from how these markets actually behave; search widely). It is frozen after the phase-1
+inventory fixes the instrument groups, and before the first phase-3 run.
+
+All work in this programme uses **discovery data only** (up to 2018-12-31, `PLAN.md` §4).
+
+## 1. Yardsticks (kept small on purpose)
+
+Five simple, well-known rules with fixed parameters, run once per instrument group and timeframe.
+They are not researched and cannot become candidates. Their only job is to be the reference line:
+a new idea that cannot beat them, or beat random entries, has shown nothing.
+
+| Yardstick | Rule |
+|---|---|
+| Y0 | random entries, same count and direction mix as the idea being judged |
+| Y1 | break of the 55-bar high / low |
+| Y2 | EMA 20 crossing EMA 60 |
+| Y3 | close more than 2.5 standard deviations from SMA 20, traded back toward it |
+| Y4 | sign of the 250-bar return, re-checked every 60 bars |
+
+Common harness for yardsticks and for every entry idea: entry at the next bar's open with the real
+spread for that hour and the measured commission; protective stop 2 × ATR(20); neutral exit after a
+fixed number of bars; 0.5% risk per trade. Exits and position building are studied separately.
+
+## 2. Market behaviour atlas (description first, no trading rules, does not count toward N)
+
+| # | Study | Question it answers |
+|---|---|---|
+| A1 | Anatomy of runners | A runner = a move of at least 6 ATR from a swing point without a 2 ATR setback. How often, where, when, how long? How do they begin, and how deep are the pullbacks inside them? This sets where to enter, where to add, and how wide a trailing stop must be to survive. |
+| A2 | What comes before | The state of the market just before a runner starts versus matched moments when nothing followed: volatility compression, position in the recent range, agreement across timeframes, time of day and week, tick-volume surprise, spread, what related markets were doing. |
+| A3 | Regimes | How persistent are trending and ranging states, how often do they switch, and can chop be recognised early enough to stay out? |
+| A4 | Time structure | Return, range and spread by hour of week, session open, day of week, turn of month. |
+| A5 | Cross-market | Lead and lag between related instruments (indices, FX, metals, energy, crypto) from M5 to H1; persistence of relative strength inside a group. |
+| A6 | Cost geometry | Cost as a share of typical movement by instrument and hour: the smallest move that is worth trading. |
+| A7 | Anatomy of losses | How far good trades go against you before working, versus trades that fail (adverse and favourable excursion maps). This sets a stop that cuts losers without killing winners. |
+
+Each study produces tables, figures and a short `findings.md` with run IDs and the data hash.
+
+## 3. Discovery engine (counts toward N: every evaluated definition × instrument group)
+
+1. **Feature library.** About 60 measurements of market state, each computed only from bars that
+   are already closed (tested for look-ahead by recomputing on truncated data).
+2. **Outcome library.** For every bar and direction, what would have happened under a small fixed
+   set of exits (time exit, trailing stop, target), after costs, in units of risk.
+3. **Search**, four ways, widest first:
+   - *From the atlas:* mechanisms suggested by A1–A7, each written down with its reason before it is run.
+   - *Condition mining:* systematic combinations of up to three state conditions, evaluated against
+     the outcome library across all instrument groups. This is where the large numbers are.
+   - *Machine learning:* tree-based classifiers for "is this a good moment", trained with
+     walk-forward and purged cross-validation, used as a filter on signal quality.
+   - *Structure search:* exits, pyramiding and position sizing on entries that already hold up.
+4. **Guard rails before anything is called a candidate:** it must hold in both halves of discovery,
+   in at least 60% of the instruments of its group, beat the yardsticks and random entries, and
+   have a stated reason why it should work. Then it is frozen and sent once to confirmation
+   (`PLAN.md` §3.3), where at most 30 candidates are ever run.
+
+## 4. Reporting
+
+Leaderboards show N, the discovery result, the confirmation result and the shrinkage between them.
+Ideas that fail are listed with their numbers, not dropped silently.

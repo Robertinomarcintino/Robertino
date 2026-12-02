@@ -1,4 +1,4 @@
-# Owner guide 1 — export the data from MetaTrader 5
+# Owner guide 1b — Windows + Python variant (NOT USED: the owner works on a Mac; see guide 1)
 
 **Goal:** one sitting of about 20 minutes of your time, then the PC works alone (several hours,
 best left overnight). At the end you send back one small zip file.

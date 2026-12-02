@@ -1,9 +1,11 @@
 # PLAN — MetaTrader 5 bot for Pepperstone Razor
 
-**Status: DRAFT v0.1 — proposed 2026-12-02, not yet confirmed by the owner.**
-Nothing is tested until the owner confirms sections 2–6. After confirmation this file is frozen:
-the version and its SHA-256 are written to `run_log.md`, and any later change is a new version,
-approved by the owner *before* the results it affects exist.
+**Status: v1.0 — FROZEN 2026-12-02, before any data or result existed.**
+Proposed to the owner on 2026-12-02 as draft v0.1. The owner did not change it and then delegated
+all project decisions to the lead ("full independency", run log O-003); the lead froze it under that
+delegation, unchanged in substance from the draft he was shown. The SHA-256 of this file is in
+`run_log.md`. Any later change is a new version, written and logged *before* the results it affects
+exist, and reported to the owner in the next update.
 
 This project is independent of `cz_project/`. No data, rule or result from there is evidence here.
 
@@ -36,7 +38,7 @@ cut losers early without choking good trades, stay out of chop.
 
 Identity to keep in mind: `PF = WR / (1 − WR) × RR`. The three cannot all sit at their minimum.
 
-## 3. Minimum thresholds (gates) and scoring formula — **to be confirmed by the owner**
+## 3. Minimum thresholds (gates) and scoring formula — fixed
 
 ### 3.1 Thresholds
 
@@ -185,8 +187,14 @@ Correction for the number of variants tried:
 
 0 setup → 1 data and cost map → 2 test bench (tester ↔ simulator) → 3 market analysis, track A
 (**go / no-go**) → 4 strategy development, track B → 5 screening → 6 proof (**go / no-go**) →
-7 red team → 8 production bot → 9 demo and VPS. The owner approves each step to the next.
-No real money is traded on the project's instruction.
+7 red team → 8 production bot → 9 demo and VPS.
+
+Authority (owner instruction O-003, 2026-12-02): the lead works independently. At each checkpoint
+the lead writes the phase report, logs the decision to continue or stop, and goes on without
+waiting; the owner can overrule at any time. Three things stay with the owner whatever happens:
+(1) anything that must be done on his own computer or account (running MetaTrader, the Strategy
+Tester, uploads); (2) the decision to trade real money, which the project never takes; (3) any
+loosening of this plan, which is not available to the lead at all once results exist.
 
 ## 10. Rules of conduct
 

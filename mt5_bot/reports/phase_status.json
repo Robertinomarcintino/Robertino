@@ -1,12 +1,12 @@
 {
   "updated": "2026-12-02",
-  "plan_version": "DRAFT v0.1 (not confirmed)",
+  "plan_version": "v1.0 frozen 2026-12-02 (sha256 eae20772\u2026)",
   "phases": [
     {
       "id": 0,
       "name": "Setup",
-      "percent": 90,
-      "note": "folder, PLAN draft, Mac owner guide, MQL5 export script, data repository done; waiting for owner confirmation of thresholds"
+      "percent": 100,
+      "note": "done: plan v1.0 frozen, Mac owner guide, MQL5 export script, data repository"
     },
     {
       "id": 1,

@@ -1,0 +1,21 @@
+{
+  "run_id": "P1-0002",
+  "started_utc": "2026-12-02T19:31:22Z",
+  "script": "research/p1_data_inventory/check_export.py",
+  "arguments": [
+    "--repo",
+    "/home/user/robertino-mt5-data",
+    "--export",
+    "mt5bot_export_quicktest"
+  ],
+  "data_hash": "a687b13bb4a80b691120d9759e93721535aef4d8445744157bd53d8014c5987a",
+  "export_name": "mt5bot_export_quicktest",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "f706a092a7b7c6c2b473f918bdebf634bf47d13e",
+  "status": "ok",
+  "outputs": [
+    "acceptance_report.md",
+    "acceptance.json"
+  ],
+  "finished_utc": "2026-12-02T19:31:22Z"
+}

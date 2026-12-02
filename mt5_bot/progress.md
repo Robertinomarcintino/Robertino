@@ -8,7 +8,7 @@ Updated: 2026-12-02 · Plan: v1.0 frozen 2026-12-02 (sha256 eae20772…)
 
 ```
 0 Setup                            ████████████████████ 100%
-1 Data and cost map                █████████░░░░░░░░░░░  45%
+1 Data and cost map                ███████████░░░░░░░░░  55%
 2 Test bench                       ██░░░░░░░░░░░░░░░░░░  10%
 3 Market analysis (track A)        █░░░░░░░░░░░░░░░░░░░   5%
 4 Strategy development (track B)   ░░░░░░░░░░░░░░░░░░░░   0%
@@ -22,7 +22,7 @@ Updated: 2026-12-02 · Plan: v1.0 frozen 2026-12-02 (sha256 eae20772…)
 | Phase | Note |
 |---|---|
 | 0 Setup | done: plan v1.0 frozen, Mac owner guide, MQL5 export script, data repository |
-| 1 Data and cost map | owner's terminal set up; first quick test received and verified (bar files good); export script 1.1.0 fixes symbol grouping; second quick test, then the full export |
+| 1 Data and cost map | two quick tests received; second passed acceptance (run P1-0002); export script 1.1.1 final; waiting for the owner's full export (about a day) |
 | 2 Test bench | scoring, proof tests and gate written and tested; simulator and bench Expert Advisor not started |
 | 3 Market analysis (track A) | pre-registration drafted (21 families, about 311 definitions); no analysis run |
 

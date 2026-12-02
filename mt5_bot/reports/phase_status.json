@@ -11,8 +11,8 @@
     {
       "id": 1,
       "name": "Data and cost map",
-      "percent": 45,
-      "note": "owner's terminal set up; first quick test received and verified (bar files good); export script 1.1.0 fixes symbol grouping; second quick test, then the full export"
+      "percent": 55,
+      "note": "two quick tests received; second passed acceptance (run P1-0002); export script 1.1.1 final; waiting for the owner's full export (about a day)"
     },
     {
       "id": 2,

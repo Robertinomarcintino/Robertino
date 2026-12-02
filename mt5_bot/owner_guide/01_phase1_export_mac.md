@@ -90,7 +90,7 @@ hours on the full export.
 
 2. In MetaTrader 5 drag **Mt5BotExport** onto a chart again, set **Mode** to **FULL_EXPORT**,
    click **OK**.
-3. Leave it. Expect several hours; with all share CFDs it can run through the night.
+3. Leave it. Expect about a day (roughly 17 hours for forex, metals, indices and crypto, then about 10 more for tick statistics and shares).
 4. It is safe to interrupt. If the chart or MetaTrader gets closed, just start it again the same
    way: it continues where it stopped.
 5. When the alert says "FULL EXPORT finished": repeat step 6 with the summary `full export`.
@@ -101,8 +101,8 @@ hours on the full export.
 | Folder (inside MetaTrader's files) | What it is | Sent? |
 |---|---|---|
 | `1_send_now_small` | specifications, history inventory, spread statistics | yes, by the collect script |
-| `2_send_bulk` | price bars M15, H1, D1 before 2025-12-01 | yes, by the collect script |
-| `3_keep_local` | M1 and M5 bars (several GB) | no; I ask for specific ones later |
+| `2_send_bulk` | price bars H1 and D1 before 2025-12-01 | yes, by the collect script |
+| `3_keep_local` | M15 and M5 bars (tens of GB) | no; I ask for specific ones later |
 | `4_SEALED_do_not_send` | everything from 2025-12-01 onward, and today's prices | **never.** This is the sealed final-exam period. The collect script cannot copy it. |
 
 ---

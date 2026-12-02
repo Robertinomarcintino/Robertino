@@ -13,11 +13,11 @@
 //| Bar file format: see barsbin.py (blocks "M5B1", one per year).   |
 //+------------------------------------------------------------------+
 #property copyright   "mt5bot"
-#property version     "1.10"
+#property version     "1.11"
 #property description "Read-only data exporter. It never trades."
 #property script_show_inputs
 
-#define SCRIPT_VERSION  "Mt5BotExport 1.1.0"
+#define SCRIPT_VERSION  "Mt5BotExport 1.1.1"
 #define DIR_SMALL       "1_send_now_small"
 #define DIR_BULK        "2_send_bulk"
 #define DIR_LOCAL       "3_keep_local"
@@ -59,7 +59,7 @@ input bool             InpDoCoreBars   = true;                  // Stage: core b
 input bool             InpDoCoreCosts  = true;                  // Stage: core costs
 input bool             InpDoBulkBars   = true;                  // Stage: bulk bars
 input bool             InpDoBulkCosts  = true;                  // Stage: bulk costs
-input bool             InpDoTickDepth  = true;                  // Stage: tick depth
+input bool             InpDoTickDepth  = false;                 // Stage: tick depth
 input int              InpTickDaysCore = 40;                    // Tick days, core symbols
 input int              InpTickDaysBulk = 10;                    // Tick days, bulk symbols
 input int              InpLoadBudgetSec = 1800;                 // Max seconds to wait for history per symbol and timeframe
@@ -1268,6 +1268,13 @@ int LoadHistory(const string sym, const ENUM_TIMEFRAMES tf, const long server_fi
             code = LC_STALLED;
             break;
            }
+      //--- the server's first date can be a non-trading day or earlier than the session open:
+      //--- accept a first bar within 5 days of it once nothing has moved for 3 seconds
+      if(fd > 0 && fd <= server_first + 432000 && NowMs() - last_prog > 3000)
+        {
+         code = LC_LOADED;
+         break;
+        }
       int copied = CopyTime(sym, tf, bars, 100, times);
       if(copied <= 0)
          Sleep(250);

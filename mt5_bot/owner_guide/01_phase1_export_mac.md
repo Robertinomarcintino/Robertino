@@ -73,7 +73,8 @@ Later, when I say "I updated the script": select **Robertino** in GitHub Desktop
 2. Open GitHub Desktop → at the top left choose **robertino-mt5-data**.
 3. Bottom left: type `quick test` in the Summary box → click **Commit to main**.
 4. At the top click **Push origin**.
-5. Tell me in the chat: **"quick test pushed"**.
+5. Tell me in the chat: **"quick test pushed"**. (If you say nothing I still notice: I look at the
+   data repository automatically every 6 hours. Telling me is just faster.)
 
 **Then wait for my answer.** I check that the files are readable and complete before you spend
 hours on the full export.

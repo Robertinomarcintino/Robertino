@@ -1,5 +1,42 @@
 # MT5 export (Phase 1) - technical notes
 
+**The owner works on a Mac, so the path in use is the MQL5 script (section A).** The Python variant
+(section B) needs Windows and is kept only as a fallback.
+
+## A. MQL5 script variant (in use)
+
+| File | Role |
+|---|---|
+| `Mt5BotExport.mq5` | script run inside the terminal; read-only; writes under `Common\Files\mt5bot_export` (or `..._quicktest`) |
+| `barsbin.py` | reader for `.bars` / `.bars.gz` (`load_bars_bin`), plus a reference writer that mirrors the MQL5 logic (tests only) |
+| `mac/1_install_script_into_mt5.command` | copies the script into every `MQL5/Scripts` folder found on the Mac |
+| `mac/2_collect_for_upload.command` | copies small files and gzips bulk bars into the `robertino-mt5-data` clone; writes `manifest_sha256.tsv`; never copies `3_keep_local` or `4_SEALED_do_not_send` (`--also-local M5\|M1` adds that timeframe on request) |
+
+Natively exported timeframes: core M1, M5 (stay local), M15, H1, D1; bulk H1, D1. M30 and H4 are resampled later.
+Text outputs are `.tsv` (UTF-8, LF). Appended files (`inventory_bars.tsv`, `spread_by_hour_ticks.tsv`,
+`ticks_by_day.tsv`, `spread_by_year_hour_m1.tsv`, `tick_depth.tsv`) can hold repeated keys after an interrupted run:
+**readers keep the last row per key.**
+
+`.bars` format: sequence of blocks, one per calendar year written. Little-endian.
+`int32 magic 0x3142354D ("M5B1")`, `int32 encoding`, `int32 n`, `int32 digits`, `double point`, `int64 time[n]`,
+four price columns, `int64 tick_volume[n]`, `int32 spread[n]`, `int64 real_volume[n]`.
+Encoding 1: integer points with deltas (`time` first absolute then differences; `open` first absolute then
+`open - previous close`; `high`, `low`, `close` minus `open`), all `int32`. Encoding 2: absolute `int64` time and raw
+`double` prices; used for a whole block when any price fails the lossless check or any delta leaves int32.
+
+History loading follows the documented `CheckLoadHistory` pattern with bounds: 30 s for the server first date,
+`InpLoadBudgetSec` (900) per unit, `InpLoadStallSec` (60) without progress. The inventory records `load_code`,
+`load_seconds`, `server_first_date_m1` per unit, so a shortfall is visible.
+
+Status (open issues I-001, I-007): never compiled, never run in a terminal. Checked against the official
+documentation (identifier list in `tests/mql5_doc_identifiers.txt`) and by static tests on its text. What the quick
+test must show: compiles with 0 errors; `inventory_bars.tsv` has `done` rows with plausible `first_time_text` and
+`load_code` loaded/already_enough; `.bars.gz` files decode with `load_bars_bin` (it validates magic, sizes,
+increasing time, high/low consistency); `last_presealed_time_text` is the last bar before 2025-12-01;
+`spread_by_hour_ticks.tsv` and `sessions.tsv` are filled; `load_seconds` small enough to project the full run.
+
+## B. Python variant (Windows only, fallback, not in use)
+
 Read-only export from a running MetaTrader 5 terminal via the official `MetaTrader5` package.
 Deps on the owner's PC: stdlib, `numpy`, `MetaTrader5`. The code never references the order-sending
 or order-checking API (a test greps the sources); only `order_calc_margin/profit` are used.

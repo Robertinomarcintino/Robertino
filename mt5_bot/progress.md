@@ -21,8 +21,8 @@ Updated: 2026-12-02 · Plan: DRAFT v0.1 (not confirmed)
 
 | Phase | Note |
 |---|---|
-| 0 Setup | folder, PLAN draft, owner guide, export scripts done; waiting for owner confirmation of thresholds |
-| 1 Data and cost map | waiting for the owner's export |
+| 0 Setup | folder, PLAN draft, Mac owner guide, MQL5 export script, data repository done; waiting for owner confirmation of thresholds |
+| 1 Data and cost map | waiting for the owner's quick test, then the full export |
 
 ## Testing so far
 

@@ -49,3 +49,37 @@ Write a function of the `Ctx` object (arrays `o h l c v t`, cached `A`, `ret_A`,
 
 ## Discovery-only rule
 Real bars must enter through `features.load_discovery_bars` (or be passed through `clip_discovery`). Bars with time >= 1546300800 never reach features or outcomes.
+
+## Modelling choices (fixed 2026-12-02, before any strategy run)
+1. **Feature dtype:** every feature is float32, including flags, counts and calendar fields, because NaN cannot be held in int8.
+2. **ATR:** A is the Wilder recursion (`ewm`, alpha 1/20) seeded with the first bar's true range, so the first valid bar is index 19. A is float64 for outcomes (`atr_wilder`) and float32 in the feature table.
+3. **Zero-denominator features:** a flat bar gives 0 for `body_share` and the wick shares; zero movement gives 0 for `er`; zero std gives `bb_z` 0; a flat range gives `range_pos` 0.5. Bars with a zero denominator are therefore not NaN.
+4. **Bollinger and volatility:** Bollinger width is `4*std/SMA20` with pandas ddof=1; `rv_ratio_20_120` uses the std of log returns; percentile rank is `rank(pct=True)` over a window that includes the current bar.
+5. **EMA slope:** the slope is `(EMA_i - EMA_{i-5}) / 5 / A`, a 5-bar average per bar, to cut noise. `ema_agree` is the sum of the three slope signs (-3 to +3). EMAs start from bar 0 with `min_periods` equal to the span.
+6. **Extreme windows:** HH/LL windows include the current bar. `since_*` is bars since the most recent bar holding the extreme (0 means the current bar).
+7. **Volume ratios:** the 20-bar and same-hour-of-week means exclude the current bar. The hour-of-week mean needs at least 20 prior occurrences and uses up to 60, so its warm-up is 3,361 bars on H1.
+8. **Higher timeframe:** "Last completed" means the group before the current bar's own group, not the group that has just finished. Weekend gaps are handled by taking the previous existing group. Higher-timeframe features are `ret4_A`, `ema20_slope_A`, `close_vs_ema20_A`, `er10` and `adx14`, each in the higher bar's own ATR(20) units.
+9. **Previous day:** previous-day features use calendar days of raw server time and the previous existing day.
+10. **Bar step:** step is inferred as the most common positive time difference (metadata only) and can be passed explicitly. Warm-up figures are for H1. `features.warmup_bars(name, step)` rescales the day-based and week-based ones.
+11. **Short history trim:** `trim_sparse_history` returns the input unchanged if no year reaches 1,000 bars. D1 or coarser input is detected by step >= 86400.
+12. **Loader order:** `load_discovery_bars` clips to discovery first, then trims, and finally asserts no bar is at or after the cut. I made it the only real-bar reader.
+13. **Stop level:** the stop sits at the actual entry fill minus or plus D, so a long stopped at its level loses exactly 1R and a short likewise; spread shows up as the entry cost for longs and the exit cost for shorts.
+14. **Trail distance:** the trail and breakeven use A at the signal bar, fixed for the whole trade.
+15. **Trail and breakeven order:** trail and breakeven are evaluated at the bar close and take effect from the next bar. A bar's own extreme never stops it through the level it just created. Trail is applied before breakeven, and the higher stop wins.
+16. **Time exit:** the time exit is at the close of the `time_bars`-th bar, with the entry bar counted as bar 1. `bars_held` equals the number of bars including the exit bar, and the exit bar index is `i + bars_held`.
+17. **Target fill:** the target fills at the target price, with no credit for favourable gaps.
+18. **NaN rule:** an outcome is NaN if `i + time_bars > n-1`, even when a stop would have fired earlier, or if A is missing.
+19. **MAE and MFE:** both are reported as non-negative magnitudes. The exit bar counts fully for MAE. For MFE the exit bar counts except when the exit is a stop (order inside the bar unknown), so the stop bar's favourable move is ignored.
+20. **Stress slippage:** it applies to every fill including stop fills, using `max(0.5 * median spread of that hour, 1 point)` per fill.
+21. **Commission:** commission is a scalar in price units per round trip, subtracted as `commission / D`, with 0 as the default.
+22. **Extra output:** I added a `gap` flag (stop filled at a gap open) to the outcome arrays.
+23. **Spread table:** the weighted median for empty buckets uses `n_days` weights and the lower-median convention. `SpreadTable` also keeps each symbol's point from the TSV, so `point` is optional in `spread_price`.
+24. **Outcome without a spread table:** `outcomes_for_bars` with no spread table means zero spread (frictionless). This is flagged in `meta["spread_costs"]`.
+25. **Both masks true:** a bar where both masks fire is ignored (count in `trades.attrs["n_both_masks_ignored"]`). Signals with NaN outcome are dropped.
+26. **One-at-a-time rule:** a trade from signal i blocks signals on bars i+1 to i+bars_held-1. The next signal is allowed on bar i + bars_held, because it enters at the open of the following bar. Trade `exit_time` is the open time of the exit bar.
+27. **Summary statistics:** win means net R > 0. Profit factor is `inf` with no losers. `top5_share` is the sum of the best `ceil(5%)` trades divided by total R (NaN if the total is 0), and it can exceed 1. By-year uses the entry year. The halves split the period (first to last entry, or a given period) at its midpoint in time, not by trade count.
+28. **Random benchmark draw:** it draws K eligible bars (K at least twice the target trade count, doubled until enough), each with a random direction at the observed mix, applies the one-at-a-time walk, then keeps exactly `n_long` and `n_short` of the resulting trades at random. Infeasible requests give NaN for that resample, counted in `short_draws`.
+29. **Benchmark percentile:** it is the percent of resample means below the observed value, with ties counting half. Group benchmarks pool as the trade-weighted mean of the per-symbol means at the same resample index, each symbol with its own seed offset.
+30. **Equity:** `portfolio_equity` books trades in exit-time order at `risk_fraction` of current realised equity, floored at 0. It returns daily end-of-day equity, forward-filled, tz-naive, from the first to the last exit date, without the starting equity. `portfolio_episodes` gives the matching episode table in the `metrics.py` schema.
+31. **Runner algorithm:** it is a zigzag whose reversal threshold is `max_setback_atr * A[start]`. The setback is tested against the prior bars' extreme before the current bar's high is added. Legs alternate up and down, and the next leg starts at the previous leg's extreme. `length_bars` is `end_idx - start_idx`, and I also return `extreme_idx`. `max_pullback_atr` is measured inside the move from the second bar after the start. A leg still open at the end of the data is returned with `censored=True`.
+32. **Registry layout:** the registry maps name to `(fn(ctx), warm-up int, description)`, where `ctx` caches the shared arrays. Warm-ups are stated for H1 and checked by tests as "first valid index <= registered warm-up".

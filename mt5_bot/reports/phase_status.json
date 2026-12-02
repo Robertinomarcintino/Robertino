@@ -17,14 +17,14 @@
     {
       "id": 2,
       "name": "Test bench",
-      "percent": 10,
-      "note": "scoring, proof tests and gate written and tested; simulator and bench Expert Advisor not started"
+      "percent": 20,
+      "note": "scoring, proof tests, gate (with confirmation stage) and discovery-engine core written and tested; event-driven simulator and bench Expert Advisor not started"
     },
     {
       "id": 3,
       "name": "Market behaviour study",
-      "percent": 5,
-      "note": "programme drafted (yardsticks, atlas A1-A7, discovery engine); engine being built; nothing run"
+      "percent": 10,
+      "note": "programme drafted; discovery engine core ready; nothing run on market data (N = 0)"
     },
     {
       "id": 4,

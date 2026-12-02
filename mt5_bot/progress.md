@@ -9,8 +9,8 @@ Updated: 2026-12-02 · Plan: v1.1 frozen 2026-12-02 (sha256 66ed4482…)
 ```
 0 Setup                            ████████████████████ 100%
 1 Data and cost map                ███████████░░░░░░░░░  55%
-2 Test bench                       ██░░░░░░░░░░░░░░░░░░  10%
-3 Market behaviour study           █░░░░░░░░░░░░░░░░░░░   5%
+2 Test bench                       ████░░░░░░░░░░░░░░░░  20%
+3 Market behaviour study           ██░░░░░░░░░░░░░░░░░░  10%
 4 Strategy development             ░░░░░░░░░░░░░░░░░░░░   0%
 5 Screening                        ░░░░░░░░░░░░░░░░░░░░   0%
 6 Proof                            ░░░░░░░░░░░░░░░░░░░░   0%
@@ -23,8 +23,8 @@ Updated: 2026-12-02 · Plan: v1.1 frozen 2026-12-02 (sha256 66ed4482…)
 |---|---|
 | 0 Setup | done: plan v1.0 frozen, Mac owner guide, MQL5 export script, data repository |
 | 1 Data and cost map | two quick tests received and verified; full export running on the owner's Mac since 2026-12-02 19:40 (about a day) |
-| 2 Test bench | scoring, proof tests and gate written and tested; simulator and bench Expert Advisor not started |
-| 3 Market behaviour study | programme drafted (yardsticks, atlas A1-A7, discovery engine); engine being built; nothing run |
+| 2 Test bench | scoring, proof tests, gate (with confirmation stage) and discovery-engine core written and tested; event-driven simulator and bench Expert Advisor not started |
+| 3 Market behaviour study | programme drafted; discovery engine core ready; nothing run on market data (N = 0) |
 
 ## Testing so far
 

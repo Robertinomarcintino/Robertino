@@ -158,6 +158,7 @@ def test_slots_fewer_than_three_and_gate_failures_excluded():
     nostress.pop("stress_metrics")                              # T8 not evaluated -> not eligible
     few = cand("D", "w", "g4", 2.1, n_episodes=100)             # fails T9 (200)
     got = S.choose_validation_slots([A, bad, nostress, few])
-    assert [c["id"] for c in got] == ["A"]
+    assert [c["id"] for c in got] == ["D", "A"]
     assert S.choose_validation_slots([bad]) == []
-    assert [c["id"] for c in S.choose_validation_slots([A, few], include_t9=False)] == ["D", "A"]
+    assert [c["id"] for c in S.choose_validation_slots([A, few])] == ["D", "A"]   # default T1-T8 only
+    assert [c["id"] for c in S.choose_validation_slots([A, few], include_t9=True)] == ["A"]

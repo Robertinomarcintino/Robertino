@@ -138,6 +138,25 @@ def test_bootstrap_zero_mean_noise_is_about_half():
     assert 0.45 < p < 0.55 and not P.block_bootstrap_p(r, seed=3)["passed"]
 
 
+def test_bootstrap_plus_one_correction_never_zero():
+    r = np.random.default_rng(4).normal(0.003, 0.005, 500)
+    res = P.block_bootstrap_p(r, seed=5)
+    assert res["p_value"] == pytest.approx(1 / 10_001)      # no resample reaches the observed mean
+
+
+def test_weekday_equity():
+    # Fri 2023-01-06, Sat 07 (value 10050), Mon 09 missing, Tue 10 present
+    e = eqs([("2023-01-06", 10000), ("2023-01-07", 10050), ("2023-01-10", 10100)])
+    w = P.weekday_equity(e)
+    assert [str(d.date()) for d in w.index] == ["2023-01-06", "2023-01-09", "2023-01-10"]
+    assert list(w.values) == [10000, 10050, 10100]          # weekend change lands on Monday
+    r = P.daily_returns(w, 10000)
+    assert r == pytest.approx([0.0, 0.005, 10100 / 10050 - 1])
+    # weekday without a row carries the previous value
+    e2 = eqs([("2023-01-02", 10000), ("2023-01-04", 10100)])
+    assert list(P.weekday_equity(e2).values) == [10000, 10000, 10100]
+
+
 def test_bootstrap_strong_positive_is_tiny_and_passes():
     r = np.random.default_rng(4).normal(0.003, 0.005, 500)
     res = P.block_bootstrap_p(r, seed=5)

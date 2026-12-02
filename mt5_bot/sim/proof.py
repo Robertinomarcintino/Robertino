@@ -172,12 +172,23 @@ def daily_returns(equity: pd.Series | pd.DataFrame, start_equity: float = START_
         return np.where(prev > 0, v / prev - 1.0, 0.0)
 
 
+def weekday_equity(equity: pd.Series | pd.DataFrame) -> pd.Series:
+    """Reduce any equity series to Monday-Friday rows (decided by lead 2026-12-02): for each weekday
+    in [first date, last date] take the last equity value on or before that day. Weekend changes
+    therefore fall on Monday; a weekday without a row carries the previous value (return 0)."""
+    eq = validate_equity(equity)
+    full = pd.date_range(eq.index[0], eq.index[-1], freq="D")
+    filled = eq.reindex(full).ffill()
+    return filled[filled.index.dayofweek < 5].rename("equity")
+
+
 def block_bootstrap_p(returns: Sequence[float], seed: int, n_resamples: int = P5_RESAMPLES,
                       block: int = P5_BLOCK) -> dict[str, Any]:
     """PLAN 6 P5: one-sided test that the mean daily net return > 0. Circular block bootstrap of the
     real daily returns CENTRED ON ZERO (sample mean subtracted), blocks of 10 days, 10,000
-    resamples, seeded numpy Generator. p = share of resampled means >= the observed mean (no +1
-    correction, as written; p can be exactly 0). Pass if p <= 0.05/3."""
+    resamples, seeded numpy Generator. The plan fixes the test and the threshold; p is the
+    conservative estimator of it: p = (1 + count(resampled means >= observed)) / (1 + n_resamples)
+    (decided by lead 2026-12-02), so p is never 0. Pass if p <= 0.05/3."""
     r = np.asarray(returns, dtype=float)
     n = len(r)
     if n < 2 or not np.isfinite(r).all():
@@ -196,7 +207,7 @@ def block_bootstrap_p(returns: Sequence[float], seed: int, n_resamples: int = P5
         idx = ((starts[:, :, None] + offs[None, None, :]) % n).reshape(k, nb * block)[:, :n]
         means[done:done + k] = c[idx].mean(axis=1)
         done += k
-    p = float((means >= obs).mean())
+    p = float((1 + int((means >= obs).sum())) / (1 + n_resamples))
     return {"p_value": p, "observed_mean_daily_return": obs, "n_days": n, "block": block,
             "n_resamples": n_resamples, "seed": int(seed), "alpha": P5_ALPHA,
             "passed": bool(p <= P5_ALPHA)}

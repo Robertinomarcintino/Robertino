@@ -175,14 +175,15 @@ def pareto_front(candidates: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]
 
 # ---------------------------------------------------------------------------------- slots
 def choose_validation_slots(candidates: Sequence[Mapping[str, Any]], max_slots: int = 3,
-                            include_t9: bool = True) -> list[dict[str, Any]]:
+                            include_t9: bool = False) -> list[dict[str, Any]]:
     """PLAN 3.3 step 4: slot 1 = highest score; slots 2 and 3 = next highest scores that differ
     from the slots already filled in strategy family or instrument group.
 
     Candidates: dicts with 'id', 'family', 'instrument_group' (hashable or list), 'metrics' and
     'stress_metrics'. Only candidates that pass the development gates are eligible (T8 needs
-    stress_metrics; if absent the candidate is not eligible). Development gates use T9 = 200
-    (include_t9=False restricts to T1-T8 as step 2 of 3.3 literally says).
+    stress_metrics; if absent the candidate is not eligible). Default include_t9=False: T1-T8 on
+    development, as step 2 of 3.3 literally says (decided by lead 2026-12-02); include_t9=True also
+    requires T9 = 200.
     "Differ from the slots already filled": a candidate is accepted if, for EVERY filled slot, its
     family differs or its instrument group differs. Score ties are broken by id. Fewer than
     max_slots eligible/compatible candidates simply gives fewer slots.

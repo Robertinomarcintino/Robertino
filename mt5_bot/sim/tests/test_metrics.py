@@ -63,10 +63,13 @@ def test_max_drawdown_counts_day_one_fall_from_start_equity():
 
 
 def test_annual_return():
-    # first 10100 on Jan 15, last 10300 on Apr 10: 16+28+31+10 = 85 days
-    expected = (10300 / 10100) ** (365.25 / 85) - 1
+    # base = start equity 10000, last 10300 on Apr 10; days = (Jan15 -> Apr10 = 85) + 1 = 86
+    expected = (10300 / 10000) ** (365.25 / 86) - 1
     assert (EQ.index[-1] - EQ.index[0]).days == 85
     assert M.annual_return(EQ) == pytest.approx(expected)
+    assert M.annual_return(EQ, 20000) == pytest.approx((10300 / 20000) ** (365.25 / 86) - 1)
+    one = eq([("2023-01-02", 10010)])
+    assert M.annual_return(one) == pytest.approx(1.001 ** 365.25 - 1)   # single day: days = 1
 
 
 def test_return_over_dd():

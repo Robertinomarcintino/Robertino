@@ -196,19 +196,22 @@ def max_drawdown(equity: pd.Series | pd.DataFrame, start_equity: float = START_E
     return float(dd.max())
 
 
-def annual_return(equity: pd.Series | pd.DataFrame) -> float:
-    """PLAN s2: "compound annual growth of equity". (last/first)^(365.25/days) - 1, where first and
-    last are the first and last equity points and days = last date - first date (year = 365.25 days).
-    NaN if fewer than two dates or first equity is 0; -1.0 if last equity is 0.
+def annual_return(equity: pd.Series | pd.DataFrame, start_equity: float = START_EQUITY) -> float:
+    """PLAN s2: "compound annual growth of equity at standard sizing, net".
+
+    (last / start_equity)^(365.25 / days) - 1 with days = (last date - first date).days + 1 (the
+    first day's result belongs to the period; consistent with drawdown using the start as first
+    peak). Decided by lead 2026-12-02. NaN if there is no equity point or start_equity <= 0;
+    -1.0 if last equity is 0.
     """
     eq = validate_equity(equity)
-    days = (eq.index[-1] - eq.index[0]).days
-    first, last = float(eq.iloc[0]), float(eq.iloc[-1])
-    if days <= 0 or first <= 0:
+    days = (eq.index[-1] - eq.index[0]).days + 1
+    last = float(eq.iloc[-1])
+    if start_equity <= 0:
         return math.nan
     if last <= 0:
         return -1.0
-    return float((last / first) ** (DAYS_PER_YEAR / days) - 1.0)
+    return float((last / float(start_equity)) ** (DAYS_PER_YEAR / days) - 1.0)
 
 
 def return_over_drawdown(annual_ret: float, mdd: float) -> float:
@@ -275,7 +278,7 @@ def compute_all(episodes: pd.DataFrame, equity: pd.Series | pd.DataFrame,
     eq = validate_equity(equity)
     p = ep["net_pnl"].to_numpy(dtype=float)
     mdd = max_drawdown(eq, start_equity)
-    ar = annual_return(eq)
+    ar = annual_return(eq, start_equity)
     monthly = monthly_results(eq, start_equity)
     return {
         "n_episodes": number_of_episodes(ep),

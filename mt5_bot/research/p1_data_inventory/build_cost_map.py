@@ -72,14 +72,12 @@ def window_extremes(g):
         idx = [s + k for k in range(4)]
         if not all(i in d.index and d.at[i, "n_ticks"] >= MIN_TICKS for i in idx):
             continue
-        if s // 24 != (s + 3) // 24:
-            continue                       # do not run across midnight? windows stay within a weekday
         v = float(np.mean([d.at[i, "median"] for i in idx]))
         if best is None or v < best[0]:
             best = (v, s)
         if worst is None or v > worst[0]:
             worst = (v, s)
-    f = lambda t: (t[0], "%s %02d:00-%02d:00" % (WEEKDAYS[t[1] // 24], t[1] % 24, t[1] % 24 + 4)) if t else (np.nan, "")  # noqa: E731
+    f = lambda t: (t[0], "%s %02d:00 +4h" % (WEEKDAYS[t[1] // 24], t[1] % 24)) if t else (np.nan, "")  # noqa: E731
     return f(best), f(worst)
 
 
@@ -235,7 +233,8 @@ def build(repo, export_name, run, commission_path=None, out_dir=None, top_n=30):
             for r in g.itertuples():
                 mat[int(r.weekday), int(r.hour)] = r.median
             ov = float(summ.loc[summ["symbol"] == sym, "spread_median"].iloc[0])
-            rel = np.log2(mat / ov) if ov > 0 else mat * np.nan
+            with np.errstate(all="ignore"):
+                rel = np.log2(np.where(mat > 0, mat, np.nan) / ov) if ov > 0 else mat * np.nan
             im = ax.imshow(rel, aspect="auto", cmap="RdYlGn_r", vmin=-2, vmax=2)
             ax.set_title("%s (median %.1f pts)" % (sym, ov), fontsize=8)
             ax.set_yticks(range(7))

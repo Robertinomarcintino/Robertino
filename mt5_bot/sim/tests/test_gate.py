@@ -40,7 +40,8 @@ def build_episodes(start, end, n, pnl_adj=0.0):
 def dev_metrics(pf):
     return {"n_episodes": 500, "win_rate": 0.45, "profit_factor": pf, "reward_to_risk": 1.5,
             "max_drawdown": 0.10, "return_over_dd": 1.5, "profitable_month_share": 0.65,
-            "best_month_share": 0.2, "total_net_profit": 1000.0}
+            "best_month_share": 0.2, "total_net_profit": 1000.0,
+            "stress_metrics": {"profit_factor": 1.2, "total_net_profit": 500.0}}
 
 
 @pytest.fixture
@@ -182,6 +183,21 @@ def test_missing_stress_data_is_not_a_pass_and_bad_input_does_not_burn_marker(en
     assert not (state / "markers" / "validation_spent_A.json").exists()
     assert not (state / "validation_result_A.json").exists()
     assert judge(env, "validation", "A") == 0                    # still available
+
+
+def test_open_validation_requires_development_gates(env):
+    d, state = env
+    reg(env, "A", "trend", 1.2)                       # dev PF 1.2 < 1.30 -> T2 fails
+    assert run(env, "open-validation", "--id", "A") == 2
+    bad = dev_metrics(1.5)
+    bad.pop("stress_metrics")                         # T8 not evaluated -> refused
+    (d / "N_rules.txt").write_text("n")
+    (d / "N_dev.json").write_text(json.dumps(bad))
+    assert run(env, "register", "--id", "N", "--family", "x", "--group-file", str(d / "group.txt"),
+               "--rules-file", str(d / "N_rules.txt"), "--params-file", str(d / "params.json"),
+               "--dev-metrics", str(d / "N_dev.json"), "--timeframes", "H1", "--direction", "long") == 0
+    assert run(env, "open-validation", "--id", "N") == 2
+    assert not list((state / "markers").glob("validation_open_*")) if (state / "markers").exists() else True
 
 
 def test_register_refusals(env):

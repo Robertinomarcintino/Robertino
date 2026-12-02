@@ -222,7 +222,8 @@ def _hash_record(cand: dict[str, Any]) -> dict[str, str]:
 
 def open_validation(state_dir: str | Path | None, cid: str) -> dict[str, Any]:
     """PLAN s4/s6: at most 3 validation markers for the whole project (spent ones count), one per
-    candidate, only for a registered candidate whose files still match their hashes."""
+    candidate, only for a registered candidate whose files still match their hashes and whose stored development
+    metrics pass T1-T8 (recomputed here with score.gates; missing stress metrics = T8 not evaluated = refused)."""
     st = State(state_dir)
     cand = _candidate(st, cid)
     existing = st.markers_of("validation", "open")
@@ -231,6 +232,11 @@ def open_validation(state_dir: str | Path | None, cid: str) -> dict[str, Any]:
     if len(existing) >= MAX_VALIDATION_MARKERS:
         raise GateRefusal(f"all {MAX_VALIDATION_MARKERS} validation slots of the project are used")
     _check_hashes(cand)
+    dev_rep = S.gates(cand["dev_metrics"], "development", cand.get("dev_stress_metrics"))
+    dev_failed = [g for g in dev_rep["failed"] if g != "T9"]      # PLAN 3.3 step 2: T1-T8
+    if dev_failed or dev_rep["not_evaluated"]:
+        raise GateRefusal(f"{cid!r} does not pass the development gates T1-T8: failed={dev_failed} "
+                          f"not_evaluated={dev_rep['not_evaluated']}")
     m = {"candidate_id": cid, "kind": "validation", "opened_at": _now(), "hashes": _hash_record(cand),
          "window": list(VALIDATION_WINDOW)}
     _write_new(st.marker("validation", "open", cid), m)
@@ -344,7 +350,7 @@ def judge(state_dir: str | Path | None, kind: str, cid: str, episodes: str | Pat
     p2 = P.walk_forward_folds(eq, kind)
     p3 = P.across_instruments(ep, cand["instrument_group"])
     p4 = P.parameter_neighbours(neigh, expected)
-    p5 = (P.block_bootstrap_p(P.daily_returns(eq), seed) | {"applied": True}) if kind == "validation" \
+    p5 = (P.block_bootstrap_p(P.daily_returns(P.weekday_equity(eq)), seed) | {"applied": True}) if kind == "validation" \
         else {"applied": False, "passed": None, "note": "not applied on the sealed period (PLAN 6 P5)"}
     p6 = {"redteam_clear": redteam, "applied": kind == "validation"}
     p7 = {"source": source, "reproduction_ok": repro, "passed": source == "tester" and repro}

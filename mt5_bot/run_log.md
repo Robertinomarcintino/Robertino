@@ -28,6 +28,7 @@ Format: `date | type | id | what | result / decision`. Types: OWNER, DECISION, R
 | 2026-12-02 | RUN | T-004 | Phase-1 pipeline written by the Data module (Sonnet): shared data loader with the development / validation / sealed locks, run-ID log, acceptance check for an uploaded export, inventory, cost map (`research/common/`, `research/p1_data_inventory/`). Tested on a synthetic fixture built at test time (fixture only, not market data): `python -m pytest -q mt5_bot`. | 212 passed (export 83, sim 79, research 50). Lead review: loader also refuses spent validation markers. |
 | 2026-12-02 | DECISION | D-015 | Definition fixed before any data, for the "not affordable" rule of `PLAN.md` §5: a symbol's median spread = median of its 168 hour-of-week bucket medians from the tick statistics, weighted by the number of days observed in each bucket. Reason: the export keeps quantiles per hour-of-week bucket, not one overall distribution. The cost map is spread-only until commission is measured (I-002). | Stated in `cost_map_summary.md`. |
 | 2026-12-02 | OWNER | O-004 | Asked what has been done and where the project stands in percent. | Answered in chat; `progress.md` regenerated. |
+| 2026-12-02 | OWNER | O-005 | "Write me step by step what you need from me and how I should make it. Do one by one and wait after I finish each step." | Owner steps are given one at a time in chat, each waiting for his "done". Seven steps, following `owner_guide/01_phase1_export_mac.md`. |
 
 ## Open issues
 

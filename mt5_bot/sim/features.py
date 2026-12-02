@@ -377,11 +377,11 @@ def _prev_day(x, which):
     return x.memo(("pd", which), f)
 
 
-_add("pd_high_dist_A", 20, "(close - previous completed day's high) / A",
+_add("pd_high_dist_A", 24, "(close - previous completed day's high) / A (warm-up: 1 day of bars, H1 figure)",
      lambda x: _div(x.c - _prev_day(x, "high"), x.A))
-_add("pd_low_dist_A", 20, "(close - previous completed day's low) / A",
+_add("pd_low_dist_A", 24, "(close - previous completed day's low) / A (warm-up: 1 day of bars, H1 figure)",
      lambda x: _div(x.c - _prev_day(x, "low"), x.A))
-_add("pd_close_dist_A", 20, "(close - previous completed day's close) / A",
+_add("pd_close_dist_A", 24, "(close - previous completed day's close) / A (warm-up: 1 day of bars, H1 figure)",
      lambda x: _div(x.c - _prev_day(x, "close"), x.A))
 
 
@@ -417,6 +417,17 @@ for _f in (4, 24):
 # ------------------------------------------------------------------------------------------
 def feature_names() -> list:
     return list(FEATURES)
+
+
+def warmup_bars(name, step=3600) -> int:
+    """Warm-up in bars for bar length ``step`` seconds. Registry figures are for H1; the previous-day
+    and hour-of-week features scale with the number of bars per day / week."""
+    w = FEATURES[name][1]
+    if name.startswith("pd_"):
+        return max(20, 86400 // step)
+    if name == "vol_ratio_how60":
+        return (604800 // step) * 20 + 1
+    return w
 
 
 def compute_features(bars, names=None, step=None, dtype=np.float32) -> pd.DataFrame:

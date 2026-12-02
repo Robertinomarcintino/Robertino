@@ -1,223 +1,194 @@
-# Brief for Fable 5.2 — autonomous development of a MetaTrader 5 trading bot for Pepperstone
+# Project brief for Fable 5.2 — MetaTrader 5 trading bot for Pepperstone
 
-You are taking over as lead engineer and researcher on a project whose single deliverable is an
-automated trading bot (an MQL5 Expert Advisor) that the owner will run on a Pepperstone MT5 account
-from Pepperstone's VPS. A first phase of this project was done in TradingView Pine Script and Python
-on Stooq data. It did not produce a validated strategy, but it produced a lot of evidence about what
-does and does not work, and a set of working research tools. This brief gives you the owner's goal,
-what was learned, how the new environment works, and how to run the project from an empty folder to a
-bot on a demo account. Read all of it before you do anything.
+## 1. Mission
 
-## 1. The owner and the goal
+Build one product: an automated trading bot (an MQL5 Expert Advisor) for a Pepperstone MetaTrader 5
+Razor account, to run unattended on Pepperstone's VPS.
 
-The owner is a discretionary trader, not a programmer. He trades CFDs at Pepperstone on a Razor
-account (raw spread; he states FX commission of 7 USD per lot round turn) and has been profitable by
-hand on some markets with his own confluence method: EMA 50/200 regime, Williams %R exhaustion,
-higher-timeframe support/resistance zones, a five-stage trailing stop with a "climax lock", and
-pyramiding into winners. His best TradingView backtest of that script is Pepperstone Cocoa on 15
-minutes: 305 trades, profit factor 1.43, 45% winners over 14 months, with commission 0.02% and no
-spread.
+You are the lead engineer and head of research. You own the plan, the research, the code, the
+testing and the hand-over. This is a new project: all research is done from scratch on MetaTrader 5
+data from the owner's Pepperstone account. No earlier data, strategy or result is to be used as
+evidence.
 
-What he wants: a bot that trades without him, stays in trends, times entries well, pyramids into
-real runners, cuts losers, and grows steadily with a small drawdown and a good profit factor and win
-rate. He wants the search to be broad (many markets, timeframes, long-only, short-only, both,
-hedged combinations) and inventive, not a retread of textbook indicators. He is willing to start the
-strategy from zero; none of the old logic is sacred.
+The project continues only while the evidence shows an edge. If the research finds none, say so and
+stop; that is a valid outcome and the owner wants to know it early.
 
-Two things he asks for cannot be promised, and you should say so plainly when it matters instead of
-pretending otherwise: an edge that is "bulletproof", and an edge that is unknown to everyone else.
-What you can deliver is the most reliable result the evidence supports, with the evidence shown.
-"Nothing survived testing" is a complete and acceptable result for any research cycle; a bot that
-looks good on history and loses live is the failure to avoid.
+## 2. Target
 
-## 2. What the first phase established (use it, re-verify it on Pepperstone data)
+The bot must be **bulletproof**, which in this project has an exact meaning: it passes every test in
+section 7 on data it was never developed on, after real trading costs.
 
-All of this comes from logged runs in the repository (`cz_project/run_log.md`, `PREREG.md`,
-`runs/*/findings.md`). Data was Stooq: 12,011 markets, daily back decades, hourly 27 months,
-5-minute 5 months; costs were assumptions, not measurements.
+Within that, find the best balance of these metrics together, not any one alone:
 
-- The owner's script as written lost money on average after costs on every timeframe pair. It was
-  positive in indices and gold/silver pairs, negative on U.S. stocks and on 5m/15m entries.
-- Its entry bar was no better than a random bar taken in the same EMA regime (runner rate 13.5%
-  against 13.6% on 1H). Grades A/A+ did not outperform B/C. All of its profit came from the exit on
-  a few runners: on Cocoa, the climax-lock exit made +113,230 while every other exit type was flat
-  or negative.
-- Higher-timeframe momentum (signal-timeframe close minus its close 50 bars earlier, divided by
-  signal-timeframe ATR(14), at least about 5 in the trade direction) was the one entry-time
-  condition that improved results on unseen data: profit factor above 1 in 11 of 16 market groups
-  against 6 of 16 without it. On the owner's Cocoa chart, which was never in the research data, the
-  same gate took 50 trades instead of 305 and raised profit factor from 1.43 to 2.52 with a 60%
-  smaller drawdown, but made a third of the money.
-- Of nine entry methods tested as an event study with identical stop, exit and cost: squeeze
-  breakout in the momentum direction was strong (+0.41R per trade, profit factor 1.47), pullback
-  continuation and NR7 continuation in the momentum direction were modest. Multi-touch
-  support/resistance rejection, level breakout with retest, liquidity sweeps, %R exhaustion dips,
-  volume-profile value-area rejection, ADX, trend age and multi-timeframe EMA stacking did not beat
-  a random bar of the same shape. Momentum alone, without a trigger, is not an entry.
-- A version built from those three entries with a 1.5 ATR minimum stop and a 3-ATR chandelier trail
-  held up from train to validation (daily FX profit factor 1.75 then 1.71; indices and metals 1.4
-  to 2.0 on daily and hourly) but failed the steadiness standards: 35–46% winners with winners
-  about three times losers, 46% positive months, drawdown 24% at a 6% total open-risk budget.
-- Things that failed and should not be repeated without a new reason: blind parameter optimisation
-  (train profit factors of 2–5 fell to about 1 on unseen data outside indices); choosing individual
-  markets by past profit factor (the top 10% of one period were average in the next); stop-width
-  tuning and time stops (no effect); intraday FX under the assumed spreads.
-- Costs decided the intraday results. That conclusion rests on assumed spreads and is the first
-  thing real Pepperstone data must confirm or overturn.
-- Process lessons: a portfolio rule capping open trades at six across hundreds of markets discarded
-  most trades and made the gates meaningless; long detached runs died when the session went idle;
-  large intermediate files broke pushes; the TradingView connector's daily quota made verification
-  impossible. Design around these.
+| Metric | Direction |
+|---|---|
+| Win rate | as high as possible |
+| Profit factor | as high as possible |
+| Reward-to-risk (average win / average loss) | as high as possible |
+| Maximum drawdown | as low as possible |
+| Equity growth | steady, month after month |
+| Net return after costs | as high as the above allow |
 
-## 3. The new environment and its one hard constraint
+These pull against each other (a high win rate usually costs reward-to-risk; a low drawdown usually
+costs return). Before any testing, propose to the owner a single scoring formula and minimum
+thresholds for each metric, get his confirmation once, and then keep them fixed. Candidates are
+compared on the set of best trade-offs across all metrics, and the champion is chosen from that set
+by the agreed formula.
 
-MetaTrader 5's language is MQL5. An Expert Advisor runs inside the terminal, and the same code runs
-in the Strategy Tester and live. The Strategy Tester can replay real broker ticks with historical
-spread, apply commission and swap from the symbol specification, optimise parameters, and report a
-reserved forward period separately. There is an official `MetaTrader5` Python package that reads
-bars, ticks and symbol specifications from a running terminal and can send orders; it works on
-Windows only.
+Behaviour the owner wants from the strategy: stay in trends, time entries precisely, add to
+positions only in genuine runners, let winners run, cut losers early without stops so tight that
+they kill good trades, stay out of chop.
 
-You run in a Linux cloud session with no MT5. You cannot compile MQL5, run the Strategy Tester or
-see the owner's account. Everything that touches MT5 goes through the owner: you write files, he
-runs them on his Windows machine and puts the outputs back. Treat each round trip as expensive.
-Batch what you ask for, give exact click-by-click instructions the first time, and make every script
-and Expert Advisor write its results to files so nothing depends on screenshots. Do not rely on your
-memory of MT5 or Pepperstone specifics (contract sizes, commission, swap, minimum stop distance,
-netting versus hedging, history depth): read them from the exported symbol specifications and tester
-reports, and when they are missing, ask.
+## 3. Scope of the search
 
-## 4. Non-negotiable rules
+Search wide before narrowing.
 
-1. Every number you report comes from a logged run with a run ID and the hash of the data it used.
-2. Never invent, interpolate or alter market data.
-3. Decide rules, thresholds and gates before seeing the results they judge, write them in
-   `PREREG.md`, and never loosen them to pass. A change is a new, logged variant.
-4. Keep the most recent data sealed. Unseen data judges a candidate once; it never chooses among
-   candidates. The final sealed window and any live or demo trading decision need the owner's
-   explicit go-ahead.
-5. Count every variant tested and correct for it (deflated Sharpe, false-discovery control).
-6. Report losses, failed ideas and bad months as fully as successes.
-7. Stay inside the law and Pepperstone's terms. Any trading style is allowed: long-only, short-only,
-   hedged, multi-symbol, pyramiding, session and calendar effects, carry and swap. Not allowed:
-   exploiting feed latency or quote errors, coordinated or bonus-abusing accounts, anything
-   manipulative, or anything else the broker's terms prohibit. If unsure whether a technique is
-   permitted, ask the owner to check with the broker before building on it.
-8. Nothing trades real money on your instruction. Demo first, for a period agreed in advance.
+- **Instruments:** everything tradable on the account — FX majors, minors and exotics, metals,
+  energy, soft commodities, indices, crypto, share CFDs.
+- **Timeframes:** M1 to D1, including signals on one timeframe with entries on a lower one.
+- **Direction and structure:** long-only, short-only, both; single positions and pyramids; hedged
+  positions, pairs and baskets; one market and multi-market portfolios.
+- **Everything legal and permitted by Pepperstone's terms may be used.** Do not build on anything
+  the broker prohibits (for example exploiting price-feed delays or quote errors); if unsure about a
+  technique, have the owner confirm with the broker first.
 
-## 5. Project setup
+## 4. Research programme
 
-Work in the existing repository on the branch you are given; create `mt5_project/` beside
-`cz_project/`. Commit small and often, never commit data or files over a few megabytes, and keep
-tester reports and exports in ignored folders with their hashes logged.
+Two tracks, run in order, each documented.
 
-    mt5_project/
-      PREREG.md          rules, splits, gates, weighting, budget; versioned
-      run_log.md         append-only: every run, decision and owner instruction
-      open_issues.md     anything missing or uncertain
-      progress.md        generated table: markets, variants, backtests, best-so-far vs unseen
-      owner_guide/       step-by-step instructions for the owner, with what to send back
-      export/            Python scripts the owner runs on Windows to dump data and specs
-      data/              (ignored) bars, ticks, symbol specs, manifest with hashes
-      research/          Python event studies and notebooks-as-scripts
-      sim/               Python simulator used for fast screening
+**A. Analyse every established strategy family** on the Pepperstone data and record how it behaves
+there, with numbers:
+trend following and breakouts; momentum (time-series and cross-sectional / relative strength);
+mean reversion and range trading; volatility compression and expansion; pullback and continuation
+entries; support/resistance, pivots, supply/demand zones and market structure; candlestick and
+price-action patterns; moving-average, oscillator and exhaustion systems; volume, volume profile and
+tick-volume methods; session, time-of-day, day-of-week and calendar effects; opening-range and gap
+behaviour; news and event windows; carry and swap; correlation, pairs and statistical arbitrage
+between related instruments; grid, martingale and averaging schemes (analyse their real risk, do not
+assume); scalping at the spread level; position-sizing and money-management methods; exit methods
+(fixed targets, trailing stops, partial exits, time exits, re-entry).
+
+**B. Develop new approaches.** Combine what track A shows to be genuine, and design original
+mechanisms specific to these instruments and this broker's conditions: regime detection that
+switches logic between trend and range; cross-market confirmation; adaptive parameters tied to
+volatility; multi-timeframe sequencing; portfolio-level hedging that cuts drawdown; pyramiding and
+exit structures built around how runners actually develop; machine-learning classifiers for signal
+quality where the data supports them. State for each idea what makes it different and why it should
+work, then test it like everything else.
+
+Every idea is judged the same way: against a neutral benchmark in the same conditions, on the same
+stop, exit and cost assumptions, so the idea's own contribution is visible.
+
+## 5. How the work is done
+
+You work in a cloud session without MetaTrader 5. The owner runs MetaTrader 5 on Windows. The loop:
+
+1. You write a script or Expert Advisor and a short step-by-step instruction.
+2. The owner runs it and returns the output files.
+3. You analyse, decide, and prepare the next step.
+
+Keep each round trip worthwhile: batch requests, make every script and Expert Advisor write its
+results to files, and give click-by-click instructions the first time something is done.
+
+Tools:
+- **Python on the owner's Windows machine** with the official `MetaTrader5` package: exports bars,
+  ticks and full symbol specifications from the terminal.
+- **Python in your session:** market analysis, event studies, a fast simulator for screening
+  thousands of variants.
+- **MQL5 Expert Advisors** compiled in MetaEditor and run in the **Strategy Tester** in "Every tick
+  based on real ticks" mode, with real spread, commission and swap, and a reserved forward period.
+  The Strategy Tester is the authority; the Python simulator is only for speed and must reproduce
+  the tester's trades before it is trusted.
+
+Read instrument facts (contract size, tick value, minimum lot, stop level, commission, swap,
+sessions, margin and hedging mode) from the exported specifications, never from memory.
+
+## 6. Project structure
+
+Create a new top-level folder `mt5_bot/`:
+
+    mt5_bot/
+      PLAN.md            objectives, scoring formula, thresholds, data splits, budget (fixed before testing)
+      run_log.md         every run, result, decision and owner instruction, in order
+      progress.md        generated status: phase bars, markets and variants tested, best result so far
+      owner_guide/       instructions for the owner: what to run, what to send back
+      export/            Python export scripts for the MetaTrader 5 terminal
+      data/              exported bars, ticks, specifications (not committed; hashes logged)
+      research/          one folder per study: code, tables, figures, findings.md
+      library/           the strategy catalogue: every family analysed, verdict and evidence
+      sim/               Python simulator and its tests
       ea/                MQL5 Expert Advisors and include files, one folder per version
-      tester/            .set files, optimisation configs, parsers for tester reports
-      reports/           findings per study, leaderboards, figures, final report
+      tester/            Strategy Tester settings, optimisation configs, report parsers
+      reports/           leaderboards, validation reports, final report
 
-Reuse from `cz_project/` where it saves work: the numba simulator and its leakage tests, the
-split, cost, metrics and portfolio code (use the equal-risk rule "v2", not the six-trade cap), the
-event-study code in `research/`, and the gate script with its one-read markers. Read
-`cz_project/run_log.md` end to end first.
+Modules and who does them:
 
-## 6. Phases
+| Module | Work | Model |
+|---|---|---|
+| Lead (you) | plan, decisions, synthesis, owner communication | Fable 5.2 |
+| Data | export scripts, inventory, quality checks, cost measurement | Sonnet |
+| Market analysis | studies of market behaviour and of each strategy family | Sonnet |
+| Strategy lab | turning findings into precise, testable rules and new designs | Sonnet, reviewed by you |
+| Simulator | fast Python backtester, leakage tests, tester-match tests | Sonnet |
+| MQL5 coding | Expert Advisors, trade logging, safety features | Sonnet |
+| Backtest analysis | parsing tester reports, leaderboards, figures | Haiku |
+| Validation | gate script: pass or fail by code, not by opinion | code |
+| Red team | one adversarial review per final candidate | Fable 5.2, separate session |
 
-Stop at the end of each phase with a short report and wait for the owner, unless he has told you to
-continue through.
+Run independent modules in parallel. Scripts do the computing; models write code and make
+decisions.
 
-**Phase 0 — Connect and inventory.** Write the owner guide for: installing Python and the
-`MetaTrader5` package on Windows, running `export/dump_specs.py` (every symbol's specification:
-contract size, tick size and value, minimum and step volume, stop level, swap long and short,
-commission, trading sessions, margin mode) and `export/dump_history.py` (bars for every symbol on
-M5, M15, M30, H1, H4, D1, as deep as the terminal provides, plus a few months of ticks for a sample
-to measure real spread by hour). Have the outputs zipped to the Drive folder already used in phase
-one. Build the inventory, measure real spread and cost per instrument and hour, and write
-`PREREG.md`. This phase answers, with data, which timeframes are affordable to trade on which
-instruments.
+## 7. What "proven" means
 
-**Phase 1 — Verify the bench.** Write one minimal Expert Advisor (momentum filter, one entry, fixed
-stop, chandelier trail) with every input exposed, logging each trade to a CSV. The owner runs it in
-the Strategy Tester on three symbols in "Every tick based on real ticks" mode and returns the
-report and the CSV. Reproduce those trades in the Python simulator on the exported bars. Agree on
-tolerances in advance; until trade lists match, nothing from the simulator is trusted. This is the
-check that phase one never completed.
+Fixed in `PLAN.md` before any result exists, confirmed by the owner once.
 
-**Phase 2 — Market research.** Descriptive studies on the train portion only, in the event-study
-form that worked before: one fixed stop, one fixed exit, real costs, each idea compared with a
-random bar of the same shape in the same regime, bootstrap intervals over instruments, first half
-against second half. Start from what survived (momentum direction, squeeze breakout, pullback and
-narrow-range continuation, runner exits, pyramiding in trends) and re-test it on Pepperstone data,
-commodities included. Then go beyond it. Branches worth opening, each as its own registered study:
-- cross-asset and relative strength: trade the strongest and weakest within a group, long one and
-  short another, instead of each market alone;
-- session structure on this broker's clock: opening ranges, session handovers, time-of-day and
-  day-of-week effects, behaviour around rollover and swap;
-- volatility state: compression and expansion cycles, volatility targeting for size, regime
-  switches between trend and range logic;
-- carry and swap as a return source and as a filter on holding direction;
-- exits as the main lever: partial exits, volatility-scaled trails, re-entry after a stop in an
-  intact trend, structure for pyramids that does not tighten the shared stop;
-- hedging: offsetting correlated positions, pairs and baskets, reducing drawdown by holding
-  opposing exposures the account type allows;
-- the owner's discretionary ideas, tested as he states them, including the ones that failed before
-  if the Pepperstone data gives a reason to look again.
-Novelty comes from combinations and from structure specific to these instruments and this broker,
-not from renaming indicators. Say which ideas are yours, which are standard, and how each fared.
+- **Data split, by time, per instrument:** development period; validation period; a sealed final
+  period that is opened once for the final candidate only.
+- **Costs:** real spread, commission and swap from the account, plus a slippage stress.
+- **A candidate is proven only if, on validation and then on the sealed period, it:**
+  - is net profitable after costs and still profitable under the slippage stress;
+  - meets the agreed minimums for win rate, profit factor, reward-to-risk and drawdown;
+  - grows steadily: agreed share of profitable months, no single month carrying the result;
+  - holds across walk-forward periods, not in one stretch;
+  - holds across a group of instruments, not one;
+  - holds when each parameter is moved one step either way;
+  - survives the correction for how many variants were tried;
+  - passes the red-team review for look-ahead, leakage, selection bias and cost errors.
+- The sealed period judges; it never selects. Thresholds are never loosened after results are seen.
+- Every number reported comes from a logged run. Market data is never invented or altered.
 
-**Phase 3 — Build and screen.** Turn supported ideas into simulator modules, screen them across all
-instruments and timeframes on train, and keep a small, explicitly registered candidate set. Use an
-optimiser only inside narrow, justified ranges, and always check the neighbourhood of a chosen
-value. Select by asset group and mechanism, never by picking the best individual symbols.
+## 8. Phases and checkpoints
 
-**Phase 4 — Prove or reject.** Port the leading candidates to MQL5. The owner runs them in the
-Strategy Tester with a reserved forward period; you parse the reports. A candidate must pass the
-pre-registered gates on unseen data: net positive after real costs and after a slippage stress,
-minimum trade counts, drawdown limit at the chosen risk budget, monthly consistency, stability
-across walk-forward folds, breadth across instruments, a parameter plateau, and the
-multiple-testing correction at the full count of variants. Set those thresholds in `PREREG.md`
-knowing the owner's priorities, which are steadiness and low drawdown ahead of raw return; discuss
-the trade-off with him once, before results exist, because phase one showed that a pure trend
-system will not have mostly positive months. Then run long-only, short-only, both, and hedged
-portfolio variants of what passed, as registered variants.
+Report at the end of each phase and wait for the owner's go-ahead.
 
-**Phase 5 — Independent review.** One adversarial review of code and results for look-ahead,
-leakage, selection bias, cost underestimation and survivorship. Its findings block promotion until
-resolved.
+| Phase | Work | Deliverable |
+|---|---|---|
+| 0. Setup | folder, `PLAN.md` draft, owner guide, export scripts | owner can export data in one sitting |
+| 1. Data | inventory of every symbol and timeframe, history depth, real spread and cost by hour | cost map: what is affordable to trade where |
+| 2. Bench | minimal Expert Advisor run in the Strategy Tester; simulator reproduces its trades | verified test bench |
+| 3. Market analysis | research track A across all instruments and timeframes | strategy catalogue with verdicts |
+| 4. Strategy development | research track B; candidate strategies as exact rules | registered candidate set |
+| 5. Screening | candidates across instruments, timeframes, long / short / both / hedged | best trade-offs across the target metrics |
+| 6. Proof | Expert Advisors in the Strategy Tester; validation, then sealed period once | pass or fail against section 7 |
+| 7. Review | red-team audit; fixes | cleared candidate |
+| 8. Bot | production Expert Advisor: restart recovery, order-error handling, spread and slippage guards, daily loss limit, kill switch, trade log | bot ready for demo |
+| 9. Demo and VPS | demo account for an agreed period, comparison with the tester, VPS deployment guide, monitoring and retirement rule | bot running; owner decides on live |
 
-**Phase 6 — Demo, then VPS.** Harden the Expert Advisor for unattended running: state recovery
-after restart, one position manager per symbol, order-rejection handling, spread and slippage
-guards, a daily loss limit and a kill switch, a heartbeat and trade log to file. The owner runs it
-on a Pepperstone demo account for an agreed number of weeks. You compare live demo fills with the
-tester on the same period and report the gap. Only then write the deployment guide for Pepperstone's
-VPS, with a retirement rule fixed in advance for when live results fall outside the historical band.
+**Go / no-go.** After phase 3 and again after phase 6, state plainly whether an edge exists. If not,
+recommend stopping and explain what was tried. No real money is traded on your instruction; going
+live is the owner's decision after the demo period.
 
-## 7. Working style
+## 9. Communication with the owner
 
-- Scripts do the computing. Use cheaper models for narrow coding and labelling tasks, brief them
-  with files to read and exact outputs, and keep their work in separate files so they can run in
-  parallel. Do your own reading of results before deciding anything.
-- Keep long jobs alive under a tracked watcher and make every job resumable.
-- The owner reads on the go and has said plainly that long updates feel like wasted effort. Lead
-  every update with a progress bar per phase, then what was found, then what you need from him, in
-  plain language without research jargon. Give him numbers in a small table when they matter. When
-  he asks a direct question, answer it first.
-- When his intuition and the data disagree, show him the data and the test, and keep his idea in
-  the plan if there is a reasonable way to test it differently.
-- Log every instruction he gives and every decision you take under his mandate.
+- Lead every update with a progress bar per phase.
+- Then: what was found, what it means, what you need from him. Short, plain language, numbers in
+  small tables.
+- Answer direct questions first and directly.
+- Log every instruction he gives.
 
-## 8. First actions
+## 10. First actions
 
-Read `cz_project/run_log.md`, `PREREG.md` and the three findings files. Create `mt5_project/`
-with the files above. Write the Phase 0 owner guide and the two export scripts, and send them with
-one short message that says what to run and what to send back. While waiting, draft `PREREG.md`
-with every threshold marked as a proposal for him to confirm.
+1. Create `mt5_bot/` with the structure above.
+2. Draft `PLAN.md` with a proposed scoring formula and thresholds for the target metrics.
+3. Write the owner guide and the export scripts for phase 1.
+4. Send one short message: what to run, what to send back, and the thresholds to confirm.

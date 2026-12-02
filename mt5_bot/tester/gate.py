@@ -1,23 +1,25 @@
-"""gate.py - the judge. Validation and sealed periods are opened and judged here, once each.
+"""gate.py - the judge. Confirmation, validation and sealed periods are opened and judged here, once each.
 
-Implements PLAN.md v1.0 section 4 ("Validation is locked by code"), section 6 ("Checked by gate.py,
-not by opinion") and section 3.3 step 5 (champion = highest DEVELOPMENT score among validation
-passers; validation and sealed only say pass or fail).
+Implements PLAN.md v1.1 section 3.3 (discovery -> confirmation -> validation slots -> champion = highest
+CONFIRMATION score among validation passers), section 4 ("Confirmation / Validation is locked by code")
+and section 6 ("Checked by gate.py, not by opinion").
+
+Life cycle: discovery (no gate involvement) -> register -> open-confirmation -> judge-confirmation ->
+open-validation -> judge-validation -> open-sealed -> judge-sealed. `leaderboard` and `status` read only.
 
 State directory (default ``mt5_bot/reports/gate``, injectable with ``--state-dir`` / ``state_dir=``):
     registry.json                              registered candidates (the only file that is rewritten,
                                                atomically, and only by ``register``)
-    markers/validation_open_<id>.json          written by open-validation       (never edited/deleted)
-    markers/validation_spent_<id>.json         written by judge-validation      (= "marker is spent")
-    markers/sealed_open_<id>.json              written by open-sealed
-    markers/sealed_spent_<id>.json             written by judge-sealed
-    validation_result_<id>.json, sealed_result_<id>.json     written once (exclusive create)
-A marker is never edited: "spent" is recorded by creating a second, new file next to it. Nothing here
-deletes or overwrites a marker or a result; every such write uses exclusive create.
+    markers/<kind>_open_<id>.json              written by open-<kind>   (never edited/deleted)
+    markers/<kind>_spent_<id>.json             written by judge-<kind>  (= "marker is spent")
+    <kind>_result_<id>.json                    written once by judge-<kind> (exclusive create)
+    leaderboard.json                           written by ``leaderboard`` (a report, overwritten)
+    where <kind> is confirmation | validation | sealed. A marker is never edited: "spent" is a second,
+    new file. Nothing here deletes or overwrites a marker or a result.
 
 Input files (CSV with header): episodes (episode_id,symbol,entry_time,exit_time,net_pnl[,direction,
 risk_amount]); equity (date,equity). JSON: neighbours (list of metric dicts as produced by
-``metrics.compute_all``), dev-metrics (compute_all dict, optionally with a "stress_metrics" key),
+``metrics.compute_all``), discovery-metrics (compute_all dict, used only for the shrinkage report),
 params (dict), steps (name -> {"rel": x} | {"abs": x}), group (JSON list or one symbol per line).
 Refusals print "REFUSED: ..." to stderr and exit 2; bad input exits 1.
 """
@@ -46,8 +48,13 @@ from sim import proof as P              # noqa: E402
 from sim import score as S              # noqa: E402
 
 DEFAULT_STATE_DIR = _MT5 / "reports" / "gate"
+MAX_CONFIRMATION_MARKERS = 30     # PLAN 3.3 step 2 / s8
 MAX_VALIDATION_MARKERS = 3
+CONFIRMATION_WINDOW = ("2019-01-01", "2022-11-30")
 VALIDATION_WINDOW = ("2022-12-01", "2025-11-30")
+DEFAULT_REGISTRY_CSV = _MT5 / "reports" / "registry.csv"
+SHRINK_KEYS = ("win_rate", "profit_factor", "reward_to_risk", "max_drawdown", "annual_return",
+               "return_over_dd", "profitable_month_share", "best_month_share", "n_episodes")
 SEALED_START = "2025-12-01"
 DEFAULT_SEED = 20261202
 
@@ -162,11 +169,13 @@ def _read_group(path: Path) -> list[str]:
 
 # ---------------------------------------------------------------------------------- register
 def register(state_dir: str | Path | None, cid: str, family: str, group_file: str | Path,
-             rules_file: str | Path, params_file: str | Path, dev_metrics_file: str | Path,
-             timeframes: list[str], direction: str, steps_file: str | Path | None = None) -> dict[str, Any]:
+             rules_file: str | Path, params_file: str | Path,
+             timeframes: list[str], direction: str, steps_file: str | Path | None = None,
+             discovery_metrics_file: str | Path | None = None) -> dict[str, Any]:
     """Store a candidate (PLAN s2 "Unit of comparison": rules + parameters + instrument group
-    (>= 5 instruments) + timeframe(s) + direction mode) with the sha256 of each file and its
-    development score. Refuses a duplicate id or an already registered rules hash."""
+    (>= 5 instruments) + timeframe(s) + direction mode) with the sha256 of each file. No metrics are
+    stored at registration (PLAN v1.1); the optional discovery metrics are kept only for the
+    shrinkage report. Refuses a duplicate id or an already registered rules hash."""
     st = State(state_dir)
     reg = st.load_registry()
     if cid in reg["candidates"]:
@@ -194,22 +203,15 @@ def register(state_dir: str | Path | None, cid: str, family: str, group_file: st
     if not isinstance(params, dict):
         raise GateRefusal("params file must contain a JSON object")
     steps = _read_json(Path(steps_file)) if steps_file else {}
-    dev = _read_json(Path(dev_metrics_file))
-    dev_stress = dev.pop("stress_metrics", None) if isinstance(dev, dict) else None
-    try:
-        dev_score = S.score(dev)
-    except (ValueError, KeyError) as exc:
-        raise GateRefusal(f"dev metrics cannot be scored: {exc}")
-    dev_gates = S.gates(dev, "development", dev_stress)
+    disc = _read_json(Path(discovery_metrics_file)) if discovery_metrics_file else None
+    if disc is not None and not isinstance(disc, dict):
+        raise GateRefusal("discovery metrics file must contain a JSON object")
     reg["candidates"][cid] = {
         "id": cid, "family": family, "instrument_group": sorted(group),
         "group_sha256": hashlib.sha256("\n".join(sorted(group)).encode()).hexdigest(),
         "timeframes": list(timeframes), "direction": direction, "params": params, "steps": steps,
         "files": {r: {"path": str(p.resolve()), "sha256": _sha256(p)} for r, p in files.items()},
-        "dev_metrics": dev, "dev_stress_metrics": dev_stress, "dev_score": dev_score,
-        "dev_gates_passed": dev_gates["passed"], "dev_gates_failed": dev_gates["failed"],
-        "dev_gates_not_evaluated": dev_gates["not_evaluated"],
-        "registered_at": _now(), "order": len(reg["candidates"]),
+        "discovery_metrics": disc, "registered_at": _now(), "order": len(reg["candidates"]),
     }
     st.save_registry(reg)
     return reg["candidates"][cid]
@@ -220,25 +222,56 @@ def _hash_record(cand: dict[str, Any]) -> dict[str, str]:
     return {r: i["sha256"] for r, i in cand["files"].items()}
 
 
-def open_validation(state_dir: str | Path | None, cid: str) -> dict[str, Any]:
-    """PLAN s4/s6: at most 3 validation markers for the whole project (spent ones count), one per
-    candidate, only for a registered candidate whose files still match their hashes and whose stored development
-    metrics pass T1-T8 (recomputed here with score.gates; missing stress metrics = T8 not evaluated = refused)."""
+def _read_result(st: State, kind: str, cid: str) -> dict[str, Any] | None:
+    p = st.result(kind, cid)
+    return _read_json(p) if p.exists() else None
+
+
+def confirmation_t1_t8(result: dict[str, Any]) -> tuple[bool, list[str], list[str]]:
+    """Recompute T1-T8 from the metrics stored in a confirmation result (not from a stored flag).
+    T9 is not required at confirmation (PLAN 3.3 step 2: "fails any gate T1-T8")."""
+    rep = S.gates(result["metrics"], "confirmation", result.get("stress_metrics"))
+    failed = [g for g in rep["failed"] if g != "T9"]
+    return (not failed and not rep["not_evaluated"]), failed, rep["not_evaluated"]
+
+
+def open_confirmation(state_dir: str | Path | None, cid: str) -> dict[str, Any]:
+    """PLAN 3.3 step 2 / s8: at most 30 confirmation markers for the whole project (spent ones
+    count), one per candidate, registered candidates only, files must still match their hashes."""
     st = State(state_dir)
     cand = _candidate(st, cid)
-    existing = st.markers_of("validation", "open")
+    if st.marker("confirmation", "open", cid).exists():
+        raise GateRefusal(f"confirmation already opened for {cid!r} (one per candidate)")
+    if len(st.markers_of("confirmation", "open")) >= MAX_CONFIRMATION_MARKERS:
+        raise GateRefusal(f"all {MAX_CONFIRMATION_MARKERS} confirmation runs of the project are used")
+    _check_hashes(cand)
+    m = {"candidate_id": cid, "kind": "confirmation", "opened_at": _now(), "hashes": _hash_record(cand),
+         "window": list(CONFIRMATION_WINDOW)}
+    _write_new(st.marker("confirmation", "open", cid), m)
+    return m
+
+
+def open_validation(state_dir: str | Path | None, cid: str) -> dict[str, Any]:
+    """PLAN s4/s6: at most 3 validation markers for the whole project (spent ones count), one per
+    candidate; only for a registered candidate whose files still match their hashes and whose
+    CONFIRMATION result passes T1-T8 (recomputed here with score.gates; missing stress metrics =
+    T8 not evaluated = refused; no confirmation result = refused)."""
+    st = State(state_dir)
+    cand = _candidate(st, cid)
     if st.marker("validation", "open", cid).exists():
         raise GateRefusal(f"validation already opened for {cid!r} (one per candidate)")
-    if len(existing) >= MAX_VALIDATION_MARKERS:
+    if len(st.markers_of("validation", "open")) >= MAX_VALIDATION_MARKERS:
         raise GateRefusal(f"all {MAX_VALIDATION_MARKERS} validation slots of the project are used")
+    conf = _read_result(st, "confirmation", cid)
+    if conf is None:
+        raise GateRefusal(f"{cid!r} has no confirmation result; confirm it first")
+    ok, failed, not_eval = confirmation_t1_t8(conf)
+    if not ok:
+        raise GateRefusal(f"{cid!r} does not pass the confirmation gates T1-T8: failed={failed} "
+                          f"not_evaluated={not_eval}")
     _check_hashes(cand)
-    dev_rep = S.gates(cand["dev_metrics"], "development", cand.get("dev_stress_metrics"))
-    dev_failed = [g for g in dev_rep["failed"] if g != "T9"]      # PLAN 3.3 step 2: T1-T8
-    if dev_failed or dev_rep["not_evaluated"]:
-        raise GateRefusal(f"{cid!r} does not pass the development gates T1-T8: failed={dev_failed} "
-                          f"not_evaluated={dev_rep['not_evaluated']}")
     m = {"candidate_id": cid, "kind": "validation", "opened_at": _now(), "hashes": _hash_record(cand),
-         "window": list(VALIDATION_WINDOW)}
+         "window": list(VALIDATION_WINDOW), "confirmation_score": conf["score"]}
     _write_new(st.marker("validation", "open", cid), m)
     return m
 
@@ -257,7 +290,7 @@ def is_validation_open(state_dir: str | Path | None, cid: str) -> bool:
 
 def open_sealed(state_dir: str | Path | None, cid: str) -> dict[str, Any]:
     """PLAN s4/s6/3.3: one sealed run, ever; only for a candidate that passed validation and has the
-    highest DEVELOPMENT score among all validation passers (ties: earlier registration wins)."""
+    highest CONFIRMATION score among all validation passers (ties: earlier registration wins)."""
     st = State(state_dir)
     cand = _candidate(st, cid)
     if st.markers_of("sealed", "open"):
@@ -267,16 +300,16 @@ def open_sealed(state_dir: str | Path | None, cid: str) -> dict[str, Any]:
     for oid, oc in reg.items():
         rp = st.result("validation", oid)
         if rp.exists() and _read_json(rp).get("overall") == "PASS":
-            passers.append(oc)
+            passers.append(dict(oc, confirmation_score=_read_result(st, "confirmation", oid)["score"]))
     if cid not in {c["id"] for c in passers}:
         raise GateRefusal(f"{cid!r} has not passed validation")
-    best = sorted(passers, key=lambda c: (-c["dev_score"], c["order"]))[0]
+    best = sorted(passers, key=lambda c: (-c["confirmation_score"], c["order"]))[0]
     if best["id"] != cid:
-        raise GateRefusal(f"{cid!r} is not the champion: {best['id']!r} has the highest development "
-                          f"score ({best['dev_score']:.4f}) among validation passers")
+        raise GateRefusal(f"{cid!r} is not the champion: {best['id']!r} has the highest confirmation "
+                          f"score ({best['confirmation_score']:.4f}) among validation passers")
     _check_hashes(cand)
     m = {"candidate_id": cid, "kind": "sealed", "opened_at": _now(), "hashes": _hash_record(cand),
-         "dev_score": cand["dev_score"], "start": SEALED_START}
+         "confirmation_score": best["confirmation_score"], "start": SEALED_START}
     _write_new(st.marker("sealed", "open", cid), m)
     return m
 
@@ -303,21 +336,51 @@ def _yes_no(v: str | bool) -> bool:
     raise GateRefusal(f"expected yes/no, got {v!r}")
 
 
+def _shrinkage(conf: dict[str, Any], disc: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Shrinkage per metric = confirmation value minus discovery value (negative = got worse; for
+    max_drawdown and best_month_share positive = got worse). NaN where either side is undefined or
+    inf - inf. Includes 'score' when both sides can be scored."""
+    if not disc:
+        return None
+    out: dict[str, Any] = {}
+    for k in SHRINK_KEYS:
+        if k in conf and k in disc:
+            try:
+                out[k] = float(conf[k]) - float(disc[k])
+            except (TypeError, ValueError):
+                out[k] = math.nan
+    try:
+        out["score"] = S.score(conf) - S.score(disc)
+    except (ValueError, KeyError):
+        out["score"] = math.nan
+    return out
+
+
+def _try_score(m: dict[str, Any]) -> float | None:
+    try:
+        return S.score(m)
+    except (ValueError, KeyError):
+        return None
+
+
 def judge(state_dir: str | Path | None, kind: str, cid: str, episodes: str | Path, equity: str | Path,
-          stress_episodes: str | Path, stress_equity: str | Path, neighbours: str | Path,
+          stress_episodes: str | Path, stress_equity: str | Path, neighbours: str | Path | None = None,
           source: str = "simulator", redteam_clear: str | bool = "no",
           reproduction_ok: str | bool = "no", seed: int = DEFAULT_SEED,
           end_date: str | None = None) -> dict[str, Any]:
-    """Compute P1-P5 (validation) or P1-P4 + P7 (sealed) and write the result once.
+    """Judge one period and write the result once.
 
+    confirmation: gates T1-T8 (T9 reported with the validation figure 200, not required), score, and
+      shrinkage versus the stored discovery metrics. Overall PASS = T1-T8 passed. No P2-P7.
+    validation / sealed: P1-P5 (P5 validation only), P6 (validation only), P7 as in PLAN s6.
     Everything is computed in memory first: bad input raises before any file is written, so a typo
     does not burn the marker. Then the spent marker is written, then the result.
-    Overall PASS needs: all gates T1-T9 (T8 from the stress run), P2, P3, P4, and for validation P5
-    and P6 (--redteam-clear yes); both periods need P7: source == 'tester' AND --reproduction-ok yes.
-    Episodes and equity are cut to the period (episodes by first entry date, PLAN s4); the number
-    dropped is recorded. Each period's equity is expected to start from the 10,000 starting equity.
+    Validation PASS needs T1-T9, P2, P3, P4, P5, P6 (--redteam-clear yes), P7 (source 'tester' AND
+    --reproduction-ok yes); sealed PASS needs P1-P4 and P7. Episodes and equity are cut to the period
+    (episodes by first entry date, PLAN s4); the number dropped is recorded. Each period's equity is
+    expected to start from the 10,000 starting equity.
     """
-    assert kind in ("validation", "sealed")
+    assert kind in ("confirmation", "validation", "sealed")
     st = State(state_dir)
     cand = _candidate(st, cid)
     if not st.marker(kind, "open", cid).exists():
@@ -329,7 +392,12 @@ def judge(state_dir: str | Path | None, kind: str, cid: str, episodes: str | Pat
         raise GateRefusal("source must be 'tester' or 'simulator'")
     redteam = _yes_no(redteam_clear)
     repro = _yes_no(reproduction_ok)
-    start, end = (VALIDATION_WINDOW if kind == "validation" else (SEALED_START, end_date))
+    if kind == "confirmation":
+        start, end = CONFIRMATION_WINDOW
+    elif kind == "validation":
+        start, end = VALIDATION_WINDOW
+    else:
+        start, end = SEALED_START, end_date
 
     def prep(ep_path: str | Path, eq_path: str | Path) -> tuple[pd.DataFrame, pd.Series, int]:
         ep_all = load_episodes_csv(ep_path)
@@ -341,37 +409,56 @@ def judge(state_dir: str | Path | None, kind: str, cid: str, episodes: str | Pat
     sep, seq, sdropped = prep(stress_episodes, stress_equity)
     base = M.compute_all(ep, eq)
     stress = M.compute_all(sep, seq)
-    neigh = _read_json(Path(neighbours))
-    if not isinstance(neigh, list):
-        raise M.SchemaError("neighbours file must be a JSON list of metric dicts")
-    expected = len(P.enumerate_neighbours(cand["params"], cand["steps"]))
-
-    p1 = S.gates(base, kind, stress)
-    p2 = P.walk_forward_folds(eq, kind)
-    p3 = P.across_instruments(ep, cand["instrument_group"])
-    p4 = P.parameter_neighbours(neigh, expected)
-    p5 = (P.block_bootstrap_p(P.daily_returns(P.weekday_equity(eq)), seed) | {"applied": True}) if kind == "validation" \
-        else {"applied": False, "passed": None, "note": "not applied on the sealed period (PLAN 6 P5)"}
-    p6 = {"redteam_clear": redteam, "applied": kind == "validation"}
-    p7 = {"source": source, "reproduction_ok": repro, "passed": source == "tester" and repro}
-
-    results = {"P1": p1["passed"], "P2": p2["passed"], "P3": p3["passed"], "P4": p4["passed"],
-               "P7": p7["passed"]}
-    if kind == "validation":
-        results["P5"] = p5["passed"]
-        results["P6"] = redteam
-    failed = sorted(k for k, v in results.items() if v is not True)
-    out = {
+    inputs = {"episodes": episodes, "equity": equity, "stress_episodes": stress_episodes,
+              "stress_equity": stress_equity}
+    common = {
         "candidate_id": cid, "kind": kind, "judged_at": _now(), "window": [start, end],
-        "plan": "PLAN.md v1.0", "overall": "PASS" if not failed else "FAIL", "failed": failed,
-        "tests": results, "metrics": base, "stress_metrics": stress,
-        "P1": p1, "P2": p2, "P3": p3, "P4": p4, "P5": p5, "P6": p6, "P7": p7,
+        "plan": "PLAN.md v1.1", "metrics": base, "stress_metrics": stress, "source": source,
         "episodes_outside_period_dropped": {"base": dropped, "stress": sdropped},
-        "input_sha256": {k: _sha256(Path(v)) for k, v in
-                         {"episodes": episodes, "equity": equity, "stress_episodes": stress_episodes,
-                          "stress_equity": stress_equity, "neighbours": neighbours}.items()},
-        "candidate_hashes": _hash_record(cand), "dev_score": cand["dev_score"], "seed": int(seed),
+        "candidate_hashes": _hash_record(cand),
     }
+
+    if kind == "confirmation":
+        rep = S.gates(base, "confirmation", stress)
+        failed = [g for g in rep["failed"] if g != "T9"]
+        ok = not failed and not rep["not_evaluated"]
+        out = dict(common, **{
+            "input_sha256": {k: _sha256(Path(v)) for k, v in inputs.items()},
+            "gates": rep, "t9_required": False, "failed": failed, "not_evaluated": rep["not_evaluated"],
+            "overall": "PASS" if ok else "FAIL", "score": _try_score(base),
+            "discovery_metrics": cand.get("discovery_metrics"),
+            "shrinkage": _shrinkage(base, cand.get("discovery_metrics")),
+        })
+    else:
+        if neighbours is None:
+            raise GateRefusal(f"{kind} needs a neighbours file")
+        inputs["neighbours"] = neighbours
+        neigh = _read_json(Path(neighbours))
+        if not isinstance(neigh, list):
+            raise M.SchemaError("neighbours file must be a JSON list of metric dicts")
+        expected = len(P.enumerate_neighbours(cand["params"], cand["steps"]))
+        p1 = S.gates(base, kind, stress)
+        p2 = P.walk_forward_folds(eq, kind)
+        p3 = P.across_instruments(ep, cand["instrument_group"])
+        p4 = P.parameter_neighbours(neigh, expected)
+        p5 = (P.block_bootstrap_p(P.daily_returns(P.weekday_equity(eq)), seed) | {"applied": True}) \
+            if kind == "validation" \
+            else {"applied": False, "passed": None, "note": "not applied on the sealed period (PLAN 6 P5)"}
+        p6 = {"redteam_clear": redteam, "applied": kind == "validation"}
+        p7 = {"source": source, "reproduction_ok": repro, "passed": source == "tester" and repro}
+        results = {"P1": p1["passed"], "P2": p2["passed"], "P3": p3["passed"], "P4": p4["passed"],
+                   "P7": p7["passed"]}
+        if kind == "validation":
+            results["P5"] = p5["passed"]
+            results["P6"] = redteam
+        failed = sorted(k for k, v in results.items() if v is not True)
+        conf = _read_result(st, "confirmation", cid)
+        out = dict(common, **{
+            "input_sha256": {k: _sha256(Path(v)) for k, v in inputs.items()},
+            "overall": "PASS" if not failed else "FAIL", "failed": failed, "tests": results,
+            "P1": p1, "P2": p2, "P3": p3, "P4": p4, "P5": p5, "P6": p6, "P7": p7,
+            "seed": int(seed), "confirmation_score": conf["score"] if conf else None,
+        })
     _write_new(st.marker(kind, "spent", cid),
                {"candidate_id": cid, "kind": kind, "spent_at": out["judged_at"]})
     _write_new(st.result(kind, cid), out)
@@ -384,17 +471,94 @@ def status(state_dir: str | Path | None) -> dict[str, Any]:
     reg = st.load_registry()["candidates"]
     rows = []
     for cid, c in reg.items():
-        row = {"id": cid, "family": c["family"], "n_instruments": len(c["instrument_group"]),
-               "dev_score": c["dev_score"], "dev_gates_passed": c["dev_gates_passed"]}
-        for kind in ("validation", "sealed"):
-            op, sp, rp = (st.marker(kind, "open", cid), st.marker(kind, "spent", cid), st.result(kind, cid))
+        row = {"id": cid, "family": c["family"], "n_instruments": len(c["instrument_group"])}
+        for kind in ("confirmation", "validation", "sealed"):
+            op, sp = st.marker(kind, "open", cid), st.marker(kind, "spent", cid)
+            r = _read_result(st, kind, cid)
             row[kind] = {"marker": "none" if not op.exists() else ("spent" if sp.exists() else "unspent"),
-                         "result": (_read_json(rp)["overall"] if rp.exists() else None)}
+                         "result": r["overall"] if r else None}
+            if kind == "confirmation":
+                row[kind]["score"] = r["score"] if r else None
         rows.append(row)
-    used = len(st.markers_of("validation", "open"))
-    return {"candidates": rows, "validation_markers_used": used,
-            "validation_slots_remaining": max(0, MAX_VALIDATION_MARKERS - used),
+    used_c = len(st.markers_of("confirmation", "open"))
+    used_v = len(st.markers_of("validation", "open"))
+    return {"candidates": rows,
+            "confirmation_markers_used": used_c,
+            "confirmation_budget_remaining": max(0, MAX_CONFIRMATION_MARKERS - used_c),
+            "validation_markers_used": used_v,
+            "validation_slots_remaining": max(0, MAX_VALIDATION_MARKERS - used_v),
             "sealed_markers": len(st.markers_of("sealed", "open"))}
+
+
+def count_variants(registry_csv: str | Path | None) -> int | None:
+    """N = number of data rows in reports/registry.csv (PLAN s6); None if the file is missing."""
+    p = Path(registry_csv) if registry_csv else DEFAULT_REGISTRY_CSV
+    if not p.is_file():
+        return None
+    lines = [ln for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    return max(0, len(lines) - 1)
+
+
+def leaderboard(state_dir: str | Path | None, registry_csv: str | Path | None = None) -> dict[str, Any]:
+    """PLAN 3.3 steps 2-4. All candidates with a confirmation result: metrics, score, T1-T8 gates,
+    shrinkage vs discovery, Pareto-front flag (among those that passed T1-T8, via score.pareto_front)
+    and the suggested validation slots (``choose_validation_slots`` on the T1-T8 passers, ranked by
+    confirmation score, max 3; it does not account for slots already used). N is shown. Writes
+    leaderboard.json (a report; overwritten each time)."""
+    st = State(state_dir)
+    reg = st.load_registry()["candidates"]
+    rows, passers = [], []
+    for cid, c in reg.items():
+        r = _read_result(st, "confirmation", cid)
+        if r is None:
+            continue
+        ok = r["overall"] == "PASS"
+        row = {"id": cid, "family": c["family"], "instrument_group": c["instrument_group"],
+               "passed_t1_t8": ok, "failed_gates": r["failed"], "score": r["score"],
+               "metrics": r["metrics"], "stress_metrics": r["stress_metrics"],
+               "gates": {k: g["passed"] for k, g in r["gates"]["gates"].items()},
+               "shrinkage": r["shrinkage"], "on_pareto_front": False, "suggested_slot": None}
+        rows.append(row)
+        if ok:
+            passers.append({"id": cid, "family": c["family"], "instrument_group": c["instrument_group"],
+                            "metrics": r["metrics"], "stress_metrics": r["stress_metrics"]})
+    front = {c["id"] for c in S.pareto_front(passers)} if passers else set()
+    slots = S.choose_validation_slots(passers) if passers else []
+    for row in rows:
+        row["on_pareto_front"] = row["id"] in front
+        for i, sl in enumerate(slots, 1):
+            if sl["id"] == row["id"]:
+                row["suggested_slot"] = i
+    rows.sort(key=lambda r: (-(r["score"] if r["score"] is not None else -1), r["id"]))
+    out = {"generated_at": _now(), "plan": "PLAN.md v1.1", "N_variants": count_variants(registry_csv),
+           "n_confirmed": len(rows), "n_passed_t1_t8": len(passers), "candidates": rows,
+           "suggested_validation_slots": [s_["id"] for s_ in slots],
+           "confirmation_budget_remaining": status(state_dir)["confirmation_budget_remaining"]}
+    st.dir.mkdir(parents=True, exist_ok=True)
+    with open(st.dir / "leaderboard.json", "w", encoding="utf-8") as f:
+        json.dump(out, f, indent=2, sort_keys=True, default=_default)
+        f.write("\n")
+    return out
+
+
+def format_leaderboard(lb: dict[str, Any]) -> str:
+    n = lb["N_variants"]
+    lines = [f"N (variants tried) = {n if n is not None else 'unknown'}   confirmed = {lb['n_confirmed']}   "
+             f"passed T1-T8 = {lb['n_passed_t1_t8']}   confirmation budget left = "
+             f"{lb['confirmation_budget_remaining']}",
+             f"{'id':<14}{'score':>7} {'gates':<6}{'PF':>6}{'WR':>6}{'RR':>6}{'MDD':>7}{'mo%':>6}"
+             f"{'ret/dd':>7} {'pareto':<6}{'slot':<5}{'d_score':>8}"]
+    for r in lb["candidates"]:
+        m = r["metrics"]
+        sc = f"{r['score']:.1f}" if r["score"] is not None else "-"
+        ds = r["shrinkage"]["score"] if r["shrinkage"] else None
+        lines.append(f"{r['id']:<14}{sc:>7} {'PASS' if r['passed_t1_t8'] else 'DROP':<6}"
+                     f"{m['profit_factor']:>6.2f}{m['win_rate']:>6.2f}{m['reward_to_risk']:>6.2f}"
+                     f"{m['max_drawdown']:>7.3f}{m['profitable_month_share']:>6.2f}{m['return_over_dd']:>7.2f} "
+                     f"{'yes' if r['on_pareto_front'] else '':<6}{r['suggested_slot'] or '':<5}"
+                     f"{(f'{ds:+.1f}' if ds is not None and not math.isnan(ds) else '-'):>8}")
+    lines.append("suggested validation slots: " + (", ".join(lb["suggested_validation_slots"]) or "none"))
+    return "\n".join(lines)
 
 
 # ---------------------------------------------------------------------------------- CLI
@@ -408,18 +572,23 @@ def _build_parser() -> argparse.ArgumentParser:
     r.add_argument("--group-file", required=True)
     r.add_argument("--rules-file", required=True)
     r.add_argument("--params-file", required=True)
-    r.add_argument("--dev-metrics", required=True)
+    r.add_argument("--discovery-metrics", default=None, help="stored for the shrinkage report only")
     r.add_argument("--timeframes", required=True, help="comma separated, e.g. H1,H4")
     r.add_argument("--direction", required=True, choices=["long", "short", "both"])
     r.add_argument("--steps-file", default=None)
-    for name in ("open-validation", "open-sealed"):
+    for name in ("open-confirmation", "open-validation", "open-sealed"):
         o = sub.add_parser(name)
         o.add_argument("--id", required=True)
-    for name in ("judge-validation", "judge-sealed"):
+    for name in ("judge-confirmation", "judge-validation", "judge-sealed"):
         j = sub.add_parser(name)
         j.add_argument("--id", required=True)
-        for a in ("episodes", "equity", "stress-episodes", "stress-equity", "neighbours"):
+        for a in ("episodes", "equity", "stress-episodes", "stress-equity"):
             j.add_argument(f"--{a}", required=True)
+        if name != "judge-confirmation":
+            j.add_argument("--neighbours", required=True)
+        else:
+            j.add_argument("--source", choices=["tester", "simulator"], default="simulator")
+            continue
         j.add_argument("--source", choices=["tester", "simulator"], default="simulator")
         j.add_argument("--redteam-clear", choices=["yes", "no"], default="no")
         j.add_argument("--reproduction-ok", choices=["yes", "no"], default="no",
@@ -428,6 +597,8 @@ def _build_parser() -> argparse.ArgumentParser:
         if name == "judge-sealed":
             j.add_argument("--end-date", default=None, help="export date (inclusive); optional")
     sub.add_parser("status")
+    lb = sub.add_parser("leaderboard")
+    lb.add_argument("--registry-csv", default=None, help="variant registry for N (default reports/registry.csv)")
     return ap
 
 
@@ -436,21 +607,28 @@ def main(argv: list[str] | None = None) -> int:
     sd = a.state_dir
     try:
         if a.cmd == "register":
-            c = register(sd, a.id, a.family, a.group_file, a.rules_file, a.params_file, a.dev_metrics,
-                         [t for t in a.timeframes.split(",") if t], a.direction, a.steps_file)
-            print(f"registered {c['id']} dev_score={c['dev_score']:.4f} dev_gates_passed={c['dev_gates_passed']}")
+            c = register(sd, a.id, a.family, a.group_file, a.rules_file, a.params_file,
+                         [t for t in a.timeframes.split(",") if t], a.direction, a.steps_file,
+                         a.discovery_metrics)
+            print(f"registered {c['id']}")
+        elif a.cmd == "open-confirmation":
+            open_confirmation(sd, a.id)
+            print(f"confirmation marker written for {a.id}")
         elif a.cmd == "open-validation":
             open_validation(sd, a.id)
             print(f"validation marker written for {a.id}")
         elif a.cmd == "open-sealed":
             open_sealed(sd, a.id)
             print(f"sealed marker written for {a.id}")
-        elif a.cmd in ("judge-validation", "judge-sealed"):
+        elif a.cmd in ("judge-confirmation", "judge-validation", "judge-sealed"):
             kind = a.cmd.split("-")[1]
             res = judge(sd, kind, a.id, a.episodes, a.equity, a.stress_episodes, a.stress_equity,
-                        a.neighbours, a.source, a.redteam_clear, a.reproduction_ok, a.seed,
+                        getattr(a, "neighbours", None), a.source, getattr(a, "redteam_clear", "no"),
+                        getattr(a, "reproduction_ok", "no"), getattr(a, "seed", DEFAULT_SEED),
                         getattr(a, "end_date", None))
             print(f"{kind} {a.id}: {res['overall']}  failed={res['failed']}")
+        elif a.cmd == "leaderboard":
+            print(format_leaderboard(leaderboard(sd, a.registry_csv)))
         elif a.cmd == "status":
             print(json.dumps(status(sd), indent=2, default=_default))
     except GateRefusal as exc:

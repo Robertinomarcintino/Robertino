@@ -18,12 +18,56 @@ EXP = fx.EXPORT_NAME
 def test_constants():
     assert dl.SEALED_FROM == 1764547200 == fx.ts(2025, 12, 1)
     assert dl.VALIDATION_FROM == 1669852800 == fx.ts(2022, 12, 1)
+    assert dl.DISCOVERY_END == 1546300800 == fx.ts(2019, 1, 1)
 
 
-def test_development_clamp(repo):
+def _early_h1(repo):
+    """EURUSD H1 reaching back to 2017 so that discovery has bars (the shared fixture starts 2019)."""
+    spec = dict(fx.SYMS[0], start=(2017, 1, 2))
+    arr = fx.make_bars("H1", spec, 3, end=fx.ts(2019, 3, 1))
+    p = repo / EXP / "bulk" / "bars" / "H1" / "EURUSD.bars.gz"
+    barsbin.write_bars_bin(str(p), arr, spec["point"], spec["digits"])
+
+
+def test_discovery_is_the_default_and_clamped(repo):
+    _early_h1(repo)
     df = dl.load_bars(repo, EXP, "H1", "EURUSD")
-    assert df["time"].max() < dl.VALIDATION_FROM
-    assert df["time"].min() == fx.ts(2019, 1, 1) or df["time"].min() > fx.ts(2019, 1, 1)
+    assert df.attrs["period"] == "discovery"
+    assert len(df) > 1000 and df["time"].min() < fx.ts(2017, 2, 1)
+    assert df["time"].max() < dl.DISCOVERY_END
+
+
+def test_confirmation_locked_opened_closed(repo, tmp_path):
+    md = tmp_path / "markers"
+    md.mkdir()
+    _early_h1(repo)
+    kw = dict(period="confirmation", marker_dir=md)
+    with pytest.raises(PermissionError):
+        dl.load_bars(repo, EXP, "H1", "EURUSD", candidate_id="C1", **kw)
+    with pytest.raises(PermissionError):
+        dl.load_bars(repo, EXP, "H1", "EURUSD", **kw)
+    (md / "validation_open_C1.json").write_text("{}")          # a validation marker does not open it
+    with pytest.raises(PermissionError):
+        dl.load_bars(repo, EXP, "H1", "EURUSD", candidate_id="C1", **kw)
+    (md / "confirmation_open_C1.json").write_text("{}")
+    df = dl.load_bars(repo, EXP, "H1", "EURUSD", candidate_id="C1", **kw)
+    assert df["time"].min() >= dl.DISCOVERY_END and df["time"].max() < dl.VALIDATION_FROM
+    assert len(df) > 100
+    with pytest.raises(PermissionError):
+        dl.load_bars(repo, EXP, "H1", "EURUSD", candidate_id="C2", **kw)
+    (md / "confirmation_spent_C1.json").write_text("{}")
+    with pytest.raises(PermissionError):
+        dl.load_bars(repo, EXP, "H1", "EURUSD", candidate_id="C1", **kw)
+    # a confirmation marker does not open validation
+    (md / "confirmation_open_C3.json").write_text("{}")
+    with pytest.raises(PermissionError):
+        dl.load_bars(repo, EXP, "H1", "EURUSD", period="validation", candidate_id="C3", marker_dir=md)
+
+
+def test_development_is_union_for_structural_code(repo):
+    _early_h1(repo)
+    df = dl.load_bars(repo, EXP, "H1", "EURUSD", period="development")
+    assert df["time"].min() < dl.DISCOVERY_END <= df["time"].max() < dl.VALIDATION_FROM
     assert list(df.columns[:2]) == ["time", "dt"]
     for c in ("open", "high", "low", "close", "tick_volume", "spread", "real_volume"):
         assert c in df.columns

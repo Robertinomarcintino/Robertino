@@ -2,7 +2,12 @@
 """The ONLY way project code reads bars (PLAN section 4).
 
 Periods (raw server-time axis, epoch of the naive datetime as UTC):
-  development  time <  1669852800 (2022-12-01 00:00)
+  discovery    time <  1546300800 (2019-01-01 00:00)                      [default of load_bars]
+  confirmation 1546300800 <= time < 1669852800; needs the marker file
+               mt5_bot/reports/gate/markers/confirmation_open_<candidate_id>.json written by gate.py
+               (and no confirmation_spent_<id>.json)
+  development  time <  1669852800 (2022-12-01 00:00) = discovery + confirmation; kept ONLY for
+               structural/inventory code. Never for research (PLAN v1.1 section 4).
   validation   1669852800 <= time < 1764547200; needs the marker file
                mt5_bot/reports/gate/markers/validation_open_<candidate_id>.json written by gate.py
   structure    all rows, but ONLY the `time` column is returned (structural checks, counts)
@@ -24,11 +29,13 @@ if str(MT5_ROOT / "export") not in sys.path:
 import barsbin  # noqa: E402
 
 SEALED_FROM = 1764547200          # 2025-12-01 00:00:00
+DISCOVERY_END = 1546300800        # 2019-01-01 00:00:00 (discovery ends 2018-12-31 23:59:59)
 VALIDATION_FROM = 1669852800      # 2022-12-01 00:00:00 (development ends 2022-11-30 23:59:59)
 COST_MODEL = "cm-mt5-0.1"
 DEFAULT_REPO = "/home/user/robertino-mt5-data"
 DEFAULT_MARKER_DIR = MT5_ROOT / "reports" / "gate" / "markers"
-PERIODS = ("development", "validation", "structure")
+PERIODS = ("discovery", "confirmation", "development", "validation", "structure")
+_LOCKED = ("confirmation", "validation")
 TF_SECONDS = {"M1": 60, "M5": 300, "M15": 900, "M30": 1800, "H1": 3600, "H4": 14400, "D1": 86400}
 _CAND_RE = re.compile(r"^[A-Za-z0-9_.\-]+$")
 
@@ -57,19 +64,21 @@ def find_bars_file(repo, export_name, tf, file_name):
     return None
 
 
-def _check_marker(candidate_id, marker_dir):
-    """Validation bars are released only while gate.py's marker for this candidate is open:
-    `validation_open_<id>.json` exists and `validation_spent_<id>.json` does not (the judge writes
-    the spent file; after that the period is closed again for this candidate)."""
+def _check_marker(candidate_id, marker_dir, kind="validation"):
+    """Locked bars (`kind` = 'validation' or 'confirmation') are released only while gate.py's marker
+    for this candidate is open: `<kind>_open_<id>.json` exists and `<kind>_spent_<id>.json` does not
+    (the judge writes the spent file; after that the period is closed again for this candidate)."""
+    if kind not in _LOCKED:
+        raise ValueError("kind must be one of %s" % (_LOCKED,))
     if not candidate_id or not _CAND_RE.match(str(candidate_id)):
-        raise PermissionError("validation period needs a registered candidate_id")
+        raise PermissionError("%s period needs a registered candidate_id" % kind)
     d = Path(marker_dir) if marker_dir is not None else DEFAULT_MARKER_DIR
-    m = d / ("validation_open_%s.json" % candidate_id)
+    m = d / ("%s_open_%s.json" % (kind, candidate_id))
     if not m.is_file():
-        raise PermissionError("validation is locked: no marker %s (written by gate.py)" % m.name)
-    spent = d / ("validation_spent_%s.json" % candidate_id)
+        raise PermissionError("%s is locked: no marker %s (written by gate.py)" % (kind, m.name))
+    spent = d / ("%s_spent_%s.json" % (kind, candidate_id))
     if spent.is_file():
-        raise PermissionError("validation is closed: marker for %s is spent" % candidate_id)
+        raise PermissionError("%s is closed: marker for %s is spent" % (kind, candidate_id))
 
 
 def _decode(path):
@@ -82,13 +91,13 @@ def _decode(path):
     return raw
 
 
-def load_bars(repo, export_name, tf, file_name, period="development", candidate_id=None,
+def load_bars(repo, export_name, tf, file_name, period="discovery", candidate_id=None,
               marker_dir=None):
     """Bars of one unit restricted to `period` (see module doc). `marker_dir` is injectable for tests."""
     if period not in PERIODS:
         raise ValueError("period must be one of %s" % (PERIODS,))
-    if period == "validation":
-        _check_marker(candidate_id, marker_dir)
+    if period in _LOCKED:
+        _check_marker(candidate_id, marker_dir, period)
     path = find_bars_file(repo, export_name, tf, file_name)
     if path is None:
         raise FileNotFoundError("no bars file for %s %s in %s/%s" % (file_name, tf, repo, export_name))
@@ -98,7 +107,11 @@ def load_bars(repo, export_name, tf, file_name, period="development", candidate_
         df = pd.DataFrame({"time": t})
         df.attrs.update(period=period, n=int(len(t)), source=str(path))
         return df
-    if period == "development":
+    if period == "discovery":
+        m = t < DISCOVERY_END
+    elif period == "confirmation":
+        m = (t >= DISCOVERY_END) & (t < VALIDATION_FROM)
+    elif period == "development":
         m = t < VALIDATION_FROM
     else:
         m = (t >= VALIDATION_FROM) & (t < SEALED_FROM)

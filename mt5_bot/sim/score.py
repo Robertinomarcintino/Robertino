@@ -40,7 +40,7 @@ THRESHOLDS: Mapping[str, Threshold] = MappingProxyType({
 # PLAN 3.1 T9: ">= 200 on validation, >= 60 on the sealed period". The plan gives no figure for the
 # development period; the validation figure is used there (interpretation, stricter than 60).
 T9_MIN_TRADES: Mapping[str, int] = MappingProxyType(
-    {"development": 200, "validation": 200, "sealed": 60})
+    {"development": 200, "confirmation": 200, "validation": 200, "sealed": 60})
 
 # PLAN 3.2: weights. Score = 100 * prod(s_i ** w_i)
 SCORE_WEIGHTS: Mapping[str, float] = MappingProxyType({
@@ -67,7 +67,7 @@ def gates(metrics: Mapping[str, Any], period: str = "validation",
           stress_metrics: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """PLAN 3.1: "A candidate must meet every line, at standard sizing, net of costs".
 
-    period: 'development' | 'validation' | 'sealed' (selects the T9 minimum; development uses the
+    period: 'confirmation' | 'development' | 'validation' | 'sealed' (selects the T9 minimum; development uses the
     validation figure of 200). ``stress_metrics`` are the metrics under the PLAN s5 stress case;
     without them T8 is "not evaluated" (passed=None) and the overall result is not a pass.
 
@@ -179,10 +179,11 @@ def choose_validation_slots(candidates: Sequence[Mapping[str, Any]], max_slots: 
     """PLAN 3.3 step 4: slot 1 = highest score; slots 2 and 3 = next highest scores that differ
     from the slots already filled in strategy family or instrument group.
 
-    Candidates: dicts with 'id', 'family', 'instrument_group' (hashable or list), 'metrics' and
-    'stress_metrics'. Only candidates that pass the development gates are eligible (T8 needs
+    Candidates: dicts with 'id', 'family', 'instrument_group' (hashable or list), 'metrics' (the
+    CONFIRMATION metrics; ranking is by their score, PLAN v1.1 3.3 step 4) and
+    'stress_metrics'. Only candidates that pass the confirmation gates are eligible (T8 needs
     stress_metrics; if absent the candidate is not eligible). Default include_t9=False: T1-T8 on
-    development, as step 2 of 3.3 literally says (decided by lead 2026-12-02); include_t9=True also
+    confirmation, as step 2 of 3.3 literally says (decided by lead 2026-12-02); include_t9=True also
     requires T9 = 200.
     "Differ from the slots already filled": a candidate is accepted if, for EVERY filled slot, its
     family differs or its instrument group differs. Score ties are broken by id. Fewer than
@@ -190,7 +191,7 @@ def choose_validation_slots(candidates: Sequence[Mapping[str, Any]], max_slots: 
     """
     eligible = []
     for c in candidates:
-        rep = gates(c["metrics"], "development", c.get("stress_metrics"))
+        rep = gates(c["metrics"], "confirmation", c.get("stress_metrics"))
         failed = [g for g in rep["failed"] if include_t9 or g != "T9"]
         if failed or rep["not_evaluated"]:
             continue

@@ -1,0 +1,5 @@
+# Runs are committed, except large raw files.
+*.bars
+*.gz
+*.npz
+raw/

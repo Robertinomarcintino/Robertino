@@ -11,8 +11,8 @@
     {
       "id": 1,
       "name": "Data and cost map",
-      "percent": 30,
-      "note": "tools ready and tested (export script, acceptance check, inventory, cost map); no data yet: waiting for the owner's quick test"
+      "percent": 45,
+      "note": "owner's terminal set up; first quick test received and verified (bar files good); export script 1.1.0 fixes symbol grouping; second quick test, then the full export"
     },
     {
       "id": 2,

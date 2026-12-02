@@ -492,11 +492,11 @@ def run_checks(repo, export_name, workers=1):
             if manifest is not None and mrel not in mf:
                 notm.append(rel)
             tfd = rel.split("/")[1] if rel.startswith("bars/") and rel.count("/") >= 2 else None
-            if tfd not in ("M1", "M5"):
-                notm.append("%s (timeframe not M1/M5)" % rel)
+            if tfd not in ("M1", "M5", "M15"):
+                notm.append("%s (timeframe not M1/M5/M15)" % rel)
         C.add("sealing", "explicit local/ folder", "FAIL" if notm else "WARN",
               "present with %d file(s) (allowed only when requested with --also-local); %d not traceable "
-              "to a 3_keep_local manifest entry or not M1/M5" % (len(loc), len(notm)), len(notm), notm)
+              "to a 3_keep_local manifest entry or not M1/M5/M15" % (len(loc), len(notm)), len(notm), notm)
     else:
         C.add("sealing", "no local/ folder", "PASS", "absent")
     if manifest is not None:

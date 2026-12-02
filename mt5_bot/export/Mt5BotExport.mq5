@@ -13,11 +13,11 @@
 //| Bar file format: see barsbin.py (blocks "M5B1", one per year).   |
 //+------------------------------------------------------------------+
 #property copyright   "mt5bot"
-#property version     "1.00"
+#property version     "1.10"
 #property description "Read-only data exporter. It never trades."
 #property script_show_inputs
 
-#define SCRIPT_VERSION  "Mt5BotExport 1.0.1"
+#define SCRIPT_VERSION  "Mt5BotExport 1.1.0"
 #define DIR_SMALL       "1_send_now_small"
 #define DIR_BULK        "2_send_bulk"
 #define DIR_LOCAL       "3_keep_local"
@@ -62,9 +62,10 @@ input bool             InpDoBulkCosts  = true;                  // Stage: bulk c
 input bool             InpDoTickDepth  = true;                  // Stage: tick depth
 input int              InpTickDaysCore = 40;                    // Tick days, core symbols
 input int              InpTickDaysBulk = 10;                    // Tick days, bulk symbols
-input int              InpLoadBudgetSec = 900;                  // Max seconds to wait for history per symbol and timeframe
+input int              InpLoadBudgetSec = 1800;                 // Max seconds to wait for history per symbol and timeframe
 input int              InpLoadStallSec  = 60;                   // Give up when no progress for this many seconds
 input bool             InpIgnoreMaxBars = false;                // Ignore the Max bars in chart check
+input bool             InpWriteM1       = false;                // Write M1 bar files (large). Off = M1 statistics only
 
 //--- global state --------------------------------------------------
 string   g_root = "";
@@ -119,6 +120,7 @@ int      g_td_n = 0;
 //--- timeframes
 string          g_tf_name[] = {"M1", "M5", "M15", "H1", "D1"};
 ENUM_TIMEFRAMES g_tf_val[]  = {PERIOD_M1, PERIOD_M5, PERIOD_M15, PERIOD_H1, PERIOD_D1};
+int             g_tf_order[] = {3, 4, 2, 1, 0};
 
 //--- symbol property lists (static table)
 ENUM_SYMBOL_INFO_INTEGER g_ip[] =
@@ -713,9 +715,6 @@ bool LoadSymbols()
       StringToLower(lp);
       bool bulk = (StringFind(lp, "share") >= 0 || StringFind(lp, "stock") >= 0 ||
                    StringFind(lp, "equit") >= 0 || StringFind(lp, "etf") >= 0);
-      int gi = GroupIndex(g_grp[i]);
-      if(gi >= 0 && g_gcnt[gi] > 150)
-         bulk = true;
       if(bulk)
          g_tier[i] = TIER_BULK;
       else
@@ -862,6 +861,7 @@ void WriteTerminal()
    KV(h, "InpLoadBudgetSec", IntegerToString(InpLoadBudgetSec));
    KV(h, "InpLoadStallSec", IntegerToString(InpLoadStallSec));
    KV(h, "InpIgnoreMaxBars", B2S(InpIgnoreMaxBars));
+   KV(h, "InpWriteM1", B2S(InpWriteM1));
    KV(h, "tick_days_core_used", IntegerToString(g_tick_days_core));
    KV(h, "tick_days_bulk_used", IntegerToString(g_tick_days_bulk));
    FileClose(h);
@@ -1579,7 +1579,7 @@ void AppendInventory(const int si, const int ti, const bool ok, const string err
    InvSet(cell[0], g_tf_name[ti], st);
   }
 
-string DoYears(const string sym, const ENUM_TIMEFRAMES tf, const bool m1_stats,
+string DoYears(const string sym, const ENUM_TIMEFRAMES tf, const bool m1_stats, const bool write_files,
                const string pre_tmp, const string sea_tmp,
                const double pnt, const int dg, const long first_date)
   {
@@ -1683,15 +1683,18 @@ string DoYears(const string sym, const ENUM_TIMEFRAMES tf, const bool m1_stats,
       int nsea = n - icut;
       if(icut > 0)
         {
-         if(g_u_h_pre == INVALID_HANDLE)
+         if(write_files)
            {
-            ResetLastError();
-            g_u_h_pre = FileOpen(pre_tmp, FILE_WRITE | FILE_BIN | FILE_COMMON);
             if(g_u_h_pre == INVALID_HANDLE)
-               return "cannot create pre-sealed file, error " + IntegerToString(GetLastError());
+              {
+               ResetLastError();
+               g_u_h_pre = FileOpen(pre_tmp, FILE_WRITE | FILE_BIN | FILE_COMMON);
+               if(g_u_h_pre == INVALID_HANDLE)
+                  return "cannot create pre-sealed file, error " + IntegerToString(GetLastError());
+              }
+            if(!WriteBlock(g_u_h_pre, 0, icut, pnt, dg))
+               return "write error (pre-sealed) in year " + IntegerToString(yy) + ", error " + IntegerToString(GetLastError());
            }
-         if(!WriteBlock(g_u_h_pre, 0, icut, pnt, dg))
-            return "write error (pre-sealed) in year " + IntegerToString(yy) + ", error " + IntegerToString(GetLastError());
          g_u_n_pre += icut;
          g_u_last_pre = g_a_time[icut - 1];
          if(g_u_bpy != "")
@@ -1700,15 +1703,18 @@ string DoYears(const string sym, const ENUM_TIMEFRAMES tf, const bool m1_stats,
         }
       if(nsea > 0)
         {
-         if(g_u_h_sea == INVALID_HANDLE)
+         if(write_files)
            {
-            ResetLastError();
-            g_u_h_sea = FileOpen(sea_tmp, FILE_WRITE | FILE_BIN | FILE_COMMON);
             if(g_u_h_sea == INVALID_HANDLE)
-               return "cannot create sealed file, error " + IntegerToString(GetLastError());
+              {
+               ResetLastError();
+               g_u_h_sea = FileOpen(sea_tmp, FILE_WRITE | FILE_BIN | FILE_COMMON);
+               if(g_u_h_sea == INVALID_HANDLE)
+                  return "cannot create sealed file, error " + IntegerToString(GetLastError());
+              }
+            if(!WriteBlock(g_u_h_sea, icut, nsea, pnt, dg))
+               return "write error (sealed) in year " + IntegerToString(yy) + ", error " + IntegerToString(GetLastError());
            }
-         if(!WriteBlock(g_u_h_sea, icut, nsea, pnt, dg))
-            return "write error (sealed) in year " + IntegerToString(yy) + ", error " + IntegerToString(GetLastError());
          g_u_n_sealed += nsea;
         }
       if(g_u_first_time == 0)
@@ -1726,10 +1732,18 @@ bool ExportUnit(const int si, const int ti, const long srv_first, long &eff_firs
    string tfn = g_tf_name[ti];
    ENUM_TIMEFRAMES tf = g_tf_val[ti];
    string dest = DIR_BULK;
-   if(g_tier[si] == TIER_CORE && ti <= 1)
+   if(g_tier[si] == TIER_CORE && ti <= 2)
       dest = DIR_LOCAL;
+   bool write_files = true;
+   if(ti == 0 && !InpWriteM1)
+     {
+      write_files = false;
+      dest = "stats_only";
+     }
    string leaf = "\\bars\\" + tfn + "\\" + g_file[si] + ".bars";
-   string pre_final = g_root + "\\" + dest + leaf;
+   string pre_final = g_root + "\\" + DIR_BULK + leaf;
+   if(g_tier[si] == TIER_CORE && ti <= 2)
+      pre_final = g_root + "\\" + DIR_LOCAL + leaf;
    string sea_final = g_root + "\\" + DIR_SEALED + leaf;
    string pre_tmp = pre_final + ".tmp";
    string sea_tmp = sea_final + ".tmp";
@@ -1741,12 +1755,19 @@ bool ExportUnit(const int si, const int ti, const long srv_first, long &eff_firs
    long reached = 0;
    double secs = 0.0;
    int lc = LC_NOSERVER;
+   //--- H1 (index 3) is the anchor: it is loaded first and downloads the whole history.
+   //--- Every other timeframe aims at the first hour that H1 actually has.
+   long eff = eff_first;
+   if(ti != 3)
+     {
+      long h1_first = 0;
+      if(SeriesInfoInteger(sym, PERIOD_H1, SERIES_FIRSTDATE, h1_first) && h1_first > 0)
+         eff = h1_first + 3600;
+     }
    if(srv_first > 0)
      {
-      lc = LoadHistory(sym, tf, eff_first, reached, secs);
-      //--- if this timeframe could not reach the server's first date, later timeframes of the
-      //--- same symbol aim at what was actually reached instead of waiting for the stall limit
-      if((lc == LC_STALLED || lc == LC_BUDGET) && reached > eff_first)
+      lc = LoadHistory(sym, tf, eff, reached, secs);
+      if(ti == 3 && (lc == LC_STALLED || lc == LC_BUDGET) && reached > eff_first)
          eff_first = reached;
      }
    else
@@ -1757,6 +1778,15 @@ bool ExportUnit(const int si, const int ti, const long srv_first, long &eff_firs
       g_stop = true;
       return false;
      }
+   //--- a non-anchor timeframe that is not fully built yet is not exported half-done: retry later
+   if(ti != 3 && srv_first > 0 && (lc == LC_STALLED || lc == LC_BUDGET))
+     {
+      string inc = "history for this timeframe is not fully built yet (load: " + lct + "); run the script again";
+      AppendInventory(si, ti, false, inc, srv_first, lct, secs, dest);
+      LogMsg("  " + sym + " " + tfn + " FAILED: " + inc);
+      FreeUnitArrays();
+      return false;
+     }
    double pnt = SymbolInfoDouble(sym, SYMBOL_POINT);
    int dg = (int)SymbolInfoInteger(sym, SYMBOL_DIGITS);
    long first_date = 0;
@@ -1764,7 +1794,7 @@ bool ExportUnit(const int si, const int ti, const long srv_first, long &eff_firs
    if(!SeriesInfoInteger(sym, tf, SERIES_FIRSTDATE, first_date) || first_date <= 0)
       err = "no bars available (load: " + lct + ")";
    else
-      err = DoYears(sym, tf, (g_tier[si] == TIER_CORE && ti == 0), pre_tmp, sea_tmp, pnt, dg, first_date);
+      err = DoYears(sym, tf, (g_tier[si] == TIER_CORE && ti == 0), write_files, pre_tmp, sea_tmp, pnt, dg, first_date);
    if(err == "STOPPED")
      {
       CloseUnitHandles();
@@ -1781,7 +1811,7 @@ bool ExportUnit(const int si, const int ti, const long srv_first, long &eff_firs
       err = "no bars copied (load: " + lct + ")";
      }
    CloseUnitHandles();
-   if(ok && g_u_n_pre > 0)
+   if(ok && write_files && g_u_n_pre > 0)
      {
       ResetLastError();
       if(!FileMove(pre_tmp, FILE_COMMON, pre_final, FILE_COMMON | FILE_REWRITE))
@@ -1790,7 +1820,7 @@ bool ExportUnit(const int si, const int ti, const long srv_first, long &eff_firs
          err = "FileMove failed (pre-sealed), error " + IntegerToString(GetLastError());
         }
      }
-   if(ok && g_u_n_sealed > 0)
+   if(ok && write_files && g_u_n_sealed > 0)
      {
       ResetLastError();
       if(!FileMove(sea_tmp, FILE_COMMON, sea_final, FILE_COMMON | FILE_REWRITE))
@@ -1834,8 +1864,11 @@ void ProcessSymbolBars(const int si, const int first_ti, const int idx, const in
    if(sel_ok)
       srv_first = GetServerFirst(sym);
    long eff_first = srv_first;
-   for(int ti = first_ti; ti < NUM_TF; ti++)
+   for(int oi = 0; oi < NUM_TF; oi++)
      {
+      int ti = g_tf_order[oi];
+      if(ti < first_ti)
+         continue;
       if(IsStopped())
         {
          g_stop = true;
@@ -2424,6 +2457,8 @@ void OnStart()
       RefreshNow();
       StageCosts(TIER_CORE);
      }
+   if(InpDoTickDepth && !g_stop)
+      StageTickDepth();
    if(InpDoBulkBars && !g_stop)
      {
       RefreshNow();
@@ -2434,8 +2469,6 @@ void OnStart()
       RefreshNow();
       StageCosts(TIER_BULK);
      }
-   if(InpDoTickDepth && !g_stop)
-      StageTickDepth();
 
    int n_done = 0;
    int n_failed = 0;

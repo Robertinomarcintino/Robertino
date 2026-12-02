@@ -22,11 +22,11 @@ finish() {
 while [ $# -gt 0 ]; do
   case "$1" in
     --also-local)
-      if [ "${2:-}" = "M1" ] || [ "${2:-}" = "M5" ]; then
+      if [ "${2:-}" = "M1" ] || [ "${2:-}" = "M5" ] || [ "${2:-}" = "M15" ]; then
         ALSO_LOCAL+=("$2")
         shift 2
       else
-        echo "PROBLEM: --also-local needs M1 or M5."
+        echo "PROBLEM: --also-local needs M1, M5 or M15."
         finish 1
       fi
       ;;

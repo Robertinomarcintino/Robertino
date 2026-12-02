@@ -12,7 +12,7 @@
 | `mac/1_install_script_into_mt5.command` | copies the script into every `MQL5/Scripts` folder found on the Mac |
 | `mac/2_collect_for_upload.command` | copies small files and gzips bulk bars into the `robertino-mt5-data` clone; writes `manifest_sha256.tsv`; never copies `3_keep_local` or `4_SEALED_do_not_send` (`--also-local M5\|M1` adds that timeframe on request) |
 
-Natively exported timeframes: core M1, M5 (stay local), M15, H1, D1; bulk H1, D1. M30 and H4 are resampled later.
+Natively exported timeframes (v1.1.0): core H1, D1 (uploaded), M15, M5 (stay local, staged with `--also-local`), M1 statistics only unless `InpWriteM1`; bulk H1, D1. M30 and H4 are resampled later. Bulk tier = symbol path contains share/stock/equit/etf.
 Text outputs are `.tsv` (UTF-8, LF). Appended files (`inventory_bars.tsv`, `spread_by_hour_ticks.tsv`,
 `ticks_by_day.tsv`, `spread_by_year_hour_m1.tsv`, `tick_depth.tsv`) can hold repeated keys after an interrupted run:
 **readers keep the last row per key.**

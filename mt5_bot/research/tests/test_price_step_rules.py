@@ -213,7 +213,7 @@ def test_loader_d056_start_applied_to_all_timeframes(share):
         # nothing altered: kept rows equal the old frame's rows after the cut
         exp = a[a["time"] >= last_day + 86400].reset_index(drop=True)
         pd.testing.assert_frame_equal(u, exp, check_exact=True)
-    assert H.loader_rules_version() == "loader rules v4: D-034, D-035, M15, D-046, D-056, D-057, D-061"
+    assert H.loader_rules_version() == "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061"
 
 
 def test_loader_unflagged_instrument_identical_and_switch_off(share):
@@ -257,7 +257,7 @@ def test_loader_d057_start_all_timeframes_and_vix_exempt(tmp_path, monkeypatch):
         assert int(u["time"].min()) >= int(_days()[450]) + 86400
         v = H.load_unit("VIX", tf, repo=repo, export=EXP)
         assert v.attrs["price_rule"]["rule"] is None and v.attrs["price_rule"]["bars_dropped"] == 0
-    assert H.loader_rules_version() == "loader rules v4: D-034, D-035, M15, D-046, D-056, D-057, D-061"
+    assert H.loader_rules_version() == "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061"
 
 
 def test_loader_without_d1_file_unchanged_and_listed(share):
@@ -361,6 +361,44 @@ def test_d061_not_caught_with_other_index_move_on_day_before_after(tmp_path, mon
     # a downward move of 5% or more corroborates too
     repo, t = _idx_build(tmp_path, monkeypatch, other_move=-0.06, other_day=day)
     assert H.load_unit("IDX1", "D1", repo=repo, export=EXP).attrs["price_rule"]["flagged_bars"] == 0
+
+
+def test_d061_move_across_data_hole_does_not_corroborate_weekend_does(tmp_path, monkeypatch):
+    # other index moves 8% on day +1 but its previous bar (day 0 and -1 missing) is 5 calendar days or more earlier: a hole, no corroboration
+    repo, t = _idx_build(tmp_path, monkeypatch, other_move=0.08, other_day=1, other_drop=(-1, 0))
+    gap = (t[K61 + 1] - t[K61 - 2]) / 86400
+    assert gap > 4
+    assert H.load_unit("IDX1", "D1", repo=repo, export=EXP).attrs["price_rule"]["flagged_bars"] == 1
+    # the same move across a normal weekend (3 calendar days) corroborates: day 0 missing, the move lands on day +1 after a 1-2 day gap
+    for k in range(K61 - 8, K61 + 8):                      # find a weekend step around the jump: a bar whose previous bar is 3 days earlier
+        if (t[k] - t[k - 1]) // 86400 == 3:
+            break
+    assert (t[k] - t[k - 1]) // 86400 == 3
+    rows = {n: (n, "index", "long") for n in ("IDX1", "IDX2")}
+    _universe(monkeypatch, rows)
+    o, c = _rev_series()
+    _w(Path(repo).parent / "repo", "D1", "IDX1", _frame(o, c, t), "bulk")
+    o2, c2 = _flat(seed=5)
+    f = 1.08 * c2[k - 1] / c2[k]
+    o2[k:] *= f
+    c2[k:] *= f
+    _w(Path(repo), "D1", "IDX2", _frame(o2, c2, t), "bulk")
+    H._STEP_CACHE.clear()
+    H._IDX_CACHE.clear()
+    cor = dict((x[0], x) for x in H.index_corroboration(repo, EXP))["IDX2"]
+    assert np.isfinite(cor[2][k]) and abs(cor[2][k] - 0.08) < 1e-9
+
+
+def test_d061_usdx_ignored_both_ways(tmp_path, monkeypatch):
+    repo, t = _idx_build(tmp_path, monkeypatch, other_move=None, names=("IDX1", "IDX2"), extra={"USDX": ("USDX", "index")})
+    o, c = _rev_series()
+    _w(Path(repo), "D1", "USDX", _frame(o, c, t), "bulk")
+    H._STEP_CACHE.clear()
+    H._IDX_CACHE.clear()
+    assert H.price_rules_of("USDX") == []                                  # not judged
+    assert H.load_unit("USDX", "D1", repo=repo, export=EXP).attrs["price_rule"]["bars_dropped"] == 0
+    assert "USDX" not in [x[0] for x in H.index_corroboration(repo, EXP)]  # not used as corroboration
+    assert H.load_unit("IDX1", "D1", repo=repo, export=EXP).attrs["price_rule"]["flagged_bars"] == 1
 
 
 def test_d061_move_two_days_away_does_not_corroborate(tmp_path, monkeypatch):

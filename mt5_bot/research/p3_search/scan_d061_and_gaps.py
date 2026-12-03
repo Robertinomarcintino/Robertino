@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""DT-011: D-061 (programme v1.26) effect on index instruments and the D1 open-equals-previous-close table. Discovery only, one process.
+"""DT-012: D-061 (programme v1.26) effect on index instruments and the D1 open-equals-previous-close table. Discovery only, one process.
 Outputs reports/d061_candidates.csv, d061_by_timeframe.csv, d061_cells.csv, d1_open_equals_prev_close.csv, d1_open_equals_prev_close_summary.md,
-runs/DT-011/run.json. Nothing is changed in the data."""
+runs/DT-012/run.json. Nothing is changed in the data."""
 import json, sys, time
 from pathlib import Path
 import numpy as np, pandas as pd
@@ -12,7 +12,7 @@ from research.common import dataloader as dl, runlog, price_rules as PR  # noqa:
 from research.p3_atlas import common as C  # noqa: E402
 from research.p3_search import harness as H  # noqa: E402
 R = MT5 / "reports"
-RID = "DT-011"
+RID = "DT-012"
 MAIN_IDX = ["US500", "US30", "NAS100", "GER40", "UK100", "FRA40", "JPN225", "HK50", "EUSTX50", "AUS200", "SPA35"]
 
 

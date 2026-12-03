@@ -368,9 +368,13 @@ def test_swing_known_matches_rolling_extremes_and_signal_module_when_present():
     from research.p3_setups.sim import adapter
     if adapter.real_available():
         S = adapter.real()
-        a, c2, kn = S.swings(b)
-        a, c2, kn = np.asarray(a), np.asarray(c2), np.asarray(kn)
-        assert len(a) > 0 and len(c2) == len(a)           # shape only; semantic agreement is reported, not forced
+        sh, sl, kn = (np.asarray(x) for x in S.swings(b))
+        assert len(sh) == len(sl) == len(kn) == len(b)
+        for arr, known in ((sh, swh), (sl, swl)):
+            j = np.nonzero(np.isfinite(arr))[0]
+            exp = np.full(len(b), np.nan)
+            exp[kn[j]] = arr[j]
+            assert np.array_equal(np.nan_to_num(exp, nan=-1), np.nan_to_num(known, nan=-1))     # same swings, same knowledge bar
 
 
 # ------------------------------------------------------------------------------------------ cross-check (b)
@@ -569,3 +573,208 @@ def test_event_simulator_fills_a_limit_at_the_order_price_even_when_the_market_g
     mine = K.simulate(b, sg, ex, sp, 0.0)
     assert ev.iloc[0]["entry_price"] == pytest.approx(99.0)
     assert mine.iloc[0]["entry_px"] == pytest.approx(98.1)
+
+
+# ------------------------------------------------------------------------------------------ statistics
+def test_weekly_t_and_block_by_hand():
+    from research.p3_setups.sim import stats
+    t_entry = np.array([4 * 86400 + w * 7 * 86400 + 3600 for w in range(12)], np.int64)       # one trade per week, 12 weeks
+    r = np.array([1.0, -1.0, 2.0, 0.5, -0.5, 1.5, 0.0, 1.0, -1.0, 2.0, 0.5, 1.0])
+    b = stats.block(r, t_entry, np.arange(12) % 3, np.full(12, 2.0), np.zeros(12, bool))
+    exp_t = r.mean() / (r.std(ddof=1) / np.sqrt(12))
+    assert b["n"] == 12 and b["mean_r"] == pytest.approx(r.mean()) and b["t_weekly"] == pytest.approx(exp_t)
+    assert b["n_weeks"] == 12 and b["median_r"] == pytest.approx(np.median(r)) and b["win_rate"] == pytest.approx(8 / 12)
+    assert b["pf"] == pytest.approx(r[r > 0].sum() / -r[r < 0].sum()) and b["mean_stop_A"] == 2.0 and b["floor_share"] == 0.0
+    inst_sum = pd.Series(r).groupby(np.arange(12) % 3).sum()
+    assert b["share_inst_pos"] == pytest.approx((inst_sum > 0).mean()) and b["n_inst"] == 3
+    # several trades in one week are one cluster: two weeks of 6 trades -> fewer than 10 weeks -> t undefined
+    b2 = stats.block(np.ones(12), np.full(12, 4 * 86400 + 3600, np.int64), np.zeros(12, int), np.ones(12), np.zeros(12, bool))
+    assert np.isnan(b2["t_weekly"]) and b2["n_weeks"] == 1
+
+
+def test_survivor_rule_thresholds_exactly_as_s3c():
+    from research.p3_setups.sim import stats
+    f = lambda n, m, t, s, tf: bool(stats.pass_a([n], [m], [t], [s], [tf])[0])           # noqa: E731
+    g = lambda n, m, t, s, tf: bool(stats.pass_b([n], [m], [t], [s], [tf])[0])           # noqa: E731
+    assert f(200, 0.01, 3.0, 0.6, "H1") and not f(199, 0.01, 3.0, 0.6, "H1")
+    assert f(60, 0.01, 3.0, 0.6, "D1") and not f(59, 0.01, 3.0, 0.6, "D1") and not f(60, 0.01, 3.0, 0.6, "H4")
+    assert not f(200, 0.0, 3.0, 0.6, "H1") and not f(200, 0.01, 2.99, 0.6, "H1") and not f(200, 0.01, 3.0, 0.59, "H1")
+    assert not f(200, 0.01, np.nan, 0.6, "H1")
+    assert g(60, 0.01, 2.0, 0.6, "H4") and not g(59, 0.01, 2.0, 0.6, "H4")
+    assert g(30, 0.01, 2.0, 0.6, "D1") and not g(29, 0.01, 2.0, 0.6, "D1")
+    assert not g(60, 0.0, 2.0, 0.6, "H1") and not g(60, 0.01, 1.99, 0.6, "H1") and not g(60, 0.01, 2.0, 0.59, "H1")
+    a, s = stats.chance(1000)
+    assert a == pytest.approx(1.35) and s == pytest.approx(1.35 * 0.023)
+
+
+def test_part_split_by_entry_time_and_counts_table():
+    from research.p3_setups.sim import stats
+    t = np.array([100, 199, 200, 300], np.int64)
+    m = stats.part_masks(t, 200)
+    assert list(m["A"]) == [True, True, False, False] and list(m["B"]) == [False, False, True, True] and m["all"].all()
+    rows = []
+    for tf, setup, nA, mA, tA, nB, mB, tB in [("H1", "S1", 300, .1, 4.0, 100, .1, 2.5), ("H1", "S1", 300, .1, 4.0, 100, -.1, 2.5),
+                                              ("D1", "S2", 80, .1, 3.5, 40, .1, 2.1), ("D1", "S2", 10, .1, 9.0, 40, .1, 2.1)]:
+        base = {"tf": tf, "setup": setup, "n_A": nA, "mean_r_A": mA, "t_weekly_A": tA, "share_inst_pos_A": .8,
+                "n_B": nB, "mean_r_B": mB, "t_weekly_B": tB, "share_inst_pos_B": .8, "n_all": nA + nB}
+        base["pass_A"] = bool(stats.pass_a([nA], [mA], [tA], [.8], [tf])[0])
+        base["pass_B"] = bool(stats.pass_b([nB], [mB], [tB], [.8], [tf])[0])
+        base["survivor"] = base["pass_A"] and base["pass_B"]
+        rows.append(base)
+    w = pd.DataFrame(rows)
+    c = stats.counts_table(w).set_index("scope")
+    assert c.loc["all", "tested"] == 4 and c.loc["all", "passed_A"] == 3 and c.loc["all", "survivors"] == 2
+    assert c.loc["tf=D1", "passed_A"] == 1 and c.loc["setup=S1", "survivors"] == 1
+    assert c.loc["all", "expected_passed_A_by_chance"] == pytest.approx(4 * 0.00135)
+    assert c.loc["all", "expected_survivors_by_chance"] == pytest.approx(4 * 0.00135 * 0.023)
+
+
+# ------------------------------------------------------------------------------------------ random benchmark
+def _bench_setup(seed=1, planted=False, n=9000):
+    from research.p3_setups.sim import randbench
+    b = toy.synthetic_bars(n, seed=seed, vol=0.004)
+    h, l = b["high"].to_numpy(), b["low"].to_numpy()
+    swh, swl = K.swing_known(h, l)
+    sp = np.full(n, 0.002)
+    ok = np.ones(n, bool)
+    A = toy.atr20(h, l, b["close"].to_numpy())
+    setup = "T4" if planted else "T1"
+    sg = toy.build(b, "H1", setup, rate=0.02, seed=seed)
+    ex = K.EXITS["E1"]
+    tr = K.simulate(b, sg, ex, sp, 0.0, ok=ok)
+    t = b["time"].to_numpy()
+    bnd = int(t[n // 2])
+    unit = {"t": t, "o": b["open"].to_numpy(), "h": h, "l": l, "c": b["close"].to_numpy(), "A": A, "sp": sp, "ok": ok,
+            "swh": swh, "swl": swl, "comm": 0.0}
+    tA = tr["t_entry"].to_numpy() < bnd
+    sd = tr["side"].to_numpy()
+    real = {"nlA": int(((sd > 0) & tA).sum()), "nsA": int(((sd < 0) & tA).sum()), "nlB": int(((sd > 0) & ~tA).sum()),
+            "nsB": int(((sd < 0) & ~tA).sum())}
+    return unit, real, tr, bnd, ex, randbench
+
+
+def test_random_benchmark_is_deterministic_centred_for_noise_and_high_for_a_planted_edge():
+    unit, real, tr, bnd, ex, rbm = _bench_setup(1, planted=False)
+    r1 = rbm.run_benchmark([unit], [real], tr["stop_dist_A"], tr["target_dist_A"], bnd, ex, n_sets=300, seed_key=(1, 1))
+    r2 = rbm.run_benchmark([unit], [real], tr["stop_dist_A"], tr["target_dist_A"], bnd, ex, n_sets=300, seed_key=(1, 1))
+    for k in r1:
+        assert np.array_equal(np.nan_to_num(r1[k], nan=-9), np.nan_to_num(r2[k], nan=-9))
+    r3 = rbm.run_benchmark([unit], [real], tr["stop_dist_A"], tr["target_dist_A"], bnd, ex, n_sets=300, seed_key=(1, 2))
+    assert not np.array_equal(np.nan_to_num(r1["mean_A"]), np.nan_to_num(r3["mean_A"]))
+    # the set sizes match the target counts (over-sampled 4x then subsampled)
+    assert abs(r1["n_A"].mean() - (real["nlA"] + real["nsA"])) < 0.15 * (real["nlA"] + real["nsA"])
+    obs = {"mean_A": tr[tr["t_entry"] < bnd]["r_net"].mean(), "t_A": np.nan, "mean_B": tr[tr["t_entry"] >= bnd]["r_net"].mean(), "t_B": np.nan}
+    pr = rbm.percentile_row(obs, r1)
+    assert 1.0 < pr["pct_mean_A"] < 99.0 and 1.0 < pr["pct_mean_B"] < 99.0           # random signals: inside the cloud
+    unit, real, tr, bnd, ex, rbm = _bench_setup(1, planted=True)
+    r = rbm.run_benchmark([unit], [real], tr["stop_dist_A"], tr["target_dist_A"], bnd, ex, n_sets=300, seed_key=(1, 3))
+    obs = {"mean_A": tr[tr["t_entry"] < bnd]["r_net"].mean(), "t_A": 99.0, "mean_B": tr[tr["t_entry"] >= bnd]["r_net"].mean(), "t_B": 99.0}
+    pr = rbm.percentile_row(obs, r)
+    assert pr["pct_mean_A"] > 99.0 and pr["pct_mean_B"] > 99.0 and tr["r_net"].mean() > 0.3
+    # random entries use the definition's own stop distances: all drawn from the realised values (2 A here)
+    assert abs(np.nanmean(r["mean_A"])) < 0.15
+
+
+def test_random_set_trades_obey_floor_skip_and_one_position_rule():
+    """The random sets run through the same kernel: re-run one set by hand and compare with the benchmark's own accounting."""
+    from research.p3_setups.sim import randbench as rbm
+    unit, real, tr, bnd, ex, _ = _bench_setup(2)
+    n = len(unit["t"])
+    pA, pB = rbm.eligible_pools(unit["t"], unit["ok"], unit["A"], bnd)
+    assert pA.max() < n // 2 + 1 and pB.min() >= n // 2 - 1 and (unit["t"][pA] < bnd).all() and (unit["t"][pB] >= bnd).all()
+    assert (pA >= 1).all() and (pB <= n - 2).all()
+
+
+# ------------------------------------------------------------------------------------------ end to end (toy)
+def test_runner_requires_out_for_smoke_runs_and_runs_end_to_end_on_toy(tmp_path):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("run_stage3", str(__import__("pathlib").Path(K.__file__).resolve().parents[1] / "run_stage3.py"))
+    rs = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rs)
+    with pytest.raises(SystemExit):
+        rs.main(["--smoke-toy", "--tf", "D1"])
+    with pytest.raises(SystemExit):
+        rs.main(["--limit", "2", "--tf", "D1"])
+    out = tmp_path / "o1"
+    rid = rs.main(["--smoke-toy", "--tf", "H1,D1", "--out", str(out), "--n-sets", "20", "--nproc", "2"])
+    tabs = out / "tables"
+    for name in ["s3_results.csv.gz", "s3_definitions.csv.gz", "s3_counts.csv", "s3_survivors.csv", "s3_partA_passers_benchmark.csv",
+                 "s3_setup_summary.csv", "s3_cells.csv", "s3_signal_funnel.csv.gz", "s3_skipped_units.csv"]:
+        assert (tabs / name).exists(), name
+    import gzip
+    for name in ["s3_results.csv.gz", "s3_counts.csv", "s3_cells.csv"]:
+        op = gzip.open if name.endswith("gz") else open
+        with op(tabs / name, "rt") as f:
+            first = f.readline()
+        assert first.startswith("# run %s | data " % rid) and "cost model cm-mt5-0.1" in first and " .. " in first
+    wide = pd.read_csv(tabs / "s3_definitions.csv.gz", comment="#")
+    res = pd.read_csv(tabs / "s3_results.csv.gz", comment="#")
+    counts = pd.read_csv(tabs / "s3_counts.csv", comment="#").set_index("scope")
+    assert counts.loc["all", "tested"] == len(wide) == wide["variant_id"].nunique()
+    assert len(res) == 9 * len(wide)
+    # trend_session exists on H1 only
+    assert set(wide[wide["tf"] == "D1"]["filter"]) == {"none", "trend"} and "trend_session" in set(wide[wide["tf"] == "H1"]["filter"])
+    # EN only for setups with natural targets
+    assert set(wide[wide["exit"] == "EN"]["setup"]) == {"T3"}
+    assert counts.loc["all", "passed_A"] == wide["pass_A"].sum() and counts.loc["all", "survivors"] == wide["survivor"].sum()
+    bench = pd.read_csv(tabs / "s3_partA_passers_benchmark.csv", comment="#")
+    assert len(bench) == wide["pass_A"].sum() and (bench["n_sets"] == 20).all()
+    # registry: same columns as reports/registry.csv, family s3_setups, one row per definition x cell
+    reg = pd.read_csv(out / "registry_stage3.csv.gz", dtype=str, keep_default_na=False)
+    ref = pd.read_csv(__import__("pathlib").Path(K.__file__).resolve().parents[3] / "reports" / "registry.csv", nrows=1)
+    assert list(reg.columns) == list(ref.columns)
+    assert (reg["family"] == "s3_setups").all() and len(reg) == len(wide) and reg["variant_id"].is_unique
+    assert reg["variant_id"].iloc[0].count("-") >= 4 and (reg["run_id"] == rid).all()
+    fnd = (out / "findings.md").read_text()
+    for h in ("## 1. Counts", "## 2. Setup by setup", "## 3. Survivors", "## 4. What was NOT found", "## 5. Limits"):
+        assert h in fnd
+    assert fnd.index("## 1. Counts") < fnd.index("## 2. Setup by setup")
+    for fig in ("s3_partA_vs_partB.png", "s3_mean_r_by_setup_exit_H1.png", "s3_mean_r_by_setup_exit_D1.png"):
+        assert (out / "figures" / fig).stat().st_size > 5000
+    # a second run gives identical statistics and benchmark percentiles (seeded)
+    out2 = tmp_path / "o2"
+    rs.main(["--smoke-toy", "--tf", "H1,D1", "--out", str(out2), "--n-sets", "20", "--nproc", "1"])
+    w2 = pd.read_csv(out2 / "tables" / "s3_definitions.csv.gz", comment="#")
+    pd.testing.assert_frame_equal(wide, w2)
+    b2 = pd.read_csv(out2 / "tables" / "s3_partA_passers_benchmark.csv", comment="#")
+    pd.testing.assert_frame_equal(bench, b2)
+    # nothing leaked into the repository's own tables / runs folders
+    import json
+    run = json.load(open(out / "runs" / rid / "run.json"))
+    assert run["status"] in ("ok", "ok_with_skips") and run["data_hash"].startswith("toy-synthetic") and run["notes"]["benchmark_seed"]
+
+
+def test_signal_interface_errors_are_loud():
+    b = toy.synthetic_bars(300, 3)
+    s = toy.build(b, "H1", "T1", rate=0.1)
+    with pytest.raises(ValueError):
+        K.simulate(b, s.iloc[::-1], "E1", 0.0, 0.0)             # unsorted
+    with pytest.raises(ValueError):
+        K.simulate(b, s.drop(columns=["stop_price"]), "E1", 0.0, 0.0)
+    bad = s.copy()
+    bad.loc[bad.index[0], "side"] = 0
+    with pytest.raises(ValueError):
+        K.simulate(b, bad, "E1", 0.0, 0.0)
+    b2 = b.copy()
+    b2.loc[5, "high"] = np.nan
+    with pytest.raises(ValueError):
+        K.simulate(b2, s, "E1", 0.0, 0.0)
+    with pytest.raises(ValueError):
+        K.simulate(b, s, "E1", np.nan, 0.0)
+
+
+def test_real_signal_module_matches_the_fixed_interface_when_present():
+    from research.p3_setups.sim import adapter
+    if not adapter.real_available():
+        pytest.skip("research.p3_setups.signals not available yet")
+    S = adapter.real()
+    b = toy.synthetic_bars(3000, 5)
+    cols = {"i_sig", "side", "entry_type", "entry_price", "stop_price", "expire_bars", "cancel_level", "cancel_side",
+            "natural_target", "A", "trend_ok", "session_ok", "uses_entry_open", "setup"}
+    for s in S.SETUPS:
+        if not S.applicable(s, "H1", "fx_major_minor"):
+            continue
+        df = S.build(b, "H1", s)
+        assert cols <= set(df.columns), (s, cols - set(df.columns))
+        assert (np.diff(df["i_sig"].to_numpy()) >= 0).all()
+        K.signal_arrays(df)

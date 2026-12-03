@@ -56,11 +56,82 @@ class WCtx(C.Ctx):
         return p
 
 
+def drop_24(g: pd.DataFrame):
+    """D-034: symbols ending in '-24' are 24-hour copies of a share already in the universe: left out when the base
+    symbol is present. Returns (filtered frame, list of dropped symbols)."""
+    allsym = set(g["symbol"])
+    m = g["symbol"].str.endswith("-24") & g["symbol"].str[:-3].isin(allsym)
+    return g[~m].reset_index(drop=True), sorted(g.loc[m, "symbol"])
+
+
+def filtered_universe() -> pd.DataFrame:
+    return drop_24(C.universe_table())[0]
+
+
+def dropped_24_table() -> pd.DataFrame:
+    return pd.DataFrame({"symbol": drop_24(C.universe_table())[1]})
+
+
 def universe_rows(extra_filter=None):
-    """Every instrument of track long / recent, group not duplicate_contract (no affordability filter)."""
-    g = C.universe_table()
+    """Every instrument of track long / recent, group not duplicate_contract (no affordability filter), '-24'
+    copies left out (D-034)."""
+    g = filtered_universe()
     g = g[g["track"].isin(["long", "recent"]) & (g["group"] != "duplicate_contract")]
     return g.sort_values(["track", "group", "symbol"]).reset_index(drop=True)
+
+
+# ------------------------------------------------------------------------------------------
+# D-034 history start (replaces the D-031 start rule)
+# ------------------------------------------------------------------------------------------
+class ExcludedUnit(Exception):
+    """Instrument without a usable year inside discovery (D-034); recorded in the skipped-units table."""
+
+
+def h1_start_year(t, min_bars=1000, min_hourly_share=0.5):
+    """First calendar year with >= min_bars bars and >= min_hourly_share of the steps between consecutive bars in
+    that year (both bars in the year) exactly 3600 s; None if no such year."""
+    t = np.asarray(t, np.int64)
+    if len(t) < 2:
+        return None
+    yr = pd.to_datetime(t, unit="s").year.to_numpy()
+    d = np.diff(t)
+    same = yr[1:] == yr[:-1]
+    for y in np.unique(yr):
+        if (yr == y).sum() < min_bars:
+            continue
+        m = same & (yr[1:] == y)
+        if m.sum() > 0 and (d[m] == H).sum() / m.sum() >= min_hourly_share:
+            return int(y)
+    return None
+
+
+def d1_start_year(t, hi, lo, min_bars=200, max_flat=0.05):
+    """First calendar year with >= min_bars D1 bars and fewer than max_flat of them with high == low."""
+    t = np.asarray(t, np.int64)
+    yr = pd.to_datetime(t, unit="s").year.to_numpy()
+    flat = np.asarray(hi) == np.asarray(lo)
+    for y in np.unique(yr):
+        m = yr == y
+        if m.sum() >= min_bars and flat[m].mean() < max_flat:
+            return int(y)
+    return None
+
+
+def load_unit(file_name: str, tf: str) -> pd.DataFrame:
+    """Discovery bars of one unit on tf under D-034 (H4 = resampled from the trimmed H1)."""
+    if tf == "D1":
+        b = dl.load_bars(C.REPO, C.EXPORT, "D1", file_name, period="discovery")[C.PRICE_COLS]
+        y0 = d1_start_year(b["time"].to_numpy(), b["high"].to_numpy(), b["low"].to_numpy())
+        if y0 is None:
+            raise ExcludedUnit("%s D1: no calendar year with >= 200 bars and < 5%% flat bars (D-034 b)" % file_name)
+    else:
+        b = dl.load_bars(C.REPO, C.EXPORT, "H1", file_name, period="discovery")[C.PRICE_COLS]
+        y0 = h1_start_year(b["time"].to_numpy())
+        if y0 is None:
+            raise ExcludedUnit("%s H1: no calendar year with >= 1000 bars and >= half hourly steps (D-034 a)" % file_name)
+    yr = pd.to_datetime(b["time"].to_numpy(), unit="s").year.to_numpy()
+    b = b.loc[yr >= y0].reset_index(drop=True)
+    return C.resample_h4(b).reset_index(drop=True) if tf == "H4" else b
 
 
 def week_index(t) -> np.ndarray:

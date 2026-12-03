@@ -66,20 +66,41 @@ def worker(task):
     t0 = time.time()
     cell = {k: task[k] for k in ("tf", "track", "group", "rows")}
     rawdir = Path(task["rawdir"])
-    metas, errors = S.build_cache(cell, rawdir)
-    if len(metas) < 1:
+    # D-034: "-24" copies of a share already in the cell are left out
+    syms = {r["symbol"] for r in cell["rows"]}
+    errors = []
+    keep = []
+    for r in cell["rows"]:
+        if r["symbol"].endswith("-24") and r["symbol"][:-3] in syms:
+            errors.append({"tf": cell["tf"], "track": cell["track"], "group": cell["group"], "symbol": r["symbol"],
+                           "error": "excluded (D-034): 24-hour copy of %s in the same cell" % r["symbol"][:-3]})
+        else:
+            keep.append(r)
+    cell["rows"] = keep
+    metas, e2 = S.build_cache(cell, rawdir)
+    errors += e2
+    if len(metas) < C.MIN_GROUP:
+        errors.append({"tf": cell["tf"], "track": cell["track"], "group": cell["group"], "symbol": "(cell)",
+                       "error": "cell dropped (D-034): %d instruments left, minimum %d" % (len(metas), C.MIN_GROUP)})
         return {"errors": errors, "skipped": True, "cell": (cell["tf"], cell["track"], cell["group"])}
+    times = []
+    for m in metas:
+        times.append(S.H.read_cache(m["path"])["t"])
+    bnd, share_fixed, how = S.H.cell_boundary(cell["track"], times)
     t1 = time.time()
-    defs, base, info = S.stage_1a(cell, metas)
+    defs, base, info = S.stage_1a(cell, metas, bnd)
+    info.update({"boundary_epoch": bnd, "boundary_date": str(pd.Timestamp(bnd, unit="s").date()),
+                 "boundary_rule": how, "share_bars_before_fixed_date": share_fixed,
+                 "share_bars_before_boundary": float(np.mean(np.concatenate(times) < bnd))})
     t2 = time.time()
     b = pd.DataFrame()
     if task.get("do_1b", True):
-        b = S.stage_1b(cell, metas, defs, SEED)
+        b = S.stage_1b(cell, metas, defs, bnd, SEED)
     t3 = time.time()
     ml, imp, mlinfo = pd.DataFrame(), pd.DataFrame(), {"skipped": "not run"}
-    ev_a = S.events_in_a(metas, S.H.boundary_of(cell["track"]))
+    ev_a = S.events_in_a(metas, bnd)
     if task.get("do_ml", True) and ev_a >= S.ML_MIN_EVENTS_A:
-        ml, imp, mlinfo = S.stage_1c(cell, metas, SEED)
+        ml, imp, mlinfo = S.stage_1c(cell, metas, bnd, SEED)
     elif ev_a < S.ML_MIN_EVENTS_A:
         mlinfo = {"skipped": "events in part A %d < %d" % (ev_a, S.ML_MIN_EVENTS_A)}
     t4 = time.time()
@@ -165,7 +186,7 @@ def main(argv=None):
     n_defs_1a = int(len(defs))
     n_total = n_defs_1a + n_ml_defs
     t0s = [m for m in (pd.Timestamp(0),)]
-    date_range = "discovery bars of the cells (long track to 2018-12-31, recent track to 2021-12-31); A/B split 2013-01-01 long, 2020-01-01 recent"
+    date_range = "discovery bars of the cells (long track to 2018-12-31, recent track to 2021-12-31); A/B boundary per cell (fixed 2013-01-01 long / 2020-01-01 recent, or 60%-of-bars month end, see s1_cells.csv)"
     footer = runlog.figure_footer(run.run_id, dh, date_range)
 
     # ---- counts
@@ -195,6 +216,8 @@ def main(argv=None):
     C.write_table(cnt, tables / "s1a_counts.csv", footer)
     C.write_table(M.binning_table(), tables / "s1a_binning.csv", footer)
     C.write_table(info, tables / "s1_cells.csv", footer)
+    ex = pd.DataFrame(errors, columns=["tf", "track", "group", "symbol", "error"])
+    C.write_table(ex[ex["error"].str.contains("D-034")], tables / "s1_excluded_instruments_and_cells.csv", footer)
     surv = defs[defs["survivor"]].sort_values("t_B", ascending=False)
     C.write_table(surv, tables / "s1a_survivors.csv", footer)
     C.write_table(b1, tables / "s1b_partA_passers_trades.csv", footer)

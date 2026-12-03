@@ -107,7 +107,7 @@ def cell_boundary(track: str, times_list) -> tuple:
         return fixed, share, "fixed"
     q = int(np.sort(allt)[int(0.6 * (len(allt) - 1))])
     ts = pd.Timestamp(q, unit="s")
-    nxt = (ts + pd.offsets.MonthBegin(1)).normalize() if ts.day != 1 or ts != ts.normalize() else ts + pd.offsets.MonthBegin(1)
+    nxt = ts.normalize().replace(day=1) + pd.offsets.MonthBegin(1)
     return int(nxt.timestamp()), share, "quantile"
 
 

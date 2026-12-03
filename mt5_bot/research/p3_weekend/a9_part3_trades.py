@@ -26,7 +26,7 @@ CELL_ORDER = {"H1": 0, "H4": 1}
 
 def build_inst(row, tf):
     sym = row["symbol"]
-    u = C.load_unit(row["file_name"], tf)
+    u = W.load_unit(row["file_name"], tf)
     st, _ = C.cost_tables()
     hourly, ov = W.hourly_table(st, sym)
     t = u["time"].to_numpy(np.int64)
@@ -189,7 +189,7 @@ def cell_worker(task):
 
 
 def tasks_all(tfs=("H1", "H4")):
-    g = C.universe_table()
+    g = W.filtered_universe()
     out = []
     for tf in tfs:
         for tr, grp, d in C.active_groups(g, tf):
@@ -288,6 +288,12 @@ def run(ctx: W.WCtx, tasks=None, nproc=2, write_reg=True):
         else:
             ctx.errors += r["errors"]
             res.append(r)
+    # D-034: the 5-instrument minimum is re-checked after exclusions; cells below it are dropped and listed
+    dropped = [{"tf": r["cell"][0], "track": r["cell"][1], "group": r["cell"][2], "instruments_used": len(r["inst"]),
+                "instruments_listed": r["n_instr"]} for r in res if len(r["inst"]) < C.MIN_GROUP]
+    res = [r for r in res if len(r["inst"]) >= C.MIN_GROUP]
+    ctx.table(pd.DataFrame(dropped, columns=["tf", "track", "group", "instruments_used", "instruments_listed"]),
+              "p3_cells_dropped_below_5.csv")
     res.sort(key=lambda r: (CELL_ORDER[r["cell"][0]], r["cell"][1], r["cell"][2]))
     ctx.set_range(min(r["t_first"] for r in res if r["t_first"] is not None),
                   max(r["t_last"] for r in res if r["t_last"] is not None))
@@ -296,6 +302,7 @@ def run(ctx: W.WCtx, tasks=None, nproc=2, write_reg=True):
     ctx.table(rnd, "p3_cells_random.csv")
     ctx.table(pd.DataFrame([x for r in res for x in r["inst"]]), "p3_instruments.csv")
     C.write_errors(ctx)
+    ctx.table(W.dropped_24_table(), "dropped_24_symbols.csv")
     if write_reg:
         rows = registry_rows(y1df, ctx.run_id, ctx.dh, pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d"))
         write_registry(rows)

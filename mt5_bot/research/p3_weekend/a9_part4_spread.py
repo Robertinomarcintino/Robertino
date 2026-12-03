@@ -43,8 +43,8 @@ def worker(arg):
     A = {}
     for tf in TFS:
         try:
-            A[tf] = a_last250(C.load_unit(row["file_name"], tf))
-        except FileNotFoundError:
+            A[tf] = a_last250(W.load_unit(row["file_name"], tf))
+        except (FileNotFoundError, W.ExcludedUnit):
             A[tf] = np.nan
     pt = float(tick["point"].iloc[-1])
     how = (tick["weekday"].to_numpy(int) * 24 + tick["hour"].to_numpy(int))
@@ -124,6 +124,7 @@ def run(ctx: W.WCtx, rows=None, nproc=2):
     ctx.table(pd.DataFrame(inst), "p4_instrument_summary.csv")
     ctx.table(pd.DataFrame({"symbol": missing}), "p4_symbols_without_ticks.csv")
     C.write_errors(ctx)
+    ctx.table(W.dropped_24_table(), "dropped_24_symbols.csv")
     figure(ctx, nd)
     return ctx.finish({"n_instruments": len(res), "n_without_ticks": len(missing)})
 

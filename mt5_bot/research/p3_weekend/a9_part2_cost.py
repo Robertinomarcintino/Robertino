@@ -31,7 +31,7 @@ COLS = ("sb_R", "sa_R", "comm_R", "full_R", "engine_R", "good_R", "tickopen_R", 
 
 def worker(row):
     sym = row["symbol"]
-    u = C.load_unit(row["file_name"], "H1")
+    u = W.load_unit(row["file_name"], "H1")
     t = u["time"].to_numpy(np.int64)
     A = atr_wilder(u)
     j, cls, a = W.break_events(t, A)
@@ -107,6 +107,7 @@ def run(ctx: W.WCtx, rows=None, nproc=2):
     ctx.table(inst[inst["symbol"].isin(NAMED)], "p2_cost_named.csv")
     ctx.table(inst, "p2_cost_instrument.csv")
     C.write_errors(ctx)
+    ctx.table(W.dropped_24_table(), "dropped_24_symbols.csv")
     return ctx.finish({"n_instruments": len(res)})
 
 

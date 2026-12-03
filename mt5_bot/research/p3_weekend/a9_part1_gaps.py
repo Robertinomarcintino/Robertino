@@ -49,7 +49,7 @@ def signed_gaps(c, j, gap, a):
 
 
 def worker(row):
-    u = C.load_unit(row["file_name"], "H1")
+    u = W.load_unit(row["file_name"], "H1")
     t = u["time"].to_numpy(np.int64)
     o, c = u["open"].to_numpy(np.float64), u["close"].to_numpy(np.float64)
     A = atr_wilder(u)
@@ -127,6 +127,7 @@ def run(ctx: W.WCtx, rows=None, nproc=2):
     ctx.table(pd.DataFrame([{**r["meta"], "years": r["years"], "n_daily": r["n_breaks"][0], "n_overnight": r["n_breaks"][1],
                              "n_weekend": r["n_breaks"][2]} for r in res]), "p1_instruments_used.csv")
     C.write_errors(ctx)
+    ctx.table(W.dropped_24_table(), "dropped_24_symbols.csv")
     figure(ctx, groups)
     return ctx.finish({"n_instruments": len(res)})
 

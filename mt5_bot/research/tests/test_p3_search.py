@@ -253,10 +253,43 @@ def test_aggregator_matches_pandas_groupby():
 # ------------------------------------------------------------------------------------------
 # harness conventions (D-031)
 # ------------------------------------------------------------------------------------------
-def test_first_good_year():
-    t = np.concatenate([pd.Timestamp("2001-03-01").value // 10**9 + 3600 * np.arange(300),
-                        pd.Timestamp("2003-01-01").value // 10**9 + 3600 * np.arange(1200)])
-    assert H.first_good_year(t) == 2003 and H.first_good_year(t[:300]) is None and H.first_good_year([]) is None
+def _ep(s):
+    return int(pd.Timestamp(s).timestamp())
+
+
+def test_first_good_year_h1_needs_hourly_steps():
+    daily = _ep("2001-01-01") + 86400 * np.arange(1500)             # 1500 daily bars (2001-2005): not hourly
+    hourly = _ep("2007-01-01") + 3600 * np.arange(3000)
+    t = np.concatenate([daily, hourly])
+    assert H.first_good_year_h1(t) == 2007
+    assert H.first_good_year_h1(daily) is None and H.first_good_year_h1([]) is None
+    four = _ep("2010-01-01") + 14400 * np.arange(2000)
+    assert H.first_good_year_h1(four) is None
+    short = _ep("2010-01-01") + 3600 * np.arange(900)
+    assert H.first_good_year_h1(short) is None
+
+
+def test_first_good_year_d1_flat_bars():
+    n = 300
+    t = _ep("2003-01-01") + 86400 * np.arange(n + 400)
+    px = np.linspace(100, 110, n + 400)
+    hi = px + 1.0
+    lo = px - 1.0
+    hi[:n] = lo[:n] = px[:n]                                         # 2003: every bar flat
+    b = pd.DataFrame({"time": t, "open": px, "high": hi, "low": lo, "close": px})
+    y = H.first_good_year_d1(b)
+    assert y is not None and y >= 2004
+
+
+def test_cell_boundary_fixed_or_quantile():
+    fixed = H.BOUNDARY["long"]
+    t_ok = np.linspace(fixed - 5e8, fixed + 3e8, 1000).astype(np.int64)      # ~62% before
+    assert H.cell_boundary("long", [t_ok])[2] == "fixed"
+    t_bad = np.linspace(fixed - 1e8, fixed + 5e8, 1000).astype(np.int64)     # ~17% before
+    b, share, how = H.cell_boundary("long", [t_bad])
+    assert how == "quantile" and share < 0.4
+    assert pd.Timestamp(b, unit="s").day == 1 and pd.Timestamp(b, unit="s").hour == 0
+    assert abs((t_bad < b).mean() - 0.6) < 0.05
 
 
 def _spread_table(sym="TST", base=1.0, wide_hours=(0,), wide=40.0):

@@ -47,6 +47,9 @@ def build_cache(cell: dict, rawdir: Path) -> tuple:
             H.write_cache(path, t, X, outs, {"commission_known": known, "n_entry_fail": n_fail})
             metas.append({"symbol": sym, "path": str(path), "t0": int(t[0]), "t1": int(t[-1]), "n": int(len(t)),
                           "commission_known": bool(known), "n_entry_fail": n_fail})
+        except H.NoHistory as e:
+            errors.append({"tf": tf, "track": cell["track"], "group": cell["group"], "symbol": sym,
+                           "error": "NoHistory (D-034): %s" % e})
         except Exception as e:      # noqa: BLE001 - recorded, instrument skipped (rule 7)
             errors.append({"tf": tf, "track": cell["track"], "group": cell["group"], "symbol": sym,
                            "error": "%s: %s" % (type(e).__name__, e)})
@@ -56,10 +59,9 @@ def build_cache(cell: dict, rawdir: Path) -> tuple:
 # ------------------------------------------------------------------------------------------
 # 1a
 # ------------------------------------------------------------------------------------------
-def stage_1a(cell: dict, metas: list) -> tuple:
+def stage_1a(cell: dict, metas: list, bnd: int) -> tuple:
     """(definitions DataFrame, baseline DataFrame, cell info dict)."""
     tf, tr, grp = cell["tf"], cell["track"], cell["group"]
-    bnd = H.boundary_of(tr)
     w0 = int(min(M.week_index(m["t0"]) for m in metas))
     w1 = int(max(M.week_index(m["t1"]) for m in metas))
     agg = M.CellAgg(w0, w1 - w0 + 1)
@@ -124,14 +126,13 @@ def stage_1a(cell: dict, metas: list) -> tuple:
 # ------------------------------------------------------------------------------------------
 # 1b
 # ------------------------------------------------------------------------------------------
-def stage_1b(cell: dict, metas: list, defs: pd.DataFrame, seed: int, n_res: int = N_RESAMPLES_1B,
+def stage_1b(cell: dict, metas: list, defs: pd.DataFrame, bnd: int, seed: int, n_res: int = N_RESAMPLES_1B,
              cap: int = MAX_1B_PER_CELL) -> pd.DataFrame:
     """Trade-level evaluation (screen.trades_from_mask, summarise, random_benchmark) of the part-A passers
     (at most ``cap`` with the highest A t-statistic)."""
     pas = defs[defs["pass_A"]].sort_values("t_A", ascending=False).head(cap).reset_index(drop=True)
     if len(pas) == 0:
         return pd.DataFrame()
-    bnd = H.boundary_of(cell["track"])
     fidx = {nm: k for k, nm in enumerate(M.STATE_COLUMNS)}
     store = {}
     for m in metas:
@@ -211,11 +212,10 @@ def _sel_stats(mask, y, wk, iid, n_inst):
             "share_pos": float((s[c > 0] > 0).mean())}
 
 
-def stage_1c(cell: dict, metas: list, seed: int) -> tuple:
+def stage_1c(cell: dict, metas: list, bnd: int, seed: int) -> tuple:
     """Two gradient-boosting models per qualifying cell. Returns (results DataFrame, importance DataFrame, info)."""
     from sklearn.ensemble import HistGradientBoostingRegressor
     from sklearn.inspection import permutation_importance
-    bnd = H.boundary_of(cell["track"])
     rank_a = M.ALL_FEATURES.index("A")
     res, imps = [], []
     for side in M.DIRECTIONS:

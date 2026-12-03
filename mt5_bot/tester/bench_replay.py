@@ -16,6 +16,7 @@ Only bar open times are used, so the replay needs no state shared with the EA.
 import argparse
 import json
 import math
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -60,7 +61,10 @@ def session_open(sessions, t, first_tick_offset_seconds=0):
     A session covers from <= second-of-day < to."""
     if sessions is None:
         return True
-    tt = int(t) + int(first_tick_offset_seconds)
+    off = first_tick_offset_seconds
+    if hasattr(off, "get"):
+        off = off.get(int(t), 0)
+    tt = int(t) + int(off)
     dow = (tt // 86400 + 4) % 7
     sec = tt % 86400
     return any(int(d) == dow and int(f) <= sec < int(e) for d, f, e in sessions)
@@ -74,7 +78,8 @@ def replay(bars_h1, entry_every_hours=40, hold_hours=30, first_time=None, last_t
     entry_bar_open, exit_bar_open (open price of those bars, bid), hours_held.
     first_time / last_time (inclusive) restrict the bars the EA saw (run_info first_bar_time/last_bar_time).
     sessions: trade sessions of the symbol (see session_open). An order sent at a bar whose first tick (bar open +
-    first_tick_offset_seconds, assumed 0) is outside every session fails like in the EA ("Market closed"): a failed
+    first_tick_offset_seconds, assumed 0; a dict {bar_open_time: offset} is also accepted, used only for the diagnostic
+    replay with the offsets logged by the bench) is outside every session fails like in the EA ("Market closed"): a failed
     entry is skipped (the bar is not retried), a failed close is retried on every following bar until it succeeds.
     With return_failures=True the result is (trades, failures), failures = [{"time", "action"}] with action
     'open_failed' or 'close_failed' as the EA logs them."""
@@ -592,16 +597,89 @@ def spread_by_year(bench, bars=None):
     return {"rows": rows}
 
 
-def compare(replay_trades, bench, bars=None, symbol=None):
-    """All comparisons (a)-(f). bars = exported H1 DataFrame (time, open, spread) for the bar-open check."""
+def load_sessions(path, symbol):
+    """Trade sessions of the symbol from the export's sessions.tsv: (list of (dow, from_s, to_s) or None, note).
+    None (= always open) when the file or the symbol's trade rows are missing."""
+    if path is None or not Path(path).is_file():
+        return None, "sessions file not found (%s): trade sessions assumed always open" % path
+    df = dl.read_tsv(path)
+    need = {"symbol", "kind", "day_of_week", "from_seconds", "to_seconds"}
+    if not need.issubset(df.columns):
+        return None, "sessions file lacks columns %s: trade sessions assumed always open" % sorted(need)
+    d = df[(df["symbol"] == symbol) & (df["kind"] == "trade")]
+    d = dl.numeric(d, ["day_of_week", "from_seconds", "to_seconds"]).dropna(subset=["day_of_week", "from_seconds", "to_seconds"])
+    if not len(d):
+        return None, "no trade sessions for %s in %s: trade sessions assumed always open" % (symbol, path)
+    ses = [(int(r.day_of_week), int(r.from_seconds), int(r.to_seconds)) for r in d.itertuples()]
+    return ses, "trade sessions of %s from %s (%d rows)" % (symbol, path, len(ses))
+
+
+def present_spread_median(path, symbol):
+    """n_days-weighted median of the (weekday, hour) bucket medians of the recent tick spread, or None."""
+    if path is None or not Path(path).is_file():
+        return None
+    df = dl.read_tsv(path)
+    if "symbol" not in df.columns:
+        return None
+    d = dl.numeric(df[df["symbol"] == symbol], ["n_days", "median"]).dropna(subset=["n_days", "median"])
+    d = d[d["n_days"] > 0]
+    if not len(d):
+        return None
+    d = d.sort_values("median")
+    cw = d["n_days"].cumsum()
+    med = float(d["median"][cw >= cw.iloc[-1] / 2.0].iloc[0])
+    return {"median_points": med, "n_buckets": int(len(d)), "n_days_total": int(d["n_days"].sum()), "source": str(path),
+            "method": "n_days-weighted median of the bucket medians over all weekday x hour buckets"}
+
+
+def broker_rules(bench, sessions, sessions_note, present):
+    """Facts read from the data: orders rejected outside the trade session, and the applied vs present spread."""
+    b = bench["bars"]
+    info = bench["info"]
+    fails = b[b["action"].isin(FAIL_ACTIONS)]
+    last = info.get("last_error", "")
+    m = re.search(r"retcode=(\d+)", last)
+    c = re.search(r"comment=(.*)$", last)
+    inside = outside = 0
+    by_hour = Counter()
+    for r in fails.itertuples():
+        t = int(r.bar_open_time)
+        by_hour[(((t // 86400 + 4) % 7), (t % 86400) // 3600)] += 1
+        if session_open(sessions, t):
+            inside += 1
+        else:
+            outside += 1
+    acted = b[b["action"].isin(ACTIONS)]
+    acted_outside = sum(1 for t in acted["bar_open_time"].astype("int64") if not session_open(sessions, int(t)))
+    sp = b["spread_points"].astype(float)
+    out = {"sessions_note": sessions_note, "sessions_used": sessions is not None,
+           "n_failed_open": int((fails["action"] == "open_failed").sum()),
+           "n_failed_close": int((fails["action"] == "close_failed").sum()),
+           "failed_bars_outside_session": outside, "failed_bars_inside_session": inside,
+           "successful_actions_outside_session": int(acted_outside),
+           "failed_by_weekday_hour": {"%d@%02d" % k: v for k, v in sorted(by_hour.items())},
+           "last_error_text": last, "retcode": int(m.group(1)) if m else None, "retcode_comment": c.group(1) if c else None,
+           "tester_spread_median_points_logged_bars": _round(float(sp.median()), 2) if len(sp) else None,
+           "tester_spread_mean_points_all_ticks": info_float(info, "spread_points_mean"),
+           "tester_spread_median_points_all_ticks": info_float(info, "spread_points_median_hist"),
+           "present_measured": present}
+    return out
+
+
+def compare(replay_trades, bench, bars=None, symbol=None, failures=None, sessions=None, sessions_note=None,
+            present_spread=None):
+    """All comparisons (a)-(f) and the broker rules. bars = exported H1 DataFrame (time, open, spread) for the
+    bar-open check. failures = expected failed actions from replay(..., return_failures=True)."""
     check_period(bench)
     sym = symbol or bench["info"].get("symbol")
-    res = {"a_actions": compare_actions(replay_trades, bench, sym),
+    res = {"a_actions": compare_actions(replay_trades, bench, sym, failures),
            "b_fills": compare_fills(bench, bars, sym),
            "c_profit": compare_profit(bench, sym),
            "d_commission": compare_commission(bench, sym),
            "e_swap": compare_swap(bench, sym),
-           "f_spread": spread_by_year(bench, bars)}
+           "f_spread": spread_by_year(bench, bars),
+           "g_broker_rules": broker_rules(bench, sessions, sessions_note or "no sessions given: always open",
+                                          present_spread)}
     res["all_ok"] = bool(res["a_actions"]["ok"] and res["b_fills"]["ok"])
     return res
 
@@ -659,14 +737,36 @@ def make_markdown(res, footer, meta):
         L += ["Missing in bench:", ""] + ["- %s %s" % x for x in a["missing_in_bench"]] + [""]
     if a["extra_in_bench"]:
         L += ["Extra in bench (including failed orders):", ""] + ["- %s %s" % x for x in a["extra_in_bench"]] + [""]
+    L += ["Expected failed orders from the trade-session rule (replay): %d, compared with the bench `open_failed` / "
+          "`close_failed` rows. Sessions: %s." % (a["n_expected_failed"], res["g_broker_rules"]["sessions_note"]), ""]
+    if a["closed_by_tester_at_end"]:
+        L += ["Closed by the tester at the end of the test (not by the EA; no `close` row in bars.tsv; replay has it "
+              "still open; not counted as a mismatch):", ""]
+        L += _tbl(a["closed_by_tester_at_end"], ["position_id", "entry", "tester_close_time", "tester_close_price", "comment"])
     if a["position_mismatches"]:
         L += ["Position mismatches:", ""] + _tbl(a["position_mismatches"], ["index", "replay_entry", "bench_entry", "problem"])
+    dg = res.get("diagnostic_logged_first_tick")
+    if dg and "a_ok" in dg:
+        L += ["### Diagnostic (information only, not the verdict): session test at the logged first-tick time", "",
+              dg["note"], "",
+              "Result with logged first-tick times: (a) **%s**, (b) %s; missing %d, extra %d, position mismatches %d." % (
+                  "PASS" if dg["a_ok"] else "FAIL", "PASS" if dg["b_ok"] else "FAIL", len(dg["missing_in_bench"]),
+                  len(dg["extra_in_bench"]), len(dg["position_mismatches"])),
+              "Seconds between the 00:00 bar open and the first tick the EA received, by action: %s." %
+              dg["offset_at_00_00_bars_by_action"], ""]
+        if dg["missing_in_bench"]:
+            L += ["Still missing: %s" % dg["missing_in_bench"][:20], ""]
+        if dg["extra_in_bench"]:
+            L += ["Still extra: %s" % dg["extra_in_bench"][:20], ""]
     L += ["## (b) Fills", "",
           "Deals whose price equals the logged ask (buy deals) or bid (sell deals) within half a point: %d of %d (%s)." % (
               b["n_deals_match"], b["n_deals_checked"], b["deal_share"]),
           "A buy deal (opening a buy, or closing a sell) is compared with the ask, a sell deal with the bid.", ""]
     if b["deal_mismatches"]:
         L += _tbl(b["deal_mismatches"], ["position_id", "kind", "deal_time", "deal_type", "deal_price", "diff_points", "problem"])
+    if b["excluded_end_of_test_closes"]:
+        L += ["Excluded from the fill-price check (closed by the tester at the end of the test), listed separately:", ""]
+        L += _tbl(b["excluded_end_of_test_closes"], ["position_id", "exit_time", "exit_price", "comment"])
     bo = b["bar_open"]
     if bo.get("checked"):
         L += ["Logged bid at the first tick vs exported bar open (within half a point): %d of %d (%s)." % (
@@ -715,13 +815,31 @@ def make_markdown(res, footer, meta):
     L += ["## (f) Spread applied by the tester (from bars.tsv, by year)", ""]
     L += _tbl(f["rows"], ["year", "n_bars", "min", "median", "mean", "max", "symbol_spread_prop_median",
                           "exported_bar_spread_median"])
+    g = res["g_broker_rules"]
+    pm_ = g["present_measured"]
+    L += ["## Broker rules observed", "",
+          "- Orders sent on a bar that opens outside the trade session are rejected: %d `open_failed` and %d `close_failed` "
+          "rows in bars.tsv; %d of them on bars outside the session, %d inside; successful actions outside the session: %d. "
+          "Last logged error in run_info: `%s` (retcode %s, \"%s\")." % (
+              g["n_failed_open"], g["n_failed_close"], g["failed_bars_outside_session"], g["failed_bars_inside_session"],
+              g["successful_actions_outside_session"], g["last_error_text"], g["retcode"], g["retcode_comment"]),
+          "- Sessions used: %s." % g["sessions_note"],
+          "- Whether an order at a 00:00 bar is rejected follows the time of the FIRST TICK, not the bar open time: %s" % (
+              ("seconds between bar open and first tick on 00:00 bars: %s (see the diagnostic under (a))." %
+               dg["offset_at_00_00_bars_by_action"]) if dg and "a_ok" in dg else "not evaluated (no sessions)."),
+          "- Failed orders by weekday (0 = Sunday) @ hour: %s." % g["failed_by_weekday_hour"],
+          "- Spread the tester applied (generated ticks): median %s points on the logged bars, all-tick median %s and "
+          "mean %s points (run_info). Present measured median spread of this symbol: %s." % (
+              g["tester_spread_median_points_logged_bars"], g["tester_spread_median_points_all_ticks"],
+              g["tester_spread_mean_points_all_ticks"],
+              ("%s points (%s)" % (pm_["median_points"], pm_["method"])) if pm_ else "not available"), ""]
     L += ["Spread is ask minus bid at the first tick of each logged bar, in points. `exported_bar_spread_median` is the "
           "spread field stored in the exported history bars for the same bars (a placeholder before about 2019).", ""]
     return "\n".join(L)
 
 
 def run_bench(bench_folder, repo, export_name, symbol, file_name=None, runs_root=None, entry_every_hours=None,
-              hold_hours=None, argv=None):
+              hold_hours=None, argv=None, sessions_path=None):
     """Full job: load, replay, compare, write report files into a new P2 run. Returns (run, result, exit_code)."""
     bench = load_bench_run(bench_folder)
     check_period(bench)
@@ -733,16 +851,20 @@ def run_bench(bench_folder, repo, export_name, symbol, file_name=None, runs_root
     ft, lt = info_int(info, "first_bar_time"), info_int(info, "last_bar_time")
     if ft is None or lt is None:
         raise BenchRefused("run_info.tsv has no first_bar_time / last_bar_time (incomplete run)")
-    trades = replay(bars, ee, hh, first_time=ft, last_time=lt)
+    small = dl.small_dir(repo, export_name)
+    sessions, sessions_note = load_sessions(sessions_path or (small / "sessions.tsv"), symbol)
+    present = present_spread_median(small / "spread_by_hour_ticks.tsv", symbol)
+    trades, failures = replay(bars, ee, hh, first_time=ft, last_time=lt, sessions=sessions, return_failures=True)
     run = runlog.new_run("P2", script=str(Path(__file__).name), args=argv if argv is not None else sys.argv[1:],
                          data_hash=dl.data_hash(repo, export_name), export_name=export_name, runs_root=runs_root)
-    res = compare(trades, bench, bars, symbol)
+    res = compare(trades, bench, bars, symbol, failures, sessions, sessions_note, present)
+    res["diagnostic_logged_first_tick"] = diagnostic_logged_offsets(bars, bench, ee, hh, ft, lt, sessions, symbol)
     meta = {"symbol": symbol, "window_first": dl.epoch_text(ft), "window_last": dl.epoch_text(lt),
             "lots": info.get("lots_used"), "entry_every_hours": ee, "hold_hours": hh}
     footer = dl_footer(run, ft, lt)
     md = make_markdown(res, footer, meta)
     out = {"run_id": run.run_id, "data_hash": dl.data_hash(repo, export_name), "meta": meta, "footer": footer,
-           "bench_folder": str(bench_folder), "result": res, "replay_trades": trades,
+           "bench_folder": str(bench_folder), "result": res, "replay_trades": trades, "replay_expected_failures": failures,
            "bench_notes": bench["notes"], "bench_info": info}
     (run.dir / "bench_report.md").write_text(md, encoding="utf-8")
     (run.dir / "bench_report.json").write_text(json.dumps(out, indent=2, default=_json_default), encoding="utf-8")
@@ -752,6 +874,36 @@ def run_bench(bench_folder, repo, export_name, symbol, file_name=None, runs_root
                       status="ok" if code == 0 else "mismatch",
                       notes="exit code %d; (a) %s, (b) %s" % (code, res["a_actions"]["ok"], res["b_fills"]["ok"]))
     return run, res, code
+
+
+def logged_offsets(bench):
+    """{bar_open_time: seconds between bar open and the first tick the EA saw} from bars.tsv (diagnostic only)."""
+    b = bench["bars"]
+    return {int(t): int(m // 1000 - t) for t, m in zip(b["bar_open_time"], b["first_tick_time_msc"])}
+
+
+def diagnostic_logged_offsets(bars, bench, ee, hh, ft, lt, sessions, symbol):
+    """INFORMATION ONLY, not the verdict: replay again, taking the session test at the logged first-tick time of each bar
+    (bars without a log row keep offset 0) instead of the assumed 0, and compare actions and fills."""
+    if sessions is None:
+        return {"note": "no trade sessions: not applicable"}
+    off = logged_offsets(bench)
+    tr, fl = replay(bars, ee, hh, first_time=ft, last_time=lt, sessions=sessions, first_tick_offset_seconds=off,
+                    return_failures=True)
+    a = compare_actions(tr, bench, symbol, fl)
+    bf = compare_fills(bench, bars, symbol)
+    b0 = bench["bars"]
+    z = b0[(b0["bar_open_time"] % 86400 == 0) & b0["action"].isin(list(ACTIONS) + list(FAIL_ACTIONS))]
+    off_by_action = {}
+    for act, g in z.groupby("action"):
+        o = [off[int(t)] for t in g["bar_open_time"]]
+        off_by_action[act] = {"n": len(o), "min_offset_s": min(o), "max_offset_s": max(o)}
+    return {"note": "Replay with the first-tick offset of each bar taken from bars.tsv. Not a tuned parameter: it is the "
+                    "logged time of the first tick the EA actually received.",
+            "a_ok": a["ok"], "n_expected_failed": a["n_expected_failed"], "missing_in_bench": a["missing_in_bench"],
+            "extra_in_bench": a["extra_in_bench"], "position_mismatches": a["position_mismatches"],
+            "closed_by_tester_at_end": a["closed_by_tester_at_end"], "b_ok": bf["ok"],
+            "offset_at_00_00_bars_by_action": off_by_action}
 
 
 def dl_footer(run, ft, lt):
@@ -767,12 +919,13 @@ def main(argv=None):
     ap.add_argument("--symbol", required=True)
     ap.add_argument("--file-name", default=None, help="bars file stem if it differs from the symbol")
     ap.add_argument("--runs-root", default=None)
+    ap.add_argument("--sessions", default=None, help="sessions.tsv (default <repo>/<export>/small/sessions.tsv)")
     ap.add_argument("--entry-every-hours", type=int, default=None)
     ap.add_argument("--hold-hours", type=int, default=None)
     a = ap.parse_args(argv)
     try:
         run, res, code = run_bench(a.bench_folder, a.repo, a.export, a.symbol, a.file_name, a.runs_root,
-                                   a.entry_every_hours, a.hold_hours, argv if argv is not None else sys.argv[1:])
+                                   a.entry_every_hours, a.hold_hours, argv if argv is not None else sys.argv[1:], a.sessions)
     except (BenchRefused, FileNotFoundError, ValueError) as ex:
         print(str(ex), file=sys.stderr)
         return 2

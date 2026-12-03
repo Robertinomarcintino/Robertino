@@ -463,3 +463,250 @@ def test_mq5_static():
     assert "FILE_WRITE | FILE_BIN | FILE_COMMON" in raw and "CP_UTF8" in raw
     # no non-ASCII characters in the source (MetaEditor encoding safety)
     assert all(ord(ch) < 128 for ch in raw)
+
+
+# ---------------------------------------------------------------------------------------------
+# trade sessions ("Market closed" at bars that open outside the session) and the end-of-test close
+# ---------------------------------------------------------------------------------------------
+SESSIONS = [(d, 60, 86340) for d in range(1, 5)] + [(5, 60, 86100)]          # Mon-Thu, Fri (day 0 = Sunday)
+
+
+def in_session(when):
+    dow = (when.weekday() + 1) % 7
+    sec = when.hour * 3600 + when.minute * 60 + when.second
+    return any(d == dow and f <= sec < e for d, f, e in SESSIONS)
+
+
+def sim_ea_sessions(bars, end_of_test=True, lots=LOTS):
+    """Independent simulator with the session rule: failed orders are logged, an entry on a failed bar is skipped, a
+    failed close is retried on the next bars. The last open position is closed by the 'tester' 3299 s after the last bar."""
+    bars_rows, deals_rows, ticket, pos = [], [], 1000, None
+    ts = bars["time"].tolist()
+    for t, o in zip(ts, bars["open"].tolist()):
+        when = EPOCH + dt.timedelta(seconds=t)
+        hours = int((when - EPOCH).total_seconds() // 3600)
+        ask = round(o + spread_pts(t) * POINT, 5)
+        msc = t * 1000 + 250
+        wrote = False
+        failed_close = False
+        if pos is not None and when >= pos["entry_when"] + dt.timedelta(hours=30):
+            if in_session(when):
+                px = o if pos["side"] == "buy" else ask
+                sign = 1.0 if pos["side"] == "buy" else -1.0
+                ticket += 1
+                deals_rows.append([ticket, ticket, pos["id"], t, msc, "EURUSD", 1 if pos["side"] == "buy" else 0, 1, lots, px,
+                                   -round(COMM_PER_LOT_SIDE * lots, 2), 0.0, round(py_swap(pos["entry_when"], when, pos["side"]), 2),
+                                   round(sign * (px - pos["price"]) * 100000 * lots, 2), 20260303, 3, "bench close"])
+                bars_rows.append([t, msc, o, ask, spread_pts(t), "close", pos["id"], spread_pts(t)])
+                pos = None
+            else:
+                failed_close = True
+                bars_rows.append([t, msc, o, ask, spread_pts(t), "close_failed", pos["id"], spread_pts(t)])
+            wrote = True
+        if pos is None and not failed_close and hours % 40 == 0:
+            side = "buy" if (hours // 40) % 2 == 0 else "sell"
+            if in_session(when):
+                px = ask if side == "buy" else o
+                ticket += 1
+                deals_rows.append([ticket, ticket, ticket, t, msc, "EURUSD", 0 if side == "buy" else 1, 0, lots, px,
+                                   -round(COMM_PER_LOT_SIDE * lots, 2), 0.0, 0.0, 0.0, 20260303, 3, "bench open"])
+                bars_rows.append([t, msc, o, ask, spread_pts(t), "open_" + side, ticket, spread_pts(t)])
+                pos = {"id": ticket, "side": side, "price": px, "entry_when": when}
+            else:
+                bars_rows.append([t, msc, o, ask, spread_pts(t), "open_failed", 0, spread_pts(t)])
+            wrote = True
+        if not wrote and pos is not None:
+            bars_rows.append([t, msc, o, ask, spread_pts(t), "none", pos["id"], spread_pts(t)])
+    if pos is not None and end_of_test:
+        t = ts[-1] + 3299
+        when = EPOCH + dt.timedelta(seconds=t)
+        px = round(bars["open"].iloc[-1] + 0.0007, 5)                      # a price the bars cannot confirm
+        sign = 1.0 if pos["side"] == "buy" else -1.0
+        ticket += 1
+        deals_rows.append([ticket, ticket, pos["id"], t, t * 1000, "EURUSD", 1 if pos["side"] == "buy" else 0, 1, lots, px,
+                           -round(COMM_PER_LOT_SIDE * lots, 2), 0.0, round(py_swap(pos["entry_when"], when, pos["side"]), 2),
+                           round(sign * (px - pos["price"]) * 100000 * lots, 2), 0, 0, "end of test"])
+    return bars_rows, deals_rows
+
+
+def ses_world(tmp_path, end_of_test=True, bars=None):
+    bars = make_bars() if bars is None else bars
+    # make the last bar fall while a position is open: cut the series at a bar inside a hold window
+    brows, drows = sim_ea_sessions(bars, end_of_test)
+    folder = tmp_path / "sb"
+    info = base_info(int(bars["time"].iloc[0]), int(bars["time"].iloc[-1]),
+                     last_error="OrderSend failed: sent=0 retcode=10018 lasterror=4756 comment=Market closed")
+    write_bench(folder, brows, drows, info)
+    return bars, brows, drows, folder
+
+
+def ses_compare(bars, folder, sessions=SESSIONS):
+    bench = br.load_bench_run(folder)
+    ft, lt = int(bars["time"].iloc[0]), int(bars["time"].iloc[-1])
+    rep, fails = br.replay(bars, 40, 30, first_time=ft, last_time=lt, sessions=sessions, return_failures=True)
+    return br.compare(rep, bench, bars, "EURUSD", fails, sessions, "fixture sessions"), rep, fails
+
+
+def cut_open_at_end(bars):
+    """Bars truncated so that the final bar is inside a hold window (position open at the last bar)."""
+    rep = br.replay(bars, 40, 30, sessions=SESSIONS)
+    tr = rep[-5]
+    n = int((bars["time"] <= tr["entry_time"] + 10 * 3600).sum())
+    return bars.iloc[:n].reset_index(drop=True)
+
+
+def test_session_open_helper():
+    mon0 = int((dt.datetime(2017, 1, 2) - EPOCH).total_seconds())
+    assert not br.session_open(SESSIONS, mon0)                       # 00:00 is before the 00:01 start
+    assert br.session_open(SESSIONS, mon0 + 3600)
+    assert br.session_open(SESSIONS, mon0, first_tick_offset_seconds=60)
+    assert br.session_open(None, mon0)
+    sat = int((dt.datetime(2017, 1, 7, 12) - EPOCH).total_seconds())
+    assert not br.session_open(SESSIONS, sat)
+    fri_late = int((dt.datetime(2017, 1, 6, 23, 59) - EPOCH).total_seconds())
+    assert not br.session_open(SESSIONS, fri_late)                   # Friday ends at 86100 s
+
+
+def test_replay_session_rule_by_hand():
+    # bars every hour; epoch hour 96 is Monday 2:00?  Use datetimes instead: Monday 2017-01-02 00:00 is hour 408*... compute
+    base = int((dt.datetime(2017, 1, 2) - EPOCH).total_seconds()) // 3600       # a Monday 00:00, hour index
+    r = (-base) % 40
+    first_entry_h = base + r                                                    # first h with h % 40 == 0 at/after Monday
+    hours = np.arange(first_entry_h - 2, first_entry_h + 80)
+    bars = pd.DataFrame({"time": hours * 3600, "open": np.arange(len(hours), dtype=float)})
+    # no sessions: ordinary trade
+    plain = br.replay(bars, 40, 30)
+    assert plain[0]["entry_time"] // 3600 == first_entry_h and plain[0]["exit_time"] // 3600 == first_entry_h + 30
+    # sessions: the entry bar is at 00:00 for some alignment; force it by a session that is closed in that hour only
+    when = EPOCH + dt.timedelta(hours=first_entry_h)
+    dow, sec = (when.weekday() + 1) % 7, when.hour * 3600
+    closed_entry = [(d, 0, 86400) for d in range(7)]
+    closed_entry = [x for x in closed_entry if x[0] != dow] + [(dow, sec + 3600, 86400)] + ([(dow, 0, sec)] if sec else [])
+    tr, fl = br.replay(bars, 40, 30, sessions=closed_entry, return_failures=True)
+    assert fl[0] == {"time": first_entry_h * 3600, "action": "open_failed"}     # entry skipped, not retried
+    assert tr[0]["entry_time"] // 3600 == first_entry_h + 40                    # next entry slot
+    # a closed exit bar delays the close to the next open bar and every failure is listed
+    ex_h = first_entry_h + 30
+    w2 = EPOCH + dt.timedelta(hours=ex_h)
+    d2 = (w2.weekday() + 1) % 7
+    ses = [x for x in [(d, 0, 86400) for d in range(7)] if x[0] != d2]
+    s2 = w2.hour * 3600
+    # closed for hours ex_h and ex_h+1 (inside the same weekday or not: only if both stay in that day)
+    if w2.hour <= 21:
+        ses += [(d2, 0, s2), (d2, s2 + 7200, 86400)]
+        tr, fl = br.replay(bars, 40, 30, sessions=ses, return_failures=True)
+        assert [f["action"] for f in fl if f["action"] == "close_failed"] == ["close_failed", "close_failed"]
+        assert tr[0]["exit_time"] // 3600 == ex_h + 2
+
+
+def test_sessions_fixture_matches_with_expected_failures(world, tmp_path):
+    bars, brows, drows, folder = ses_world(tmp_path)
+    assert sum(1 for r in brows if r[5] == "open_failed") > 10 and sum(1 for r in brows if r[5] == "close_failed") > 5
+    res, rep, fails = ses_compare(bars, folder)
+    a = res["a_actions"]
+    assert a["ok"], (a["missing_in_bench"][:3], a["extra_in_bench"][:3], a["position_mismatches"][:2])
+    assert a["n_expected_failed"] == len(fails) == sum(1 for r in brows if r[5].endswith("_failed"))
+    assert res["b_fills"]["ok"] and res["all_ok"]
+    g = res["g_broker_rules"]
+    assert g["retcode"] == 10018 and g["retcode_comment"] == "Market closed"
+    assert g["failed_bars_outside_session"] == len(fails) and g["failed_bars_inside_session"] == 0
+    assert g["successful_actions_outside_session"] == 0
+    # a skipped entry exists: an entry hour at 00:00 has no trade in the replay
+    assert any(f["action"] == "open_failed" and f["time"] not in {t["entry_time"] for t in rep} for f in fails)
+    # a delayed close exists
+    assert any(r["hours_held"] > 30 for r in rep if r["exit_time"])
+
+
+def test_without_sessions_the_replay_disagrees(world, tmp_path):
+    bars, _, _, folder = ses_world(tmp_path)
+    res, _, _ = ses_compare(bars, folder, sessions=None)
+    assert not res["a_actions"]["ok"]
+    assert any(x[1] == "open_failed" for x in res["a_actions"]["extra_in_bench"])
+
+
+def test_missing_expected_failure_is_detected(world, tmp_path):
+    bars, brows, drows, folder = ses_world(tmp_path)
+    k = [i for i, r in enumerate(brows) if r[5] == "close_failed"][1]
+    b = [r for i, r in enumerate(brows) if i != k]
+    write_bench(folder, b, drows, base_info(int(bars["time"].iloc[0]), int(bars["time"].iloc[-1])))
+    res, _, _ = ses_compare(bars, folder)
+    assert not res["a_actions"]["ok"] and "close_failed" in [x[1] for x in res["a_actions"]["missing_in_bench"]]
+
+
+def test_end_of_test_close(world, tmp_path):
+    bars = cut_open_at_end(make_bars())
+    bars, brows, drows, folder = ses_world(tmp_path, True, bars)
+    assert drows[-1][-1] == "end of test"
+    res, rep, _ = ses_compare(bars, folder)
+    assert rep[-1]["exit_time"] is None
+    a = res["a_actions"]
+    assert a["ok"], a["position_mismatches"]
+    assert len(a["closed_by_tester_at_end"]) == 1 and a["closed_by_tester_at_end"][0]["comment"] == "end of test"
+    b = res["b_fills"]
+    assert b["ok"] and len(b["excluded_end_of_test_closes"]) == 1                # bad price not counted as mismatch
+    assert b["n_deals_match"] == b["n_deals_checked"]
+    # without the closing deal the position is simply open: no exclusion, still fine
+    bars2, brows2, drows2, folder2 = ses_world(tmp_path / "n", False, bars)
+    res2, _, _ = ses_compare(bars2, folder2)
+    assert res2["all_ok"] and not res2["a_actions"]["closed_by_tester_at_end"]
+    # but a deal that is NOT at the end (a close row is missing in the middle) is still a mismatch
+    k = [i for i, r in enumerate(brows) if r[5] == "close"][4]
+    write_bench(folder, [r for i, r in enumerate(brows) if i != k], drows,
+                base_info(int(bars["time"].iloc[0]), int(bars["time"].iloc[-1])))
+    res3, _, _ = ses_compare(bars, folder)
+    assert not res3["a_actions"]["ok"]
+
+
+def test_load_sessions_and_present_spread(tmp_path):
+    p = tmp_path / "sessions.tsv"
+    p.write_text("symbol\tkind\tday_of_week\tsession_index\tfrom_seconds\tto_seconds\n"
+                 "EURUSD\tquote\t1\t0\t0\t86400\nEURUSD\ttrade\t1\t0\t60\t86340\nEURUSD\ttrade\t5\t0\t60\t86100\n"
+                 "GBPUSD\ttrade\t1\t0\t0\t3600\n", encoding="utf-8")
+    ses, note = br.load_sessions(p, "EURUSD")
+    assert ses == [(1, 60, 86340), (5, 60, 86100)] and "EURUSD" in note
+    ses, note = br.load_sessions(p, "XXXUSD")
+    assert ses is None and "always open" in note
+    ses, note = br.load_sessions(tmp_path / "nope.tsv", "EURUSD")
+    assert ses is None and "always open" in note
+    q = tmp_path / "spread.tsv"
+    q.write_text("symbol\tweekday\thour\tn_ticks\tn_days\tmedian\n" + "EURUSD\t1\t0\t5\t10\t60\nEURUSD\t1\t1\t5\t10\t1\n"
+                 "EURUSD\t1\t2\t5\t30\t2\nGBPUSD\t1\t0\t5\t10\t99\n", encoding="utf-8")
+    m = br.present_spread_median(q, "EURUSD")
+    assert m["median_points"] == 2.0 and m["n_days_total"] == 50                  # weights 10, 30, 10: median bucket = 2
+    assert br.present_spread_median(q, "ZZZ") is None
+
+
+def test_cli_with_sessions_file(world, tmp_path):
+    # export without sessions.tsv -> fallback "always open" is said in the report
+    runs = tmp_path / "runs"
+    rc = br.main(["--bench-folder", str(world["folder"]), "--repo", str(world["repo"]), "--export", "mt5bot_export",
+                  "--symbol", "EURUSD", "--runs-root", str(runs)])
+    assert rc == 0
+    assert "always open" in (runs / "P2-0001" / "bench_report.md").read_text()
+    assert "Broker rules observed" in (runs / "P2-0001" / "bench_report.md").read_text()
+    # sessions file given explicitly, bench from the session simulator -> pass
+    bars, brows, drows, folder = ses_world(tmp_path)
+    sp = tmp_path / "ses.tsv"
+    sp.write_text("symbol\tkind\tday_of_week\tsession_index\tfrom_seconds\tto_seconds\n" +
+                  "".join("EURUSD\ttrade\t%d\t0\t%d\t%d\n" % x for x in SESSIONS), encoding="utf-8")
+    rc = br.main(["--bench-folder", str(folder), "--repo", str(world["repo"]), "--export", "mt5bot_export",
+                  "--symbol", "EURUSD", "--runs-root", str(runs), "--sessions", str(sp)])
+    assert rc == 0
+    md = (runs / "P2-0002" / "bench_report.md").read_text()
+    assert "Market closed" in md and "trade sessions of EURUSD" in md
+
+
+def test_replay_logged_offsets_and_diagnostic(world, tmp_path):
+    """A 00:00 bar whose first tick arrived at 00:02 passes the session test; offsets are a diagnostic, not the verdict."""
+    mon0 = int((dt.datetime(2017, 1, 2) - EPOCH).total_seconds())
+    assert not br.session_open(SESSIONS, mon0, {})
+    assert br.session_open(SESSIONS, mon0, {mon0: 120})
+    assert not br.session_open(SESSIONS, mon0, {mon0 + 3600: 120})
+    # bench made with first ticks that arrive late on some 00:00 bars: verdict (offset 0) fails, diagnostic passes
+    bars = make_bars()
+    ft, lt = int(bars["time"].iloc[0]), int(bars["time"].iloc[-1])
+    tr0, f0 = br.replay(bars, 40, 30, sessions=SESSIONS, return_failures=True)
+    first_open_fail = [f["time"] for f in f0 if f["action"] == "open_failed"][0]
+    late = {first_open_fail: 120}
+    tr1, f1 = br.replay(bars, 40, 30, sessions=SESSIONS, first_tick_offset_seconds=late, return_failures=True)
+    assert len(tr1) > 0 and first_open_fail in {t["entry_time"] for t in tr1} and len(f1) == len(f0) - 1

@@ -1,0 +1,27 @@
+{
+  "run_id": "P2-0004",
+  "started_utc": "2026-12-03T14:16:55Z",
+  "script": "bench_replay.py",
+  "arguments": [
+    "--bench-folder",
+    "/home/user/robertino-mt5-data/mt5bot_bench/EURUSD_H1",
+    "--repo",
+    "/home/user/robertino-mt5-data",
+    "--export",
+    "mt5bot_export",
+    "--symbol",
+    "EURUSD"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "b614db17ae086d5fce68fa5fd3be93045d01ca70",
+  "status": "mismatch",
+  "outputs": [
+    "bench_report.md",
+    "bench_report.json",
+    "commission_measured.csv"
+  ],
+  "finished_utc": "2026-12-03T14:16:55Z",
+  "notes": "exit code 1; (a) False, (b) True"
+}

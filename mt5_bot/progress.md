@@ -9,8 +9,8 @@ Updated: 2026-12-03 · Plan: v1.3 frozen 2026-12-03 (sha256 a5e008a8…)
 ```
 0 Setup                            ████████████████████ 100%
 1 Data and cost map                ████████████████████ 100%
-2 Test bench                       ██████████░░░░░░░░░░  50%
-3 Market behaviour study           ██░░░░░░░░░░░░░░░░░░  10%
+2 Test bench                       █████████████████░░░  85%
+3 Market behaviour study           ████░░░░░░░░░░░░░░░░  20%
 4 Strategy development             ░░░░░░░░░░░░░░░░░░░░   0%
 5 Screening                        ░░░░░░░░░░░░░░░░░░░░   0%
 6 Proof                            ░░░░░░░░░░░░░░░░░░░░   0%
@@ -23,17 +23,17 @@ Updated: 2026-12-03 · Plan: v1.3 frozen 2026-12-03 (sha256 a5e008a8…)
 |---|---|
 | 0 Setup | done: plan v1.0 frozen, Mac owner guide, MQL5 export script, data repository |
 | 1 Data and cost map | done: export accepted, inventory, cost map, holding-cost sheet; forex commission confirmed by measurement (7 USD per lot round trip) |
-| 2 Test bench | bench run received (P2-0001): commission, swap, profit and fill convention reproduced; trade-session rule being added to the replay; event-driven simulator not started |
-| 3 Market behaviour study | programme drafted; discovery engine core ready; nothing run on market data (N = 0) |
+| 2 Test bench | simulator reproduces the Strategy Tester bench run position by position (final balance identical); remaining: a second bench for intrabar stops and targets |
+| 3 Market behaviour study | programme frozen v1.1; atlas batch 1 and yardsticks running on discovery data |
 
 ## Testing so far
 
 | Item | Count |
 |---|---|
-| Variants tested (N) | 0 |
-| Strategy families touched | 0 |
-| Instrument groups tested | 0 |
-| Logged runs in registry | 0 |
+| Variants tested (N) | 124 |
+| Strategy families touched | 1 |
+| Instrument groups tested | 16 |
+| Logged runs in registry | 124 |
 
 ## Best result so far (development data, gate-passing only)
 

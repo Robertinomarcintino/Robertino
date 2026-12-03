@@ -1,0 +1,21 @@
+{
+  "run_id": "P3-0009",
+  "started_utc": "2026-12-03T14:35:02Z",
+  "script": "research/p3_atlas/d1_flat_bars.py",
+  "arguments": [],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "579240362a752e74c4eb3015ad854fc51c69972a",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_atlas/tables/d1_flat_bars.csv"
+  ],
+  "study": "D1flat",
+  "finished_utc": "2026-12-03T14:35:03Z",
+  "notes": {
+    "wall_seconds": 1.2,
+    "n_unit_errors": 0,
+    "date_range": "1971-01-04 .. 2021-12-31 (discovery)"
+  }
+}

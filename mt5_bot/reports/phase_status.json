@@ -17,14 +17,14 @@
     {
       "id": 2,
       "name": "Test bench",
-      "percent": 50,
-      "note": "bench run received (P2-0001): commission, swap, profit and fill convention reproduced; trade-session rule being added to the replay; event-driven simulator not started"
+      "percent": 85,
+      "note": "simulator reproduces the Strategy Tester bench run position by position (final balance identical); remaining: a second bench for intrabar stops and targets"
     },
     {
       "id": 3,
       "name": "Market behaviour study",
-      "percent": 10,
-      "note": "programme drafted; discovery engine core ready; nothing run on market data (N = 0)"
+      "percent": 20,
+      "note": "programme frozen v1.1; atlas batch 1 and yardsticks running on discovery data"
     },
     {
       "id": 4,

@@ -7,6 +7,26 @@
   "export_name": "mt5bot_export",
   "cost_model": "cm-mt5-0.1",
   "git_commit": "7cab196b94af6b8acbaab0639641021caeb97596",
-  "status": "running",
-  "outputs": []
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_atlas/tables/y_yardsticks.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas/tables/y_per_instrument.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas/tables/y_spread_only_symbols.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas/tables/y_skipped_units.csv"
+  ],
+  "study": "Y",
+  "finished_utc": "2026-12-03T14:33:52Z",
+  "notes": {
+    "wall_seconds": 250.2,
+    "n_unit_errors": 0,
+    "date_range": "1971-01-04 .. 2021-12-31 (discovery)",
+    "seed": 20261203,
+    "n_resamples": 1000,
+    "definitions": {
+      "Y1": "Y1 | close > highest high of previous 55 bars (long); close < lowest low of previous 55 bars (short) | entry next bar open; stop 2A (ATR20 Wilder at signal bar); time exit 32 bars; one position at a time | cost model cm-mt5-0.1; commission NaN=0",
+      "Y2": "Y2 | EMA20 crosses above EMA60 (long); crosses below (short); EMA span n, adjust=False, min_periods n | entry next bar open; stop 2A (ATR20 Wilder at signal bar); time exit 32 bars; one position at a time | cost model cm-mt5-0.1; commission NaN=0",
+      "Y3": "Y3 | close < SMA20 - 2.5 std20 (long); close > SMA20 + 2.5 std20 (short); std ddof=1 | entry next bar open; stop 2A (ATR20 Wilder at signal bar); time exit 8 bars; one position at a time | cost model cm-mt5-0.1; commission NaN=0",
+      "Y4": "Y4 | every 60th bar index (>=250): long if close > close[-250], short if lower | entry next bar open; stop 2A (ATR20 Wilder at signal bar); time exit 32 bars; one position at a time | cost model cm-mt5-0.1; commission NaN=0"
+    }
+  }
 }

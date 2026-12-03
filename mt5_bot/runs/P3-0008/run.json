@@ -1,0 +1,21 @@
+{
+  "run_id": "P3-0008",
+  "started_utc": "2026-12-03T14:34:24Z",
+  "script": "research/p3_atlas/y_by_year.py",
+  "arguments": [],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "579240362a752e74c4eb3015ad854fc51c69972a",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_atlas/tables/y_by_year.csv"
+  ],
+  "study": "Yd",
+  "finished_utc": "2026-12-03T14:34:32Z",
+  "notes": {
+    "wall_seconds": 7.9,
+    "n_unit_errors": 0,
+    "date_range": "entries by calendar year, discovery"
+  }
+}

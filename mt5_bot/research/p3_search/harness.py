@@ -155,40 +155,87 @@ _STEP_CACHE = {}
 def loader_rules_version(d057=None) -> str:
     """String a run records to say which loader rules it ran with."""
     on = D057_ENABLED if d057 is None else bool(d057)
-    return "loader rules v3: D-034, D-035, M15, D-046, D-056" + (", D-057" if on else " (D-057 off)")
+    return "loader rules v4: D-034, D-035, M15, D-046, D-056" + (", D-057, D-061" if on else " (D-057, D-061 off)")
 
 
-def price_rule_of(file_name: str, d057=None):
-    """'D-056' (share and fund), 'D-057' (forex, index, commodity except VIX, only when enabled) or None."""
+def _group_symbol(file_name: str):
     g = C.universe_table()
     m = g.loc[g["file_name"] == file_name]
     if not len(m):
-        return None
-    grp, sym = str(m["group"].iloc[0]), str(m["symbol"].iloc[0])
+        return None, None
+    return str(m["group"].iloc[0]), str(m["symbol"].iloc[0])
+
+
+def price_rules_of(file_name: str, d057=None) -> list:
+    """Rules the loader applies to this instrument: ['D-056'] (share and fund), ['D-057', 'D-061'] (index except VIX),
+    ['D-057'] (forex, commodity) or []. D-057 and D-061 only while enabled (``D057_ENABLED`` / ``d057``)."""
+    grp, sym = _group_symbol(file_name)
+    if grp is None:
+        return []
     if grp.startswith(D056_GROUPS_PREFIX) or grp in D056_GROUPS:
-        return "D-056"
-    if (D057_ENABLED if d057 is None else d057) and grp in D057_GROUPS and sym not in D057_EXEMPT and file_name not in D057_EXEMPT:
-        return "D-057"
-    return None
+        return ["D-056"]
+    on = D057_ENABLED if d057 is None else d057
+    if on and grp in D057_GROUPS and sym not in D057_EXEMPT and file_name not in D057_EXEMPT:
+        return ["D-057", "D-061"] if grp == "index" else ["D-057"]
+    return []
+
+
+def price_rule_of(file_name: str, d057=None):
+    r = price_rules_of(file_name, d057)
+    return "+".join(r) if r else None
+
+
+_IDX_CACHE = {}
+
+
+def index_corroboration(repo, export) -> list:
+    """[(symbol, days, returns)] of every index instrument (group index, track long or recent, VIX excluded) from its own raw D1 closes
+    (discovery, D-034 and D-046 applied; no D-056/D-057/D-061 cut) so the result does not depend on evaluation order."""
+    g = C.universe_table()
+    g = g[(g["group"] == "index") & ~g["symbol"].isin(D057_EXEMPT) & ~g["file_name"].isin(D057_EXEMPT)]
+    sig = []
+    for fn in sorted(g["file_name"]):
+        p = dl.find_bars_file(repo, export, "D1", fn)
+        if p is not None:
+            st = p.stat()
+            sig.append((fn, st.st_mtime_ns, st.st_size))
+    key = (str(repo), export, tuple(sig))
+    if key in _IDX_CACHE:
+        return _IDX_CACHE[key]
+    out = []
+    for fn, _, _ in sig:
+        try:
+            b = apply_broken_bar_rule(_load_unit_core(fn, "D1", repo, export), fn, "D1")
+        except Exception:                                # noqa: BLE001 - no usable discovery history: gives no corroboration
+            continue
+        c = b["close"].to_numpy(np.float64)
+        r = np.full(len(c), np.nan)
+        r[1:] = c[1:] / c[:-1] - 1.0
+        out.append((fn, b["time"].to_numpy(np.int64) // 86400, r))
+    _IDX_CACHE.clear()
+    _IDX_CACHE[key] = out
+    return out
 
 
 def price_step_info(file_name: str, repo=None, export=None, d057=None) -> dict:
-    """What the price-step rule finds on the instrument's own D1 file (discovery, D-034 and D-046 applied):
-    rule, flagged_bars, last_flagged_time (epoch of the D1 bar), last_flagged_day, flagged_days, d1_missing, d1_no_history."""
+    """What the price-step rules find on the instrument's own D1 file (discovery, D-034 and D-046 applied): rule ('D-056', 'D-057',
+    'D-057+D-061'), flagged_bars, last_flagged_time (epoch of the D1 bar), last_flagged_day, flagged_days, by_rule
+    {rule: {flagged_bars, last_flagged_day, days}}, d1_missing, d1_no_history."""
     from research.common import price_rules as PR
     repo = repo or C.REPO
     export = export or C.EXPORT
-    rule = price_rule_of(file_name, d057)
-    info = {"rule": rule, "flagged_bars": 0, "last_flagged_time": None, "last_flagged_day": None, "flagged_days": [],
-            "d1_missing": False, "d1_no_history": False}
-    if rule is None:
+    rules = price_rules_of(file_name, d057)
+    info = {"rule": "+".join(rules) if rules else None, "flagged_bars": 0, "last_flagged_time": None, "last_flagged_day": None,
+            "flagged_days": [], "by_rule": {}, "d1_missing": False, "d1_no_history": False}
+    if not rules:
         return info
     p = dl.find_bars_file(repo, export, "D1", file_name)
     if p is None:
         info["d1_missing"] = True
         return info
     st = p.stat()
-    key = (str(repo), export, file_name, rule, st.st_mtime_ns, st.st_size)
+    key = (str(repo), export, file_name, info["rule"], st.st_mtime_ns, st.st_size,
+           tuple((x[0], len(x[1])) for x in index_corroboration(repo, export)) if "D-061" in rules else ())
     if key in _STEP_CACHE:
         return dict(_STEP_CACHE[key])
     try:
@@ -198,12 +245,25 @@ def price_step_info(file_name: str, repo=None, export=None, d057=None) -> dict:
         _STEP_CACHE[key] = dict(info)
         return info
     o, c = b["open"].to_numpy(np.float64), b["close"].to_numpy(np.float64)
-    idx = PR.d056_bars(o, c) if rule == "D-056" else PR.d057_bars(o, c)
-    if len(idx):
-        tm = b["time"].to_numpy(np.int64)
-        info.update(flagged_bars=int(len(idx)), last_flagged_time=int(tm[idx[-1]]),
-                    last_flagged_day=str(pd.Timestamp(int(tm[idx[-1]]), unit="s").date()),
-                    flagged_days=[str(pd.Timestamp(int(x), unit="s").date()) for x in tm[idx]])
+    tm = b["time"].to_numpy(np.int64)
+    flagged = {}
+    for rl in rules:
+        if rl == "D-056":
+            idx = PR.d056_bars(o, c)
+        elif rl == "D-057":
+            idx = PR.d057_bars(o, c)
+        else:
+            others = [x for x in index_corroboration(repo, export) if x[0] != file_name]
+            idx = PR.d061_bars(c, tm // 86400, others)
+        flagged[rl] = idx
+        if len(idx):
+            info["by_rule"][rl] = {"flagged_bars": int(len(idx)), "last_flagged_day": str(pd.Timestamp(int(tm[idx[-1]]), unit="s").date()),
+                                   "days": [str(pd.Timestamp(int(x), unit="s").date()) for x in tm[idx]]}
+    allidx = np.unique(np.concatenate([v for v in flagged.values()])) if flagged else np.zeros(0, np.int64)
+    if len(allidx):
+        info.update(flagged_bars=int(len(allidx)), last_flagged_time=int(tm[allidx[-1]]),
+                    last_flagged_day=str(pd.Timestamp(int(tm[allidx[-1]]), unit="s").date()),
+                    flagged_days=[str(pd.Timestamp(int(x), unit="s").date()) for x in tm[allidx]])
     _STEP_CACHE[key] = dict(info)
     return info
 
@@ -215,7 +275,7 @@ def apply_price_step_rules(b: pd.DataFrame, file_name: str, tf: str, repo=None, 
     info = price_step_info(file_name, repo, export, d057)
     attrs = dict(b.attrs)
     res = {"rule": info["rule"], "flagged_bars": info["flagged_bars"], "last_flagged_day": info["last_flagged_day"],
-           "bars_dropped": 0, "tf": tf, "d1_missing": info["d1_missing"], "d1_no_history": info["d1_no_history"],
+           "by_rule": info["by_rule"], "bars_dropped": 0, "tf": tf, "d1_missing": info["d1_missing"], "d1_no_history": info["d1_no_history"],
            "rules_version": loader_rules_version(d057)}
     if info["last_flagged_time"] is not None:
         cut = info["last_flagged_time"] + 86400

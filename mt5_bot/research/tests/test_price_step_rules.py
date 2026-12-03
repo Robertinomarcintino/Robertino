@@ -213,7 +213,7 @@ def test_loader_d056_start_applied_to_all_timeframes(share):
         # nothing altered: kept rows equal the old frame's rows after the cut
         exp = a[a["time"] >= last_day + 86400].reset_index(drop=True)
         pd.testing.assert_frame_equal(u, exp, check_exact=True)
-    assert H.loader_rules_version() == "loader rules v3: D-034, D-035, M15, D-046, D-056, D-057"
+    assert H.loader_rules_version() == "loader rules v4: D-034, D-035, M15, D-046, D-056, D-057, D-061"
 
 
 def test_loader_unflagged_instrument_identical_and_switch_off(share):
@@ -248,16 +248,16 @@ def test_loader_d057_start_all_timeframes_and_vix_exempt(tmp_path, monkeypatch):
     assert len(PR.d057_bars(o, c)) == 1
     # D-060: D-057 is on by default; d057=False switches it off
     u0 = H.load_unit("IDX1", "D1", repo=repo, export=EXP)
-    assert u0.attrs["price_rule"]["rule"] == "D-057" and u0.attrs["price_rule"]["bars_dropped"] > 0
+    assert u0.attrs["price_rule"]["rule"] == "D-057+D-061" and u0.attrs["price_rule"]["bars_dropped"] > 0
     off = H.load_unit("IDX1", "D1", repo=repo, export=EXP, d057=False)
     assert off.attrs["price_rule"]["rule"] is None and off.attrs["price_rule"]["bars_dropped"] == 0
     for tf in ("D1", "H1", "H4"):
         u = H.load_unit("IDX1", tf, repo=repo, export=EXP)
-        assert u.attrs["price_rule"]["rule"] == "D-057" and u.attrs["price_rule"]["flagged_bars"] == 1
+        assert u.attrs["price_rule"]["rule"] == "D-057+D-061" and u.attrs["price_rule"]["flagged_bars"] == 1
         assert int(u["time"].min()) >= int(_days()[450]) + 86400
         v = H.load_unit("VIX", tf, repo=repo, export=EXP)
         assert v.attrs["price_rule"]["rule"] is None and v.attrs["price_rule"]["bars_dropped"] == 0
-    assert H.loader_rules_version() == "loader rules v3: D-034, D-035, M15, D-046, D-056, D-057"
+    assert H.loader_rules_version() == "loader rules v4: D-034, D-035, M15, D-046, D-056, D-057, D-061"
 
 
 def test_loader_without_d1_file_unchanged_and_listed(share):
@@ -276,3 +276,133 @@ def test_loader_never_returns_data_after_discovery_end(share):
     from research.common import dataloader as dl
     for tf in ("D1", "H1"):
         assert int(H.load_unit("SHX.US", tf, repo=repo, export=EXP)["time"].max()) < dl.DISCOVERY_END
+
+
+# ---------------------------------------------------------------- D-061 (programme v1.26)
+K61 = 450
+
+
+def _rev_series(k=K61, jump=0.15, back=1.0):
+    """Close jumps by `jump` on bar k (open = previous close, so no gap: D-057 does not fire) and falls back by `back` of it on k+1."""
+    o, c = _flat()
+    c = c.copy()
+    o = o.copy()
+    base = c[k - 1]
+    c[k] = base * (1 + jump)
+    c[k + 1] = base * (1 + jump * (1 - back))
+    o[k], o[k + 1] = base, c[k]
+    c[k + 2:] = c[k + 2:] / c[k + 2] * c[k + 1] * 1.001
+    o[k + 2:] = np.concatenate([[c[k + 1]], c[k + 2:-1]])
+    return o, c
+
+
+def _idx_build(tmp_path, monkeypatch, other_move=None, other_day=0, other_drop=(), names=("IDX1", "IDX2"), extra=None):
+    """IDX1 has the reverting jump on day K61; IDX2 moves by other_move close to close on day K61 + other_day (None: no move).
+    other_drop: day offsets for which IDX2 has no bar. extra: more {file: (symbol, group)} instruments, flat."""
+    rows = {n: (n, "index", "long") for n in names}
+    for f, (sy, gr) in (extra or {}).items():
+        rows[f] = (sy, gr, "long")
+    _universe(monkeypatch, rows)
+    repo = tmp_path / "repo"
+    t = _days()
+    o, c = _rev_series()
+    _w(repo, "D1", names[0], _frame(o, c, t), "bulk")
+    _w(repo, "H1", names[0], _intraday(t[300:700], o[300:700], c[300:700], 3600, 24), "bulk")
+    for n in names[1:] + tuple(extra or ()):
+        o2, c2 = _flat(seed=5)
+        if other_move is not None and n == names[1]:
+            k = K61 + other_day
+            f = (1 + other_move) * c2[k - 1] / c2[k]
+            o2[k:] *= f
+            c2[k:] *= f
+        keep = np.ones(len(t), bool)
+        for d in other_drop:
+            keep[K61 + d] = False
+        _w(repo, "D1", n, _frame(o2[keep], c2[keep], t[keep]), "bulk")
+    H._STEP_CACHE.clear()
+    H._IDX_CACHE.clear()
+    return str(repo), t
+
+
+def test_d061_pure_detector():
+    o, c = _rev_series()
+    assert list(PR.reverting_jump_bars(c)) == [K61]
+    o, c = _rev_series(back=0.4)                   # reversed by less than half: not a candidate
+    assert len(PR.reverting_jump_bars(c)) == 0
+    o, c = _rev_series(back=0.5)                   # exactly half: candidate
+    assert list(PR.reverting_jump_bars(c)) == [K61]
+    o, c = _rev_series(jump=0.099)
+    assert len(PR.reverting_jump_bars(c)) == 0
+    o, c = _rev_series(jump=-0.15)                 # downward error
+    assert list(PR.reverting_jump_bars(c)) == [K61]
+
+
+def test_d061_caught_without_corroboration_all_timeframes(tmp_path, monkeypatch):
+    repo, t = _idx_build(tmp_path, monkeypatch, other_move=None)
+    for tf in ("D1", "H1", "H4"):
+        u = H.load_unit("IDX1", tf, repo=repo, export=EXP)
+        pr = u.attrs["price_rule"]
+        assert pr["rule"] == "D-057+D-061" and pr["flagged_bars"] == 1 and pr["by_rule"].keys() == {"D-061"}
+        assert int(u["time"].min()) >= int(t[K61]) + 86400
+        assert pr["bars_dropped"] == len(H.load_unit("IDX1", tf, repo=repo, export=EXP, price_step_rules=False)) - len(u)
+    off = H.load_unit("IDX1", "D1", repo=repo, export=EXP, d057=False)
+    assert off.attrs["price_rule"]["bars_dropped"] == 0
+
+
+@pytest.mark.parametrize("day", [0, -1, 1])
+def test_d061_not_caught_with_other_index_move_on_day_before_after(tmp_path, monkeypatch, day):
+    repo, t = _idx_build(tmp_path, monkeypatch, other_move=0.05 + 1e-4, other_day=day)
+    u = H.load_unit("IDX1", "D1", repo=repo, export=EXP)
+    assert u.attrs["price_rule"]["flagged_bars"] == 0 and u.attrs["price_rule"]["bars_dropped"] == 0
+    # a move of the other index below 5% does not corroborate
+    repo, t = _idx_build(tmp_path, monkeypatch, other_move=0.049, other_day=day)
+    u = H.load_unit("IDX1", "D1", repo=repo, export=EXP)
+    assert u.attrs["price_rule"]["flagged_bars"] == 1
+    # a downward move of 5% or more corroborates too
+    repo, t = _idx_build(tmp_path, monkeypatch, other_move=-0.06, other_day=day)
+    assert H.load_unit("IDX1", "D1", repo=repo, export=EXP).attrs["price_rule"]["flagged_bars"] == 0
+
+
+def test_d061_move_two_days_away_does_not_corroborate(tmp_path, monkeypatch):
+    repo, t = _idx_build(tmp_path, monkeypatch, other_move=0.08, other_day=2)
+    assert H.load_unit("IDX1", "D1", repo=repo, export=EXP).attrs["price_rule"]["flagged_bars"] == 1
+
+
+def test_d061_other_without_bar_on_those_days_gives_no_corroboration(tmp_path, monkeypatch):
+    # the other index moved 8% on the day, but its bar on that day is missing: nothing to corroborate with
+    repo, t = _idx_build(tmp_path, monkeypatch, other_move=0.08, other_day=0, other_drop=(-1, 0, 1))
+    assert H.load_unit("IDX1", "D1", repo=repo, export=EXP).attrs["price_rule"]["flagged_bars"] == 1
+
+
+def test_d061_vix_exempt_and_not_usable_as_corroboration(tmp_path, monkeypatch):
+    # VIX with the same reverting jump: exempt; and a big VIX move on the day does not corroborate the other index
+    repo, t = _idx_build(tmp_path, monkeypatch, other_move=None, names=("IDX1", "IDX2"), extra={"VIX": ("VIX", "index")})
+    o, c = _rev_series()
+    _w(Path(repo), "D1", "VIX", _frame(o, c, t), "bulk")
+    H._STEP_CACHE.clear()
+    H._IDX_CACHE.clear()
+    v = H.load_unit("VIX", "D1", repo=repo, export=EXP)
+    assert v.attrs["price_rule"]["rule"] is None and v.attrs["price_rule"]["bars_dropped"] == 0
+    u = H.load_unit("IDX1", "D1", repo=repo, export=EXP)
+    assert u.attrs["price_rule"]["flagged_bars"] == 1                     # VIX moved 15% on the same day, not corroboration
+    assert "VIX" not in [x[0] for x in H.index_corroboration(repo, EXP)]
+
+
+def test_d061_non_index_instruments_untouched(tmp_path, monkeypatch):
+    _universe(monkeypatch, {"CMD": ("CMD", "commodity", "long"), "FXX": ("FXX", "fx_major_minor", "long"), "ETF": ("ETF", "etf_us", "long"),
+                            "IDX2": ("IDX2", "index", "long")})
+    repo = tmp_path / "repo"
+    t = _days()
+    o, c = _rev_series()
+    for n in ("CMD", "FXX", "ETF"):
+        _w(repo, "D1", n, _frame(o, c, t), "bulk")
+    o2, c2 = _flat(seed=5)
+    _w(repo, "D1", "IDX2", _frame(o2, c2, t), "bulk")
+    H._STEP_CACHE.clear()
+    H._IDX_CACHE.clear()
+    for n in ("CMD", "FXX", "ETF"):
+        u = H.load_unit(n, "D1", repo=str(repo), export=EXP)
+        assert "D-061" not in (u.attrs["price_rule"]["by_rule"] or {})
+        assert "D-061" not in (u.attrs["price_rule"]["rule"] or "")
+    assert H.price_rules_of("IDX2") == ["D-057", "D-061"]
+    assert H.price_rules_of("CMD") == ["D-057"] and H.price_rules_of("ETF") == ["D-056"]

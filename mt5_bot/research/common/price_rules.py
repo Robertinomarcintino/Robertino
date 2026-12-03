@@ -78,3 +78,45 @@ def d057_bars(o, c):
     t, gin, rev, gout = d057_parts(o, c)
     ok = (gin >= GAP_FRACTION) & (rev >= 0.5) & (gout >= GAP_FRACTION)
     return t[ok]
+
+
+# ------------------------------------------------------------------------------------------
+# D-061 (programme v1.26): uncorroborated index moves
+# ------------------------------------------------------------------------------------------
+OTHER_MOVE = 0.05
+
+
+def reverting_jump_bars(c):
+    """Indices t of bars whose close-to-close move is >= 10% of the previous close and is reversed by at least half by the next close."""
+    c = np.asarray(c, np.float64)
+    if len(c) < 3:
+        return np.zeros(0, np.int64)
+    mv = c[1:-1] - c[:-2]
+    back = c[1:-1] - c[2:]
+    return np.nonzero((np.abs(mv) >= JUMP * c[:-2]) & (back * np.sign(mv) >= 0.5 * np.abs(mv)))[0] + 1
+
+
+def other_moves(d, prev_day, next_day, others):
+    """Largest absolute close-to-close move (fraction) of any other instrument on the three days d, prev_day, next_day (the calendar day of
+    the flagged bar and the flagged instrument's previous and next trading day), measured on the other instrument's own bars (its move
+    from its own previous bar). others: list of (name, days array, return array); an instrument without a bar on a day gives nothing for
+    that day. Returns (largest move, name, day) or (0.0, '', None)."""
+    best = (0.0, "", None)
+    for name, od, orr in others:
+        days = {int(d), int(prev_day), int(next_day)}
+        for x in days:
+            k = int(np.searchsorted(od, x, "left"))
+            if k < len(od) and od[k] == x and np.isfinite(orr[k]) and abs(orr[k]) > best[0]:
+                best = (float(abs(orr[k])), name, x)
+    return best
+
+
+def d061_bars(c, days, others):
+    """Indices t flagged by D-061: reverting jump (>= 10%, half reversed by the next close) that no other instrument corroborates
+    (no other moved >= 5% close to close on those days). days: calendar day (time // 86400) of every bar of the instrument."""
+    out = []
+    for t in reverting_jump_bars(c):
+        m = other_moves(days[t], days[t - 1], days[t + 1], others)[0]
+        if m < OTHER_MOVE:
+            out.append(int(t))
+    return np.asarray(out, np.int64)

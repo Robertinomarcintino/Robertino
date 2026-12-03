@@ -1,0 +1,3 @@
+# run P3-0100 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-07-30 (part A only: before the cell boundary, 2013-01-01 for the long track, 2020-01-01 for the recent track; D-046) | cost model cm-mt5-0.1 | 2026-12-03
+bases,single_classes_per_base,pairs_per_base,classes_and_pairs_per_base,classes_and_pairs_looked_at,base_class_combinations_with_trades,qualifying_rows
+9,20,39,59,531,529,0

@@ -1,0 +1,2 @@
+# run P3-0100 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-07-30 (part A only: before the cell boundary, 2013-01-01 for the long track, 2020-01-01 for the recent track; D-046) | cost model cm-mt5-0.1 | 2026-12-03
+base,set,class,timeframes_passing,mean_t_passing,cells_ge50,cells_positive,share_cells_positive,n_H1,mean_r_H1,t_weekly_H1,n_H4,mean_r_H4,t_weekly_H4,n_D1,mean_r_D1,t_weekly_D1

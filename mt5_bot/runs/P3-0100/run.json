@@ -1,0 +1,47 @@
+{
+  "run_id": "P3-0100",
+  "started_utc": "2026-12-03T22:27:17Z",
+  "script": "research/p3_location/run_location.py",
+  "arguments": [
+    "--run-id",
+    "P3-0100",
+    "--nproc",
+    "2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "f83f1b90bea2767d68bf236c2fd8aa23898c8952",
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_location/tables/loc_class_stats.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_location/tables/loc_selection_qualifying.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_location/tables/loc_selection_looked_at.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_location/tables/loc_control_forward_move.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_location/tables/loc_s15_event_rates.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_location/tables/loc_cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_location/tables/loc_instruments.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_location/tables/loc_skipped_units.csv"
+  ],
+  "study": "S3q-location",
+  "source": "real",
+  "finished_utc": "2026-12-03T22:27:56Z",
+  "notes": {
+    "wall_seconds": 39.4,
+    "date_range": "1987-01-01 .. 2021-07-30 (part A only: before the cell boundary, 2013-01-01 for the long track, 2020-01-01 for the recent track; D-046)",
+    "smoke": false,
+    "tfs": [
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "part": "A only",
+    "n_cells": 28,
+    "n_instruments": 697,
+    "n_trades_net": 274930,
+    "n_trades_zero": 273919,
+    "n_qualifying": 0,
+    "n_unit_errors": 63,
+    "registry": null
+  }
+}

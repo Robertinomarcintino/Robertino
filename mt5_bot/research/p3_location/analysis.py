@@ -129,7 +129,9 @@ def selection(zero: pd.DataFrame, zero_cells: pd.DataFrame) -> tuple:
                           "classes_and_pairs_per_base": n_single + n_pair, "classes_and_pairs_looked_at": (n_single + n_pair) * len(L.BASES),
                           "base_class_combinations_with_trades": int(len(zero.groupby(["base", "set", "class"]))),
                           "qualifying_rows": len(rows)}])
-    return pd.DataFrame(rows), summ
+    cols = ["base", "set", "class", "timeframes_passing", "mean_t_passing", "cells_ge50", "cells_positive", "share_cells_positive"] + \
+           ["%s_%s" % (k, tf) for tf in TFS for k in ("n", "mean_r", "t_weekly")]
+    return pd.DataFrame(rows, columns=cols), summ
 
 
 def control_table(sums: dict) -> pd.DataFrame:

@@ -53,7 +53,7 @@ def episode_table(cz, s, res) -> pd.DataFrame:
         if not len(tk) or m["gid"] not in tsum.index:
             continue
         a = tsum.loc[m["gid"]]
-        rows.append({"symbol": sym, "group": m["group"], "profile": m["profile"], "side": m["side"], "grade": m["grade"], "sig_bar": m["sig_bar"], "fill_bar": m["fill_bar"],
+        rows.append({"gid": m["gid"], "symbol": sym, "group": m["group"], "profile": m["profile"], "side": m["side"], "grade": m["grade"], "sig_bar": m["sig_bar"], "fill_bar": m["fill_bar"],
                      "t_entry": int(a["bar_entry"]), "t_exit": int(a["t_exit"]), "net": float(a["net"]), "risk_money": m["risk_money"], "r": float(a["net"]) / m["risk_money"],
                      "n_tickets": int(a["n_tickets"]), "adds_ordered": m["adds"], "stage": m["stage"], "flipped": m["flipped"], "exit_reason": last.loc[m["gid"]],
                      "commission": float(a["comm"]), "swap": float(a["swap"]), "spread_cost": float(a["spread"]), "lots1": m["lots1"],

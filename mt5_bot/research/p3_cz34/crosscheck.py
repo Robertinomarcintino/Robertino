@@ -7,6 +7,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from research.p3_cz34 import features as FT
 from research.p3_cz34 import runner as RN
 from research.p3_cz34 import strategy as ST
 from research.p3_setups.sim import core
@@ -62,14 +63,17 @@ def compare(cz, tf, conversions) -> dict:
     # the engine declines floored signals too (outside 0.5 A..4 A) so its position state matches the kernel on the remaining signals only if the kernel
     # ignores them as well: rerun the kernel on the same filtered set by comparing trades in order of entry bar
     ep = ep[ep["exit_reason"] != "end"]
-    e = pd.DataFrame({"i_ent": ep["fill_bar"].to_numpy(), "r_engine": ep["r"].to_numpy(), "t_exit_engine": ep["t_exit"].to_numpy(), "reason_engine": ep["exit_reason"].to_numpy()})
+    # R in PRICE terms (the money R of the run also carries the currency translation between the fill and the exit, which the kernel does not have)
+    first = tk.sort_values("exit_time").groupby("group_id").tail(1).set_index("group_id")
+    pr = (ep["side"].to_numpy() * (first.loc[ep["gid"], "exit_price"].to_numpy() - first.loc[ep["gid"], "entry_price"].to_numpy()) / ep["fill_dist"].to_numpy())
+    e = pd.DataFrame({"i_ent": ep["fill_bar"].to_numpy(), "r_engine": pr, "t_exit_engine": ep["t_exit"].to_numpy(), "reason_engine": ep["exit_reason"].to_numpy()})
     m = kt.merge(e, on="i_ent", how="outer", indicator=True)
     both = m[m["_merge"] == "both"]
     t = cz.unit.t
-    exit_close = t[both["i_exit"].to_numpy().astype(int)]
+    exit_open = t[both["i_exit"].to_numpy().astype(int)]
     return {"symbol": cz.unit.symbol, "tf": tf, "kernel_trades": len(kt), "engine_trades": len(e), "matched_entry_bar": len(both),
             "only_kernel": int((m["_merge"] == "left_only").sum()), "only_engine": int((m["_merge"] == "right_only").sum()),
             "max_abs_dR": float(np.abs(both["r"] - both["r_engine"]).max()) if len(both) else np.nan,
             "n_dR_above_1e-6": int((np.abs(both["r"] - both["r_engine"]) > 1e-6).sum()),
-            "exit_bar_equal": int(((t[both["i_exit"].to_numpy().astype(int)] + 0) <= both["t_exit_engine"].to_numpy()).sum()),
+            "exit_bar_equal": int(((both["t_exit_engine"].to_numpy() >= exit_open) & (both["t_exit_engine"].to_numpy() < exit_open + FT.STEP[tf])).sum()),
             "kernel_skipped_far": n_far, "kernel_skipped_hour_test": n_spread}

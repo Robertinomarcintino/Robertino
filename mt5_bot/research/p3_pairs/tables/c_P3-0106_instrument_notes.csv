@@ -1,0 +1,6 @@
+# run P3-0106 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery periods of the tracks) | cost model cm-mt5-0.1 | 2026-12-03 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+symbol,reason
+GOOGL.US,loaded outside the stage-1 cells (decision s8)
+JPM.US,loaded outside the stage-1 cells (decision s8)
+MA.US,loaded outside the stage-1 cells (decision s8)
+V.US,loaded outside the stage-1 cells (decision s8)

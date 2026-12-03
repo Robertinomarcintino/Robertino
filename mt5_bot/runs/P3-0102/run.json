@@ -1,0 +1,47 @@
+{
+  "run_id": "P3-0102",
+  "started_utc": "2026-12-03T23:10:05Z",
+  "script": "research/p3_pairs/run_s3s.py",
+  "arguments": [
+    "--mode",
+    "A2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "d359ee4824e4ae63db63416c8c73727d7b98735e",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/a2_P3-0102_pair_histories.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/a2_P3-0102_pairs_left_out.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/a2_P3-0102_instrument_notes.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/a2_P3-0102_definitions.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/a2_P3-0102_counts.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/a2_P3-0102_per_pair.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/a2_P3-0102_pair_events.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/a2_P3-0102_per_year.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/a2_P3-0102_per_instrument.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/a2_P3-0102_not_run.csv",
+    "/home/user/Robertino/mt5_bot/reports/registry_stage3r.csv.gz"
+  ],
+  "study": "S3s-A2",
+  "source": "real",
+  "broken_bar_rule": "D-046",
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "finished_utc": "2026-12-03T23:10:06Z",
+  "notes": {
+    "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+    "date_range": "1999-01-04 .. 2021-12-31 (discovery periods of the tracks)",
+    "mode": "A2",
+    "wall_seconds": 1.7,
+    "n_definitions": 4,
+    "not_run": 0,
+    "n_partA_passers": 0,
+    "n_survivors": 0,
+    "registry": "/home/user/Robertino/mt5_bot/reports/registry_stage3r.csv.gz",
+    "groups": [
+      "energy",
+      "shares"
+    ]
+  }
+}

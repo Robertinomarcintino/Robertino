@@ -1,0 +1,5 @@
+# run P3-0101 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery periods of the tracks) | cost model cm-mt5-0.1 | 2026-12-03 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+rule,k,X,T,n,group,events,returned_before_stop,stopped,timeout,median_bars,gross_pct,cost_pct,net_pct
+s3r,2,X0,s3r,60,energy,8,1,0,0,36,0.205529,0.954689,-0.74916
+s3r,2,X0,s3r,60,shares,81,0.814815,0.0740741,0.111111,22,1.4748,1.85816,-0.383356
+s3r,2,X0,s3r,120,shares,59,0.440678,0.152542,0.40678,42,1.19242,1.85863,-0.666216

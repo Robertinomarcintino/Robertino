@@ -356,3 +356,7 @@ PORTFOLIO-S3O-L4:P3-0091,P3-0091,2026-12-03,3,s3o_portfolio,11bef03f62dc34b8ed26
 PORTFOLIO-S3O-L5:P3-0092,P3-0092,2026-12-03,3,s3o_portfolio,214122f473848b6aaefbd590510351fa22ad7cc31ce66793d47fc8a157f66e79,all,D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,8,,,,,,,,
 PORTFOLIO-S3O-L3:P3-0093,P3-0093,2026-12-03,3,s3o_portfolio,5e6e0de5daf9f4306c908a5ab229ba128caafe21b7f3350753a4b0351d362063,all,M15,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,4,,,,,,,,
 PAIRS-S3R:P3-0095,P3-0095,2026-12-03,3,s3r_named_pairs,dfeb8b76784a5d4c3f4ab6e3f2319337eb672b5a126bd529aff2b2a807565f49,all,D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,6,,,,,,,,
+PAIRS-S3R:P3-0102,P3-0102,2026-12-03,3,s3r_named_pairs,acde6fb2dff645e580a52f7ae4f2ba6cb68c5744e978d1acd1a0828abf68650f,all,D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,4,,,,,,,,
+STRETCH-S3S:P3-0104,P3-0104,2026-12-03,3,s3s_extreme_stretch,9a390d9708be559ba88b4d159e553d4efbfee9e7f991cb1d6bb2c9b5df862bd8,all,D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,72,,,,,,,,
+STRETCH-S3S:P3-0105,P3-0105,2026-12-03,3,s3s_extreme_stretch,c8d9efafe67b37ab2ba8bf48dd3034e27434607aa6cf4690f21d124d994b9960,all,D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,24,,,,,,,,
+STRETCH-S3S:P3-0106,P3-0106,2026-12-03,3,s3s_extreme_stretch,81fec464ce05a1bc9f9fc55c1a5419b1e1e8a9e01d077221484c2d8e50a5e7c7,all,D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,24,,,,,,,,

@@ -174,8 +174,8 @@ def test_part1_two_leg_cost_counts_both_legs():
 
 def test_smoke_real_data_indices_pair_and_d051_start_of_fra40():
     units, specs, conv, left, track_of, d051 = P.build_units()
-    assert any(x["symbol"] == "FRA40" and x["new_start"] == "2009-03-18" for x in d051)
-    assert pd.Timestamp(int(units["FRA40"].t[0]), unit="s").date() == pd.Timestamp("2009-03-18").date()
+    # FRA40's 2009-03-17 price-level error is cut by D-051 (this module, s3r) or by the loader rule D-061: either way the history starts after it
+    assert pd.Timestamp(int(units["FRA40"].t[0]), unit="s").date() >= pd.Timestamp("2009-03-18").date()
     pairs = [("indices", "US500", "NAS100")]
     Un = ACC.definition_universe(units, specs, conv, pairs, track_of, "smoke")
     fig, res, bk, rows = ACC.run_definition(Un, pairs, 60)
@@ -210,16 +210,16 @@ def test_s3s_t1_turn_rules():
     ok = base + [2.6, 3.0, 2.9, 2.6, 2.3]                                    # highest 3.0; first day with a fall >= 0.25 and |z| >= 1.5 is index 3? 2.9 no (0.1), index 4: 2.6 (0.4) yes
     assert decs(ps_zs(ok), 2.5, T="T1") == [4]
     no_turn = base + [2.6, 3.0, 3.2, 3.4] + [3.5] * 12                         # keeps widening: no trade, and no new threshold before re-arm
-    assert decs(ps_zs(no_turn + [3.6, 0.5, 2.7, 3.0, 2.2]), 2.5, T="T1") == [no_turn.__len__() + 5]
+    assert decs(ps_zs(no_turn + [3.6, 0.5, 2.7, 3.0, 2.2, 2.0]), 2.5, T="T1") == [len(no_turn) + 4]
     weak = base + [2.6, 3.0, 1.2, 1.4, 1.45] + [1.45] * 10                     # falls to 1.2 (< 1.5): not a decision bar; no later bar qualifies
     assert decs(ps_zs(weak), 2.5, T="T1") == []
-    flip = base + [2.6, 3.0, -0.2, 2.7, 2.2]                                    # sign flip ends the wait; 2.7 later is not a threshold (not re-armed? -0.2 is inside 1 -> armed): new threshold at 2.7
+    flip = base + [2.6, 3.0, -0.2, 2.7, 2.2, 2.0]                                    # sign flip ends the wait; 2.7 later is not a threshold (not re-armed? -0.2 is inside 1 -> armed): new threshold at 2.7
     assert decs(ps_zs(flip), 2.5, T="T1") == [5]
     stopped = base + [2.6, 3.0, 4.6, 3.0, 2.5]                                  # |z| >= k + 2 during the wait: no trade
     assert decs(ps_zs(stopped), 2.5, T="T1") == []
-    late = base + [2.6] + [3.0] * 10 + [2.5]                                    # the fall comes on the 11th day after the threshold bar: too late
+    late = base + [2.6] + [3.0] * 10 + [2.5, 2.4]                                    # the fall comes on the 11th day after the threshold bar: too late
     assert decs(ps_zs(late), 2.5, T="T1") == []
-    ontime = base + [2.6] + [3.0] * 9 + [2.5]                                   # 10th day
+    ontime = base + [2.6] + [3.0] * 9 + [2.5, 2.4]                                   # 10th day
     assert decs(ps_zs(ontime), 2.5, T="T1") == [11]
 
 

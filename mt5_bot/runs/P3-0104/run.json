@@ -1,0 +1,50 @@
+{
+  "run_id": "P3-0104",
+  "started_utc": "2026-12-03T23:10:13Z",
+  "script": "research/p3_pairs/run_s3s.py",
+  "arguments": [
+    "--mode",
+    "C",
+    "--groups",
+    "metals,indices,all"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "d359ee4824e4ae63db63416c8c73727d7b98735e",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/c_P3-0104_pair_histories.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/c_P3-0104_pairs_left_out.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/c_P3-0104_instrument_notes.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/c_P3-0104_definitions.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/c_P3-0104_counts.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/c_P3-0104_per_pair.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/c_P3-0104_pair_events.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/c_P3-0104_per_year.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/c_P3-0104_per_instrument.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/c_P3-0104_not_run.csv",
+    "/home/user/Robertino/mt5_bot/reports/registry_stage3s.csv.gz"
+  ],
+  "study": "S3s-C",
+  "source": "real",
+  "broken_bar_rule": "D-046",
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "finished_utc": "2026-12-03T23:10:26Z",
+  "notes": {
+    "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+    "date_range": "1999-01-04 .. 2021-12-31 (discovery periods of the tracks)",
+    "mode": "C",
+    "wall_seconds": 12.8,
+    "n_definitions": 72,
+    "not_run": 0,
+    "n_partA_passers": 0,
+    "n_survivors": 0,
+    "registry": "/home/user/Robertino/mt5_bot/reports/registry_stage3s.csv.gz",
+    "groups": [
+      "metals",
+      "indices",
+      "all"
+    ]
+  }
+}

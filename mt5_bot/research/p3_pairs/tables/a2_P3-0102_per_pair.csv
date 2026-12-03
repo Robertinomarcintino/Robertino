@@ -1,0 +1,12 @@
+# run P3-0102 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery periods of the tracks) | cost model cm-mt5-0.1 | 2026-12-03 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+id,pair,part,tickets,net_usd,gross_usd
+S3R-n60-energy,SpotBrent-SpotCrude,B,8,-2244.2,-647.22
+S3R-n120-energy,SpotBrent-SpotCrude,B,2,-810.124,-242.219
+S3R-n60-shares,HD.US-LOW.US,B,6,133.393,163.992
+S3R-n60-shares,KO.US-PEP.US,B,14,-74.5645,20.56
+S3R-n60-shares,V.US-MA.US,A,104,-1049.01,-479.709
+S3R-n60-shares,XOM.US-CVX.US,B,12,-137.866,-73.941
+S3R-n120-shares,HD.US-LOW.US,B,2,46.881,53.879
+S3R-n120-shares,KO.US-PEP.US,B,12,119.559,164.027
+S3R-n120-shares,V.US-MA.US,A,54,-876.202,-212.736
+S3R-n120-shares,XOM.US-CVX.US,B,8,-69.7909,-38.462

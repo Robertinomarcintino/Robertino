@@ -1,0 +1,4 @@
+# run P3-0103 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery periods of the tracks) | cost model cm-mt5-0.1 | 2026-12-03 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+group,pair,reason
+shares,JPM.US-BAC.US,0 common days (fewer than 200): no usable common discovery history
+shares,GOOG.US-GOOGL.US,0 common days (fewer than 200): no usable common discovery history

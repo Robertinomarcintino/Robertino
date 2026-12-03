@@ -121,6 +121,7 @@ def build_units_v5(extra_symbols=()):
     units, specs, conv, left, track_of = {}, {}, {}, [], {}
     st, _ = C.cost_tables()
     sp = D.specs_all()
+    outside = []
     for track in ("long", "recent"):
         rows, lo = UV.candidate_rows(["commodity", "index", "share_us"], track=track)
         for r in rows:
@@ -136,6 +137,27 @@ def build_units_v5(extra_symbols=()):
                 left.append({"symbol": r["symbol"], "reason": "%s: %s" % (type(e).__name__, str(e)[:160])})
                 continue
             units[u.symbol], specs[u.symbol], track_of[u.symbol] = u, spec, track
+    # DECISION s8: instruments of the fixed pair list that are on the discovery list but outside the stage-1 active cells (cost / history screens of the cells) are loaded directly from
+    # the instrument table with their own track; the loader rules apply the same way. They are listed in the run record as 'outside the stage-1 cells'.
+    g = C.universe_table()
+    for sym in sorted(need - set(units)):
+        m = g[g["symbol"] == sym]
+        if not len(m):
+            left.append({"symbol": sym, "reason": "not in the instrument table"})
+            continue
+        r = {"symbol": sym, "file_name": str(m["file_name"].iloc[0]), "group": str(m["group"].iloc[0])}
+        try:
+            u = V.prep_unit(r, "D1", st)
+            spec = sp.get(u.symbol)
+            if spec is None:
+                raise KeyError("no symbol specification")
+            UV._engine_ready(u, spec, "D1", conv)
+        except Exception as e:      # noqa: BLE001
+            left.append({"symbol": sym, "reason": "%s: %s" % (type(e).__name__, str(e)[:160])})
+            continue
+        units[sym], specs[sym], track_of[sym] = u, spec, str(m["track"].iloc[0])
+        outside.append(sym)
+    build_units_v5.outside = outside
     return units, specs, conv, left, track_of, []
 
 

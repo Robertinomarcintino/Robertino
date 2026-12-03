@@ -1,0 +1,11 @@
+# run P3-0101 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery periods of the tracks) | cost model cm-mt5-0.1 | 2026-12-03 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+rule,k,X,T,n,group,pair,events,returned_before_stop,stopped,timeout,median_bars,gross_pct,cost_pct,net_pct
+s3r,2,X0,s3r,60,energy,SpotBrent-SpotCrude,8,1,0,0,36,0.205529,0.954689,-0.74916
+s3r,2,X0,s3r,60,shares,HD.US-LOW.US,7,0.857143,0,0.142857,21,1.40842,0.430866,0.977555
+s3r,2,X0,s3r,60,shares,KO.US-PEP.US,7,1,0,0,23,1.98995,0.377377,1.61258
+s3r,2,X0,s3r,60,shares,V.US-MA.US,61,0.786885,0.0819672,0.131148,21,1.52147,2.31781,-0.796346
+s3r,2,X0,s3r,60,shares,XOM.US-CVX.US,6,0.833333,0.166667,0,38,0.476802,0.577749,-0.100946
+s3r,2,X0,s3r,120,shares,HD.US-LOW.US,2,1,0,0,19,1.87369,0.333008,1.54068
+s3r,2,X0,s3r,120,shares,KO.US-PEP.US,8,0.5,0,0.5,38.5,2.69447,0.480745,2.21372
+s3r,2,X0,s3r,120,shares,V.US-MA.US,42,0.404762,0.214286,0.380952,41,1.02017,2.38658,-1.36641
+s3r,2,X0,s3r,120,shares,XOM.US-CVX.US,7,0.428571,0,0.571429,60,0.314635,0.701611,-0.386975

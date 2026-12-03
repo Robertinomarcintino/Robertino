@@ -1,0 +1,10 @@
+# run P3-0081 | data 8c1cdac9326c644a | 1990-01-02 .. 2021-12-31 (discovery, long and recent tracks to 2025-11-30) | cost model cm-mt5-0.1 | 2026-12-03
+id,error
+L4-share_us_long-f5h5-always-H5,TypeError: '<' not supported between instances of 'numpy.ndarray' and 'Timestamp'
+L4-share_us_long-f5h5-always-H0,TypeError: '<' not supported between instances of 'numpy.ndarray' and 'Timestamp'
+L4-share_us_long-f5h5-vol-H5,TypeError: '<' not supported between instances of 'numpy.ndarray' and 'Timestamp'
+L4-share_us_long-f5h5-vol-H0,TypeError: '<' not supported between instances of 'numpy.ndarray' and 'Timestamp'
+L4-share_us_long-f1h1-always-H5,TypeError: '<' not supported between instances of 'numpy.ndarray' and 'Timestamp'
+L4-share_us_long-f1h1-always-H0,TypeError: '<' not supported between instances of 'numpy.ndarray' and 'Timestamp'
+L4-share_us_long-f1h1-vol-H5,TypeError: '<' not supported between instances of 'numpy.ndarray' and 'Timestamp'
+L4-share_us_long-f1h1-vol-H0,TypeError: '<' not supported between instances of 'numpy.ndarray' and 'Timestamp'

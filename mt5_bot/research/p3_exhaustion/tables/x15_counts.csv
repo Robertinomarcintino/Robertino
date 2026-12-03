@@ -1,0 +1,12 @@
+# run P3-0090 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; M15 after the M15 history rule; D-046) | cost model cm-mt5-0.1 | 2026-12-03
+scope,tested,passed_A,survivors,expected_passed_A_by_chance,expected_survivors_by_chance,defs_with_no_trade
+all,3968,0,0,5.3568,0.123206,247
+tf=D1,1920,0,0,2.592,0.059616,196
+tf=H1,384,0,0,0.5184,0.0119232,0
+tf=H4,1280,0,0,1.728,0.039744,51
+tf=M15,384,0,0,0.5184,0.0119232,0
+setup=S15,3968,0,0,5.3568,0.123206,247
+tf=D1 setup=S15,1920,0,0,2.592,0.059616,196
+tf=H1 setup=S15,384,0,0,0.5184,0.0119232,0
+tf=H4 setup=S15,1280,0,0,1.728,0.039744,51
+tf=M15 setup=S15,384,0,0,0.5184,0.0119232,0

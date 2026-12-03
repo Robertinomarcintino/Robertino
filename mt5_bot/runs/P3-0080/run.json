@@ -1,0 +1,39 @@
+{
+  "run_id": "P3-0080",
+  "started_utc": "2026-12-03T21:02:38Z",
+  "script": "research/p3_portfolio/run_portfolio.py",
+  "arguments": [
+    "--effect",
+    "L2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "bee6833efa4568d372d153be835fb44be579ee01",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_portfolio/tables/l2_P3-0080_definitions.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_portfolio/tables/l2_P3-0080_counts.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_portfolio/tables/l2_P3-0080_per_year.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_portfolio/tables/l2_P3-0080_per_instrument.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_portfolio/tables/l2_P3-0080_universes_run.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_portfolio/tables/l2_P3-0080_errors.csv",
+    "/home/user/Robertino/mt5_bot/reports/registry_stage3o.csv.gz"
+  ],
+  "study": "S3o-L2",
+  "source": "real",
+  "broken_bar_rule": "D-046",
+  "finished_utc": "2026-12-03T21:02:45Z",
+  "notes": {
+    "wall_seconds": 7.1,
+    "date_range": "1987-01-01 .. 2018-12-31 (discovery, long and recent tracks to 2025-11-30)",
+    "smoke": false,
+    "effect": "L2",
+    "balance": 10000.0,
+    "n_definitions": 6,
+    "n_partA_passers": 0,
+    "n_survivors": 0,
+    "n_errors": 0,
+    "registry": "/home/user/Robertino/mt5_bot/reports/registry_stage3o.csv.gz"
+  }
+}

@@ -1,0 +1,3 @@
+# run P3-0080 | data 8c1cdac9326c644a | 1987-01-01 .. 2018-12-31 (discovery, long and recent tracks to 2025-11-30) | cost model cm-mt5-0.1 | 2026-12-03
+effect,balance,tested,passed_A,survivors,expected_passed_A_by_chance,expected_survivors_by_chance,no_trade
+L2,10000,6,0,0,0.0081,0.0001863,0

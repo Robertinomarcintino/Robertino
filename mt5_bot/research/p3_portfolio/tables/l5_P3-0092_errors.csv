@@ -1,0 +1,6 @@
+# run P3-0092 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery, long and recent tracks to 2025-11-30) | cost model cm-mt5-0.1 | 2026-12-03
+id,error
+L5-commodity-S4,"NOT RUN (v1.20): universe has 6 instruments, fewer than 10"
+L5-commodity-S0,"NOT RUN (v1.20): universe has 6 instruments, fewer than 10"
+L5-share_us_long-S4,"NOT RUN (v1.20): universe has 7 instruments, fewer than 10"
+L5-share_us_long-S0,"NOT RUN (v1.20): universe has 7 instruments, fewer than 10"

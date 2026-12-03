@@ -1,0 +1,61 @@
+{
+  "run_id": "P3-0090",
+  "started_utc": "2026-12-03T21:03:03Z",
+  "script": "research/p3_exhaustion/run_exhaustion.py",
+  "arguments": [
+    "--run-id",
+    "P3-0090",
+    "--nproc",
+    "2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "bee6833efa4568d372d153be835fb44be579ee01",
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_exhaustion/tables/x15_results.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_exhaustion/tables/x15_definitions.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_exhaustion/tables/x15_counts.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exhaustion/tables/x15_survivors.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exhaustion/tables/x15_partA_passers_benchmark.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exhaustion/tables/x15_survivors_by_year.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exhaustion/tables/x15_survivors_by_instrument.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exhaustion/tables/x15_split_entry.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exhaustion/tables/x15_split_stretch.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exhaustion/tables/x15_split_volume.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exhaustion/tables/x15_split_trend.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exhaustion/tables/x15_split_exit.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exhaustion/tables/x15_split_timeframe.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exhaustion/tables/x15_entry_by_cell.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exhaustion/tables/x15_descriptive.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exhaustion/tables/x15_cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exhaustion/tables/x15_instruments.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exhaustion/tables/x15_signal_funnel.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_exhaustion/tables/x15_skipped_units.csv",
+    "/home/user/Robertino/mt5_bot/reports/registry_stage3p.csv.gz"
+  ],
+  "study": "S3p-exhaustion",
+  "source": "real",
+  "finished_utc": "2026-12-03T21:04:20Z",
+  "notes": {
+    "wall_seconds": 77.2,
+    "phase1_s": 64.5,
+    "date_range": "1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; M15 after the M15 history rule; D-046)",
+    "smoke": false,
+    "tfs": [
+      "H1",
+      "H4",
+      "D1",
+      "M15"
+    ],
+    "n_definitions_x_cells_counted": 3968,
+    "n_definitions_per_cell": 128,
+    "n_sets": 500,
+    "benchmark_seed": 20261207,
+    "n_partA_passers": 0,
+    "n_survivors": 0,
+    "n_unit_errors": 248,
+    "registry": "/home/user/Robertino/mt5_bot/reports/registry_stage3p.csv.gz"
+  }
+}

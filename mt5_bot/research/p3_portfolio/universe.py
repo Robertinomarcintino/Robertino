@@ -9,6 +9,7 @@ no conversion series) is left out and listed."""
 from __future__ import annotations
 
 import contextlib
+import dataclasses
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -164,12 +165,16 @@ def build(name, rows, left, track="long", tf="D1", limit=0, prep=None) -> Univer
 
 def instruments(U: Universe, zero_cost: bool = False) -> dict:
     """{symbol: es.Instrument}. zero_cost: spread 0, commission 0, swap 0 (the account at zero cost, not counted)."""
-    import dataclasses
     from sim import specs as SP
     out = {}
     for u in U.units:
         spec = U.specs[u.symbol]
         sp = u.sp
+        if U.tf == "D1" and spec.sessions_known:
+            # DECISION: a D1 bar opens at 00:00 server time, before the first trade-session second (00:01 for forex, 01:00 for indices), so the engine's session
+            # check would leave every market order waiting for ever. D1 fills are at the bar's open price by the stage-3 convention: the specification's sessions are
+            # not applied to D1 runs (sessions_known False = always open). No bar or price is changed.
+            spec = dataclasses.replace(spec, sessions_known=False)
         if zero_cost:
             sp = np.zeros_like(u.sp)
             spec = dataclasses.replace(spec, commission=SP.Commission(kind="none", established=True), swap_long=0.0, swap_short=0.0)

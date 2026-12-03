@@ -1,0 +1,10 @@
+# run P3-0091 | data 8c1cdac9326c644a | 1990-01-02 .. 2018-12-31 (discovery, long and recent tracks to 2025-11-30) | cost model cm-mt5-0.1 | 2026-12-03
+id,effect,universe,formation,hold,cond,stop,mean_w,t_w,weeks,A_mean,A_t,A_weeks,A_pos,B_mean,B_t,B_weeks,B_pos,n_instr,pos_share,ret_per_year,max_dd,net_usd,gross_usd,spread_usd,commission_usd,financing_usd,spread_share,commission_share,financing_share,tickets,turnover_per_year,stop_outs,passed_A,survivor,orders,declined_min_volume,declined_total,declined_share,zero_mean_w,zero_t_w,zero_A_mean,zero_A_t,zero_B_mean,zero_B_t,zero_ret_per_year,zero_max_dd,zero_net_usd,zero_passed_A
+L4-share_us_long-f5h5-always-H5,L4,share_us_long,5,5,always,H5,,,0,,,0,,,,0,,0,,0,0,0,0,0,0,0,,,,0,0,0,False,False,0,0,0,0,,,,,,,0,0,0,False
+L4-share_us_long-f5h5-always-H0,L4,share_us_long,5,5,always,H0,,,0,,,0,,,,0,,0,,0,0,0,0,0,0,0,,,,0,0,0,False,False,0,0,0,0,,,,,,,0,0,0,False
+L4-share_us_long-f5h5-vol-H5,L4,share_us_long,5,5,vol,H5,,,0,,,0,,,,0,,0,,0,0,0,0,0,0,0,,,,0,0,0,False,False,0,0,0,0,,,,,,,0,0,0,False
+L4-share_us_long-f5h5-vol-H0,L4,share_us_long,5,5,vol,H0,,,0,,,0,,,,0,,0,,0,0,0,0,0,0,0,,,,0,0,0,False,False,0,0,0,0,,,,,,,0,0,0,False
+L4-share_us_long-f1h1-always-H5,L4,share_us_long,1,1,always,H5,,,0,,,0,,,,0,,0,,0,0,0,0,0,0,0,,,,0,0,0,False,False,0,0,0,0,,,,,,,0,0,0,False
+L4-share_us_long-f1h1-always-H0,L4,share_us_long,1,1,always,H0,,,0,,,0,,,,0,,0,,0,0,0,0,0,0,0,,,,0,0,0,False,False,0,0,0,0,,,,,,,0,0,0,False
+L4-share_us_long-f1h1-vol-H5,L4,share_us_long,1,1,vol,H5,,,0,,,0,,,,0,,0,,0,0,0,0,0,0,0,,,,0,0,0,False,False,0,0,0,0,,,,,,,0,0,0,False
+L4-share_us_long-f1h1-vol-H0,L4,share_us_long,1,1,vol,H0,,,0,,,0,,,,0,,0,,0,0,0,0,0,0,0,,,,0,0,0,False,False,0,0,0,0,,,,,,,0,0,0,False

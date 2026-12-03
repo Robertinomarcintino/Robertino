@@ -14,6 +14,8 @@ os.environ.setdefault("NUMBA_CACHE_DIR", "/tmp/p3_structures_numba")     # priva
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 
 import argparse  # noqa: E402
+import gc  # noqa: E402
+import resource  # noqa: E402
 import gzip  # noqa: E402
 import hashlib  # noqa: E402
 import pickle  # noqa: E402
@@ -68,9 +70,18 @@ def cell_name(c):
     return "%s:%s" % (c["track"], c["group"])
 
 
+def peak_rss_gb():
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2 ** 20
+
+
 def cell_worker(task):
-    """All definitions of the part on one cell (one account per definition). Returns plain data; episodes go to a raw file."""
+    """All definitions of the part on one cell (one account per definition). Returns plain data; episodes go to a raw file.
+    Memory: definitions run one after the other, everything of a definition is released before the next one, and the address
+    space of the process is capped (P3G_MEM_GB, default 5) so that a runaway definition raises MemoryError (listed as failed)
+    instead of being killed by the system."""
     t0 = time.time()
+    cap = float(os.environ.get("P3G_MEM_GB", "5")) * 2 ** 30
+    resource.setrlimit(resource.RLIMIT_AS, (int(cap), resource.getrlimit(resource.RLIMIT_AS)[1]))
     cell, part, limit, raw = task["cell"], task["part"], task["limit"], Path(task["raw"])
     cu = D.prepare_cell(cell, limit=limit)
     out = {"cell": cell_name(cell), "tf": cell["tf"], "skipped": list(cu.skipped), "boundary": cu.boundary, "rows": [], "account": [],
@@ -94,7 +105,7 @@ def cell_worker(task):
                 raise RuntimeError("%d engine episodes without a strategy record" % missing)
             if len(ept) and not np.isfinite(ept["r"]).all():
                 raise RuntimeError("non-finite R in %d episodes" % int((~np.isfinite(ept["r"])).sum()))
-        except Exception as e:          # noqa: BLE001 - the definition x cell is marked failed and never quoted (rule 7)
+        except (Exception, MemoryError) as e:          # noqa: BLE001 - the definition x cell is marked failed and never quoted (rule 7)
             out["failed"].append({"variant_id": vid, "cell": cell_name(cell), "tf": cell["tf"], "error": "%s: %s" % (type(e).__name__, str(e)[:300])})
             continue
         a = {"t_entry": ept["t_entry"].to_numpy(np.int64), "t_exit": ept["t_exit"].to_numpy(np.int64), "r": ept["r"].to_numpy(float),
@@ -116,7 +127,7 @@ def cell_worker(task):
                 "share_time_close": float(ept["time_close"].mean()) if n else np.nan,
                 "mean_adds": float(ept["adds"].mean()) if n else np.nan,
                 "floor_min_usd": float(getattr(strat, "floor_min", 0.0)), "floor_min_pct_of_balance": float(100.0 * getattr(strat, "floor_min_pct", 0.0)),
-                "seconds": time.time() - t1}
+                "seconds": time.time() - t1, "peak_rss_gb": peak_rss_gb()}
         for k in ("rejected_margin", "rejected_risk_cap", "rejected_episode_cap", "rejected_total_cap", "skipped_min_volume", "declined_at_fill"):
             acc["eng_" + k] = int(res.counters.get(k, 0))
         sk = dict(strat.skips)
@@ -136,6 +147,8 @@ def cell_worker(task):
         ept.insert(0, "variant_id", vid)
         ept.insert(1, "definition", d["id"])
         eps_all[vid] = ept
+        del strat, res, a
+        gc.collect()
     raw.mkdir(parents=True, exist_ok=True)
     p = raw / ("episodes_%s_%s.pkl" % (cell["tf"], cell_name(cell).replace(":", "_")))
     with open(p, "wb") as f:

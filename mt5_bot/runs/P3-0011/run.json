@@ -7,6 +7,25 @@
   "export_name": "mt5bot_export",
   "cost_model": "cm-mt5-0.1",
   "git_commit": "401a79e353f3aa6c2d38e46e4fa9fe024680d926",
-  "status": "running",
-  "outputs": []
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_atlas2/tables/a5_leadlag_pairs.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas2/tables/a5_leadlag_flags.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas2/tables/a5_leadlag_summary.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas2/tables/a5_leadlag_untested_pairs.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas2/tables/a5_relative_strength.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas2/tables/a5_dispersion_by_year.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas2/figures/a5_relative_strength_spread.png",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas2/figures/a5_dispersion_by_year.png",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas2/tables/a5_skipped_units.csv"
+  ],
+  "study": "A5",
+  "finished_utc": "2026-12-03T14:51:17Z",
+  "notes": {
+    "wall_seconds": 7.9,
+    "n_unit_errors": 0,
+    "date_range": "1990-01-02 .. 2021-12-31 (discovery)",
+    "n_pairs": 69,
+    "n_instruments_leadlag": 29
+  }
 }

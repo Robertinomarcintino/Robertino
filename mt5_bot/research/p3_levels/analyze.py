@@ -34,13 +34,13 @@ def build_scopes(infos):
         if i["n_instruments"] == 0:
             continue
         stem = "%s_%s_%s_p%d" % (i["tf"], i["track"], i["group"], i["part"])
-        out.append(("cell", "%s|%s|%s" % (i["tf"], i["track"], i["group"]), i["tf"], [stem]))
+        out.append(("cell", "cell:%s|%s|%s" % (i["tf"], i["track"], i["group"]), i["tf"], [stem]))
         by_g.setdefault((i["tf"], i["group"]), []).append(stem)
         by_c.setdefault((i["tf"], Cn.asset_class(i["group"])), []).append(stem)
     for (tf, g), st in sorted(by_g.items()):
-        out.append(("group", "%s|%s" % (tf, g), tf, st))
+        out.append(("group", "group:%s|%s" % (tf, g), tf, st))
     for (tf, c), st in sorted(by_c.items()):
-        out.append(("class", "%s|%s" % (tf, c), tf, st))
+        out.append(("class", "class:%s|%s" % (tf, c), tf, st))
     return out
 
 

@@ -174,6 +174,7 @@ def main(argv=None):
     d2 = pd.DataFrame(rows)
     d2 = d2[d2["note"] == ""].drop(columns=["note"])
     d2 = wide_src[["variant_id", "tf", "cell", "setup", "filter", "exit", "n_A", "mean_r_A", "n_B", "mean_r_B"]].merge(d2, on="variant_id")
+    d2["family"] = d2["cell"].str.split(":").str[1].map(lambda g: "forex" if g.startswith("fx") else ("shares" if g.startswith("share") else g))
     d2["above95_both"] = (d2["pct_mean_A"] > 95) & (d2["pct_mean_B"] > 95)
     d2["below5_both"] = (d2["pct_mean_A"] < 5) & (d2["pct_mean_B"] < 5)
     table(d2, "d2_timing_by_definition.csv")
@@ -186,7 +187,6 @@ def main(argv=None):
     d2cells = {"%s:%s" % (k[1], k[2]) + "|" + k[0] for k in D2_CELLS}
     fam = lambda g: "forex" if g.startswith("fx") else ("shares" if g.startswith("share") else g)
     anat["family"] = anat["group"].map(fam)
-    d2["family"] = d2["cell"].str.split(":").str[1].map(fam)
     anat["in_d2"] = [("%s|%s" % (c, tf)) in d2cells for c, tf in zip(anat["cell"], anat["tf"])]
     cnt = [c for c in anat.columns if c.startswith("n") and c not in ("n_inst",)] + ["sum_win", "sum_loss", "sum_r"]
     cnt = [c for c in cnt if c in anat.columns]

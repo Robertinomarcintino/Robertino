@@ -10,6 +10,9 @@
   "export_name": "mt5bot_export",
   "cost_model": "cm-mt5-0.1",
   "git_commit": "d1652f689c5941c58e465cde8e9e42347a333a3c",
-  "status": "running",
-  "outputs": []
+  "status": "failed",
+  "outputs": [],
+  "notes": {
+    "reason": "crashed at findings step (KeyError family); diagnostic rerun as next ID; no results used"
+  }
 }

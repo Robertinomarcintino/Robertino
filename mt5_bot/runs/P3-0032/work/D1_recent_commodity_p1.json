@@ -1,0 +1,26 @@
+{
+ "tf": "D1",
+ "track": "recent",
+ "group": "commodity",
+ "part": 1,
+ "n_instruments": 12,
+ "instruments": [
+  "Cocoa",
+  "Coffee",
+  "Cotton",
+  "LDSugar",
+  "NatGas",
+  "SpotBrent",
+  "Sugar",
+  "XAGAUD",
+  "XAUCHF",
+  "XAUGBP",
+  "XAUJPY",
+  "XPDUSD"
+ ],
+ "skipped": [],
+ "n_bars": 9925,
+ "t_min": 1514851200,
+ "t_max": 1640908800,
+ "seconds": 0.9
+}

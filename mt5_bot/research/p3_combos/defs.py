@@ -36,3 +36,21 @@ def h2_definitions() -> list:
 
 def variant_id(rule, filt, exit_, tf, track, group) -> str:
     return "%s-%s-%s-%s-%s:%s" % (rule, filt, exit_, tf, track, group)
+
+
+# ---- v1.11 variants H1b / H2b: reduced base (I9, I10, I13 removed from the base signals and from the agree count)
+REMOVED_B = ("I9", "I10", "I13")
+H1B_RULES = ("C1b", "C2b", "C3b", "C4b")
+H2B_RULES = ("K1b", "K2b", "K3b")
+for _r in ("C1", "C2", "C3", "C4", "K1", "K2", "K3"):
+    RULE_TEXT[_r + "b"] = RULE_TEXT[_r] + " (reduced base: I9, I10 and I13 removed from the base signals and from the agree count)"
+    NAMES[_r + "b"] = NAMES[_r] + ", reduced base"
+
+
+def h1_defs_of(variant: str) -> list:
+    rules = H1B_RULES if variant == "b" else H1_RULES
+    return [(r, f, e) for r in rules for f in H1_FILTERS for e in H1_EXITS]
+
+
+def h2_defs_of(variant: str) -> list:
+    return [(r + ("b" if variant == "b" else ""), "none", "E1") for r in H2_RULES]

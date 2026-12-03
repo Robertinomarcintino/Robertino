@@ -27,7 +27,7 @@ def reading_pooled(reading: pd.DataFrame, kind: str, mode: str, part: str = "all
     return g
 
 
-def make_figures(reading, h2df, deciles, ctx):
+def make_figures(reading, h2df, deciles, ctx, pre=""):
     if len(reading):
         fig, axs = plt.subplots(2, 2, figsize=(10, 7))
         for r, kind in enumerate(("agree", "levels")):
@@ -43,7 +43,7 @@ def make_figures(reading, h2df, deciles, ctx):
                 ax.set_ylabel("mean R")
                 ax.legend(fontsize=7)
         fig.tight_layout(rect=(0, 0.03, 1, 1))
-        _save(fig, ctx, "reading_agree_levels.png")
+        _save(fig, ctx, pre + "reading_agree_levels.png")
     if len(deciles):
         fig, ax = plt.subplots(figsize=(6, 4))
         for tf, d in deciles[deciles["sample"] == "B"].groupby("tf"):
@@ -54,4 +54,4 @@ def make_figures(reading, h2df, deciles, ctx):
         ax.set_ylabel("mean R net")
         ax.legend(fontsize=7)
         fig.tight_layout(rect=(0, 0.03, 1, 1))
-        _save(fig, ctx, "h2_deciles_B.png")
+        _save(fig, ctx, pre + "h2_deciles_B.png")

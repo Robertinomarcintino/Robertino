@@ -31,6 +31,7 @@ from research.p3_indicators import randbench  # noqa: E402
 from research.p3_combos import defs, figs, h2, pipeline  # noqa: E402
 
 FAMILY = "s3h_combinations"
+FAMILY_B = "s3hb_combinations"
 REG_COLS = R3.REG_COLS
 DEFAULT_REGISTRY = MT5 / "reports" / "registry_stage3h.csv.gz"
 SUMMARY_REGISTRY = MT5 / "reports" / "registry.csv"
@@ -40,6 +41,8 @@ P_L, P_B = 0.023, 0.023              # one-sided P(t >= 2), the chance rate of b
 
 class Ctx:
     def __init__(self, a, dh):
+        self.var = a.variant
+        self.pre = "b_" if a.variant == "b" else ""
         self.a, self.dh = a, dh
         self.t0 = time.time()
         self.out = Path(a.out)
@@ -48,7 +51,7 @@ class Ctx:
         self.figures.mkdir(parents=True, exist_ok=True)
         runs_root = a.runs_root or (str(self.out / "runs") if a.limit else None)
         self.run = runlog.new_run("P3", script=SCRIPT, args=sys.argv[1:], data_hash=dh, export_name=C.EXPORT, runs_root=runs_root)
-        self.run["study"] = "S3h-combinations"
+        self.run["study"] = "S3hb-combinations-reduced-base" if a.variant == "b" else "S3h-combinations"
         self.outputs = []
         self.date_range = "pending"
         self.date = time.strftime("%Y-%m-%d", time.gmtime())
@@ -62,17 +65,17 @@ class Ctx:
         return runlog.figure_footer(self.run_id, self.dh, self.date_range)
 
     def table(self, df, name):
-        p = self.tables / name
+        p = self.tables / (self.pre + name)
         R3.write_table(df, p, self.footer)
         self.outputs.append(str(p))
         return p
 
 
-def build_cells(tfs):
+def build_cells(tfs, variant=""):
     out = []
     for tf in tfs:
         for c in V.cell_rows(tf):
-            out.append({**c, "defs": defs.h1_definitions()})
+            out.append({**c, "defs": defs.h1_defs_of(variant)})
     return out
 
 
@@ -86,7 +89,7 @@ def registry_rows(ctx, reg_all):
     f = lambda x: "%.6g" % x if np.isfinite(x) else ""          # noqa: E731
     for r in reg_all:
         text = reg_text(r["setup"], r["filter"], r["exit"])
-        rows.append({"variant_id": r["variant_id"], "run_id": ctx.run_id, "date": ctx.date, "phase": "3", "family": FAMILY,
+        rows.append({"variant_id": r["variant_id"], "run_id": ctx.run_id, "date": ctx.date, "phase": "3", "family": FAMILY_B if ctx.var == "b" else FAMILY,
                      "rules_hash": hashlib.sha256(text.encode()).hexdigest(), "instrument_group": r["cell"], "timeframe": r["tf"],
                      "direction": "both", "period": "discovery", "data_hash": ctx.dh[:16], "cost_model": "cm-mt5-0.1",
                      "n_trades": int(r["n_trades"]), "win_rate": f(r["win_rate"]), "profit_factor": f(r["profit_factor"]),
@@ -95,11 +98,11 @@ def registry_rows(ctx, reg_all):
     return pd.DataFrame(rows, columns=REG_COLS)
 
 
-def append_summary_row(path: Path, run_id: str, ctx_date: str, dh: str, n_defs: int, reg: pd.DataFrame):
+def append_summary_row(path: Path, run_id: str, ctx_date: str, dh: str, n_defs: int, reg: pd.DataFrame, variant: str = ""):
     """ONE summary row COMBOS-S3H:<run id> in a single write (n_trades = definition count, as INDICATORS-S3F:P3-0037). The file is read
     right before the append (header only) and only this line is appended."""
     rules_hash = hashlib.sha256("".join(sorted(reg["rules_hash"].unique())).encode()).hexdigest()
-    cols = {"variant_id": "COMBOS-S3H:%s" % run_id, "run_id": run_id, "date": ctx_date, "phase": "3", "family": FAMILY,
+    cols = {"variant_id": ("COMBOS-S3HB:%s" if variant == "b" else "COMBOS-S3H:%s") % run_id, "run_id": run_id, "date": ctx_date, "phase": "3", "family": FAMILY_B if variant == "b" else FAMILY,
             "rules_hash": rules_hash, "instrument_group": "all", "timeframe": "H1;H4;D1", "direction": "both", "period": "discovery",
             "data_hash": dh[:16], "cost_model": "cm-mt5-0.1", "n_trades": str(int(n_defs))}
     header = pd.read_csv(path, nrows=0).columns.tolist()
@@ -168,6 +171,7 @@ def main(argv=None):
     ap.add_argument("--n-sets", type=int, default=randbench.N_SETS)
     ap.add_argument("--registry", default=None)
     ap.add_argument("--no-registry", action="store_true")
+    ap.add_argument("--variant", default="", choices=["", "b"], help="b = H1b / H2b of programme v1.11 (reduced base)")
     a = ap.parse_args(argv)
     smoke = bool(a.limit)
     if smoke and not a.out:
@@ -182,7 +186,7 @@ def main(argv=None):
     ctx.run["source"] = "real"
     raw = ctx.run.dir / "raw"
     raw.mkdir(exist_ok=True)
-    cells = build_cells(tfs)
+    cells = build_cells(tfs, a.variant)
     errors = []
     # ---------------------------------------------------------------- phase 1
     t1 = time.time()
@@ -191,7 +195,7 @@ def main(argv=None):
         rows = c["rows"][:a.limit] if a.limit else c["rows"]
         errors.extend(c.get("dropped", []))
         for ii, r in enumerate(rows):
-            tasks.append({"tf": c["tf"], "track": c["track"], "group": c["group"], "row": r, "inst_idx": ii, "raw": str(raw), "cell_i": ci})
+            tasks.append({"tf": c["tf"], "track": c["track"], "group": c["group"], "row": r, "inst_idx": ii, "raw": str(raw), "cell_i": ci, "variant": a.variant})
     w = {"H1": 12, "H4": 3, "D1": 1}
     order = sorted(range(len(tasks)), key=lambda k: -w[tasks[k]["tf"]])
     res1 = [None] * len(tasks)
@@ -231,7 +235,7 @@ def main(argv=None):
         reg_all += r["reg"]
         funnel += r["funnel"]
         anat += r["anat"]
-        cinfo.append(r["info"] | {"n_definitions_h1": len(c["defs"]), "n_definitions_h2": len(defs.h2_definitions())})
+        cinfo.append(r["info"] | {"n_definitions_h1": len(c["defs"]), "n_definitions_h2": len(defs.h2_defs_of(a.variant))})
         ok_cells.append((ci, c, tk, r["info"]))
     results = pd.DataFrame(rows)
     wide = stats.wide_table(results)
@@ -328,8 +332,9 @@ def main(argv=None):
                 bycell.setdefault((tkk["cell_id"], x["rule"]), []).append((tkk["inst"], x))
         for c in cells_tf:
             cell = "%s:%s" % (c["track"], c["group"])
-            for rule in defs.H2_RULES:
-                parts = bycell.get((c["cell_id"], rule), [])
+            for rule0 in defs.H2_RULES:
+                rule = rule0 + ("b" if a.variant == "b" else "")
+                parts = bycell.get((c["cell_id"], rule0), [])
                 cat = {k: (np.concatenate([x[k] for _, x in parts]) if parts else np.zeros(0)) for k in
                        ("r", "t_entry", "t_sig", "stop_a", "floor")}
                 cat["inst"] = np.concatenate([np.full(len(x["r"]), ii, np.int32) for ii, x in parts]) if parts else np.zeros(0, np.int32)
@@ -337,7 +342,7 @@ def main(argv=None):
                 vid = defs.variant_id(rule, "none", "E1", tf, c["track"], c["group"])
                 n_sig = int(sum(x["n_signals"] for _, x in parts))
                 h2_rows.append({"tf": tf, "track": c["track"], "group": c["group"], "cell": cell, "setup": rule, "filter": "none", "exit": "E1",
-                                "variant_id": vid, "threshold": fro.thresholds[rule], "n_signals_above": n_sig, **j})
+                                "variant_id": vid, "threshold": fro.thresholds[rule0], "n_signals_above": n_sig, **j})
                 reg_h2.append({"variant_id": vid, "setup": rule, "filter": "none", "exit": "E1", "cell": cell, "tf": tf,
                                "n_trades": int(j["n_all"]), "win_rate": j["win_rate_all"], "profit_factor": j["pf_all"],
                                "reward_risk": j["reward_risk_all"]})
@@ -386,13 +391,16 @@ def main(argv=None):
                                "setup": B.SETUPS[s - 1], **{"n_" + nm_: int(acc[k, s, q]) for q, nm_ in enumerate(K.STATUS_NAMES)}})
     ctx.table(pd.DataFrame(fs), "h1_funnel_by_setup.csv.gz")
     reg = pd.concat([registry_rows(ctx, reg_all), registry_rows(ctx, reg_h2)], ignore_index=True)
+    new_reg = reg.copy()
     reg_path = None
     if not a.no_registry:
         reg_path = Path(a.registry) if a.registry else (DEFAULT_REGISTRY if not smoke else Path(a.out) / "registry_stage3h.csv.gz")
+        if a.variant == "b" and reg_path.exists() and not smoke:
+            reg = pd.concat([pd.read_csv(reg_path, dtype=str, keep_default_na=False), reg.astype(str)], ignore_index=True)
         assert reg["variant_id"].is_unique
         reg.to_csv(reg_path, index=False, lineterminator="\n", compression="gzip")
         ctx.outputs.append(str(reg_path))
-    figs.make_figures(reading, h2df, pd.concat([d for d in deciles if len(d)], ignore_index=True) if any(len(d) for d in deciles) else pd.DataFrame(), ctx)
+    figs.make_figures(reading, h2df, pd.concat([d for d in deciles if len(d)], ignore_index=True) if any(len(d) for d in deciles) else pd.DataFrame(), ctx, ctx.pre)
     n_defs = len(wide) + len(h2df)
     notes = {"wall_seconds": round(time.time() - ctx.t0, 1), "phase1_s": round(t_phase1, 1), "n_unit_errors": len(errors),
              "date_range": ctx.date_range, "source": "real", "smoke": smoke, "tf": tfs, "n_definitions_x_cells_h1": int(len(wide)),
@@ -401,7 +409,7 @@ def main(argv=None):
              "registry": str(reg_path) if reg_path else None}
     runlog.finish_run(ctx.run, ctx.outputs, "ok" if not errors else "ok_with_skips", notes=notes)
     if not smoke and not a.no_registry and not a.registry:
-        append_summary_row(SUMMARY_REGISTRY, ctx.run_id, ctx.date, dh, n_defs, reg)       # the single summary row, last, one write
+        append_summary_row(SUMMARY_REGISTRY, ctx.run_id, ctx.date, dh, n_defs, new_reg, a.variant)       # the single summary row, last, one write
     print("RESULT %s h1_x_cells=%d h1_partA_passers=%d h1_survivors=%d h2_x_cells=%d h2_survivors=%d" % (
         ctx.run_id, len(wide), len(passers), len(surv), n2, int(h2df["survivor"].sum()) if n2 else 0))
     return ctx.run_id

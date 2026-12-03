@@ -350,3 +350,34 @@ def test_judge_rows_thresholds():
     j = h2.judge_rows("H1", {}, "K3", tr, cut, bnd)
     assert j["mean_r_L"] > 0 and j["n_L"] < 100 and not j["pass_L"]       # fewer than 100 trades fails the last-third criterion
     assert h2.nmin_last_a("D1") == 40 and h2.nmin_last_a("H4") == 100
+
+
+# ------------------------------------------------------------------------------------------ v1.11: H1b / H2b reduced base
+def test_reduced_base_has_no_removed_family_and_agree_ignores_them():
+    bars = pd.DataFrame(make_bars("H1", 3000, seed=7))
+    full = B.merged_signals(bars, "H1", "fx_major_minor")
+    red = B.merged_signals(bars, "H1", "fx_major_minor", exclude=defs.REMOVED_B)
+    gone = {B.SNO[s] for s in defs.REMOVED_B}
+    assert gone <= set(full["sno"].unique())                      # the fixture does contain the removed families
+    assert not (set(red["sno"].unique()) & gone) and not red["setup"].isin(defs.REMOVED_B).any()
+    keep = full[~full["sno"].isin(gone)].reset_index(drop=True)
+    assert len(keep) == len(red) and (keep["i_sig"].to_numpy() == red["i_sig"].to_numpy()).all()
+    assert (keep["sno"].to_numpy() == red["sno"].to_numpy()).all()            # setup numbers unchanged by the reduction
+    n = len(bars)
+    a_red = B.agree_counts(red["i_sig"], red["side"], red["sno"], n)
+    a_keep_of_full = B.agree_counts(full["i_sig"], full["side"], full["sno"], n)[~full["sno"].isin(gone).to_numpy()]
+    assert (a_red <= a_keep_of_full).all() and (a_red < a_keep_of_full).any()   # the removed families no longer count
+    # agree on the reduced base never exceeds the number of remaining other setups
+    assert a_red.max() <= B.NSET - len(gone) - 1
+    assert not (red["oco"] == 1).any() or not red["sno"].isin(gone).any()
+
+
+def test_h1b_h2b_definitions_and_rules():
+    d1, d2 = defs.h1_defs_of("b"), defs.h2_defs_of("b")
+    assert len(d1) == 16 and len(d2) == 3
+    assert {r for r, _, _ in d1} == {"C1b", "C2b", "C3b", "C4b"} and {r for r, _, _ in d2} == {"K1b", "K2b", "K3b"}
+    assert len(defs.h1_defs_of("")) == 16 and {r for r, _, _ in defs.h1_defs_of("")} == {"C1", "C2", "C3", "C4"}
+    ag, lv = np.array([0, 2, 3]), np.array([2, 0, 2])
+    for r in ("C1", "C2", "C3", "C4"):
+        assert list(PL.rule_mask(r + "b", ag, lv)) == list(PL.rule_mask(r, ag, lv))
+    assert defs.variant_id("C1b", "none", "E1", "H1", "long", "fx_cross") != defs.variant_id("C1", "none", "E1", "H1", "long", "fx_cross")

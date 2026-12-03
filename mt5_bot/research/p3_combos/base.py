@@ -27,11 +27,13 @@ LEVEL_TOL_A = 0.25
 LEVEL_CLASSES = ("1", "2", "3", "4", "5", "6", "7")     # families of s3d that count (family 8 and the arbitrary lines do not)
 
 
-def merged_signals(frame: pd.DataFrame, tf: str, group: str, errors: list | None = None) -> pd.DataFrame:
+def merged_signals(frame: pd.DataFrame, tf: str, group: str, errors: list | None = None, exclude=()) -> pd.DataFrame:
     """All base signals of one instrument, sorted by (i_sig, setup number, side long first). Setups that are not defined for the
     cell (S7, S8, S10 rules of s3c) are absent. A setup that raises is left out and recorded in ``errors`` (rule 7)."""
     parts = []
     for s in SETUPS:
+        if s in exclude:
+            continue
         try:
             if s.startswith("S"):
                 if not SS.applicable(s, tf, group):

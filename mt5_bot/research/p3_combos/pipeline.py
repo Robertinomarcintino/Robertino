@@ -26,6 +26,7 @@ SIG_KEYS = ["i_sig", "side", "etype", "entry_price", "stop_price", "expire_bars"
 
 
 def rule_mask(rule: str, agree: np.ndarray, levels: np.ndarray) -> np.ndarray:
+    rule = rule[:2]                                  # C1b -> C1
     if rule == "C1":
         return agree >= 2
     if rule == "C2":
@@ -62,13 +63,14 @@ def inst_worker(task: dict) -> dict:
              comm=np.float64(u.comm), known_comm=np.bool_(u.known_comm), v=u.frame["tick_volume"].to_numpy(np.float64))
     errors = []
     msgs = []
-    sig = B.merged_signals(u.frame, tf, group, msgs)
+    var = task.get("variant", "")
+    sig = B.merged_signals(u.frame, tf, group, msgs, exclude=defs.REMOVED_B if var == "b" else ())
     for m_ in msgs:
         errors.append({"tf": tf, "track": track, "group": group, "symbol": row["symbol"], "error": m_})
     n = len(u.t)
     m = len(sig)
     sim_s = 0.0
-    nd1 = defs.h1_definitions()
+    nd1 = defs.h1_defs_of(var)
     cols = {k: [] for k in TRADE_KEYS}
     funnel = np.zeros((len(nd1), 2 + STATUS_N), np.int64)
     fsetup = np.zeros((len(nd1), B.NSET + 1, STATUS_N), np.int64)
@@ -92,7 +94,7 @@ def inst_worker(task: dict) -> dict:
                  **{("s_" + k): sa[k] for k in SIG_KEYS}, trend_flag=sig["trend_ok"].to_numpy(bool))
         didx = {x: k for k, x in enumerate(nd1)}
         tr_ok = sig["trend_ok"].to_numpy(bool)
-        for rule in defs.H1_RULES:
+        for rule in (defs.H1B_RULES if var == "b" else defs.H1_RULES):
             rm = rule_mask(rule, agree, levels)
             for filt in defs.H1_FILTERS:
                 mk = rm & (tr_ok if filt == "trend" else True)

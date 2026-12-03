@@ -1,6 +1,6 @@
 {
   "run_id": "DT-009",
-  "started_utc": "2026-12-03T22:39:56Z",
+  "started_utc": "2026-12-03T22:41:12Z",
   "script": "research/p3_search/scan_price_step_rules.py",
   "arguments": [],
   "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
@@ -16,7 +16,7 @@
   ],
   "rules_version": "loader rules v3: D-034, D-035, M15, D-046, D-056 (D-057 implemented, off)",
   "d057_enabled": false,
-  "finished_utc": "2026-12-03T22:40:15Z",
+  "finished_utc": "2026-12-03T22:41:31Z",
   "notes": {
     "wall_seconds": 19,
     "date_range": "discovery (long to 2018-12-31, recent to 2021-12-31); nothing from 2025-12-01"

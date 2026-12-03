@@ -1,0 +1,32 @@
+{
+ "tf": "D1",
+ "track": "recent",
+ "group": "etf_us",
+ "part": 2,
+ "n_instruments": 18,
+ "instruments": [
+  "DIA.US",
+  "EEM.US",
+  "EFA.US",
+  "EPP.US",
+  "EWQ.US",
+  "FXI.US",
+  "IGE.US",
+  "IGF.US",
+  "ILF.US",
+  "IUSG.US",
+  "IWM.US",
+  "MCHI.US",
+  "MDY.US",
+  "SIL.US",
+  "SOXX.US",
+  "SPY.US",
+  "URA.US",
+  "VONG.US"
+ ],
+ "skipped": [],
+ "n_bars": 10772,
+ "t_min": 1546387200,
+ "t_max": 1640908800,
+ "seconds": 3.2
+}

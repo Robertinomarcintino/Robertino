@@ -10,7 +10,7 @@ Updated: 2026-12-03 · Plan: v1.3 frozen 2026-12-03 (sha256 a5e008a8…)
 0 Setup                            ████████████████████ 100%
 1 Data and cost map                ████████████████████ 100%
 2 Test bench                       █████████████████░░░  85%
-3 Market behaviour study           ███████████████░░░░░  75%
+3 Market behaviour study           ████████████░░░░░░░░  60%
 4 Strategy development             ░░░░░░░░░░░░░░░░░░░░   0%
 5 Screening                        ░░░░░░░░░░░░░░░░░░░░   0%
 6 Proof                            ░░░░░░░░░░░░░░░░░░░░   0%
@@ -24,16 +24,16 @@ Updated: 2026-12-03 · Plan: v1.3 frozen 2026-12-03 (sha256 a5e008a8…)
 | 0 Setup | done: plan v1.0 frozen, Mac owner guide, MQL5 export script, data repository |
 | 1 Data and cost map | done: export accepted, inventory, cost map, holding-cost sheet; forex commission confirmed by measurement (7 USD per lot round trip) |
 | 2 Test bench | simulator reproduces the Strategy Tester bench run position by position (final balance identical); remaining: a second bench for intrabar stops and targets |
-| 3 Market behaviour study | stages 1 and 2 done (N = 28,649): market states give no edge; running: stage 3, price-action setups (EMA retest, fair value gaps, order blocks, liquidity sweeps, VWAP, exhaustion, gap fills, support and resistance, trend pullbacks, combinations) |
+| 3 Market behaviour study | stages 1 to 3 done (N = 30,494): market states and 13 price-action setups give no edge after costs; running: level census (how price reacts at moving averages, VWAP, prior highs and lows, round numbers, multi-touch zones); open: level trades, indicator and pattern families, position structures, options levels, M15 (work list extended on owner's instruction) |
 
 ## Testing so far
 
 | Item | Count |
 |---|---|
-| Variants tested (N) | 316 |
-| Strategy families touched | 7 |
+| Variants tested (N) | 317 |
+| Strategy families touched | 8 |
 | Instrument groups tested | 19 |
-| Logged runs in registry | 316 |
+| Logged runs in registry | 317 |
 
 ## Best result so far (development data, gate-passing only)
 

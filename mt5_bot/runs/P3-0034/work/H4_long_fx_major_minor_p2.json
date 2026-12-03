@@ -1,0 +1,32 @@
+{
+ "tf": "H4",
+ "track": "long",
+ "group": "fx_major_minor",
+ "part": 2,
+ "n_instruments": 18,
+ "instruments": [
+  "AUDCAD",
+  "AUDCHF",
+  "AUDJPY",
+  "AUDNZD",
+  "AUDUSD",
+  "EURAUD",
+  "EURNZD",
+  "EURUSD",
+  "GBPAUD",
+  "GBPNZD",
+  "GBPUSD",
+  "NZDCAD",
+  "NZDCHF",
+  "NZDJPY",
+  "NZDUSD",
+  "USDCAD",
+  "USDCHF",
+  "USDJPY"
+ ],
+ "skipped": [],
+ "n_bars": 431868,
+ "t_min": 915436800,
+ "t_max": 1546286400,
+ "seconds": 16.2
+}

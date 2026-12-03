@@ -10,6 +10,8 @@
   "export_name": "mt5bot_export",
   "cost_model": "cm-mt5-0.1",
   "git_commit": "51837341775907ef8503ca629d9d6a1307141472",
-  "status": "running",
-  "outputs": []
+  "status": "failed",
+  "outputs": [],
+  "finished_utc": "2026-12-03T17:04:22Z",
+  "notes": "analysis bug in half-split difference-of-differences (axis); rerun"
 }

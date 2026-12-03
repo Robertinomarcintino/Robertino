@@ -150,7 +150,7 @@ def vr_rows(workdir, scope, sid, tf, stems, seed, names):
     V = np.moveaxis(z["vw"], 2, 0)               # (split, T, kind, side, half, week, 7)
     tot_all = V.sum(axis=(4, 5))                  # (split, T, kind, side, 7)
     res = S.boot_p2(V.sum(axis=4), seed)
-    half_did = [{k: dict(did=d["did"]) for k, d in _point_p2(V[:, :, :, :, h].sum(axis=4)).items()} for h in (0, 1)]
+    half_did = [{k: dict(did=d["did"]) for k, d in _point_p2(V[:, :, :, :, h]).items()} for h in (0, 1)]
     rows = []
     for ti, nm in enumerate(names):
         if tot_all[0, ti, 0, :, 0].sum() == 0:

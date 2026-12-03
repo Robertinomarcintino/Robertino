@@ -1,0 +1,19 @@
+{
+ "tf": "D1",
+ "track": "recent",
+ "group": "crypto",
+ "part": 2,
+ "n_instruments": 5,
+ "instruments": [
+  "BCHUSD",
+  "ETCUSD",
+  "ETHAUD",
+  "ETHUSD",
+  "LTCUSD"
+ ],
+ "skipped": [],
+ "n_bars": 4804,
+ "t_min": 1483228800,
+ "t_max": 1640908800,
+ "seconds": 2.9
+}

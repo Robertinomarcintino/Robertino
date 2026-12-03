@@ -159,7 +159,7 @@ def part1(df, mt):
     hdr = "# " + mt["header"] + "\n"
     ans = {sid: answer_table(df, sid) for sid, _ in HEADLINE}
     for sid, t in ans.items():
-        (TABLES / ("c_answer_%s.csv" % sid.replace("|", "_"))).write_text(hdr + t.to_csv(index=False, lineterminator="\n"), encoding="utf-8")
+        (TABLES / ("c_answer_%s.csv" % sid.replace("|", "_").replace(":", "_"))).write_text(hdr + t.to_csv(index=False, lineterminator="\n"), encoding="utf-8")
     ranking_tables(df).to_csv(TABLES / "c_ranking.csv", index=False, float_format="%.6g", lineterminator="\n")
     _prepend(TABLES / "c_ranking.csv", hdr)
     rel = reliable_table(df)
@@ -268,6 +268,8 @@ NOT_SHOWN = """## What is NOT shown
 - Tick volume is the number of price changes in the bar, not traded volume; VWAP and volume nodes are weighted by it.
 - Bars cannot show the order of moves inside a bar: on H1, H4 and D1 a bar that reaches both +1 A and -1 A is counted as a break by rule, and the real order is unknown. The share of such bars grows with the timeframe.
 - The 1 A threshold, the 12 and 48 bar windows, the 0.25 A / 0.1 A test bands and the 1.37 A shift are one fixed choice each; other choices were not tried.
+- Where price meets a real level (an average, a prior-day extreme) it is usually in a different state from where it meets a line 1.37 A away (a line 1.37 A from the level is reached after a bigger move). A difference to the arbitrary lines therefore mixes the level itself with the state of the market when it is tested; it does not isolate the level.
+- Superseded runs (not used for any number here): P3-0030 and P3-0031 (scope ids of group and asset-class scopes collided in the table; same numbers), P3-0034 (analysis bug in the half-split of part 2). The numbers come from P3-0032 (part 1) and P3-0035 (part 2).
 - Levels are held fixed after the test bar (moving averages and VWAP move afterwards).
 - Arbitrary lines at +/-1.37 A are other lines on the chart, not "no level": prices near them are not free of other levels. The comparison says whether a level behaves differently from a line a bit further up or down, not from nothing.
 - Overlapping tests (nearby events of the same instrument, and the same price event seen by several level types) are not independent; the week-block bootstrap treats whole weeks as units, so it respects the overlap within a week and the dependence across instruments in a week, but not longer-range dependence.
@@ -360,6 +362,21 @@ def part2(mt, mt1):
              "excluded from these shares and counted separately. *Effect* = [bounce share of the split minus that of all undecided "
              "tests] at the level, minus the same at the arbitrary lines (difference of differences, side-matched); 'higher' / 'lower' "
              "need the 90% bootstrap interval to exclude zero and the same sign in both halves, otherwise 'no change'.\n")
+    rows = []
+    for sid in sorted(vr[vr.scope.isin(["class"])].scope_id.unique()) + [h for h, _ in HEADLINE]:
+        v_ = vr[vr.scope_id == sid]
+        o_ = ov[ov.scope_id == sid]
+        r = {"scope": sid, "level types": len(o_), "w90 > 0.5 A": int((o_["zone_half_width_90"].astype(str) == ">0.5").sum())}
+        for sp, lab in (("vol>=2", "volume >= 2"), ("vol<1", "volume < 1"), ("reject", "rejection")):
+            q = v_[v_.split == sp]["verdict_nb12"].value_counts()
+            r[lab + ": higher / no change / lower"] = "%d / %d / %d" % (q.get("higher", 0), q.get("no change", 0), q.get("lower", 0))
+        rows.append(r)
+    L.append("### Counts of level types by scope\n")
+    L.append(md_table(pd.DataFrame(rows)) + "\n")
+    L.append("The overshoot of real levels is about the same as that of the arbitrary lines (see the 90th percentile columns and "
+             "`fig5_overshoot_percentiles.png`): where price turns, it goes about as far through a level as through a line "
+             "1.37 A away. With a 1 A target on the far side, w90 is above 0.5 A for every level type in the headline scopes unless "
+             "stated otherwise in the table.\n")
     for sid, nm in HEADLINE:
         o = ov[ov.scope_id == sid].set_index("type")
         z = zr[zr.scope_id == sid]

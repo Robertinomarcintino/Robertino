@@ -1,4 +1,4 @@
-# run P3-0029 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-03 | diagnostic of P3-0028
+# run P3-0033 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-03 | diagnostic of P3-0028
 setup,tf,part,definitions,n_net,n_zero_cost,mean_r_zero_cost,mean_r_net,mean_stop_A_net,mean_stop_A_zero_cost,cost_r_per_trade,group,family
 S1,D1,A,90,11976,11953,-0.0157282,-0.0644655,1.38401,1.36839,0.0487373,ALL,
 S1,D1,B,90,7922,7911,-0.093866,-0.13665,1.38031,1.35933,0.0427835,ALL,

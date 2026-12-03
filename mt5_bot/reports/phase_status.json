@@ -23,8 +23,8 @@
     {
       "id": 3,
       "name": "Market behaviour study",
-      "percent": 75,
-      "note": "stages 1 and 2 done (N = 28,649): market states give no edge; running: stage 3, price-action setups (EMA retest, fair value gaps, order blocks, liquidity sweeps, VWAP, exhaustion, gap fills, support and resistance, trend pullbacks, combinations)"
+      "percent": 60,
+      "note": "stages 1 to 3 done (N = 30,494): market states and 13 price-action setups give no edge after costs; running: level census (how price reacts at moving averages, VWAP, prior highs and lows, round numbers, multi-touch zones); open: level trades, indicator and pattern families, position structures, options levels, M15 (work list extended on owner's instruction)"
     },
     {
       "id": 4,

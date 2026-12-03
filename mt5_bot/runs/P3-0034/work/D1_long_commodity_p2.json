@@ -1,0 +1,24 @@
+{
+ "tf": "D1",
+ "track": "long",
+ "group": "commodity",
+ "part": 2,
+ "n_instruments": 10,
+ "instruments": [
+  "Copper",
+  "Soybeans",
+  "SpotCrude",
+  "Wheat",
+  "XAGEUR",
+  "XAGUSD",
+  "XAUAUD",
+  "XAUEUR",
+  "XAUUSD",
+  "XPTUSD"
+ ],
+ "skipped": [],
+ "n_bars": 21492,
+ "t_min": 915408000,
+ "t_max": 1546214400,
+ "seconds": 4.1
+}

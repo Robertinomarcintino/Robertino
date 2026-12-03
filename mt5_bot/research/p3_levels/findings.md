@@ -389,6 +389,188 @@ Per level type, real level against arbitrary lines (side-matched): share of test
 
 Per level type, real level against arbitrary lines (side-matched): share of test bars closing back on the side price came from; mean signed move after 12 bars (A, positive = away from the level) with its 90%% bootstrap interval for the difference; mean maximum favourable / adverse move within 12 bars (A); excess bounce share (N=12) with / against the higher-timeframe trend and for support / resistance tests. Events with no trend (neither) are not shown here but are in `c_results.csv.gz`.
 
+## Zones and volume (census part 2)
+
+Programme v1.8, paragraph 'Zones and volume'. **Run P3-0035 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 | 28 cells, 732 instruments | bootstrap: 500 resamples of ISO weeks, seed 20261210 (labelled).** Same level families, cells, timeframes, arbitrary lines (+/-1.37 A), halves and bootstrap as part 1 (run P3-0032). Descriptive, no costs, not counted toward N. Tables: `z_zone_width.csv.gz`, `z_overshoot.csv.gz`, `z_volume_rejection.csv.gz` (+ `_verdicts.csv`); figure: `fig5_overshoot_percentiles.png`. Events in part 2 need 49 bars after the test bar (one more than part 1), so event counts differ from part 1 by a handful of end-of-series events.
+
+**How to read.** *Zone half-width w*: a test needs the previous close more than w + 0.15 A beyond the level and the bar's extreme inside the zone; bounce = reaching the zone edge + 1 A on the side price came from before the far zone edge - 1 A; a bar that does both counts as a break. *Overshoot*: for main-definition tests that end as a bounce within 48 bars, the deepest penetration through the level (A) before the bounce target was reached. *w90* = smallest tested half-width (0.1, 0.25, 0.5 A) that is at least the 90th percentile of the overshoot at the real levels ('>0.5' if none). *Volume / rejection*: test bar tick volume over the mean of the 20 bars before (below 1, 1 to 2, 2 or more) and rejection = the test bar closes in the third of its range away from the level; both known only at the test bar's close, so outcomes run from the open of the next bar (thresholds still L +/- 1 A); tests already decided inside the test bar are excluded from these shares and counted separately. *Effect* = [bounce share of the split minus that of all undecided tests] at the level, minus the same at the arbitrary lines (difference of differences, side-matched); 'higher' / 'lower' need the 90% bootstrap interval to exclude zero and the same sign in both halves, otherwise 'no change'.
+
+### Counts of level types by scope
+
+| scope | level types | w90 > 0.5 A | volume >= 2: higher / no change / lower | volume < 1: higher / no change / lower | rejection: higher / no change / lower |
+|---|---|---|---|---|---|
+| class:D1|commodity | 38 | 38 | 1 / 33 / 2 | 1 / 35 / 2 | 4 / 33 / 1 |
+| class:D1|crypto | 38 | 38 | 0 / 24 / 0 | 1 / 33 / 2 | 3 / 29 / 1 |
+| class:D1|fx | 40 | 40 | 0 / 37 / 1 | 1 / 39 / 0 | 2 / 38 / 0 |
+| class:D1|index | 38 | 38 | 2 / 33 / 0 | 1 / 34 / 3 | 1 / 36 / 1 |
+| class:D1|shares_etf | 40 | 40 | 4 / 33 / 2 | 3 / 36 / 1 | 4 / 32 / 4 |
+| class:H1|fx | 48 | 48 | 1 / 44 / 3 | 9 / 30 / 9 | 6 / 30 / 12 |
+| class:H1|index | 48 | 48 | 6 / 39 / 3 | 1 / 45 / 2 | 2 / 43 / 3 |
+| class:H4|commodity | 46 | 46 | 1 / 43 / 1 | 1 / 41 / 4 | 1 / 43 / 2 |
+| class:H4|fx | 46 | 46 | 3 / 40 / 3 | 2 / 34 / 10 | 2 / 40 / 4 |
+| class:H4|index | 46 | 46 | 4 / 42 / 0 | 0 / 44 / 2 | 2 / 40 / 4 |
+| class:H4|shares_etf | 46 | 46 | 5 / 39 / 2 | 2 / 42 / 2 | 1 / 39 / 6 |
+| group:H1|fx_major_minor | 48 | 48 | 4 / 42 / 2 | 3 / 38 / 7 | 5 / 34 / 9 |
+| group:H1|index | 48 | 48 | 5 / 41 / 2 | 2 / 43 / 3 | 3 / 42 / 3 |
+| group:D1|share_us | 38 | 38 | 3 / 32 / 1 | 3 / 35 / 0 | 3 / 35 / 0 |
+
+The overshoot of real levels is about the same as that of the arbitrary lines (see the 90th percentile columns and `fig5_overshoot_percentiles.png`): where price turns, it goes about as far through a level as through a line 1.37 A away. With a 1 A target on the far side, w90 is above 0.5 A for every level type in the headline scopes unless stated otherwise in the table.
+
+### H1 forex majors and minors
+
+Zone half-width containing 90% of the turns (w90): >0.5: 48 types. Volume 2 or more: 4 higher / 42 no change / 2 lower. Rejection close: 5 higher / 34 no change / 9 lower (effect on the N=12 bounce share from the next open, level against arbitrary lines).
+
+| level type | tests | no penetration | median | p75 | p90 | p95 | arbitrary p90 | w90 | bounce diff w=0.10 | bounce diff w=0.25 | bounce diff w=0.50 | volume >= 2: effect [interval] | volume >= 2 | rejection: effect [interval] | rejection |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| EMA9 | 122041 | 0.19 | 0.22 | 0.50 | 0.76 | 0.87 | 0.72 | >0.5 | -0.054 | -0.001 | +0.024 | +0.017 [-0.005, +0.040] | no change | -0.021 [-0.030, -0.013] | lower |
+| SMA9 | 128010 | 0.19 | 0.22 | 0.50 | 0.75 | 0.87 | 0.73 | >0.5 | -0.039 | -0.006 | +0.018 | +0.031 [+0.009, +0.050] | higher | -0.020 [-0.028, -0.013] | lower |
+| EMA20 | 101760 | 0.20 | 0.20 | 0.48 | 0.74 | 0.86 | 0.73 | >0.5 | -0.017 | +0.002 | +0.019 | +0.008 [-0.014, +0.029] | no change | -0.008 [-0.016, -0.001] | lower |
+| SMA20 | 98125 | 0.20 | 0.20 | 0.48 | 0.74 | 0.86 | 0.73 | >0.5 | -0.012 | +0.004 | +0.017 | +0.016 [-0.005, +0.037] | no change | -0.012 [-0.019, -0.005] | lower |
+| EMA50 | 72141 | 0.20 | 0.20 | 0.47 | 0.73 | 0.85 | 0.73 | >0.5 | -0.006 | +0.003 | +0.012 | -0.007 [-0.027, +0.017] | no change | -0.003 [-0.012, +0.005] | no change |
+| SMA50 | 65620 | 0.20 | 0.20 | 0.47 | 0.74 | 0.85 | 0.73 | >0.5 | -0.004 | +0.009 | +0.018 | -0.020 [-0.045, +0.007] | no change | +0.004 [-0.004, +0.012] | no change |
+| EMA100 | 52335 | 0.20 | 0.20 | 0.47 | 0.74 | 0.85 | 0.74 | >0.5 | -0.001 | +0.011 | +0.008 | +0.005 [-0.025, +0.032] | no change | +0.007 [-0.002, +0.017] | no change |
+| SMA100 | 46554 | 0.20 | 0.20 | 0.48 | 0.74 | 0.86 | 0.73 | >0.5 | +0.005 | +0.003 | +0.009 | -0.000 [-0.032, +0.031] | no change | +0.001 [-0.009, +0.012] | no change |
+| EMA200 | 37043 | 0.20 | 0.20 | 0.47 | 0.74 | 0.86 | 0.74 | >0.5 | +0.008 | +0.002 | +0.001 | +0.023 [-0.008, +0.056] | no change | +0.013 [+0.002, +0.024] | higher |
+| SMA200 | 32402 | 0.20 | 0.20 | 0.48 | 0.73 | 0.86 | 0.74 | >0.5 | -0.001 | +0.004 | +0.012 | -0.000 [-0.036, +0.035] | no change | +0.015 [+0.001, +0.028] | higher |
+| EMA20x4 | 58715 | 0.20 | 0.20 | 0.47 | 0.73 | 0.86 | 0.74 | >0.5 | -0.001 | +0.007 | +0.010 | +0.000 [-0.026, +0.026] | no change | +0.006 [-0.002, +0.015] | no change |
+| SMA20x4 | 52641 | 0.20 | 0.20 | 0.47 | 0.74 | 0.86 | 0.74 | >0.5 | -0.003 | +0.015 | +0.016 | -0.016 [-0.045, +0.009] | no change | +0.002 [-0.007, +0.012] | no change |
+| EMA50x4 | 37493 | 0.20 | 0.20 | 0.47 | 0.74 | 0.86 | 0.74 | >0.5 | +0.008 | +0.008 | +0.002 | +0.014 [-0.015, +0.045] | no change | +0.018 [+0.007, +0.027] | higher |
+| SMA50x4 | 32785 | 0.20 | 0.20 | 0.47 | 0.74 | 0.85 | 0.74 | >0.5 | +0.001 | +0.002 | +0.018 | -0.040 [-0.072, -0.004] | lower | +0.008 [-0.003, +0.020] | no change |
+| EMA200x4 | 18903 | 0.20 | 0.21 | 0.48 | 0.73 | 0.86 | 0.74 | >0.5 | +0.004 | +0.004 | +0.024 | +0.033 [-0.010, +0.077] | no change | +0.008 [-0.007, +0.025] | no change |
+| SMA200x4 | 16340 | 0.20 | 0.20 | 0.48 | 0.74 | 0.86 | 0.73 | >0.5 | -0.001 | -0.011 | -0.024 | -0.010 [-0.063, +0.041] | no change | -0.003 [-0.022, +0.014] | no change |
+| EMA20x24 | 25410 | 0.20 | 0.20 | 0.48 | 0.74 | 0.85 | 0.74 | >0.5 | -0.002 | -0.009 | -0.001 | +0.017 [-0.023, +0.055] | no change | -0.002 [-0.016, +0.012] | no change |
+| SMA20x24 | 22068 | 0.20 | 0.20 | 0.47 | 0.74 | 0.86 | 0.74 | >0.5 | -0.005 | -0.007 | -0.001 | +0.046 [+0.002, +0.089] | higher | -0.003 [-0.020, +0.012] | no change |
+| EMA50x24 | 15935 | 0.20 | 0.20 | 0.47 | 0.74 | 0.86 | 0.74 | >0.5 | -0.015 | -0.010 | +0.009 | +0.048 [+0.000, +0.103] | higher | +0.001 [-0.015, +0.020] | no change |
+| SMA50x24 | 13512 | 0.20 | 0.20 | 0.47 | 0.73 | 0.85 | 0.74 | >0.5 | +0.001 | +0.006 | +0.013 | -0.016 [-0.067, +0.041] | no change | +0.007 [-0.011, +0.026] | no change |
+| EMA200x24 | 7742 | 0.20 | 0.20 | 0.47 | 0.73 | 0.84 | 0.75 | >0.5 | +0.014 | +0.004 | +0.015 | -0.047 [-0.125, +0.020] | no change | +0.014 [-0.014, +0.039] | no change |
+| SMA200x24 | 6829 | 0.19 | 0.21 | 0.47 | 0.74 | 0.86 | 0.73 | >0.5 | -0.005 | -0.003 | -0.009 | +0.019 [-0.062, +0.100] | no change | +0.009 [-0.021, +0.038] | no change |
+| VWAP_day | 109906 | 0.19 | 0.22 | 0.50 | 0.75 | 0.87 | 0.72 | >0.5 | -0.044 | +0.002 | +0.027 | +0.022 [+0.001, +0.040] | higher | -0.026 [-0.034, -0.019] | lower |
+| VWAP_day_p2sd | 60430 | 0.20 | 0.21 | 0.48 | 0.74 | 0.86 | 0.74 | >0.5 | -0.046 | -0.031 | +0.003 | +0.004 [-0.023, +0.029] | no change | -0.021 [-0.031, -0.011] | lower |
+| VWAP_day_m2sd | 60124 | 0.20 | 0.21 | 0.48 | 0.74 | 0.86 | 0.74 | >0.5 | -0.046 | -0.020 | +0.008 | -0.006 [-0.032, +0.021] | no change | -0.010 [-0.020, -0.001] | lower |
+| VWAP_week | 69381 | 0.20 | 0.21 | 0.48 | 0.74 | 0.86 | 0.73 | >0.5 | -0.014 | +0.013 | +0.030 | +0.013 [-0.008, +0.034] | no change | -0.008 [-0.017, +0.001] | no change |
+| VWAP_month | 36629 | 0.20 | 0.21 | 0.48 | 0.74 | 0.86 | 0.74 | >0.5 | -0.004 | +0.016 | +0.026 | +0.021 [-0.014, +0.052] | no change | -0.001 [-0.012, +0.012] | no change |
+| PDH | 49471 | 0.23 | 0.21 | 0.48 | 0.74 | 0.86 | 0.74 | >0.5 | -0.024 | -0.018 | -0.017 | -0.020 [-0.051, +0.008] | no change | +0.005 [-0.005, +0.015] | no change |
+| PDL | 48096 | 0.22 | 0.21 | 0.49 | 0.75 | 0.86 | 0.74 | >0.5 | -0.019 | -0.021 | -0.019 | -0.009 [-0.040, +0.020] | no change | +0.010 [-0.000, +0.019] | no change |
+| PDC | 86332 | 0.21 | 0.21 | 0.48 | 0.74 | 0.86 | 0.73 | >0.5 | -0.024 | -0.016 | -0.003 | +0.001 [-0.023, +0.024] | no change | -0.024 [-0.034, -0.016] | lower |
+| DayOpen | 87488 | 0.21 | 0.21 | 0.48 | 0.74 | 0.86 | 0.73 | >0.5 | -0.027 | -0.020 | -0.006 | -0.008 [-0.029, +0.014] | no change | -0.020 [-0.028, -0.011] | lower |
+| PWH | 20499 | 0.22 | 0.21 | 0.48 | 0.74 | 0.86 | 0.74 | >0.5 | -0.011 | -0.007 | -0.012 | +0.031 [-0.009, +0.075] | no change | +0.009 [-0.006, +0.025] | no change |
+| PWL | 19868 | 0.21 | 0.21 | 0.49 | 0.76 | 0.87 | 0.75 | >0.5 | -0.008 | -0.021 | -0.005 | +0.006 [-0.042, +0.051] | no change | -0.006 [-0.022, +0.011] | no change |
+| PWC | 43777 | 0.22 | 0.20 | 0.47 | 0.74 | 0.85 | 0.74 | >0.5 | -0.007 | -0.001 | +0.008 | +0.011 [-0.021, +0.045] | no change | +0.006 [-0.005, +0.016] | no change |
+| PMH | 9837 | 0.23 | 0.20 | 0.48 | 0.74 | 0.86 | 0.73 | >0.5 | -0.008 | -0.003 | -0.024 | -0.042 [-0.107, +0.015] | no change | +0.031 [+0.008, +0.055] | higher |
+| PML | 8987 | 0.22 | 0.21 | 0.47 | 0.73 | 0.85 | 0.74 | >0.5 | -0.005 | -0.004 | -0.010 | -0.104 [-0.172, -0.039] | lower | +0.005 [-0.020, +0.028] | no change |
+| AsiaH | 56405 | 0.23 | 0.19 | 0.47 | 0.73 | 0.85 | 0.74 | >0.5 | -0.030 | -0.019 | -0.008 | +0.005 [-0.019, +0.029] | no change | -0.007 [-0.017, +0.003] | no change |
+| AsiaL | 54947 | 0.23 | 0.20 | 0.47 | 0.74 | 0.86 | 0.73 | >0.5 | -0.031 | -0.023 | -0.014 | +0.004 [-0.020, +0.027] | no change | -0.000 [-0.011, +0.009] | no change |
+| Round | 67837 | 0.22 | 0.21 | 0.49 | 0.75 | 0.87 | 0.74 | >0.5 | -0.005 | -0.005 | -0.001 | -0.018 [-0.042, +0.006] | no change | +0.007 [-0.002, +0.016] | no change |
+| HH20 | 38963 | 0.23 | 0.19 | 0.47 | 0.73 | 0.85 | 0.75 | >0.5 | -0.041 | -0.038 | -0.022 | +0.014 [-0.021, +0.045] | no change | +0.035 [+0.022, +0.047] | higher |
+| LL20 | 38607 | 0.24 | 0.20 | 0.47 | 0.74 | 0.86 | 0.75 | >0.5 | -0.025 | -0.033 | -0.033 | +0.026 [-0.009, +0.057] | no change | +0.007 [-0.006, +0.019] | no change |
+| HH55 | 23178 | 0.24 | 0.20 | 0.48 | 0.74 | 0.86 | 0.74 | >0.5 | -0.045 | -0.039 | -0.027 | +0.005 [-0.044, +0.053] | no change | +0.004 [-0.014, +0.022] | no change |
+| LL55 | 22257 | 0.22 | 0.21 | 0.49 | 0.75 | 0.87 | 0.74 | >0.5 | -0.037 | -0.054 | -0.039 | +0.022 [-0.031, +0.070] | no change | +0.015 [-0.004, +0.033] | no change |
+| MT | 93336 | 0.20 | 0.21 | 0.49 | 0.74 | 0.86 | 0.73 | >0.5 | -0.050 | -0.016 | +0.012 | -0.018 [-0.038, +0.001] | no change | -0.003 [-0.009, +0.003] | no change |
+| MTx | 97018 | 0.20 | 0.21 | 0.48 | 0.74 | 0.86 | 0.74 | >0.5 | -0.038 | -0.023 | -0.003 | -0.011 [-0.029, +0.008] | no change | +0.001 [-0.005, +0.007] | no change |
+| VN1d | 68364 | 0.20 | 0.21 | 0.48 | 0.74 | 0.86 | 0.73 | >0.5 | -0.001 | +0.010 | +0.009 | +0.021 [-0.005, +0.048] | no change | -0.002 [-0.010, +0.007] | no change |
+| VN5d | 42584 | 0.20 | 0.21 | 0.48 | 0.74 | 0.86 | 0.74 | >0.5 | +0.001 | +0.022 | +0.009 | -0.006 [-0.037, +0.028] | no change | -0.010 [-0.022, +0.001] | no change |
+| Mid24 | 22109 | 0.21 | 0.20 | 0.47 | 0.74 | 0.86 | 0.74 | >0.5 | +0.003 | -0.001 | +0.006 | -0.012 [-0.057, +0.032] | no change | -0.010 [-0.025, +0.004] | no change |
+
+### H1 indices
+
+Zone half-width containing 90% of the turns (w90): >0.5: 48 types. Volume 2 or more: 5 higher / 41 no change / 2 lower. Rejection close: 3 higher / 42 no change / 3 lower (effect on the N=12 bounce share from the next open, level against arbitrary lines).
+
+| level type | tests | no penetration | median | p75 | p90 | p95 | arbitrary p90 | w90 | bounce diff w=0.10 | bounce diff w=0.25 | bounce diff w=0.50 | volume >= 2: effect [interval] | volume >= 2 | rejection: effect [interval] | rejection |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| EMA9 | 7826 | 0.17 | 0.25 | 0.53 | 0.78 | 0.89 | 0.75 | >0.5 | -0.086 | -0.074 | -0.040 | -0.016 [-0.068, +0.038] | no change | +0.018 [-0.017, +0.051] | no change |
+| SMA9 | 7998 | 0.19 | 0.24 | 0.53 | 0.78 | 0.88 | 0.76 | >0.5 | -0.059 | -0.052 | -0.029 | -0.022 [-0.063, +0.016] | no change | -0.040 [-0.067, -0.014] | lower |
+| EMA20 | 6456 | 0.18 | 0.25 | 0.52 | 0.77 | 0.88 | 0.76 | >0.5 | -0.030 | -0.027 | -0.022 | -0.043 [-0.090, +0.011] | no change | -0.023 [-0.051, +0.007] | no change |
+| SMA20 | 6198 | 0.19 | 0.23 | 0.51 | 0.77 | 0.88 | 0.77 | >0.5 | -0.021 | -0.017 | -0.009 | -0.063 [-0.119, -0.008] | lower | -0.017 [-0.050, +0.016] | no change |
+| EMA50 | 4463 | 0.18 | 0.23 | 0.51 | 0.76 | 0.87 | 0.78 | >0.5 | -0.010 | -0.014 | -0.008 | -0.052 [-0.109, +0.011] | no change | -0.002 [-0.042, +0.032] | no change |
+| SMA50 | 4056 | 0.18 | 0.24 | 0.52 | 0.78 | 0.88 | 0.76 | >0.5 | -0.003 | -0.007 | +0.001 | -0.004 [-0.071, +0.048] | no change | -0.003 [-0.039, +0.034] | no change |
+| EMA100 | 3193 | 0.18 | 0.24 | 0.51 | 0.77 | 0.88 | 0.77 | >0.5 | -0.003 | -0.008 | -0.002 | -0.007 [-0.076, +0.061] | no change | -0.022 [-0.062, +0.021] | no change |
+| SMA100 | 2803 | 0.18 | 0.24 | 0.52 | 0.78 | 0.87 | 0.77 | >0.5 | -0.007 | -0.003 | -0.004 | +0.045 [-0.036, +0.116] | no change | +0.012 [-0.034, +0.057] | no change |
+| EMA200 | 2275 | 0.18 | 0.24 | 0.53 | 0.77 | 0.88 | 0.77 | >0.5 | +0.002 | -0.002 | +0.002 | -0.019 [-0.098, +0.064] | no change | -0.024 [-0.079, +0.033] | no change |
+| SMA200 | 1991 | 0.17 | 0.25 | 0.54 | 0.79 | 0.89 | 0.75 | >0.5 | +0.008 | +0.012 | +0.003 | +0.015 [-0.067, +0.104] | no change | +0.022 [-0.028, +0.070] | no change |
+| EMA20x4 | 3731 | 0.17 | 0.25 | 0.52 | 0.77 | 0.88 | 0.78 | >0.5 | -0.010 | -0.014 | -0.003 | -0.081 [-0.140, -0.018] | lower | +0.024 [-0.010, +0.061] | no change |
+| SMA20x4 | 3349 | 0.18 | 0.24 | 0.52 | 0.76 | 0.86 | 0.77 | >0.5 | -0.004 | -0.007 | +0.002 | +0.014 [-0.065, +0.091] | no change | -0.018 [-0.057, +0.023] | no change |
+| EMA50x4 | 2444 | 0.18 | 0.23 | 0.52 | 0.78 | 0.87 | 0.77 | >0.5 | +0.018 | +0.011 | +0.001 | -0.009 [-0.085, +0.086] | no change | +0.001 [-0.050, +0.058] | no change |
+| SMA50x4 | 2114 | 0.17 | 0.24 | 0.50 | 0.74 | 0.86 | 0.76 | >0.5 | +0.005 | -0.000 | -0.000 | +0.028 [-0.064, +0.122] | no change | +0.041 [-0.011, +0.090] | no change |
+| EMA200x4 | 1109 | 0.18 | 0.24 | 0.53 | 0.77 | 0.89 | 0.78 | >0.5 | -0.009 | -0.008 | -0.001 | +0.043 [-0.068, +0.157] | no change | +0.069 [-0.007, +0.134] | no change |
+| SMA200x4 | 989 | 0.17 | 0.24 | 0.52 | 0.77 | 0.87 | 0.77 | >0.5 | -0.007 | -0.011 | +0.016 | -0.098 [-0.211, +0.016] | no change | -0.008 [-0.091, +0.077] | no change |
+| EMA20x24 | 1629 | 0.20 | 0.21 | 0.50 | 0.77 | 0.88 | 0.77 | >0.5 | +0.006 | +0.003 | -0.000 | -0.028 [-0.103, +0.054] | no change | +0.055 [+0.002, +0.108] | higher |
+| SMA20x24 | 1519 | 0.19 | 0.21 | 0.50 | 0.77 | 0.89 | 0.76 | >0.5 | +0.008 | +0.003 | -0.001 | -0.049 [-0.159, +0.054] | no change | -0.051 [-0.129, +0.027] | no change |
+| EMA50x24 | 936 | 0.17 | 0.25 | 0.52 | 0.77 | 0.86 | 0.78 | >0.5 | +0.002 | -0.002 | +0.008 | +0.140 [+0.020, +0.269] | higher | +0.014 [-0.065, +0.078] | no change |
+| SMA50x24 | 834 | 0.20 | 0.23 | 0.50 | 0.76 | 0.86 | 0.76 | >0.5 | -0.012 | -0.020 | -0.020 | +0.004 [-0.152, +0.152] | no change | -0.024 [-0.107, +0.060] | no change |
+| EMA200x24 | 288 | 0.19 | 0.21 | 0.47 | 0.70 | 0.85 | 0.77 | >0.5 | +0.001 | -0.001 | -0.002 | +0.528 [+0.360, +0.701] | no change | -0.074 [-0.194, +0.047] | no change |
+| SMA200x24 | 283 | 0.16 | 0.24 | 0.53 | 0.77 | 0.89 | 0.77 | >0.5 | +0.001 | +0.031 | +0.037 | -0.152 [-0.423, +0.141] | no change | +0.111 [-0.012, +0.247] | no change |
+| VWAP_day | 7351 | 0.18 | 0.24 | 0.52 | 0.77 | 0.88 | 0.75 | >0.5 | -0.096 | -0.090 | -0.047 | -0.057 [-0.111, -0.007] | no change | +0.012 [-0.024, +0.042] | no change |
+| VWAP_day_p2sd | 3699 | 0.18 | 0.22 | 0.50 | 0.76 | 0.87 | 0.76 | >0.5 | -0.080 | -0.080 | -0.052 | +0.078 [+0.012, +0.145] | higher | -0.033 [-0.068, +0.004] | no change |
+| VWAP_day_m2sd | 3651 | 0.18 | 0.24 | 0.52 | 0.76 | 0.87 | 0.75 | >0.5 | -0.023 | -0.023 | -0.008 | -0.026 [-0.101, +0.053] | no change | +0.004 [-0.036, +0.045] | no change |
+| VWAP_week | 4710 | 0.19 | 0.23 | 0.50 | 0.76 | 0.87 | 0.76 | >0.5 | -0.042 | -0.037 | -0.017 | -0.057 [-0.117, +0.003] | no change | -0.003 [-0.039, +0.031] | no change |
+| VWAP_month | 2376 | 0.18 | 0.24 | 0.50 | 0.74 | 0.87 | 0.76 | >0.5 | -0.014 | -0.008 | +0.001 | +0.046 [-0.043, +0.120] | no change | -0.029 [-0.078, +0.018] | no change |
+| PDH | 3340 | 0.20 | 0.24 | 0.51 | 0.77 | 0.88 | 0.77 | >0.5 | -0.027 | -0.021 | -0.015 | +0.075 [-0.005, +0.141] | no change | +0.057 [+0.015, +0.101] | higher |
+| PDL | 2893 | 0.20 | 0.24 | 0.52 | 0.78 | 0.88 | 0.79 | >0.5 | -0.002 | -0.003 | +0.010 | -0.087 [-0.169, +0.000] | no change | +0.024 [-0.019, +0.071] | no change |
+| PDC | 5362 | 0.19 | 0.24 | 0.52 | 0.78 | 0.87 | 0.77 | >0.5 | -0.018 | -0.011 | +0.004 | +0.053 [-0.000, +0.098] | no change | +0.005 [-0.026, +0.037] | no change |
+| DayOpen | 5642 | 0.19 | 0.23 | 0.51 | 0.75 | 0.86 | 0.76 | >0.5 | -0.031 | -0.029 | -0.017 | +0.016 [-0.041, +0.074] | no change | -0.034 [-0.069, -0.000] | lower |
+| PWH | 1609 | 0.21 | 0.25 | 0.54 | 0.78 | 0.87 | 0.77 | >0.5 | -0.026 | -0.028 | -0.027 | +0.077 [-0.031, +0.183] | no change | +0.025 [-0.027, +0.084] | no change |
+| PWL | 1149 | 0.17 | 0.25 | 0.55 | 0.80 | 0.89 | 0.78 | >0.5 | +0.002 | +0.021 | +0.006 | -0.035 [-0.145, +0.076] | no change | -0.057 [-0.122, +0.012] | no change |
+| PWC | 2778 | 0.20 | 0.24 | 0.52 | 0.77 | 0.87 | 0.77 | >0.5 | +0.005 | +0.017 | +0.020 | -0.008 [-0.091, +0.079] | no change | +0.057 [+0.017, +0.103] | no change |
+| PMH | 784 | 0.18 | 0.26 | 0.56 | 0.79 | 0.90 | 0.78 | >0.5 | -0.014 | -0.008 | -0.005 | +0.200 [+0.057, +0.364] | higher | +0.012 [-0.067, +0.094] | no change |
+| PML | 466 | 0.20 | 0.21 | 0.51 | 0.75 | 0.88 | 0.76 | >0.5 | -0.015 | -0.003 | +0.012 | +0.195 [+0.026, +0.374] | higher | -0.010 [-0.130, +0.125] | no change |
+| AsiaH | 3673 | 0.20 | 0.24 | 0.52 | 0.77 | 0.88 | 0.77 | >0.5 | -0.047 | -0.047 | -0.023 | +0.066 [+0.009, +0.125] | higher | -0.029 [-0.071, +0.015] | no change |
+| AsiaL | 3444 | 0.19 | 0.25 | 0.55 | 0.77 | 0.89 | 0.77 | >0.5 | -0.007 | -0.002 | -0.003 | +0.037 [-0.019, +0.100] | no change | +0.031 [-0.006, +0.076] | no change |
+| Round | 4704 | 0.19 | 0.23 | 0.51 | 0.76 | 0.87 | 0.77 | >0.5 | +0.010 | +0.007 | +0.013 | -0.004 [-0.064, +0.053] | no change | -0.009 [-0.039, +0.019] | no change |
+| HH20 | 2552 | 0.21 | 0.24 | 0.51 | 0.76 | 0.87 | 0.77 | >0.5 | -0.048 | -0.038 | -0.025 | +0.051 [-0.039, +0.141] | no change | +0.010 [-0.035, +0.065] | no change |
+| LL20 | 2379 | 0.20 | 0.24 | 0.53 | 0.76 | 0.88 | 0.76 | >0.5 | +0.019 | +0.016 | +0.009 | -0.032 [-0.119, +0.071] | no change | +0.020 [-0.033, +0.068] | no change |
+| HH55 | 1584 | 0.20 | 0.26 | 0.54 | 0.78 | 0.88 | 0.74 | >0.5 | -0.063 | -0.044 | -0.028 | -0.002 [-0.120, +0.113] | no change | -0.018 [-0.088, +0.060] | no change |
+| LL55 | 1295 | 0.19 | 0.27 | 0.53 | 0.80 | 0.90 | 0.77 | >0.5 | +0.001 | -0.005 | -0.001 | -0.037 [-0.168, +0.125] | no change | +0.010 [-0.059, +0.080] | no change |
+| MT | 5716 | 0.18 | 0.24 | 0.52 | 0.79 | 0.88 | 0.77 | >0.5 | -0.049 | -0.056 | -0.023 | -0.009 [-0.062, +0.041] | no change | -0.028 [-0.055, -0.004] | lower |
+| MTx | 6229 | 0.19 | 0.23 | 0.52 | 0.78 | 0.89 | 0.77 | >0.5 | -0.021 | -0.028 | -0.003 | +0.033 [-0.018, +0.079] | no change | -0.025 [-0.055, +0.006] | no change |
+| VN1d | 4423 | 0.18 | 0.22 | 0.50 | 0.76 | 0.87 | 0.77 | >0.5 | -0.022 | -0.017 | -0.006 | +0.003 [-0.068, +0.069] | no change | +0.045 [+0.008, +0.076] | higher |
+| VN5d | 2788 | 0.17 | 0.22 | 0.48 | 0.75 | 0.87 | 0.78 | >0.5 | -0.003 | -0.005 | -0.003 | -0.005 [-0.076, +0.074] | no change | +0.012 [-0.031, +0.054] | no change |
+| Mid24 | 1450 | 0.19 | 0.24 | 0.53 | 0.79 | 0.91 | 0.76 | >0.5 | +0.003 | +0.004 | -0.001 | +0.064 [-0.063, +0.175] | no change | +0.013 [-0.049, +0.077] | no change |
+
+### D1 US shares
+
+Zone half-width containing 90% of the turns (w90): >0.5: 38 types. Volume 2 or more: 3 higher / 32 no change / 1 lower. Rejection close: 3 higher / 35 no change / 0 lower (effect on the N=12 bounce share from the next open, level against arbitrary lines).
+
+| level type | tests | no penetration | median | p75 | p90 | p95 | arbitrary p90 | w90 | bounce diff w=0.10 | bounce diff w=0.25 | bounce diff w=0.50 | volume >= 2: effect [interval] | volume >= 2 | rejection: effect [interval] | rejection |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| EMA9 | 6957 | 0.18 | 0.23 | 0.51 | 0.77 | 0.88 | 0.73 | >0.5 | -0.064 | -0.049 | -0.036 | -0.079 [-0.167, +0.035] | no change | -0.015 [-0.044, +0.013] | no change |
+| SMA9 | 7119 | 0.19 | 0.23 | 0.51 | 0.78 | 0.88 | 0.74 | >0.5 | -0.044 | -0.036 | -0.024 | -0.012 [-0.085, +0.067] | no change | -0.006 [-0.026, +0.016] | no change |
+| EMA20 | 5727 | 0.19 | 0.21 | 0.48 | 0.76 | 0.87 | 0.76 | >0.5 | -0.008 | -0.011 | -0.008 | +0.034 [-0.084, +0.142] | no change | +0.012 [-0.013, +0.039] | no change |
+| SMA20 | 5414 | 0.20 | 0.21 | 0.47 | 0.75 | 0.86 | 0.74 | >0.5 | +0.001 | +0.003 | +0.007 | +0.047 [-0.062, +0.167] | no change | -0.018 [-0.041, +0.006] | no change |
+| EMA50 | 3457 | 0.18 | 0.21 | 0.50 | 0.76 | 0.87 | 0.74 | >0.5 | -0.015 | -0.003 | +0.002 | -0.129 [-0.238, +0.008] | no change | -0.010 [-0.040, +0.021] | no change |
+| SMA50 | 3114 | 0.21 | 0.20 | 0.48 | 0.74 | 0.86 | 0.75 | >0.5 | -0.003 | -0.005 | +0.001 | -0.025 [-0.181, +0.120] | no change | +0.026 [-0.007, +0.060] | no change |
+| EMA100 | 2181 | 0.21 | 0.20 | 0.48 | 0.72 | 0.83 | 0.74 | >0.5 | -0.008 | -0.003 | -0.000 | +0.050 [-0.092, +0.192] | no change | +0.008 [-0.027, +0.045] | no change |
+| SMA100 | 1914 | 0.20 | 0.20 | 0.47 | 0.75 | 0.86 | 0.75 | >0.5 | -0.007 | -0.007 | -0.012 | +0.001 [-0.154, +0.161] | no change | -0.025 [-0.071, +0.021] | no change |
+| EMA200 | 913 | 0.19 | 0.20 | 0.50 | 0.74 | 0.86 | 0.73 | >0.5 | -0.014 | -0.017 | -0.010 | +0.335 [+0.041, +0.654] | higher | +0.014 [-0.044, +0.073] | no change |
+| SMA200 | 764 | 0.22 | 0.19 | 0.46 | 0.75 | 0.88 | 0.75 | >0.5 | -0.005 | -0.011 | +0.012 | +0.209 [-0.072, +0.530] | no change | -0.016 [-0.068, +0.043] | no change |
+| EMA20x4 | 2613 | 0.20 | 0.18 | 0.45 | 0.72 | 0.84 | 0.73 | >0.5 | -0.008 | -0.001 | -0.008 | +0.027 [-0.163, +0.258] | no change | -0.009 [-0.049, +0.025] | no change |
+| SMA20x4 | 2273 | 0.20 | 0.20 | 0.47 | 0.74 | 0.86 | 0.73 | >0.5 | -0.010 | -0.001 | -0.000 | -0.154 [-0.359, +0.084] | no change | +0.001 [-0.036, +0.033] | no change |
+| EMA50x4 | 904 | 0.20 | 0.20 | 0.47 | 0.74 | 0.85 | 0.73 | >0.5 | -0.012 | -0.022 | -0.007 | +0.350 [+0.110, +0.603] | higher | +0.024 [-0.039, +0.087] | no change |
+| SMA50x4 | 744 | 0.22 | 0.19 | 0.47 | 0.74 | 0.89 | 0.78 | >0.5 | -0.014 | -0.015 | +0.017 | +0.174 [-0.120, +0.475] | no change | +0.002 [-0.064, +0.062] | no change |
+| EMA200x4 | 124 | 0.18 | 0.25 | 0.46 | 0.70 | 0.81 | 0.74 | >0.5 | -0.012 | -0.012 | +0.043 | -0.540 [-1.080, -0.006] | no change | +0.086 [-0.075, +0.225] | no change |
+| SMA200x4 | 114 | 0.21 | 0.17 | 0.41 | 0.74 | 0.85 | 0.73 | >0.5 | -0.002 | +0.007 | -0.008 | -0.040 [-0.124, +0.051] | no change | +0.088 [-0.054, +0.250] | no change |
+| EMA20x24 | 217 | 0.20 | 0.25 | 0.53 | 0.82 | 0.87 | 0.75 | >0.5 | -0.017 | +0.001 | +0.015 | +0.536 [-0.678, +0.934] | no change | +0.136 [+0.011, +0.256] | higher |
+| SMA20x24 | 187 | 0.21 | 0.20 | 0.48 | 0.78 | 0.87 | 0.76 | >0.5 | -0.003 | -0.021 | -0.007 | +0.013 [-0.481, +0.540] | no change | +0.222 [+0.070, +0.365] | higher |
+| EMA50x24 | 46 | 0.22 | 0.28 | 0.55 | 0.79 | 0.83 | 0.79 | >0.5 | -0.076 | +0.002 | -0.024 |   | n/a | +0.079 [-0.202, +0.336] | no change |
+| SMA50x24 | 67 | 0.19 | 0.24 | 0.47 | 0.80 | 0.91 | 0.69 | >0.5 | +0.014 | +0.053 | +0.004 |   | n/a | +0.135 [-0.082, +0.335] | no change |
+| VWAP_week | 4497 | 0.16 | 0.26 | 0.55 | 0.78 | 0.88 | 0.70 | >0.5 | -0.151 | -0.129 | -0.094 | -0.046 [-0.155, +0.061] | no change | -0.033 [-0.068, +0.002] | no change |
+| VWAP_month | 4246 | 0.18 | 0.22 | 0.50 | 0.76 | 0.88 | 0.73 | >0.5 | -0.057 | -0.045 | -0.027 | -0.025 [-0.118, +0.062] | no change | -0.025 [-0.054, +0.003] | no change |
+| PDH | 2817 | 0.19 | 0.25 | 0.54 | 0.78 | 0.88 | 0.68 | >0.5 | -0.199 | -0.195 | -0.137 | -0.140 [-0.342, +0.140] | no change | +0.003 [-0.057, +0.067] | no change |
+| PDL | 3145 | 0.18 | 0.25 | 0.55 | 0.79 | 0.89 | 0.71 | >0.5 | -0.111 | -0.117 | -0.104 | +0.155 [-0.021, +0.332] | no change | +0.018 [-0.032, +0.068] | no change |
+| PWH | 5502 | 0.21 | 0.21 | 0.49 | 0.75 | 0.87 | 0.75 | >0.5 | -0.002 | -0.005 | -0.018 | -0.026 [-0.133, +0.088] | no change | -0.025 [-0.055, +0.005] | no change |
+| PWL | 4884 | 0.21 | 0.22 | 0.49 | 0.75 | 0.86 | 0.75 | >0.5 | -0.005 | -0.004 | -0.000 | -0.079 [-0.165, +0.021] | no change | +0.037 [+0.012, +0.062] | higher |
+| PWC | 6333 | 0.19 | 0.23 | 0.51 | 0.77 | 0.88 | 0.73 | >0.5 | -0.053 | -0.029 | -0.017 | -0.108 [-0.211, -0.009] | lower | -0.015 [-0.044, +0.011] | no change |
+| PMH | 3423 | 0.20 | 0.22 | 0.48 | 0.74 | 0.86 | 0.75 | >0.5 | -0.013 | -0.019 | -0.022 | -0.034 [-0.139, +0.084] | no change | -0.024 [-0.051, +0.003] | no change |
+| PML | 2063 | 0.20 | 0.22 | 0.51 | 0.76 | 0.87 | 0.75 | >0.5 | -0.018 | -0.011 | +0.002 | -0.120 [-0.224, -0.009] | no change | -0.019 [-0.058, +0.024] | no change |
+| Round | 6686 | 0.21 | 0.23 | 0.50 | 0.77 | 0.88 | 0.73 | >0.5 | -0.044 | -0.045 | -0.045 | -0.005 [-0.085, +0.071] | no change | -0.011 [-0.028, +0.005] | no change |
+| HH20 | 2290 | 0.24 | 0.19 | 0.46 | 0.73 | 0.84 | 0.72 | >0.5 | +0.001 | -0.006 | -0.009 | +0.015 [-0.120, +0.187] | no change | -0.026 [-0.063, +0.012] | no change |
+| LL20 | 1785 | 0.22 | 0.21 | 0.52 | 0.76 | 0.87 | 0.73 | >0.5 | -0.022 | -0.022 | -0.024 | +0.030 [-0.122, +0.178] | no change | +0.026 [-0.029, +0.076] | no change |
+| HH55 | 1544 | 0.25 | 0.18 | 0.43 | 0.71 | 0.84 | 0.73 | >0.5 | +0.002 | -0.005 | +0.003 | +0.030 [-0.216, +0.257] | no change | -0.028 [-0.081, +0.027] | no change |
+| LL55 | 758 | 0.21 | 0.20 | 0.50 | 0.78 | 0.88 | 0.72 | >0.5 | +0.002 | -0.000 | -0.009 | +0.018 [-0.169, +0.207] | no change | -0.007 [-0.082, +0.071] | no change |
+| MT | 3947 | 0.19 | 0.21 | 0.49 | 0.77 | 0.88 | 0.74 | >0.5 | -0.019 | -0.023 | -0.019 | +0.021 [-0.069, +0.109] | no change | -0.015 [-0.040, +0.009] | no change |
+| MTx | 3845 | 0.20 | 0.21 | 0.48 | 0.75 | 0.87 | 0.74 | >0.5 | -0.012 | -0.020 | -0.012 | +0.119 [+0.006, +0.226] | higher | -0.011 [-0.036, +0.011] | no change |
+| VN5d | 4837 | 0.17 | 0.24 | 0.53 | 0.77 | 0.88 | 0.73 | >0.5 | -0.077 | -0.055 | -0.050 | -0.087 [-0.175, +0.018] | no change | +0.004 [-0.020, +0.029] | no change |
+| Mid24 | 244 | 0.20 | 0.15 | 0.43 | 0.72 | 0.90 | 0.76 | >0.5 | +0.023 | -0.000 | +0.012 | -0.686 [-1.035, -0.372] | no change | +0.084 [-0.013, +0.187] | no change |
+
 ## What is NOT shown
 
 - No costs: spreads, commission and financing are not applied. A bounce share above the arbitrary lines is not a profit.
@@ -396,6 +578,8 @@ Per level type, real level against arbitrary lines (side-matched): share of test
 - Tick volume is the number of price changes in the bar, not traded volume; VWAP and volume nodes are weighted by it.
 - Bars cannot show the order of moves inside a bar: on H1, H4 and D1 a bar that reaches both +1 A and -1 A is counted as a break by rule, and the real order is unknown. The share of such bars grows with the timeframe.
 - The 1 A threshold, the 12 and 48 bar windows, the 0.25 A / 0.1 A test bands and the 1.37 A shift are one fixed choice each; other choices were not tried.
+- Where price meets a real level (an average, a prior-day extreme) it is usually in a different state from where it meets a line 1.37 A away (a line 1.37 A from the level is reached after a bigger move). A difference to the arbitrary lines therefore mixes the level itself with the state of the market when it is tested; it does not isolate the level.
+- Superseded runs (not used for any number here): P3-0030 and P3-0031 (scope ids of group and asset-class scopes collided in the table; same numbers), P3-0034 (analysis bug in the half-split of part 2). The numbers come from P3-0032 (part 1) and P3-0035 (part 2).
 - Levels are held fixed after the test bar (moving averages and VWAP move afterwards).
 - Arbitrary lines at +/-1.37 A are other lines on the chart, not "no level": prices near them are not free of other levels. The comparison says whether a level behaves differently from a line a bit further up or down, not from nothing.
 - Overlapping tests (nearby events of the same instrument, and the same price event seen by several level types) are not independent; the week-block bootstrap treats whole weeks as units, so it respects the overlap within a week and the dependence across instruments in a week, but not longer-range dependence.

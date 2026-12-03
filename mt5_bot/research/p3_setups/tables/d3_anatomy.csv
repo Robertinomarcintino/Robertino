@@ -1,4 +1,4 @@
-# run P3-0029 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-03 | diagnostic of P3-0028
+# run P3-0033 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-03 | diagnostic of P3-0028
 setup,tf,family,exit,n_trades,share_stop,share_target,share_time,share_breakeven_stop,share_trail_stop,share_gap_stop,win_rate,mean_r_winners,mean_r_losers,floor_share,mean_r,scope
 S1,D1,commodity,E1,345,0.655072,0.313043,0.0144928,0,0,0.0173913,0.327536,1.95418,-1.00588,0.0289855,-0.0363533,"definitions, all cells"
 S1,D1,commodity,E2,364,0.565934,0.18956,0.0247253,0.195055,0,0.0247253,0.214286,2.81499,-1.01439,0.0302198,0.0040517,"definitions, all cells"

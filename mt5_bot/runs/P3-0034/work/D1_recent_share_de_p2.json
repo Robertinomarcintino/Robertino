@@ -1,0 +1,21 @@
+{
+ "tf": "D1",
+ "track": "recent",
+ "group": "share_de",
+ "part": 2,
+ "n_instruments": 7,
+ "instruments": [
+  "AFXd.DE",
+  "DUEd.DE",
+  "GXId.DE",
+  "RAAd.DE",
+  "SY1d.DE",
+  "UN0d.DE",
+  "UTDId.DE"
+ ],
+ "skipped": [],
+ "n_bars": 2789,
+ "t_min": 1483315200,
+ "t_max": 1640822400,
+ "seconds": 2.6
+}

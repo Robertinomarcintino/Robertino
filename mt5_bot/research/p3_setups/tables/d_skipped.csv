@@ -1,0 +1,12 @@
+tf,track,group,symbol,error
+H1,long,index,US500,NoHistory: no qualifying year for US500 on H1
+H4,long,commodity,Copper,NoHistory: no qualifying year for Copper on H4
+H4,long,commodity,Soybeans,NoHistory: no qualifying year for Soybeans on H4
+H4,long,commodity,Wheat,NoHistory: no qualifying year for Wheat on H4
+H4,long,crypto,BTCAUD,NoHistory: no qualifying year for BTCAUD on H4
+H4,long,crypto,BTCEUR,NoHistory: no qualifying year for BTCEUR on H4
+H4,long,crypto,ETHEUR,NoHistory: no qualifying year for ETHEUR on H4
+H4,long,crypto,ETHGBP,NoHistory: no qualifying year for ETHGBP on H4
+H4,long,index,US500,NoHistory: no qualifying year for US500 on H4
+H4,recent,crypto,ETCUSD,NoHistory: no qualifying year for ETCUSD on H4
+H4,recent,crypto,ETHAUD,NoHistory: no qualifying year for ETHAUD on H4

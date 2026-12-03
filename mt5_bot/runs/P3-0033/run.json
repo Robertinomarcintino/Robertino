@@ -10,6 +10,28 @@
   "export_name": "mt5bot_export",
   "cost_model": "cm-mt5-0.1",
   "git_commit": "51837341775907ef8503ca629d9d6a1307141472",
-  "status": "running",
-  "outputs": []
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_setups/tables/d1_costs_by_definition.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_setups/tables/d1_costs_by_setup_tf.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_setups/tables/d2_timing_by_definition.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_setups/tables/d2_timing_by_setup.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_setups/tables/d3_anatomy.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_setups/figures/d1_zero_cost_vs_net.png",
+    "/home/user/Robertino/mt5_bot/research/p3_setups/findings.md"
+  ],
+  "study": "S3-diagnostics",
+  "source_run": "P3-0028",
+  "finished_utc": "2026-12-03T17:06:39Z",
+  "notes": {
+    "wall_seconds": 257.5,
+    "diagnostic": true,
+    "source_run": "P3-0028",
+    "n_sets": 200,
+    "seed": 20261207,
+    "n_definitions_x_cells_rerun": 1845,
+    "n_d2_definitions": 295,
+    "registry": null,
+    "note": "diagnostic; no variant defined, nothing added to the registry or N"
+  }
 }

@@ -1,0 +1,28 @@
+{
+ "tf": "D1",
+ "track": "long",
+ "group": "index",
+ "part": 2,
+ "n_instruments": 14,
+ "instruments": [
+  "AUS200",
+  "EUSTX50",
+  "FRA40",
+  "GER40",
+  "HK50",
+  "JPN225",
+  "NAS100",
+  "SCI25",
+  "SPA35",
+  "UK100",
+  "US2000",
+  "US30",
+  "US500",
+  "USDX"
+ ],
+ "skipped": [],
+ "n_bars": 35096,
+ "t_min": 946857600,
+ "t_max": 1546214400,
+ "seconds": 4.1
+}

@@ -1,6 +1,6 @@
 # Phase 3 programme — strategies derived from market behaviour
 
-**Status: v1.9 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 added §3a (search stage 1) and §2a (atlas batch 2), written when both were started and before any of their results was read. v1.3 (owner instruction O-013) adds study A9 (§2b: holding over breaks, risk against reward; spread as a share of risk) and rewrites execution rules 3 and 7 in §5; no candidate exists and no A8 or stage-1 result had been read. v1.4 (run log D-034) corrects the history-start rule and the inner split of §3a after the gaps study found daily and 4-hour bars inside some hourly files; search stage 1 and study A9 had made only scratch smoke runs and no result of either had been read. v1.5 adds §3b (search stage 2), written after stage 1 (run P3-0020) and the follow-up description P3-0022 were read and before any stage-2 run. v1.6 (owner instruction O-014) adds §3c, the price-action setup library (stage 3), written before any stage-3 run. v1.7 (owner instruction O-015) adds §3d (level census, fixed) and §3e (work list of the further parts of stage 3, whose exact definitions are added here before each part runs). v1.8 (owner instruction O-016) adds the zone and volume part to §3d, written before any census result was read, and the data source for options levels in §3e. v1.9 adds §3f (indicator and pattern families) and §3g (position structures), the exact definitions of items 2 and 3 of the §3e work list, written after the stage-3 run P3-0028 and its diagnostics P3-0033 were read and before any run of either part. Nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
+**Status: v1.10 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 added §3a (search stage 1) and §2a (atlas batch 2), written when both were started and before any of their results was read. v1.3 (owner instruction O-013) adds study A9 (§2b: holding over breaks, risk against reward; spread as a share of risk) and rewrites execution rules 3 and 7 in §5; no candidate exists and no A8 or stage-1 result had been read. v1.4 (run log D-034) corrects the history-start rule and the inner split of §3a after the gaps study found daily and 4-hour bars inside some hourly files; search stage 1 and study A9 had made only scratch smoke runs and no result of either had been read. v1.5 adds §3b (search stage 2), written after stage 1 (run P3-0020) and the follow-up description P3-0022 were read and before any stage-2 run. v1.6 (owner instruction O-014) adds §3c, the price-action setup library (stage 3), written before any stage-3 run. v1.7 (owner instruction O-015) adds §3d (level census, fixed) and §3e (work list of the further parts of stage 3, whose exact definitions are added here before each part runs). v1.8 (owner instruction O-016) adds the zone and volume part to §3d, written before any census result was read, and the data source for options levels in §3e. v1.9 adds §3f (indicator and pattern families) and §3g (position structures), the exact definitions of items 2 and 3 of the §3e work list, written after the stage-3 run P3-0028 and its diagnostics P3-0033 were read and before any run of either part. v1.10 adds §3h (combinations: agreement of setups and levels, and a context model), item 4 of the §3e work list, written after P3-0037 to P3-0039 and the level census were read and before any §3h run; no §3g result had been read. Nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
 that planned to test 21 known strategy families (owner instruction O-008). Instrument groups are
 fixed in `reports/universe_groups.csv` from the phase-1 inventory and cost map: a group is the
 track plus the market class (`fx_major_minor`, `fx_cross`, `fx_exotic`, `index`, `commodity`,
@@ -457,6 +457,59 @@ For Q3 also the share of episodes that end at the worst-case exit and the larges
 Survivor rule as §3c on episodes (part A: mean R > 0, t ≥ 3, at least 200 episodes, 60 on D1,
 positive in at least 60% of instruments; part B: mean R > 0, t ≥ 2, at least 60 episodes, 30 on
 D1, 60%). Every definition × cell counts toward N.
+
+### 3h. Combinations: fixed definitions (item 4 of §3e; written before the run)
+
+**Base signals.** Every signal of S1–S13 (§3c) and I1–I16 (§3f) with filter none, with its own
+entry type, entry price and structural stop. Cells, A/B boundaries, costs, stop floor and cap,
+fill rules and the one-position rule as §3c; the one-position rule applies per instrument and
+definition across all base setups together (first signal wins; at the same bar the lower setup
+number).
+
+**H1. Agreement (confluence).** For each base signal, known at its signal bar:
+- *agree* = the number of other setup families (S and I numbers) with a signal in the same
+  direction on that instrument at the signal bar or in the 3 bars before it;
+- *levels* = the number of level classes of §3d with a level within 0.25 A of the entry price on
+  the protective side or at it (support for a long, resistance for a short). Classes: moving
+  averages (family 1), VWAP (2), previous day / week / month and Asian range (3), round numbers
+  (4), 20- and 55-bar extremes (5), multi-touch (6), volume nodes (7). At most 7.
+
+| Rule | A base signal is traded when |
+|---|---|
+| C1 | agree ≥ 2 |
+| C2 | agree ≥ 3 |
+| C3 | levels ≥ 2 |
+| C4 | agree ≥ 2 and levels ≥ 2 |
+
+Each with filter none and trend, exits E1 and E3: 16 definitions per cell and timeframe. Judged by
+the survivor rule and the random benchmark of §3c. For reading the result, the mean R of all base
+signals by value of *agree* (0, 1, 2, 3+) and of *levels* (0, 1, 2, 3+) is reported at zero cost
+and net.
+
+**H2. Context model.** Does anything known at the signal bar tell good signals from bad ones?
+- Sample: every base signal, simulated alone (no one-position rule) with exit E1, net of costs;
+  target = its R.
+- Features, all known at the signal bar: setup number; side; with or against the
+  higher-timeframe trend; hour and day of week (server); A as a percentile of the last 250 bars;
+  stop distance in A; hourly median spread ÷ stop distance; (close − EMA200) ÷ A signed by side;
+  position of the close in the range of the last 480 bars signed by side; return of the last 24
+  bars ÷ A signed by side; RSI(14) signed by side (RSI − 50 for a long, 50 − RSI for a short);
+  tick volume of the signal bar ÷ its 20-bar mean; bar range ÷ A; *agree*; *levels*; distance to
+  the nearest round number ÷ A; asset class.
+- Model: gradient-boosted trees (scikit-learn `HistGradientBoostingRegressor`, 200 trees,
+  learning rate 0.05, depth 4, at least 200 samples per leaf, L2 1.0, seed 20261212). One model
+  per timeframe on all cells together. Fitted on the first two thirds of part A by time (cut at
+  the signal dates' two-thirds quantile); thresholds taken on the last third of part A; part B is
+  touched once, with the fitted model and the fixed thresholds.
+- Rules: trade base signals whose predicted R is K1 above the 90th percentile, K2 above the 75th
+  percentile, K3 above zero (percentiles of the predictions on the last third of part A), with
+  the one-position rule, exit E1. 3 definitions per cell and timeframe.
+- Judging: last third of part A mean R > 0 with t ≥ 2, at least 100 trades (40 on D1); part B
+  mean R > 0, t ≥ 2, at least 60 trades (30 on D1), positive in at least 60% of instruments.
+  Reported: rank correlation between prediction and R in the last third of A and in B, mean R
+  by prediction decile in B, the features' importance by permutation on the last third of A.
+
+Every definition × cell counts toward N.
 
 ## 4. Reporting
 

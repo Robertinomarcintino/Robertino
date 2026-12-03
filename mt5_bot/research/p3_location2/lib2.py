@@ -35,7 +35,8 @@ def assert_loader_v5(frame: pd.DataFrame, what: str) -> None:
         raise AssertionError("%s: loader rules %r, expected %s" % (what, ver, LOADER_PREFIX))
 
 
-def map_classes2(u, d1: pd.DataFrame | None, tf: str) -> tuple:
+def map_classes2(u, d1: pd.DataFrame | None, tf: str, atr_n: int = 20) -> tuple:
+    """atr_n: length of the A used for feature distances and the control (20 = the project's A, run P3-0119; 14 = as the frozen s3v text, run loc2a)."""
     frame = u.frame
     v = frame["tick_volume"].to_numpy(np.float64) if "tick_volume" in frame.columns else np.full(len(u.t), np.nan)
     if tf == "D1":
@@ -44,7 +45,8 @@ def map_classes2(u, d1: pd.DataFrame | None, tf: str) -> tuple:
     else:
         d1x = d1[["time", "open", "high", "low", "close"]]
         wk = F.weekly_bars(d1x)
-    return F2.bar_classes2({"t": u.t, "h": u.h, "l": u.l, "c": u.c, "A": u.A, "v": v}, d1x, wk, tf)
+    A = u.A if atr_n == 20 else F2.atr(u.h, u.l, u.c, atr_n)
+    return F2.bar_classes2({"t": u.t, "h": u.h, "l": u.l, "c": u.c, "A": A, "v": v}, d1x, wk, tf), A
 
 
 def control_sums2(cl_long, cl_short, c, A) -> dict:
@@ -98,8 +100,8 @@ def inst_worker(task: dict) -> dict:
             assert_loader_v5(d1f, "D1 series " + row["symbol"])
             d1 = cut_htf(d1f, bnd)
             assert_part_a(d1["time"], bnd, "HTF series")
-        cl_long, cl_short = map_classes2(u, d1, tf)
-        ctl = control_sums2(cl_long, cl_short, u.c, u.A)
+        (cl_long, cl_short), A_feat = map_classes2(u, d1, tf, int(task.get("atr_n", 20)))
+        ctl = control_sums2(cl_long, cl_short, u.c, A_feat)
         swh, swl = core.swing_known(u.h, u.l)
         sigs = {}
         s15, ema20 = XL.instrument_arrays(u, tf, None)

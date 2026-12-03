@@ -42,6 +42,8 @@ def main(argv=None):
     ap.add_argument("--nproc", type=int, default=2)
     ap.add_argument("--tfs", default="H1,H4,D1")
     ap.add_argument("--run-id", default=None)
+    ap.add_argument("--atr-n", type=int, default=20, help="A of the feature distances and the control: 20 = P3-0119, 14 = loc2a (frozen text)")
+    ap.add_argument("--prefix", default="loc2")
     a = ap.parse_args(argv)
     smoke = bool(a.limit)
     if smoke and not a.out:
@@ -57,7 +59,7 @@ def main(argv=None):
         run = new_run_with_id(a.run_id, SCRIPT, args_log, dh, C.EXPORT)
     else:
         run = runlog.new_run("P3", script=SCRIPT, args=args_log, data_hash=dh, export_name=C.EXPORT, runs_root=str(out / "runs") if smoke else None)
-    run["study"] = "S3v-location2"
+    run["study"] = "S3v-location2" + ("" if a.atr_n == 20 else "-atr%d" % a.atr_n)
     run["source"] = "real"
     outputs = []
     date = time.strftime("%Y-%m-%d", time.gmtime())
@@ -106,7 +108,7 @@ def main(argv=None):
     for ci in kept:
         c = cells[ci]
         for ii, r in enumerate(c["rows"][:a.limit] if a.limit else c["rows"]):
-            tasks.append({"tf": c["tf"], "track": c["track"], "group": c["group"], "row": r, "inst_idx": ii, "raw": str(raw), "boundary": bnd[ci]})
+            tasks.append({"tf": c["tf"], "track": c["track"], "group": c["group"], "row": r, "inst_idx": ii, "raw": str(raw), "boundary": bnd[ci], "atr_n": a.atr_n})
             tk_ci.append(ci)
     w = {"H1": 12, "H4": 3, "D1": 1}
     order = sorted(range(len(tasks)), key=lambda k: -w[tasks[k]["tf"]])
@@ -160,19 +162,19 @@ def main(argv=None):
     control = AN.control_table(sums)
     cells_df = pd.DataFrame([{"tf": tf, "track": tr, "group": g, "n_instruments": len(v[1]), "boundary_epoch": bounds[(tf, tr, g)],
                               "boundary_date": str(pd.Timestamp(bounds[(tf, tr, g)], unit="s").date())} for (tf, tr, g), v in raw_dirs.items()])
-    table(wide, "loc2_class_stats.csv")
+    table(wide, a.prefix + "_class_stats.csv")
     top = wide[(wide["n_zero"] >= AN.SEL_MIN_TRADES)].sort_values("t_weekly_zero", ascending=False).groupby("tf").head(40)
-    table(top, "loc2_top_single_timeframe.csv")
-    table(qual, "loc2_selection_qualifying.csv")
-    table(looked, "loc2_selection_looked_at.csv")
-    table(control, "loc2_control_forward_move.csv")
-    table(cells_df, "loc2_cells.csv")
-    table(info_df, "loc2_instruments.csv")
-    table(pd.DataFrame(errors, columns=["tf", "track", "group", "symbol", "error"]), "loc2_skipped_units.csv")
+    table(top, a.prefix + "_top_single_timeframe.csv")
+    table(qual, a.prefix + "_selection_qualifying.csv")
+    table(looked, a.prefix + "_selection_looked_at.csv")
+    table(control, a.prefix + "_control_forward_move.csv")
+    table(cells_df, a.prefix + "_cells.csv")
+    table(info_df, a.prefix + "_instruments.csv")
+    table(pd.DataFrame(errors, columns=["tf", "track", "group", "symbol", "error"]), a.prefix + "_skipped_units.csv")
     nt = {p: int(len(trades[p])) for p in trades}
     wall = round(time.time() - t0, 1)
     notes = {"wall_seconds": wall, "date_range": date_range, "smoke": smoke, "tfs": tfs, "part": "A only", "n_cells": len(raw_dirs), "n_instruments": int(len(info_df)),
-             "n_trades_net": nt["net"], "n_trades_zero": nt["zero"], "n_qualifying": int(len(qual)), "n_unit_errors": len(errors), "registry": None,
+             "n_trades_net": nt["net"], "n_trades_zero": nt["zero"], "n_qualifying": int(len(qual)), "n_unit_errors": len(errors), "registry": None, "atr_n": a.atr_n,
              "programme_file_sha256": __import__("hashlib").sha256((MT5 / "library" / "00_phase3_programme.md").read_bytes()).hexdigest()}
     runlog.finish_run(run, outputs, "ok" if not errors else "ok_with_skips", notes=notes)
     print("RESULT %s cells=%d instruments=%d trades_net=%d trades_zero=%d qualifying=%d wall=%.0fs (phase 2 %.0fs)" % (

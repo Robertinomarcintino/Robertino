@@ -1,0 +1,6 @@
+# run P3-0112 | data 8c1cdac9326c644a | 1990-01-02 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; D-046) | cost model cm-mt5-0.1 | 2026-12-03 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | eligibility sha256 f716a63d87823c24
+cell,instruments_with_h4,instruments,reason
+long:commodity,4,10,fewer than 5 instruments with H4 bars
+long:share_us,4,7,fewer than 5 instruments with H4 bars
+recent:share_de,0,7,fewer than 5 instruments with H4 bars
+recent:share_uk,0,33,fewer than 5 instruments with H4 bars

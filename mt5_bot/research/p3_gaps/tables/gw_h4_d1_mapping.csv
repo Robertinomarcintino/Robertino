@@ -1,0 +1,11 @@
+# run P3-0112 | data 8c1cdac9326c644a | 1990-01-02 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; D-046) | cost model cm-mt5-0.1 | 2026-12-03 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | eligibility sha256 f716a63d87823c24
+cell,days,share_first_h4_open_equals_d1_open,share_last_h4_close_equals_d1_close
+long:commodity,2836,1.0,1.0
+long:etf_us,1506,1.0,0.9966799468791501
+long:index,6884,1.0,0.9992736780941314
+long:share_us,3004,1.0,1.0
+recent:commodity,2785,1.0,0.999640933572711
+recent:etf_us,5618,1.0,0.9989320042719829
+recent:share_au,4934,1.0,0.9979732468585326
+recent:share_europe_other,4251,1.0,0.9990590449306046
+recent:share_us,45729,1.0,0.9971790329987535

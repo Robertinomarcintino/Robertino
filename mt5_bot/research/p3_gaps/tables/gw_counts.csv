@@ -1,0 +1,10 @@
+# run P3-0112 | data 8c1cdac9326c644a | 1990-01-02 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; D-046) | cost model cm-mt5-0.1 | 2026-12-03 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | eligibility sha256 f716a63d87823c24
+scope,tested,passed_A,survivors,expected_passed_A_by_chance,expected_survivors_by_chance,defs_with_no_trade
+all,153,2,1,0.20655,0.00475065,1
+tf=D1,153,2,1,0.20655,0.00475065,1
+setup=GAPW-B3,51,1,1,0.06885,0.00158355,0
+setup=GAPW-B34,51,1,0,0.06885,0.00158355,0
+setup=GAPW-B4,51,0,0,0.06885,0.00158355,1
+tf=D1 setup=GAPW-B3,51,1,1,0.06885,0.00158355,0
+tf=D1 setup=GAPW-B34,51,1,0,0.06885,0.00158355,0
+tf=D1 setup=GAPW-B4,51,0,0,0.06885,0.00158355,1

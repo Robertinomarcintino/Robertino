@@ -1,0 +1,14 @@
+# run P3-0112 | data 8c1cdac9326c644a | 1990-01-02 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; D-046) | cost model cm-mt5-0.1 | 2026-12-03 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | eligibility sha256 f716a63d87823c24
+pool,part,kind,n,mean_first_h4_close_minus_d1_open_in_A,sd
+share cells,A,gap down B3,570,0.225992,0.799886
+share cells,A,gap down B4,128,0.504308,1.17518
+share cells,A,ordinary day,10360,0.0607211,0.499329
+share cells,B,gap down B3,393,0.298099,0.77163
+share cells,B,gap down B4,85,0.620945,1.20019
+share cells,B,ordinary day,7471,0.106557,0.516376
+all cells,A,gap down B3,645,0.21224,0.780647
+all cells,A,gap down B4,155,0.549692,1.25642
+all cells,A,ordinary day,12378,0.0544239,0.508927
+all cells,B,gap down B3,479,0.263426,0.794802
+all cells,B,gap down B4,109,0.65259,1.22232
+all cells,B,ordinary day,17179,0.0602324,0.422526

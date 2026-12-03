@@ -1,0 +1,474 @@
+symbol,group,profile,how,zone_mult,ema_mult,stop_mult
+AA.US,share_us,default,default,0.25,0.28,0.58
+AAL.US,share_us,default,default,0.25,0.28,0.58
+AAP.US,share_us,default,default,0.25,0.28,0.58
+ABBV.US,share_us,default,default,0.25,0.28,0.58
+ABF.GB,share_uk,default,default,0.25,0.28,0.58
+ABT.US,share_us,default,default,0.25,0.28,0.58
+ACB.US,share_us,default,default,0.25,0.28,0.58
+ACN.US,share_us,default,default,0.25,0.28,0.58
+ADBE.US,share_us,default,default,0.25,0.28,0.58
+ADM.US,share_us,default,default,0.25,0.28,0.58
+ADP.US,share_us,default,default,0.25,0.28,0.58
+AEE.US,share_us,default,default,0.25,0.28,0.58
+AEO.US,share_us,default,default,0.25,0.28,0.58
+AEP.US,share_us,default,default,0.25,0.28,0.58
+AES.US,share_us,default,default,0.25,0.28,0.58
+AFXd.DE,share_de,default,default,0.25,0.28,0.58
+AGL.AU,share_au,default,default,0.25,0.28,0.58
+AIG.US,share_us,default,default,0.25,0.28,0.58
+AKAM.US,share_us,default,default,0.25,0.28,0.58
+ALB.US,share_us,default,default,0.25,0.28,0.58
+ALD.AU,share_au,default,default,0.25,0.28,0.58
+ALGN.US,share_us,default,default,0.25,0.28,0.58
+ALK.US,share_us,default,default,0.25,0.28,0.58
+ALL.AU,share_au,default,default,0.25,0.28,0.58
+AMC.AU,share_au,default,default,0.25,0.28,0.58
+AMC.US,share_us,default,default,0.25,0.28,0.58
+AMCR.US,share_us,default,default,0.25,0.28,0.58
+AMT.US,share_us,default,default,0.25,0.28,0.58
+ANZ.AU,share_au,default,default,0.25,0.28,0.58
+AON.US,share_us,default,default,0.25,0.28,0.58
+AOS.US,share_us,default,default,0.25,0.28,0.58
+APA.AU,share_au,default,default,0.25,0.28,0.58
+APA.US,share_us,default,default,0.25,0.28,0.58
+APD.US,share_us,default,default,0.25,0.28,0.58
+APTV.US,share_us,default,default,0.25,0.28,0.58
+ARE.US,share_us,default,default,0.25,0.28,0.58
+ASHM.GB,share_uk,default,default,0.25,0.28,0.58
+ASX.AU,share_au,default,default,0.25,0.28,0.58
+ATO.US,share_us,default,default,0.25,0.28,0.58
+AUDCAD,fx_major_minor,forex,asset class,0.22,0.25,0.48
+AUDCHF,fx_major_minor,forex,asset class,0.22,0.25,0.48
+AUDJPY,fx_major_minor,forex,asset class,0.22,0.25,0.48
+AUDNZD,fx_major_minor,forex,asset class,0.22,0.25,0.48
+AUDSGD,fx_exotic,forex,asset class,0.22,0.25,0.48
+AUDUSD,fx_major_minor,forex,asset class,0.22,0.25,0.48
+AUS200,index,indices,asset class,0.28,0.3,0.62
+AVY.US,share_us,default,default,0.25,0.28,0.58
+AWK.US,share_us,default,default,0.25,0.28,0.58
+BA.US,share_us,default,default,0.25,0.28,0.58
+BABA.US,share_us,default,default,0.25,0.28,0.58
+BAC.US,share_us,default,default,0.25,0.28,0.58
+BALL.US,share_us,default,default,0.25,0.28,0.58
+BAX.US,share_us,default,default,0.25,0.28,0.58
+BBY.US,share_us,default,default,0.25,0.28,0.58
+BCHUSD,crypto,crypto,asset class,0.3,0.35,0.78
+BDX.US,share_us,default,default,0.25,0.28,0.58
+BEN.US,share_us,default,default,0.25,0.28,0.58
+BF-B.US,share_us,default,default,0.25,0.28,0.58
+BHP.AU,share_au,default,default,0.25,0.28,0.58
+BIDU.US,share_us,default,default,0.25,0.28,0.58
+BIIB.US,share_us,default,default,0.25,0.28,0.58
+BKNG.US,share_us,default,default,0.25,0.28,0.58
+BKR.US,share_us,default,default,0.25,0.28,0.58
+BLK.US,share_us,default,default,0.25,0.28,0.58
+BLND.GB,share_uk,default,default,0.25,0.28,0.58
+BMY.US,share_us,default,default,0.25,0.28,0.58
+BR.US,share_us,default,default,0.25,0.28,0.58
+BRBY.GB,share_uk,default,default,0.25,0.28,0.58
+BRK.B.US,share_us,default,default,0.25,0.28,0.58
+BRO.US,share_us,default,default,0.25,0.28,0.58
+BSX.US,share_us,default,default,0.25,0.28,0.58
+BT.A.GB,share_uk,default,default,0.25,0.28,0.58
+BTCAUD,crypto,crypto,name test,0.3,0.35,0.78
+BTCEUR,crypto,crypto,name test,0.3,0.35,0.78
+BTCUSD,crypto,crypto,name test,0.3,0.35,0.78
+BWA.US,share_us,default,default,0.25,0.28,0.58
+BWY.GB,share_uk,default,default,0.25,0.28,0.58
+BX.US,share_us,default,default,0.25,0.28,0.58
+BXB.AU,share_au,default,default,0.25,0.28,0.58
+BXP.US,share_us,default,default,0.25,0.28,0.58
+BYND.US,share_us,default,default,0.25,0.28,0.58
+C.US,share_us,default,default,0.25,0.28,0.58
+CADCHF,fx_cross,forex,asset class,0.22,0.25,0.48
+CADJPY,fx_cross,forex,asset class,0.22,0.25,0.48
+CAG.US,share_us,default,default,0.25,0.28,0.58
+CAT.US,share_us,default,default,0.25,0.28,0.58
+CB.US,share_us,default,default,0.25,0.28,0.58
+CBA.AU,share_au,default,default,0.25,0.28,0.58
+CCI.US,share_us,default,default,0.25,0.28,0.58
+CCL.US,share_us,default,default,0.25,0.28,0.58
+CE.US,share_us,default,default,0.25,0.28,0.58
+CF.US,share_us,default,default,0.25,0.28,0.58
+CFG.US,share_us,default,default,0.25,0.28,0.58
+CGC.US,share_us,default,default,0.25,0.28,0.58
+CHD.US,share_us,default,default,0.25,0.28,0.58
+CHFJPY,fx_cross,forex,asset class,0.22,0.25,0.48
+CHFSGD,fx_exotic,forex,asset class,0.22,0.25,0.48
+CHTR.US,share_us,default,default,0.25,0.28,0.58
+CHWY.US,share_us,default,default,0.25,0.28,0.58
+CI.US,share_us,default,default,0.25,0.28,0.58
+CL.US,share_us,default,default,0.25,0.28,0.58
+CMCSA.US,share_us,default,default,0.25,0.28,0.58
+CME.US,share_us,default,default,0.25,0.28,0.58
+CMG.US,share_us,default,default,0.25,0.28,0.58
+CMS.US,share_us,default,default,0.25,0.28,0.58
+CNC.US,share_us,default,default,0.25,0.28,0.58
+CNP.US,share_us,default,default,0.25,0.28,0.58
+COF.US,share_us,default,default,0.25,0.28,0.58
+COH.AU,share_au,default,default,0.25,0.28,0.58
+COL.AU,share_au,default,default,0.25,0.28,0.58
+COP.US,share_us,default,default,0.25,0.28,0.58
+COST.US,share_us,default,default,0.25,0.28,0.58
+CPB.US,share_us,default,default,0.25,0.28,0.58
+CPRT.US,share_us,default,default,0.25,0.28,0.58
+CPT.US,share_us,default,default,0.25,0.28,0.58
+CPU.AU,share_au,default,default,0.25,0.28,0.58
+CSCO.US,share_us,default,default,0.25,0.28,0.58
+CSGP.US,share_us,default,default,0.25,0.28,0.58
+CSL.AU,share_au,default,default,0.25,0.28,0.58
+CSX.US,share_us,default,default,0.25,0.28,0.58
+CTSH.US,share_us,default,default,0.25,0.28,0.58
+CTVA.US,share_us,default,default,0.25,0.28,0.58
+CVS.US,share_us,default,default,0.25,0.28,0.58
+CVX.US,share_us,default,default,0.25,0.28,0.58
+CZR.US,share_us,default,default,0.25,0.28,0.58
+Cocoa,commodity,softs,name test,0.28,0.32,0.72
+Coffee,commodity,softs,asset class,0.28,0.32,0.72
+Copper,commodity,default,default,0.25,0.28,0.58
+Cotton,commodity,default,default,0.25,0.28,0.58
+D.US,share_us,default,default,0.25,0.28,0.58
+DAL.US,share_us,default,default,0.25,0.28,0.58
+DCC.GB,share_uk,default,default,0.25,0.28,0.58
+DD.US,share_us,default,default,0.25,0.28,0.58
+DECK.US,share_us,default,default,0.25,0.28,0.58
+DEO.US,share_us,default,default,0.25,0.28,0.58
+DG.US,share_us,default,default,0.25,0.28,0.58
+DHI.US,share_us,default,default,0.25,0.28,0.58
+DHR.US,share_us,default,default,0.25,0.28,0.58
+DIA.US,etf_us,default,default,0.25,0.28,0.58
+DIS.US,share_us,default,default,0.25,0.28,0.58
+DKS.US,share_us,default,default,0.25,0.28,0.58
+DLTR.US,share_us,default,default,0.25,0.28,0.58
+DOM.GB,share_uk,default,default,0.25,0.28,0.58
+DOW.US,share_us,default,default,0.25,0.28,0.58
+DPZ.US,share_us,default,default,0.25,0.28,0.58
+DRI.US,share_us,default,default,0.25,0.28,0.58
+DTE.US,share_us,default,default,0.25,0.28,0.58
+DUEd.DE,share_de,default,default,0.25,0.28,0.58
+DUK.US,share_us,default,default,0.25,0.28,0.58
+DVN.US,share_us,default,default,0.25,0.28,0.58
+DXC.US,share_us,default,default,0.25,0.28,0.58
+DXCM.US,share_us,default,default,0.25,0.28,0.58
+DXS.AU,share_au,default,default,0.25,0.28,0.58
+ECL.US,share_us,default,default,0.25,0.28,0.58
+ED.US,share_us,default,default,0.25,0.28,0.58
+EDP.PT,share_europe_other,default,default,0.25,0.28,0.58
+EEM.US,etf_us,default,default,0.25,0.28,0.58
+EFA.US,etf_us,default,default,0.25,0.28,0.58
+EFX.US,share_us,default,default,0.25,0.28,0.58
+EIX.US,share_us,default,default,0.25,0.28,0.58
+EL.US,share_us,default,default,0.25,0.28,0.58
+EMN.US,share_us,default,default,0.25,0.28,0.58
+EOG.US,share_us,default,default,0.25,0.28,0.58
+EPAM.US,share_us,default,default,0.25,0.28,0.58
+EPP.US,etf_us,default,default,0.25,0.28,0.58
+EQT.US,share_us,default,default,0.25,0.28,0.58
+ES.US,share_us,default,default,0.25,0.28,0.58
+ESS.US,share_us,default,default,0.25,0.28,0.58
+ETCUSD,crypto,crypto,asset class,0.3,0.35,0.78
+ETHAUD,crypto,crypto,name test,0.3,0.35,0.78
+ETHEUR,crypto,crypto,name test,0.3,0.35,0.78
+ETHGBP,crypto,crypto,name test,0.3,0.35,0.78
+ETHUSD,crypto,crypto,name test,0.3,0.35,0.78
+ETR.US,share_us,default,default,0.25,0.28,0.58
+ETSY.US,share_us,default,default,0.25,0.28,0.58
+EURAUD,fx_major_minor,forex,asset class,0.22,0.25,0.48
+EURCAD,fx_cross,forex,asset class,0.22,0.25,0.48
+EURCHF,fx_cross,forex,asset class,0.22,0.25,0.48
+EURGBP,fx_cross,forex,asset class,0.22,0.25,0.48
+EURJPY,fx_cross,forex,asset class,0.22,0.25,0.48
+EURMXN,fx_exotic,forex,asset class,0.22,0.25,0.48
+EURNOK,fx_exotic,forex,asset class,0.22,0.25,0.48
+EURNZD,fx_major_minor,forex,asset class,0.22,0.25,0.48
+EURPLN,fx_exotic,forex,asset class,0.22,0.25,0.48
+EURSEK,fx_exotic,forex,asset class,0.22,0.25,0.48
+EURSGD,fx_exotic,forex,asset class,0.22,0.25,0.48
+EURUSD,fx_major_minor,forex,asset class,0.22,0.25,0.48
+EURZAR,fx_exotic,forex,asset class,0.22,0.25,0.48
+EUSTX50,index,indices,asset class,0.28,0.3,0.62
+EVRG.US,share_us,default,default,0.25,0.28,0.58
+EW.US,share_us,default,default,0.25,0.28,0.58
+EWQ.US,etf_us,default,default,0.25,0.28,0.58
+EWU.US,etf_us,default,default,0.25,0.28,0.58
+EXC.US,share_us,default,default,0.25,0.28,0.58
+EXPN.GB,share_uk,default,default,0.25,0.28,0.58
+EXR.US,share_us,default,default,0.25,0.28,0.58
+EZJ.GB,share_uk,default,default,0.25,0.28,0.58
+F.US,share_us,default,default,0.25,0.28,0.58
+FANG.US,share_us,default,default,0.25,0.28,0.58
+FCX.US,share_us,default,default,0.25,0.28,0.58
+FDX.US,share_us,default,default,0.25,0.28,0.58
+FE.US,share_us,default,default,0.25,0.28,0.58
+FHN.US,share_us,default,default,0.25,0.28,0.58
+FIS.US,share_us,default,default,0.25,0.28,0.58
+FITB.US,share_us,default,default,0.25,0.28,0.58
+FMC.US,share_us,default,default,0.25,0.28,0.58
+FMG.AU,share_au,default,default,0.25,0.28,0.58
+FRA40,index,indices,asset class,0.28,0.3,0.62
+FRT.US,share_us,default,default,0.25,0.28,0.58
+FSLR.US,share_us,default,default,0.25,0.28,0.58
+FXI.US,etf_us,default,default,0.25,0.28,0.58
+GALP.PT,share_europe_other,default,default,0.25,0.28,0.58
+GAP.US,share_us,default,default,0.25,0.28,0.58
+GBPAUD,fx_major_minor,forex,asset class,0.22,0.25,0.48
+GBPCAD,fx_cross,forex,asset class,0.22,0.25,0.48
+GBPCHF,fx_cross,forex,asset class,0.22,0.25,0.48
+GBPJPY,fx_cross,forex,asset class,0.22,0.25,0.48
+GBPNOK,fx_exotic,forex,asset class,0.22,0.25,0.48
+GBPNZD,fx_major_minor,forex,asset class,0.22,0.25,0.48
+GBPSEK,fx_exotic,forex,asset class,0.22,0.25,0.48
+GBPSGD,fx_exotic,forex,asset class,0.22,0.25,0.48
+GBPUSD,fx_major_minor,forex,asset class,0.22,0.25,0.48
+GD.US,share_us,default,default,0.25,0.28,0.58
+GER40,index,indices,asset class,0.28,0.3,0.62
+GIS.US,share_us,default,default,0.25,0.28,0.58
+GM.US,share_us,default,default,0.25,0.28,0.58
+GME.US,share_us,default,default,0.25,0.28,0.58
+GMG.AU,share_au,default,default,0.25,0.28,0.58
+GNRC.US,share_us,default,default,0.25,0.28,0.58
+GOOG.US,share_us,default,default,0.25,0.28,0.58
+GPN.US,share_us,default,default,0.25,0.28,0.58
+GT.US,share_us,default,default,0.25,0.28,0.58
+GXId.DE,share_de,default,default,0.25,0.28,0.58
+HAL.US,share_us,default,default,0.25,0.28,0.58
+HAS.US,share_us,default,default,0.25,0.28,0.58
+HBAN.US,share_us,default,default,0.25,0.28,0.58
+HD.US,share_us,default,default,0.25,0.28,0.58
+HIG.US,share_us,default,default,0.25,0.28,0.58
+HIK.GB,share_uk,default,default,0.25,0.28,0.58
+HK50,index,indices,asset class,0.28,0.3,0.62
+HOG.US,share_us,default,default,0.25,0.28,0.58
+HON.US,share_us,default,default,0.25,0.28,0.58
+HPQ.US,share_us,default,default,0.25,0.28,0.58
+HRL.US,share_us,default,default,0.25,0.28,0.58
+HST.US,share_us,default,default,0.25,0.28,0.58
+HUBS.US,share_us,default,default,0.25,0.28,0.58
+HUM.US,share_us,default,default,0.25,0.28,0.58
+ICE.US,share_us,default,default,0.25,0.28,0.58
+IDXX.US,share_us,default,default,0.25,0.28,0.58
+IFF.US,share_us,default,default,0.25,0.28,0.58
+IGE.US,etf_us,default,default,0.25,0.28,0.58
+IGF.US,etf_us,default,default,0.25,0.28,0.58
+ILF.US,etf_us,default,default,0.25,0.28,0.58
+ILMN.US,share_us,default,default,0.25,0.28,0.58
+INTC.US,share_us,default,default,0.25,0.28,0.58
+INTU.US,share_us,default,default,0.25,0.28,0.58
+INVH.US,share_us,default,default,0.25,0.28,0.58
+IP.US,share_us,default,default,0.25,0.28,0.58
+IPGP.US,share_us,default,default,0.25,0.28,0.58
+ISRG.US,share_us,default,default,0.25,0.28,0.58
+IT.US,share_us,default,default,0.25,0.28,0.58
+ITRK.GB,share_uk,default,default,0.25,0.28,0.58
+ITV.GB,share_uk,default,default,0.25,0.28,0.58
+ITW.US,share_us,default,default,0.25,0.28,0.58
+IUSG.US,etf_us,default,default,0.25,0.28,0.58
+IWM.US,etf_us,default,default,0.25,0.28,0.58
+JHX.AU,share_au,default,default,0.25,0.28,0.58
+JMAT.GB,share_uk,default,default,0.25,0.28,0.58
+JNJ.US,share_us,default,default,0.25,0.28,0.58
+JPN225,index,indices,asset class,0.28,0.3,0.62
+KBE.US,etf_us,default,default,0.25,0.28,0.58
+KEY.US,share_us,default,default,0.25,0.28,0.58
+KHC.US,share_us,default,default,0.25,0.28,0.58
+KIM.US,share_us,default,default,0.25,0.28,0.58
+KMB.US,share_us,default,default,0.25,0.28,0.58
+KMI.US,share_us,default,default,0.25,0.28,0.58
+KMX.US,share_us,default,default,0.25,0.28,0.58
+KNEBV.FI,share_europe_other,default,default,0.25,0.28,0.58
+KO.US,share_us,default,default,0.25,0.28,0.58
+KR.US,share_us,default,default,0.25,0.28,0.58
+KRE.US,etf_us,default,default,0.25,0.28,0.58
+KSS.US,share_us,default,default,0.25,0.28,0.58
+LAND.GB,share_uk,default,default,0.25,0.28,0.58
+LDSugar,commodity,default,default,0.25,0.28,0.58
+LEN.US,share_us,default,default,0.25,0.28,0.58
+LGEN.GB,share_uk,default,default,0.25,0.28,0.58
+LH.US,share_us,default,default,0.25,0.28,0.58
+LIN.US,share_us,default,default,0.25,0.28,0.58
+LLC.AU,share_au,default,default,0.25,0.28,0.58
+LNC.US,share_us,default,default,0.25,0.28,0.58
+LNT.US,share_us,default,default,0.25,0.28,0.58
+LOW.US,share_us,default,default,0.25,0.28,0.58
+LTCUSD,crypto,crypto,asset class,0.3,0.35,0.78
+LUV.US,share_us,default,default,0.25,0.28,0.58
+LVS.US,share_us,default,default,0.25,0.28,0.58
+LW.US,share_us,default,default,0.25,0.28,0.58
+LYFT.US-24,share_us,default,default,0.25,0.28,0.58
+M.US,share_us,default,default,0.25,0.28,0.58
+MCG.GB,share_uk,default,default,0.25,0.28,0.58
+MCHI.US,etf_us,default,default,0.25,0.28,0.58
+MDT.US,share_us,default,default,0.25,0.28,0.58
+MDY.US,etf_us,default,default,0.25,0.28,0.58
+MGR.AU,share_au,default,default,0.25,0.28,0.58
+MMM.US,share_us,default,default,0.25,0.28,0.58
+MNDI.GB,share_uk,default,default,0.25,0.28,0.58
+MO.US,share_us,default,default,0.25,0.28,0.58
+MQG.AU,share_au,default,default,0.25,0.28,0.58
+MRK.US,share_us,default,default,0.25,0.28,0.58
+MRNA.US,share_us,default,default,0.25,0.28,0.58
+MRVL.US,share_us,default,default,0.25,0.28,0.58
+MSFT.US,share_us,default,default,0.25,0.28,0.58
+MSTR.US,share_us,default,default,0.25,0.28,0.58
+MTCH.US,share_us,default,default,0.25,0.28,0.58
+NAB.AU,share_au,default,default,0.25,0.28,0.58
+NAS100,index,indices,name test,0.28,0.3,0.62
+NDA.FI,share_europe_other,default,default,0.25,0.28,0.58
+NESTE.FI,share_europe_other,default,default,0.25,0.28,0.58
+NKE.US-24,share_us,default,default,0.25,0.28,0.58
+NOKIA.FI,share_europe_other,default,default,0.25,0.28,0.58
+NOW.US,share_us,default,default,0.25,0.28,0.58
+NVG.PT,share_europe_other,default,default,0.25,0.28,0.58
+NZDCAD,fx_major_minor,forex,asset class,0.22,0.25,0.48
+NZDCHF,fx_major_minor,forex,asset class,0.22,0.25,0.48
+NZDJPY,fx_major_minor,forex,asset class,0.22,0.25,0.48
+NZDUSD,fx_major_minor,forex,asset class,0.22,0.25,0.48
+NatGas,commodity,energy,asset class,0.26,0.3,0.65
+O.US,share_us,default,default,0.25,0.28,0.58
+OCDO.GB,share_uk,default,default,0.25,0.28,0.58
+ON.US,share_us,default,default,0.25,0.28,0.58
+ORI.AU,share_au,default,default,0.25,0.28,0.58
+PEP.US,share_us,default,default,0.25,0.28,0.58
+PETS.GB,share_uk,default,default,0.25,0.28,0.58
+PFE.US,share_us,default,default,0.25,0.28,0.58
+PG.US,share_us,default,default,0.25,0.28,0.58
+PM.US,share_us,default,default,0.25,0.28,0.58
+PNN.GB,share_uk,default,default,0.25,0.28,0.58
+PODD.US,share_us,default,default,0.25,0.28,0.58
+PRU.GB,share_uk,default,default,0.25,0.28,0.58
+PSA.US,share_us,default,default,0.25,0.28,0.58
+PSN.GB,share_uk,default,default,0.25,0.28,0.58
+PTC.US,share_us,default,default,0.25,0.28,0.58
+PTEN.US,share_us,default,default,0.25,0.28,0.58
+PTON.US,share_us,default,default,0.25,0.28,0.58
+PYPL.US,share_us,default,default,0.25,0.28,0.58
+PZZA.US,share_us,default,default,0.25,0.28,0.58
+QBE.AU,share_au,default,default,0.25,0.28,0.58
+QQQ.US,share_us,default,default,0.25,0.28,0.58
+RAAd.DE,share_de,default,default,0.25,0.28,0.58
+REG.US,share_us,default,default,0.25,0.28,0.58
+RF.US,share_us,default,default,0.25,0.28,0.58
+RHC.AU,share_au,default,default,0.25,0.28,0.58
+RIO.AU,share_au,default,default,0.25,0.28,0.58
+RKT.GB,share_uk,default,default,0.25,0.28,0.58
+ROL.US,share_us,default,default,0.25,0.28,0.58
+ROP.US,share_us,default,default,0.25,0.28,0.58
+ROR.GB,share_uk,default,default,0.25,0.28,0.58
+SAMPO.FI,share_europe_other,default,default,0.25,0.28,0.58
+SBAC.US,share_us,default,default,0.25,0.28,0.58
+SCHW.US,share_us,default,default,0.25,0.28,0.58
+SCI25,index,indices,asset class,0.28,0.3,0.62
+SGDJPY,fx_exotic,forex,asset class,0.22,0.25,0.48
+SHAK.US,share_us,default,default,0.25,0.28,0.58
+SHL.AU,share_au,default,default,0.25,0.28,0.58
+SHW.US,share_us,default,default,0.25,0.28,0.58
+SIL.US,etf_us,default,default,0.25,0.28,0.58
+SIRI.US,share_us,default,default,0.25,0.28,0.58
+SJM.US,share_us,default,default,0.25,0.28,0.58
+SLB.US,share_us,default,default,0.25,0.28,0.58
+SMWH.GB,share_uk,default,default,0.25,0.28,0.58
+SN.GB,share_uk,default,default,0.25,0.28,0.58
+SO.US,share_us,default,default,0.25,0.28,0.58
+SOXX.US,etf_us,default,default,0.25,0.28,0.58
+SPA35,index,indices,asset class,0.28,0.3,0.62
+SPG.US,share_us,default,default,0.25,0.28,0.58
+SPGI.US,share_us,default,default,0.25,0.28,0.58
+SPX.GB,share_uk,indices,name test,0.28,0.3,0.62
+SPY.US,etf_us,default,default,0.25,0.28,0.58
+SRE.US,share_us,default,default,0.25,0.28,0.58
+STO.AU,share_au,default,default,0.25,0.28,0.58
+STZ.US,share_us,default,default,0.25,0.28,0.58
+SUN.AU,share_au,default,default,0.25,0.28,0.58
+SWK.US,share_us,default,default,0.25,0.28,0.58
+SWKS.US,share_us,default,default,0.25,0.28,0.58
+SY1d.DE,share_de,default,default,0.25,0.28,0.58
+SYF.US,share_us,default,default,0.25,0.28,0.58
+SYK.US,share_us,default,default,0.25,0.28,0.58
+SYY.US,share_us,default,default,0.25,0.28,0.58
+Soybeans,commodity,default,default,0.25,0.28,0.58
+SpotBrent,commodity,energy,asset class,0.26,0.3,0.65
+SpotCrude,commodity,energy,asset class,0.26,0.3,0.65
+Sugar,commodity,default,default,0.25,0.28,0.58
+T.US,share_us,default,default,0.25,0.28,0.58
+TECH.US,share_us,default,default,0.25,0.28,0.58
+TFC.US,share_us,default,default,0.25,0.28,0.58
+TGT.US,share_us,default,default,0.25,0.28,0.58
+TJX.US,share_us,default,default,0.25,0.28,0.58
+TPK.GB,share_uk,default,default,0.25,0.28,0.58
+TRMB.US,share_us,default,default,0.25,0.28,0.58
+TROW.US,share_us,default,default,0.25,0.28,0.58
+TSCO.US,share_us,default,default,0.25,0.28,0.58
+TSN.US,share_us,default,default,0.25,0.28,0.58
+TTD.US,share_us,default,default,0.25,0.28,0.58
+TTWO.US,share_us,default,default,0.25,0.28,0.58
+TW.GB,share_uk,default,default,0.25,0.28,0.58
+TWE.AU,share_au,default,default,0.25,0.28,0.58
+TYL.US,share_us,default,default,0.25,0.28,0.58
+UBER.US,share_us,default,default,0.25,0.28,0.58
+UDR.US,share_us,default,default,0.25,0.28,0.58
+UK100,index,indices,asset class,0.28,0.3,0.62
+UN0d.DE,share_de,default,default,0.25,0.28,0.58
+UNH.US,share_us,default,default,0.25,0.28,0.58
+UNP.US,share_us,default,default,0.25,0.28,0.58
+URA.US,etf_us,default,default,0.25,0.28,0.58
+US2000,index,indices,asset class,0.28,0.3,0.62
+US30,index,indices,name test,0.28,0.3,0.62
+US500,index,indices,name test,0.28,0.3,0.62
+USDCAD,fx_major_minor,forex,asset class,0.22,0.25,0.48
+USDCHF,fx_major_minor,forex,asset class,0.22,0.25,0.48
+USDCNH,fx_exotic,forex,asset class,0.22,0.25,0.48
+USDCZK,fx_exotic,forex,asset class,0.22,0.25,0.48
+USDHUF,fx_exotic,forex,asset class,0.22,0.25,0.48
+USDJPY,fx_major_minor,forex,asset class,0.22,0.25,0.48
+USDMXN,fx_exotic,forex,asset class,0.22,0.25,0.48
+USDNOK,fx_exotic,forex,asset class,0.22,0.25,0.48
+USDPLN,fx_exotic,forex,asset class,0.22,0.25,0.48
+USDSEK,fx_exotic,forex,asset class,0.22,0.25,0.48
+USDSGD,fx_exotic,forex,asset class,0.22,0.25,0.48
+USDTHB,fx_exotic,forex,asset class,0.22,0.25,0.48
+USDX,index,indices,asset class,0.28,0.3,0.62
+USDZAR,fx_exotic,forex,asset class,0.22,0.25,0.48
+UTDId.DE,share_de,default,default,0.25,0.28,0.58
+VMRK.US,share_us,default,default,0.25,0.28,0.58
+VONG.US,etf_us,default,default,0.25,0.28,0.58
+VTR.US,share_us,default,default,0.25,0.28,0.58
+VTY.GB,share_uk,default,default,0.25,0.28,0.58
+VZ.US,share_us,default,default,0.25,0.28,0.58
+W.US,share_us,default,default,0.25,0.28,0.58
+WBC.AU,share_au,default,default,0.25,0.28,0.58
+WDAY.US,share_us,default,default,0.25,0.28,0.58
+WEC.US,share_us,default,default,0.25,0.28,0.58
+WES.AU,share_au,default,default,0.25,0.28,0.58
+WFC.US,share_us,default,default,0.25,0.28,0.58
+WMG.US,share_us,default,default,0.25,0.28,0.58
+WOW.AU,share_au,default,default,0.25,0.28,0.58
+WPP.GB,share_uk,default,default,0.25,0.28,0.58
+WTB.GB,share_uk,default,default,0.25,0.28,0.58
+WU.US,share_us,default,default,0.25,0.28,0.58
+WY.US,share_us,default,default,0.25,0.28,0.58
+WYNN.US,share_us,default,default,0.25,0.28,0.58
+Wheat,commodity,default,default,0.25,0.28,0.58
+XAGAUD,commodity,gold_silver,name test,0.25,0.28,0.6
+XAGEUR,commodity,gold_silver,name test,0.25,0.28,0.6
+XAGUSD,commodity,gold_silver,name test,0.25,0.28,0.6
+XAUAUD,commodity,gold_silver,name test,0.25,0.28,0.6
+XAUCHF,commodity,gold_silver,name test,0.25,0.28,0.6
+XAUEUR,commodity,gold_silver,name test,0.25,0.28,0.6
+XAUGBP,commodity,gold_silver,name test,0.25,0.28,0.6
+XAUJPY,commodity,gold_silver,name test,0.25,0.28,0.6
+XAUUSD,commodity,gold_silver,name test,0.25,0.28,0.6
+XBI.US,etf_us,default,default,0.25,0.28,0.58
+XEL.US,share_us,default,default,0.25,0.28,0.58
+XME.US,etf_us,default,default,0.25,0.28,0.58
+XOM.US,share_us,default,default,0.25,0.28,0.58
+XOP.US,etf_us,default,default,0.25,0.28,0.58
+XPDUSD,commodity,default,default,0.25,0.28,0.58
+XPTUSD,commodity,default,default,0.25,0.28,0.58
+XRAY.US,share_us,default,default,0.25,0.28,0.58
+XRT.US,etf_us,default,default,0.25,0.28,0.58
+XYL.US,share_us,default,default,0.25,0.28,0.58
+Z.US,share_us,default,default,0.25,0.28,0.58
+ZARJPY,fx_exotic,forex,asset class,0.22,0.25,0.48
+ZBH.US,share_us,default,default,0.25,0.28,0.58
+ZM.US,share_us,default,default,0.25,0.28,0.58

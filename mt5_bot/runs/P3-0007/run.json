@@ -1,0 +1,12 @@
+{
+  "run_id": "P3-0007",
+  "started_utc": "2026-12-03T14:29:42Z",
+  "script": "research/p3_atlas/y_yardsticks.py",
+  "arguments": [],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "7cab196b94af6b8acbaab0639641021caeb97596",
+  "status": "running",
+  "outputs": []
+}

@@ -1,0 +1,28 @@
+{
+  "run_id": "P3-0001",
+  "started_utc": "2026-12-03T14:28:53Z",
+  "script": "research/p3_atlas/a1_runners.py",
+  "arguments": [],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "7cab196b94af6b8acbaab0639641021caeb97596",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_atlas/tables/a1_group.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas/tables/a1_instrument.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas/tables/a1_by_year.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas/tables/a1_thresholds.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas/tables/a1_h1_hour_of_day.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas/tables/a1_h1_weekday.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas/tables/a1_skipped_units.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas/figures/a1_runner_size_tail.png"
+  ],
+  "study": "A1",
+  "finished_utc": "2026-12-03T14:29:04Z",
+  "notes": {
+    "wall_seconds": 10.5,
+    "n_unit_errors": 0,
+    "date_range": "1971-01-04 .. 2021-12-31 (discovery)"
+  }
+}

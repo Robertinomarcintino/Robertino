@@ -1,0 +1,25 @@
+{
+  "run_id": "P3-0004",
+  "started_utc": "2026-12-03T14:29:19Z",
+  "script": "research/p3_atlas/a4_time.py",
+  "arguments": [],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "7cab196b94af6b8acbaab0639641021caeb97596",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_atlas/tables/a4_profiles.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas/tables/a4_stability.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas/tables/a4_flags.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas/tables/a4_skipped_units.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas/figures/a4_h1_hour_of_week_fx.png"
+  ],
+  "study": "A4",
+  "finished_utc": "2026-12-03T14:29:21Z",
+  "notes": {
+    "wall_seconds": 2.0,
+    "n_unit_errors": 0,
+    "date_range": "1971-01-04 .. 2021-12-31 (discovery)"
+  }
+}

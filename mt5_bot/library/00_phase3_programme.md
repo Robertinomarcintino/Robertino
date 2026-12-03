@@ -1,6 +1,6 @@
 # Phase 3 programme — strategies derived from market behaviour
 
-**Status: v1.0 — FROZEN 2026-12-03, before the first phase-3 run.** Replaces the earlier draft
+**Status: v1.1 — FROZEN 2026-12-03.** v1.1 adds the descriptive study A8 (gaps); nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
 that planned to test 21 known strategy families (owner instruction O-008). Instrument groups are
 fixed in `reports/universe_groups.csv` from the phase-1 inventory and cost map: a group is the
 track plus the market class (`fx_major_minor`, `fx_cross`, `fx_exotic`, `index`, `commodity`,
@@ -41,6 +41,7 @@ fixed number of bars; 0.5% risk per trade. Exits and position building are studi
 | A5 | Cross-market | Lead and lag between related instruments (indices, FX, metals, energy, crypto) from M5 to H1; persistence of relative strength inside a group. |
 | A6 | Cost geometry | Cost as a share of typical movement by instrument and hour: the smallest move that is worth trading. |
 | A7 | Anatomy of losses | How far good trades go against you before working, versus trades that fail (adverse and favourable excursion maps). This sets a stop that cuts losers without killing winners. |
+| A8 | Gaps over breaks | How often and how far does each market jump over the daily break, the weekend and holidays, measured against a normal stop distance (in ATR)? How often would a stop have been jumped, and by how much? This sets the price check the bot applies before entering after a break, and whether positions should be held over weekends. Added 2026-12-03 (owner question O-012), before any phase-3 result was read. |
 
 Each study produces tables, figures and a short `findings.md` with run IDs and the data hash.
 
@@ -66,3 +67,18 @@ Each study produces tables, figures and a short `findings.md` with run IDs and t
 
 Leaderboards show N, the discovery result, the confirmation result and the shrinkage between them.
 Ideas that fail are listed with their numbers, not dropped silently.
+
+## 5. Execution rules that every candidate inherits
+
+Fixed 2026-12-03 from the phase-2 bench and owner question O-012, before any candidate exists.
+
+1. No order is sent while the instrument's trade session is closed; it waits for the open.
+2. At the reopen the bot re-checks the setup: if price has moved from the signal price by more than
+   a set fraction of the planned stop distance, the entry is cancelled. The fraction is a declared
+   parameter of the candidate, informed by study A8.
+3. No entry while the spread is above a declared multiple of its normal level for that hour; the
+   order waits up to a declared time limit, then is cancelled.
+4. Position size is computed from the actual entry price and stop, so risk per trade stays as planned.
+5. Pending entry orders are cancelled before a session break and re-evaluated after it.
+6. The simulator applies the same rules and fills stops jumped by a gap at the first available
+   price, so gap losses are part of every result.

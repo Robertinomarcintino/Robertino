@@ -1,0 +1,32 @@
+{
+  "run_id": "P3-0039",
+  "started_utc": "2026-12-03T17:45:51Z",
+  "script": "research/p3_indicators/diag_breakout.py",
+  "arguments": [
+    "--source-run",
+    "P3-0038",
+    "--nproc",
+    "2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "6d91e4db4330d5ea1ee8567359d6125b70a4a150",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_indicators/tables/d4a_anatomy.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_indicators/tables/d4b_continuation.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_indicators/tables/d4c_breakout_bar.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_indicators/findings.md"
+  ],
+  "study": "S3f-breakout-diagnostic-D4",
+  "source_run": "P3-0038",
+  "finished_utc": "2026-12-03T17:46:05Z",
+  "notes": {
+    "wall_seconds": 14.3,
+    "source_run": "P3-0038",
+    "diagnostic": true,
+    "registry": null,
+    "note": "descriptive diagnostic; no variant, not counted in N"
+  }
+}

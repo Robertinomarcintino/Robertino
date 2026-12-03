@@ -252,3 +252,70 @@ Identical to the main run's list: yes.
 ## 9. Verification
 
 See `research/tests/test_p3_indicators.py` (signals against independent loop references on random and regime-switching bars, hand-built fixtures, prefix invariance, stop-entry / OCO / EC / EM kernel tests, identity with the stage-3 kernel on market and limit signals, mirror symmetry, benchmark, and the event-simulator cross-check). Counts of the last cross-check are in the report of the run's hand-over, taken from the test output.
+
+## Are breakout losses at zero cost real?
+
+Diagnostic run P3-0039 (descriptive, zero cost, not counted, no variant). Footer: `run P3-0039 | data 8c1cdac9326c644a | 1999-01-04 .. 2018-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-03 | zero cost (spread 0, commission 0), diagnostic, not counted | bars cached by P3-0038`. Tables below are H1 long:fx_major_minor; all three cells (fx_major_minor, fx_cross, index) are in `tables/d4a_anatomy.csv`, `d4b_continuation.csv.gz`, `d4c_breakout_bar.csv`.
+
+**D4a. Anatomy and bounds (I9, I10 exit EC; I13 exit E1; filter none).** (i) = as run; (ii) = no exit allowed in the fill bar.
+
+| family | exit | part | n_trades | share_exit_in_fill_bar | share_fillbar_stop | mean_r_fill_bar_exits | mean_r_other_trades | mean_r_i_as_run | t_weekly_i_as_run | mean_r_ii_optimistic | t_weekly_ii_optimistic | n_ii_optimistic |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| I9 | EC | A | 49991 | 6.4% | 6.4% | -1.000 | -0.041 | -0.103 | -11.18 | -0.059 | -6.19 | 49991 |
+| I9 | EC | B | 32876 | 8.6% | 8.6% | -1.000 | +0.007 | -0.079 | -6.26 | -0.006 | -0.43 | 32876 |
+| I10 | EC | A | 24448 | 13.5% | 13.5% | -1.000 | -0.001 | -0.135 | -8.19 | -0.020 | -1.07 | 24448 |
+| I10 | EC | B | 16584 | 17.1% | 17.1% | -1.000 | +0.018 | -0.156 | -7.23 | +0.016 | 0.62 | 16584 |
+| I13 | E1 | A | 42076 | 3.5% | 3.5% | -1.000 | -0.056 | -0.089 | -10.48 | -0.082 | -9.70 | 42076 |
+| I13 | E1 | B | 25753 | 3.2% | 3.2% | -1.000 | -0.007 | -0.039 | -3.45 | -0.031 | -2.79 | 25753 |
+
+**D4b. Move from the touched level to the close of bar i+k, in A (positive = continuation), pooled sides, event repeats skipped.**
+
+| line | part | k | n | mean | median | t_weekly | share_pos |
+|---|---|---|---|---|---|---|---|
+| N20 | A | 0 | 115334 | -0.050 | -0.086 | -14.98 | 41.0% |
+| N20 | A | 4 | 115334 | -0.071 | -0.159 | -8.71 | 44.4% |
+| N20 | A | 24 | 115334 | -0.025 | -0.095 | -1.00 | 48.5% |
+| N20 | A | 48 | 115334 | -0.021 | -0.089 | -0.55 | 49.1% |
+| N20 | B | 0 | 75091 | +0.012 | -0.031 | 1.93 | 46.8% |
+| N20 | B | 4 | 75085 | -0.009 | -0.062 | -0.79 | 48.1% |
+| N20 | B | 24 | 75048 | -0.015 | -0.074 | -0.43 | 49.1% |
+| N20 | B | 48 | 75008 | -0.062 | -0.083 | -1.21 | 49.2% |
+| N55 | A | 0 | 66839 | -0.050 | -0.088 | -10.76 | 41.3% |
+| N55 | A | 4 | 66839 | -0.065 | -0.160 | -5.68 | 44.6% |
+| N55 | A | 24 | 66839 | -0.028 | -0.110 | -0.75 | 48.3% |
+| N55 | A | 48 | 66839 | -0.029 | -0.103 | -0.48 | 48.9% |
+| N55 | B | 0 | 43390 | +0.024 | -0.024 | 2.79 | 47.6% |
+| N55 | B | 4 | 43390 | -0.001 | -0.052 | -0.07 | 48.4% |
+| N55 | B | 24 | 43373 | -0.038 | -0.121 | -0.77 | 48.6% |
+| N55 | B | 48 | 43352 | -0.102 | -0.115 | -1.27 | 49.0% |
+| P0.5 | A | 0 | 454194 | -0.054 | -0.070 | -32.01 | 42.3% |
+| P0.5 | A | 4 | 454194 | -0.069 | -0.095 | -30.63 | 46.4% |
+| P0.5 | A | 24 | 454194 | -0.063 | -0.079 | -16.15 | 48.9% |
+| P0.5 | A | 48 | 454194 | -0.067 | -0.072 | -12.73 | 49.3% |
+| P0.5 | B | 0 | 291112 | -0.011 | -0.025 | -4.66 | 47.0% |
+| P0.5 | B | 4 | 291076 | -0.023 | -0.043 | -7.14 | 48.5% |
+| P0.5 | B | 24 | 290917 | -0.016 | -0.023 | -2.88 | 49.7% |
+| P0.5 | B | 48 | 290731 | -0.016 | -0.030 | -2.04 | 49.7% |
+| P1.0 | A | 0 | 185358 | -0.044 | -0.074 | -16.96 | 42.7% |
+| P1.0 | A | 4 | 185358 | -0.060 | -0.122 | -11.85 | 46.1% |
+| P1.0 | A | 24 | 185358 | -0.018 | -0.053 | -1.67 | 49.3% |
+| P1.0 | A | 48 | 185358 | -0.018 | -0.042 | -1.11 | 49.6% |
+| P1.0 | B | 0 | 125752 | +0.003 | -0.032 | 0.57 | 46.7% |
+| P1.0 | B | 4 | 125741 | -0.017 | -0.066 | -2.39 | 48.1% |
+| P1.0 | B | 24 | 125669 | -0.012 | -0.032 | -0.79 | 49.6% |
+| P1.0 | B | 48 | 125603 | -0.015 | -0.043 | -0.67 | 49.6% |
+
+All k (0, 1, 4, 12, 24, 48), long and short separately and both repeat rules are in `tables/d4b_continuation.csv.gz`.
+
+**D4c. The breakout bar itself (pooled sides, all events).**
+
+| line | part | n_events | share_low_le_P_minus_2A | share_low_le_P_minus_1A | median_depth_A | median_range_A |
+|---|---|---|---|---|---|---|
+| N20 | A | 218865 | 3.9% | 34.0% | 0.82 | 1.23 |
+| N20 | B | 146049 | 5.3% | 31.4% | 0.77 | 1.22 |
+| N55 | A | 125975 | 4.9% | 36.2% | 0.84 | 1.26 |
+| N55 | B | 84108 | 6.4% | 33.4% | 0.79 | 1.25 |
+
+In plain words (numbers from the tables above, P3-0039, H1 fx_major_minor, zero cost): the fill-bar stop rule explains part of the loss but not all. A share of 6.4% (part A) and 8.6% (part B) of I9 trades, 13.5% / 17.1% of I10 trades and 3.5% / 3.2% of I13 trades exit in the fill bar, every one at -1 R; if such exits are not allowed, I9 moves from -0.103 / -0.079 to -0.059 / -0.006, I10 from -0.135 / -0.156 to -0.020 / +0.016, and I13 only from -0.089 / -0.039 to -0.082 / -0.031. So decision 12 is the main cause of the part B losses of I9 and I10 and about half of the part A loss of I9, but it is a conservative bound, not the truth (the low may have come after the breakout), and the true value lies between (i) and (ii).
+
+The order-free check shows a residual that does not depend on any stop: from the touched level to the close of the same bar the mean is -0.050 A (part A, t -15.0) for the 20-bar high and -0.050 A for the 55-bar high, but the meaningless comparison lines show the same (open + 0.5 A: -0.054, t -32.0; open + 1.0 A: -0.044, t -17.0). In part B these are near zero or slightly positive at k = 0 (N20 +0.012, N55 +0.024, P1.0 +0.003). This is a short-term reversal after an intrabar excursion in part A, a feature of the bars and not of breakouts as such; it fades by 24 to 48 bars (N20 part A -0.025 and -0.021, t -1.0 and -0.55). The 2 A stop is touched inside the breakout bar in only 3.9% (part A) and 5.3% (part B) of N20 events, and a 1 A depth in 34.0% and 31.4%.

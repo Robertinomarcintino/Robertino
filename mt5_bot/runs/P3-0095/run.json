@@ -7,6 +7,29 @@
   "export_name": "mt5bot_export",
   "cost_model": "cm-mt5-0.1",
   "git_commit": "d65a13b9e39c52210b507b8cbc821228b33d8499",
-  "status": "running",
-  "outputs": []
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/part2_P3-0095_definitions.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/part2_P3-0095_counts.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/part2_P3-0095_per_pair.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/part2_P3-0095_pair_events.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/part2_P3-0095_per_year.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/part2_P3-0095_per_instrument.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/part2_P3-0095_left_out_and_not_run.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/part2_P3-0095_d051_moves.csv",
+    "/home/user/Robertino/mt5_bot/reports/registry_stage3r.csv.gz"
+  ],
+  "study": "S3r-part2",
+  "source": "real",
+  "broken_bar_rule": "D-046",
+  "finished_utc": "2026-12-03T22:23:31Z",
+  "notes": {
+    "wall_seconds": 2.4,
+    "date_range": "1999-01-04 .. 2021-12-31 (discovery periods of the tracks)",
+    "n_definitions": 6,
+    "not_run": 2,
+    "n_partA_passers": 0,
+    "n_survivors": 0,
+    "registry": "/home/user/Robertino/mt5_bot/reports/registry_stage3r.csv.gz"
+  }
 }

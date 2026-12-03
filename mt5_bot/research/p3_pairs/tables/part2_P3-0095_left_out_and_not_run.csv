@@ -1,0 +1,5 @@
+# run P3-0095 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery periods of the tracks) | cost model cm-mt5-0.1 | 2026-12-03
+group,pair,reason,id
+energy,SpotBrent-SpotCrude,0 common days after D-046/D-051 (fewer than 200): no usable history,
+,,no pair of the group has a common D1 discovery history (see pairs_left_out),S3R-n60-energy
+,,no pair of the group has a common D1 discovery history (see pairs_left_out),S3R-n120-energy

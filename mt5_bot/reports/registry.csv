@@ -355,3 +355,4 @@ EXHAUSTION-S3P:P3-0090,P3-0090,2026-12-03,3,s3p_exhaustion,711fa4a98d8c9f75060cd
 PORTFOLIO-S3O-L4:P3-0091,P3-0091,2026-12-03,3,s3o_portfolio,11bef03f62dc34b8ed26e16b445cbe934098703e85ec34a3f2f38dc4ed37e649,all,D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,8,,,,,,,,
 PORTFOLIO-S3O-L5:P3-0092,P3-0092,2026-12-03,3,s3o_portfolio,214122f473848b6aaefbd590510351fa22ad7cc31ce66793d47fc8a157f66e79,all,D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,8,,,,,,,,
 PORTFOLIO-S3O-L3:P3-0093,P3-0093,2026-12-03,3,s3o_portfolio,5e6e0de5daf9f4306c908a5ab229ba128caafe21b7f3350753a4b0351d362063,all,M15,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,4,,,,,,,,
+PAIRS-S3R:P3-0095,P3-0095,2026-12-03,3,s3r_named_pairs,dfeb8b76784a5d4c3f4ab6e3f2319337eb672b5a126bd529aff2b2a807565f49,all,D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,6,,,,,,,,

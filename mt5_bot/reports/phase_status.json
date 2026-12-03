@@ -23,8 +23,8 @@
     {
       "id": 3,
       "name": "Market behaviour study",
-      "percent": 20,
-      "note": "programme frozen v1.1; atlas batch 1 and yardsticks running on discovery data"
+      "percent": 40,
+      "note": "atlas batch 1 and yardsticks done (N = 124): simple known rules do not beat random entries after costs; next: gaps, cross-market study and the discovery search"
     },
     {
       "id": 4,

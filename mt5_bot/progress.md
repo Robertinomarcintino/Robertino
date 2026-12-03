@@ -10,7 +10,7 @@ Updated: 2026-12-03 · Plan: v1.3 frozen 2026-12-03 (sha256 a5e008a8…)
 0 Setup                            ████████████████████ 100%
 1 Data and cost map                ████████████████████ 100%
 2 Test bench                       █████████████████░░░  85%
-3 Market behaviour study           ████░░░░░░░░░░░░░░░░  20%
+3 Market behaviour study           ████████░░░░░░░░░░░░  40%
 4 Strategy development             ░░░░░░░░░░░░░░░░░░░░   0%
 5 Screening                        ░░░░░░░░░░░░░░░░░░░░   0%
 6 Proof                            ░░░░░░░░░░░░░░░░░░░░   0%
@@ -24,7 +24,7 @@ Updated: 2026-12-03 · Plan: v1.3 frozen 2026-12-03 (sha256 a5e008a8…)
 | 0 Setup | done: plan v1.0 frozen, Mac owner guide, MQL5 export script, data repository |
 | 1 Data and cost map | done: export accepted, inventory, cost map, holding-cost sheet; forex commission confirmed by measurement (7 USD per lot round trip) |
 | 2 Test bench | simulator reproduces the Strategy Tester bench run position by position (final balance identical); remaining: a second bench for intrabar stops and targets |
-| 3 Market behaviour study | programme frozen v1.1; atlas batch 1 and yardsticks running on discovery data |
+| 3 Market behaviour study | atlas batch 1 and yardsticks done (N = 124): simple known rules do not beat random entries after costs; next: gaps, cross-market study and the discovery search |
 
 ## Testing so far
 

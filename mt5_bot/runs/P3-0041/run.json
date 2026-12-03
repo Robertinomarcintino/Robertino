@@ -1,0 +1,46 @@
+{
+  "run_id": "P3-0041",
+  "started_utc": "2026-12-03T18:03:05Z",
+  "script": "research/p3_structures/run_stage3g.py",
+  "arguments": [
+    "--part",
+    "Q1",
+    "--nproc",
+    "2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "c1a0124fe30c1b277c9c0ad06987b3d614f86e8a",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_structures/tables/s3g_Q1_results.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_structures/tables/s3g_Q1_definitions.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_structures/tables/s3g_Q1_counts.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_structures/tables/s3g_Q1_account.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_structures/tables/s3g_Q1_skips_by_reason.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_structures/tables/s3g_Q1_skipped_units.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_structures/tables/s3g_Q1_failed_definitions.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_structures/tables/s3g_Q1_cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_structures/tables/s3g_Q1_family.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_structures/tables/s3g_Q1_survivors.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_structures/figures/s3g_Q1_meanR_A_vs_B.png",
+    "/home/user/Robertino/mt5_bot/research/p3_structures/figures/s3g_Q1_account.png",
+    "/home/user/Robertino/mt5_bot/reports/registry_stage3g.csv.gz"
+  ],
+  "study": "S3G-structures-Q1",
+  "finished_utc": "2026-12-03T18:04:22Z",
+  "notes": {
+    "part": "Q1",
+    "wall_seconds": 77.7,
+    "date_range": "1999-01-04 .. 2018-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31)",
+    "smoke": false,
+    "n_definition_cells": 36,
+    "n_failed_definition_cells": 0,
+    "n_unit_skips": 2,
+    "n_partA_passers": 0,
+    "n_survivors": 0,
+    "nproc": 2,
+    "registry_detail": "/home/user/Robertino/mt5_bot/reports/registry_stage3g.csv.gz"
+  }
+}

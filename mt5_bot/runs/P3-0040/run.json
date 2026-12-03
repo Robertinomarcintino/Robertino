@@ -1,0 +1,15 @@
+{
+  "run_id": "P3-0040",
+  "started_utc": "2026-12-03T17:59:50Z",
+  "script": "research/p3_combos/run_stage3h.py",
+  "arguments": [
+    "--nproc",
+    "2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "c1a0124fe30c1b277c9c0ad06987b3d614f86e8a",
+  "status": "running",
+  "outputs": []
+}

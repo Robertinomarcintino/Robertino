@@ -736,3 +736,70 @@ def test_no_look_ahead_every_array_read_is_within_the_decision_bar(name, fn):
     was known at the close of j-1 (plus the level values and spread of bar j)."""
     res = guarded_run(fn, rw_frame(4000, 11))
     assert len(res.tickets) > 0, name
+
+
+# =================================================================================================== definitions, account view, registry
+def test_definition_counts_and_unique_ids():
+    from research.p3_structures import defs
+    got = {p: defs.definitions(p) for p in ("Q1", "Q2", "Q3")}
+    assert {p: len(v) for p, v in got.items()} == {"Q1": 12, "Q2": 12, "Q3": 32}
+    ids = [d["id"] for v in got.values() for d in v]
+    assert len(set(ids)) == len(ids) == 56
+    assert defs.PARTS == {"Q1": ("H1",), "Q2": ("H1", "H4", "D1"), "Q3": ("H1",)}
+    assert sorted({d["id"] for d in got["Q2"] if d["key"] == "B1"}) == ["Q2-B1-g0.5", "Q2-B1-g1", "Q2-B1-noadd0.125", "Q2-B1-noadd0.5"]
+
+
+def _acct(vals, dates):
+    r = SimpleNamespace(balance=float(vals[-1]), counters={"stop_outs": 2}, costs={"swap_cost": 3.0, "spread": 4.0, "commission": 5.0},
+                        episodes=[], equity=pd.Series(vals, index=pd.to_datetime(dates), dtype=float))
+    from research.p3_structures import evaluate as EV
+    return EV.account_view(r)
+
+
+def test_account_view_drawdown_and_longest_time_under_water():
+    """Start 10,000. Equity 10100 (peak, 1 Jan), 10050, 9900 (lowest), 10100 (6 Jan: back at the peak), 10200. Max drawdown
+    = (10100 - 9900) / 10100 = 1.980%; the longest stretch under water runs from the peak of 1 Jan to its recovery on 6 Jan = 5 days."""
+    d = ["2020-01-01", "2020-01-02", "2020-01-03", "2020-01-06", "2020-01-07"]
+    a = _acct([10100, 10050, 9900, 10100, 10200], d)
+    assert a["max_dd_pct"] == pytest.approx(100 * 200 / 10100) and a["longest_underwater_days"] == 5
+    assert a["net_usd"] == pytest.approx(200.0) and a["stop_outs"] == 2 and a["financing_paid_usd"] == 3.0
+    b = _acct([10100, 10050, 9900, 9950, 9960], d)             # never recovers: counted to the last day, 6 Jan..7 Jan = 6 days
+    assert b["longest_underwater_days"] == 6
+    c = _acct([10100, 10200, 10300, 10400, 10500], d)
+    assert c["max_dd_pct"] == 0.0 and c["longest_underwater_days"] == 0
+    e = _acct([9900, 9800, 9700, 9600, 9500], d)               # under water from the start balance (dated the day before the first snapshot, 31 Dec)
+    assert e["max_dd_pct"] == pytest.approx(5.0) and e["longest_underwater_days"] == 7
+
+
+def test_bump_counts_every_declined_bar_and_runs_of_consecutive_bars():
+    b = ST.Base({})
+    for j in (5, 6, 7, 20, 21, 40):
+        b.bump("skip_min_volume", "X", j)
+    b.bump("skip_min_volume", "Y", 6)
+    assert b.skips["skip_min_volume"] == 7 and b.skips["skip_min_volume_runs"] == 4
+
+
+def test_summary_row_is_appended_in_one_write_after_a_newline_check(tmp_path):
+    from research.p3_structures import run_stage3g as R
+    p = tmp_path / "registry.csv"
+    p.write_text(",".join(R.REG_COLS) + "\nA,1" , encoding="utf-8")                  # no trailing newline
+    row = {c: "" for c in R.REG_COLS} | {"variant_id": "STRUCTURES-S3G:P3-9999", "run_id": "P3-9999", "n_trades": 56}
+    R.append_summary_row(p, row)
+    lines = p.read_text().splitlines()
+    assert lines[1] == "A,1" and lines[2].startswith("STRUCTURES-S3G:P3-9999,P3-9999,") and len(lines) == 3
+    assert len(lines[2].split(",")) == len(R.REG_COLS)
+
+
+def test_episode_table_q1_both_legs_stopped_is_minus_one_r_and_flagged():
+    """Same scenario as the both-legs-stopped test: net -48.48, planned risk 0.24 x (2 x 1 + 0.02) x 100 = 48.48 -> R = -1;
+    both legs ended by their stops (and at a loss), side 0 (two-sided), part A when the boundary is later than the entry."""
+    from research.p3_structures import evaluate as EV
+    rows = q1_rows(16, {9: (100.0, 100.5, 99.6, 100.2), 10: (100.2, 101.5, 98.5, 99.0)})
+    st, res, _ = run(q1(), [mkunit(rows)], close_end=True)
+    ept, missing = EV.episode_table(st, res, boundary=MON + 10 ** 6)
+    assert missing == 0 and len(ept) == 1
+    e = ept.iloc[0]
+    assert e["r"] == pytest.approx(-1.0) and e["planned"] == pytest.approx(48.48) and e["side"] == 0
+    assert bool(e["both_stopped"]) and bool(e["both_loss"]) and bool(e["worst_exit"]) and not bool(e["data_end"]) and e["part"] == "A"
+    ept2, _ = EV.episode_table(st, res, boundary=MON)
+    assert ept2.iloc[0]["part"] == "B"

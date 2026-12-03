@@ -85,8 +85,18 @@ class Base:
         self.gid = {}
         self.skips = Skips()
         self.eps = {}
+        self.last_bump = {}
         self.floor_min = 0.0              # largest account floating loss seen at a bar close (negative USD)
         self.floor_min_pct = 0.0
+
+    def bump(self, reason, sym, j):
+        """Count a declined fill: ``reason`` counts every declined bar; ``reason + '_runs'`` counts runs of consecutive bars on one symbol
+        (a standing order that is declined stays in place and is declined again on every bar the price keeps touching it)."""
+        self.skips[reason] += 1
+        k = (reason, sym)
+        if j - self.last_bump.get(k, -10 ** 9) > 1:
+            self.skips[reason + "_runs"] += 1
+        self.last_bump[k] = j
 
     def group(self, ctx, sym):
         g = self.gid.get(sym)
@@ -183,7 +193,8 @@ class Q1(Base):
             pair.lots = lots
             st.active, st.j0, st.d_dist, st.t0 = True, j, d_dist, t
             st.hc, st.lc, st.runner_seen, st.closing = -INF, INF, False, False
-            self.eps[(sym, t)] = {"j0": j, "d_dist": d_dist, "A_over_d": d_dist, "trigger": self.trigger}
+            self.eps[(sym, t)] = {"j0": j, "d_dist": d_dist, "A_over_d": d_dist, "trigger": self.trigger, "equity0": ctx.equity_at(t),
+                                  "planned_risk": lots * (2.0 * d_dist + sp) * ctx.value_per_price_unit(sym, t)}
             return lots, o - d_dist, None
 
         def cb_short(od, px, o, sp, t, j):
@@ -304,10 +315,10 @@ class Q2(Base):
     def fill_first(self, ctx, sym, u, st, gid, d, px, D, stop_dist, t, j):
         lots, why = self.sized(ctx, sym, D, self.frac, t, gid)
         if lots == 0.0:
-            self.skips["skip_" + why] += 1
+            self.bump("skip_" + why, sym, j)
             return None
         if not ctx.margin_ok(sym, [(d, lots, px)], t):
-            self.skips["skip_margin"] += 1
+            self.bump("skip_margin", sym, j)
             return None
         st.d, st.j0, st.n_units, st.last_fill, st.move, st.t0 = d, j, 1, px, False, t
         planned = lots * D * ctx.value_per_price_unit(sym, t)
@@ -394,10 +405,10 @@ class Q2(Base):
             D = 2.0 * Ap
             lots, why = self.sized(ctx, sym, D, self.frac, t, gid)
             if lots == 0.0:
-                self.skips["add_skip_" + why] += 1
+                self.bump("add_skip_" + why, sym, j)
                 return None
             if not ctx.margin_ok(sym, [(d, lots, px)], t):
-                self.skips["add_skip_margin"] += 1
+                self.bump("add_skip_margin", sym, j)
                 return None
             st.n_units += 1
             st.last_fill = px
@@ -509,12 +520,12 @@ class Q3(Base):
                 vpp = ctx.value_per_price_unit(sym, t)
                 lots = ctx.floor_lots(sym, 0.005 * ctx.equity_at(t) / (LADDER_UNITS * Ad * vpp))
                 if lots == 0.0:
-                    self.skips["skip_min_volume"] += 1
+                    self.bump("skip_min_volume", sym, j)
                     return None
                 if self.mult != 1.0:
                     lots = ctx.floor_lots(sym, lots * self.mult)
                 if not ctx.margin_ok(sym, [(d, lots, px)], t):
-                    self.skips["skip_margin"] += 1
+                    self.bump("skip_margin", sym, j)
                     return None
                 st.dir, st.j0, st.lots, st.t0, st.closing = d, j, lots, t, False
                 st.S = (O - d * (self.ks[3] + 2.0) * Ad) if self.exit in ("X1", "X2") else None

@@ -1,0 +1,233 @@
+# -*- coding: utf-8 -*-
+"""Writes findings.md of stage 3g from the tables of the logged runs (nothing is computed from anywhere else).
+
+    python research/p3_structures/make_findings.py [--tables DIR] [--out FILE]
+Reads, for each part present, tables/s3g_<part>_{definitions,family,counts,account,skips_by_reason,skipped_units,failed_definitions,cells}."""
+import argparse
+import re
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+
+from research.p3_setups.sim import stats  # noqa: E402
+from research.p3_structures import defs as DF  # noqa: E402
+from research.p3_structures import strategies as S  # noqa: E402
+
+RUN_DECISIONS = [
+    "Parts A and B: the stage-1 boundary of each cell (s1_cells.csv); an episode belongs to the part of its FIRST FILL. The account runs once over the whole discovery period, so the part A and part B figures are two views of the same run (an episode that opens in part A may close after the boundary; the account, drawdown and financing figures cover the whole period).",
+    "Statistics per definition x cell and part: n, mean R, win rate, profit factor, weekly t of the weekly sums of R (ISO week of the first fill, at least 10 weeks) and the share of instruments with a positive sum of R, exactly as stage 3 (`research/p3_setups/sim/stats.py`). Survivor rule of s3c on episodes: part A mean R > 0, t >= 3, n >= 200 (D1: 60), share of instruments positive >= 0.60; part B mean R > 0, t >= 2, n >= 60 (D1: 30), share >= 0.60. Expected by chance: tested x 0.00135 for part A, then x 0.023 for survivors.",
+    "'Tested' counts every definition x cell, also those with no episode. Definitions that failed to run (none expected) are listed in the failed table, never quoted.",
+    "A skipped instrument (no specification, no conversion series, no history, 24-hour copy of a share in the same cell, cell below 5 instruments) is left out and listed in the skipped-units table; nothing is repaired. An instrument is run on an account only together with the other instruments of its cell.",
+    "'Skipped by the 4% rule' = fills declined because the total open risk would exceed 4% of equity (or the 0.5% episode cap); 'skipped by margin' = fills declined because the margin check failed. Both are counted per declined bar (events) and per run of consecutive declined bars on one instrument (runs, the better proxy for episodes). A fill below the minimum volume (0.01 lot) is declined and counted separately; it is NOT rounded up to the minimum.",
+    "Worst-case exit of an episode: at least one ticket was closed by its stop ('sl') or by the margin stop-out. For X0a and X0b (no stop) only the margin stop-out and the end of the data can end an episode at a loss on their own.",
+    "Largest floating loss (Q3) = the lowest value of (equity - balance) seen at a bar close while at least one Q3 episode was open, in USD and as a share of the balance.",
+    "Net result, maximum drawdown and time under water come from the daily marked-to-market equity of the account (start 10,000 USD, dated the day before the first snapshot); time under water = calendar days from a peak to the day equity is back at or above it (or to the last day).",
+    "The numba cache of the shared research folder was seen returning wrong values of `levels._node` when several processes wrote to it (twin-series test failing only in the full suite, fixed by a private cache directory); all runs of this stage use a private cache directory (NUMBA_CACHE_DIR=/tmp/p3_structures_numba). Level arrays of other agents' runs made with the shared cache are not checked here.",
+    "At most 2 worker processes; one worker handles one cell (all definitions of the part, one account each). Cells are processed biggest first; the fixed fallback order if a cell could not finish (forex majors/minors, indices, crosses, then the rest) was not needed unless the failed table says otherwise.",
+    "No random-order benchmark and no vault or test data are used in this stage; part A passers are reported with their statistics only.",
+]
+
+
+def read(tables, name):
+    p = tables / name
+    if not p.exists():
+        return None, None
+    with open(p, "r", encoding="utf-8") if p.suffix != ".gz" else __import__("gzip").open(p, "rt", encoding="utf-8") as f:
+        footer = f.readline().strip().lstrip("# ")
+    return pd.read_csv(p, comment="#"), footer
+
+
+def f3(x):
+    return "" if x is None or (isinstance(x, float) and not np.isfinite(x)) else "%.3f" % x
+
+
+def f2(x):
+    return "" if x is None or (isinstance(x, float) and not np.isfinite(x)) else "%.2f" % x
+
+
+def i0(x):
+    return "" if x is None or (isinstance(x, float) and not np.isfinite(x)) else "%d" % round(x)
+
+
+def md(df, cols, fmt):
+    head = "| " + " | ".join(cols) + " |\n|" + "|".join("---" for _ in cols) + "|\n"
+    rows = []
+    for r in df.itertuples(index=False):
+        rows.append("| " + " | ".join(fmt.get(c, str)(getattr(r, c)) if True else "" for c in cols) + " |")
+    return head + "\n".join(rows) + "\n"
+
+
+def definition_id(variant_id, tf):
+    return variant_id.split("-%s:" % tf, 1)[0]
+
+
+def section(part, tables):
+    de, foot = read(tables, "s3g_%s_definitions.csv.gz" % part)
+    if de is None:
+        return "## %s\n\nNot run yet.\n" % part, None
+    fam, _ = read(tables, "s3g_%s_family.csv" % part)
+    cnt, _ = read(tables, "s3g_%s_counts.csv" % part)
+    acc, _ = read(tables, "s3g_%s_account.csv" % part)
+    skl, _ = read(tables, "s3g_%s_skips_by_reason.csv" % part)
+    sku, _ = read(tables, "s3g_%s_skipped_units.csv" % part)
+    fail, _ = read(tables, "s3g_%s_failed_definitions.csv" % part)
+    cells, _ = read(tables, "s3g_%s_cells.csv" % part)
+    run_id = re.match(r"run (\S+)", foot).group(1)
+    de["definition"] = [definition_id(v, t) for v, t in zip(de["variant_id"], de["tf"])]
+    out = ["## %s: run %s\n" % (part, run_id), "Run footer: `%s`\n" % foot]
+    texts = {d["id"]: d["text"] for d in DF.definitions(part)}
+    # ------------------------------------------------------------------ counts
+    allrow = cnt[cnt["scope"] == "all"].iloc[0]
+    out.append("### Tested, passed A, survivors, expected by chance\n")
+    out.append("%d definitions x cells tested (%d definitions on %d cells); passed part A: %d; survivors (A and B): %d. By chance alone "
+               "we would expect %.2f passing A and %.4f surviving. Definitions x cells with no episode at all: %d.\n" % (
+                   allrow["tested"], len(texts), de["cell"].nunique() * de["tf"].nunique() if False else len(cells), allrow["passed_A"],
+                   allrow["survivors"], allrow["expected_passed_A_by_chance"], allrow["expected_survivors_by_chance"], allrow["defs_with_no_trade"]))
+    cc = cnt[cnt["scope"].str.startswith("tf=") & ~cnt["scope"].str.contains("setup")][["scope", "tested", "passed_A", "survivors",
+                                                                                          "expected_passed_A_by_chance", "expected_survivors_by_chance", "defs_with_no_trade"]]
+    out.append(md(cc, list(cc.columns), {"expected_passed_A_by_chance": f2, "expected_survivors_by_chance": lambda x: "%.4f" % x}))
+    g = de.groupby(["tf", "filter"]).agg(tested=("variant_id", "size"), passed_A=("pass_A", "sum"), survivors=("survivor", "sum"),
+                                          no_episode=("n_all", lambda s: int((s.fillna(0) == 0).sum()))).reset_index()
+    lab = {"Q1": "trigger", "Q2": "base", "Q3": "origin"}[part]
+    g = g.rename(columns={"filter": lab})
+    out.append("\nBy %s and timeframe:\n" % lab)
+    out.append(md(g, list(g.columns), {}))
+    pa = de[de["pass_A"]]
+    if len(pa):
+        out.append("\nPart A passers (every one, with its part B result):\n")
+        t = pa[["variant_id", "n_A", "mean_r_A", "t_weekly_A", "share_inst_pos_A", "n_B", "mean_r_B", "t_weekly_B", "pass_B", "survivor"]]
+        out.append(md(t, list(t.columns), {"mean_r_A": f3, "t_weekly_A": f2, "share_inst_pos_A": f2, "mean_r_B": f3, "t_weekly_B": f2, "n_A": i0, "n_B": i0}))
+    else:
+        out.append("\nNo definition x cell passed part A.\n")
+    sv = de[de["survivor"]]
+    if len(sv):
+        out.append("\nSURVIVORS (exact definitions):\n")
+        for r in sv.itertuples(index=False):
+            out.append("- `%s`: %s. Cell %s %s. Part A: n %s, mean R %s, t %s; part B: n %s, mean R %s, t %s.\n" % (
+                r.variant_id, texts[r.definition], r.tf, r.cell, i0(r.n_A), f3(r.mean_r_A), f2(r.t_weekly_A), i0(r.n_B), f3(r.mean_r_B), f2(r.t_weekly_B)))
+    else:
+        out.append("\nNo survivors. This is a negative result and is reported as such.\n")
+    # ------------------------------------------------------------------ family table
+    out.append("\n### Per definition, pooled over the cells (episodes, win rate, average win and loss in R, mean R, profit factor)\n")
+    out.append("Each definition's episodes of all its cells are pooled. R = net result of the episode after spread, commission and financing divided by the planned risk (decision 8).\n\n")
+    w = fam.pivot(index="definition", columns="part")
+    w.columns = ["%s_%s" % (a, b) for a, b in w.columns]
+    w = w.reset_index()
+    order = [d["id"] for d in DF.definitions(part)]
+    w["o"] = [order.index(x) if x in order else 99 for x in w["definition"]]
+    w = w.sort_values("o")
+    cols = ["definition", "episodes_A", "win_rate_A", "avg_win_r_A", "avg_loss_r_A", "mean_r_A", "profit_factor_A",
+            "episodes_B", "win_rate_B", "avg_win_r_B", "avg_loss_r_B", "mean_r_B", "profit_factor_B"]
+    fm = {c: f3 for c in cols[1:]}
+    fm["episodes_A"] = i0
+    fm["episodes_B"] = i0
+    out.append(md(w, cols, fm))
+    # ------------------------------------------------------------------ account view
+    out.append("\n### Account view per definition (each cell has its own account of 10,000 USD; the table sums or takes the worst over the cells)\n")
+    acc["definition"] = [definition_id(v, t) for v, t in zip(acc["variant_id"], acc["tf"])]
+    gg = acc.groupby(["definition", "tf"], sort=False).agg(
+        cells=("cell", "size"), episodes=("n_episodes", "sum"), net_usd_sum=("net_usd", "sum"), max_dd_pct_worst=("max_dd_pct", "max"),
+        longest_underwater_days=("longest_underwater_days", "max"), worst_episode_pct=("worst_episode_pct", "min"), stop_outs=("stop_outs", "sum"),
+        financing_paid_usd=("financing_paid_usd", "sum"), skipped_4pct_rule=("skipped_4pct_rule", "sum"), skipped_4pct_rule_runs=("skipped_4pct_rule_runs", "sum"),
+        skipped_margin=("skipped_margin", "sum"), skipped_margin_runs=("skipped_margin_runs", "sum"),
+        skipped_min_volume=("skipped_min_volume", "sum"), skipped_min_volume_runs=("skipped_min_volume_runs", "sum"),
+        data_end=("n_data_end", "sum")).reset_index()
+    gg["o"] = [order.index(x) if x in order else 99 for x in gg["definition"]]
+    gg = gg.sort_values(["tf", "o"])
+    cols = ["definition", "tf", "cells", "episodes", "net_usd_sum", "max_dd_pct_worst", "longest_underwater_days", "worst_episode_pct", "stop_outs",
+            "financing_paid_usd", "skipped_4pct_rule_runs", "skipped_margin_runs", "skipped_min_volume_runs", "data_end"]
+    out.append(md(gg, cols, {"episodes": i0, "net_usd_sum": f2, "max_dd_pct_worst": f2, "worst_episode_pct": f2, "financing_paid_usd": f2,
+                             "longest_underwater_days": i0, "stop_outs": i0, "skipped_4pct_rule_runs": i0, "skipped_margin_runs": i0,
+                             "skipped_min_volume_runs": i0, "data_end": i0, "cells": i0}))
+    out.append("\n`skipped_*_runs` = runs of consecutive declined bars on one instrument (episodes that could not start or add); event counts per bar are in the account table. `data_end` = episodes still open at the end of the data, closed at the last close and flagged.\n")
+    # ------------------------------------------------------------------ structure specific
+    if part == "Q1":
+        a2 = acc.copy()
+        a2["both"] = a2["share_both_stopped"].fillna(0) * a2["n_episodes"]
+        a2["bothl"] = a2["share_both_loss"].fillna(0) * a2["n_episodes"]
+        s = a2.groupby("definition", sort=False).agg(episodes=("n_episodes", "sum"), both=("both", "sum"), bothl=("bothl", "sum")).reset_index()
+        s["share_both_stopped"] = s["both"] / s["episodes"].where(s["episodes"] > 0)
+        s["share_both_ended_at_a_loss"] = s["bothl"] / s["episodes"].where(s["episodes"] > 0)
+        out.append("\n### Q1: share of episodes in which both legs were stopped\n")
+        out.append(md(s[["definition", "episodes", "share_both_stopped", "share_both_ended_at_a_loss"]],
+                      ["definition", "episodes", "share_both_stopped", "share_both_ended_at_a_loss"],
+                      {"episodes": i0, "share_both_stopped": f3, "share_both_ended_at_a_loss": f3}))
+    if part == "Q2":
+        out.append("\n### Q2: with and without adds (pooled over cells, per base and timeframe)\n")
+        out.append("`g0.5` and `g1` add every 0.5 A or 1 A at 0.125% per unit (up to 4 units); `noadd0.125` and `noadd0.5` are the same base entry without adds at 0.125% and 0.5% risk.\n\n")
+        fam2 = fam.copy()
+        t = de.groupby(["definition", "tf"]).apply(lambda d: pd.Series({
+            "episodes": d["n_all"].sum(), "mean_r_A_weighted": (d["mean_r_A"].fillna(0) * d["n_A"].fillna(0)).sum() / max(d["n_A"].fillna(0).sum(), 1),
+            "mean_r_B_weighted": (d["mean_r_B"].fillna(0) * d["n_B"].fillna(0)).sum() / max(d["n_B"].fillna(0).sum(), 1),
+            "n_A": d["n_A"].sum(), "n_B": d["n_B"].sum()}), include_groups=False).reset_index()
+        t = t.merge(gg[["definition", "tf", "net_usd_sum", "max_dd_pct_worst", "worst_episode_pct", "financing_paid_usd"]], on=["definition", "tf"])
+        t["base"] = t["definition"].str.split("-").str[1]
+        t["variant"] = t["definition"].str.split("-").str[2]
+        t = t.sort_values(["tf", "base", "variant"])
+        cols = ["base", "tf", "variant", "n_A", "mean_r_A_weighted", "n_B", "mean_r_B_weighted", "net_usd_sum", "max_dd_pct_worst", "worst_episode_pct", "financing_paid_usd"]
+        out.append(md(t, cols, {"n_A": i0, "n_B": i0, "mean_r_A_weighted": f3, "mean_r_B_weighted": f3, "net_usd_sum": f2, "max_dd_pct_worst": f2,
+                                "worst_episode_pct": f2, "financing_paid_usd": f2}))
+        out.append("\nMean R is episode-weighted over the cells. Mean R is measured in units of each variant's own first-unit risk, so the 0.5% no-add variant and the 0.125% variants are not directly comparable per R; compare net result and drawdown, which are in USD and percent of the account.\n")
+    if part == "Q3":
+        a3 = acc.copy()
+        a3["worst"] = a3["share_worst_exit"].fillna(0) * a3["n_episodes"]
+        s = a3.groupby("definition", sort=False).agg(episodes=("n_episodes", "sum"), worst=("worst", "sum"),
+                                                      stopout_episodes=("n_stopout_episodes", "sum"),
+                                                      largest_floating_loss_usd=("floor_min_usd", "min"),
+                                                      largest_floating_loss_pct_of_balance=("floor_min_pct_of_balance", "min"),
+                                                      cap8_events=("skipped_8_episode_cap_events", "sum"), cap8_runs=("skipped_8_episode_cap_runs", "sum"),
+                                                      rungs_declined_margin=("rungs_declined_margin", "sum")).reset_index()
+        s["share_worst_case_exit"] = s["worst"] / s["episodes"].where(s["episodes"] > 0)
+        out.append("\n### Q3: worst-case exits, largest floating loss, skipped first fills\n")
+        cols = ["definition", "episodes", "share_worst_case_exit", "stopout_episodes", "largest_floating_loss_usd", "largest_floating_loss_pct_of_balance",
+                "cap8_runs", "rungs_declined_margin"]
+        out.append(md(s, cols, {"episodes": i0, "share_worst_case_exit": f3, "stopout_episodes": i0, "largest_floating_loss_usd": f2,
+                                "largest_floating_loss_pct_of_balance": f2, "cap8_runs": i0, "rungs_declined_margin": i0}))
+        out.append("\nThe largest floating loss is the worst over the cells (each cell has its own account).\n")
+        out.append("\n**X0a and X0b cannot become candidates under PLAN.md section 2** (no stop: the loss of an episode is not bounded at entry). They are reported for information only.\n")
+    # ------------------------------------------------------------------ skipped
+    out.append("\n### Skipped and failed (every unit)\n")
+    if fail is not None and len(fail):
+        out.append("Failed definitions x cells (not quoted anywhere):\n\n" + md(fail, list(fail.columns), {}))
+    else:
+        out.append("No definition x cell failed.\n")
+    if sku is not None and len(sku):
+        out.append("\nInstruments and cells left out (%d):\n\n" % len(sku) + md(sku, list(sku.columns), {}))
+    else:
+        out.append("\nNo instrument was left out.\n")
+    if skl is not None and len(skl):
+        tot = skl.groupby("reason")["count"].sum().reset_index()
+        out.append("\nDeclined fills by reason, summed over all definitions x cells (per declined bar; `_runs` = runs of consecutive bars):\n\n" + md(tot, list(tot.columns), {"count": i0}))
+    return "\n".join(out) + "\n", run_id
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tables", default=str(HERE / "tables"))
+    ap.add_argument("--out", default=str(HERE / "findings.md"))
+    a = ap.parse_args(argv)
+    tables = Path(a.tables)
+    parts, runs = [], {}
+    for p in ("Q1", "Q2", "Q3"):
+        s, rid = section(p, tables)
+        parts.append(s)
+        runs[p] = rid
+    head = ["# Stage 3g: position structures (programme v1.9 s3g) - findings\n",
+            "Runs: " + ", ".join("%s = %s" % (p, r or "not run") for p, r in runs.items()) + ". Every number below is copied from the tables of those runs (folder `tables/`). Plain reading: a structure is a way of holding positions (two-sided entry, adding to winners, scaling into stretched prices). Each definition runs on one account of 10,000 USD per cell with all the cell's instruments, hedging, leverage 1:30, financing, margin check and stop-out on.\n",
+            "A definition 'passes A' when it meets the stage-3 rule on the first part of the data and 'survives' when it also meets the weaker rule on the second part. Expected-by-chance figures say how many would pass if there were no edge at all.\n",
+            "## Numbered decisions\n"]
+    dec = S.DECISIONS + RUN_DECISIONS
+    head += ["%d. %s\n" % (k + 1, t) for k, t in enumerate(dec)]
+    text = "\n".join(head) + "\n" + "\n".join(parts)
+    Path(a.out).write_text(text, encoding="utf-8", newline="\n")
+    print("written", a.out)
+    return a.out
+
+
+if __name__ == "__main__":
+    main()

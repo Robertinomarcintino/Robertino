@@ -803,3 +803,13 @@ def test_episode_table_q1_both_legs_stopped_is_minus_one_r_and_flagged():
     assert bool(e["both_stopped"]) and bool(e["both_loss"]) and bool(e["worst_exit"]) and not bool(e["data_end"]) and e["part"] == "A"
     ept2, _ = EV.episode_table(st, res, boundary=MON)
     assert ept2.iloc[0]["part"] == "B"
+
+
+def test_account_size_rule_selects_definitions_with_at_least_90_percent_first_fills_declined(tmp_path):
+    """Share = declined runs / (declined runs + episodes). A: 9 / (9 + 1) = 0.9 -> selected; B: 8 / (8 + 2) = 0.8 -> not; C: no first fill at all -> not."""
+    from research.p3_structures import run_stage3g as R
+    pd.DataFrame({"variant_id": ["A-H1:c", "B-H1:c", "C-H1:c"], "tf": "H1", "cell": "c", "n_episodes": [1, 2, 0]}).to_csv(tmp_path / "s3g_Q3_account.csv", index=False)
+    pd.DataFrame({"variant_id": ["A-H1:c", "B-H1:c", "A-H1:c"], "cell": "c", "tf": "H1", "reason": ["skip_min_volume_runs", "skip_min_volume_runs", "skip_min_volume"],
+                  "count": [9, 8, 500]}).to_csv(tmp_path / "s3g_Q3_skips_by_reason.csv", index=False)
+    s = R.select_100k("Q3", tmp_path).set_index("variant_id")
+    assert list(s["selected"]) == [True, False, False] and s.loc["A-H1:c", "definition"] == "A"

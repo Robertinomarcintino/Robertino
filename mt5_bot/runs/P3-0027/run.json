@@ -1,0 +1,21 @@
+{
+  "run_id": "P3-0027",
+  "started_utc": "2026-12-03T16:44:19Z",
+  "script": "research/p3_setups/signals/run_counts.py",
+  "arguments": [
+    "--nproc",
+    "4"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "9a81b94a045b3bfeb0e3cc905171a84862c5fce8",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_setups/tables/signal_counts.csv",
+    "/home/user/Robertino/mt5_bot/runs/P3-0027/skipped_units.csv"
+  ],
+  "study": "stage 3 signal counts (descriptive)",
+  "finished_utc": "2026-12-03T16:44:33Z",
+  "notes": "descriptive signal counts only; 17 units skipped; 14 s"
+}

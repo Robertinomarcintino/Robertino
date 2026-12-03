@@ -1,6 +1,6 @@
 # Phase 3 programme — strategies derived from market behaviour
 
-**Status: v1.6 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 added §3a (search stage 1) and §2a (atlas batch 2), written when both were started and before any of their results was read. v1.3 (owner instruction O-013) adds study A9 (§2b: holding over breaks, risk against reward; spread as a share of risk) and rewrites execution rules 3 and 7 in §5; no candidate exists and no A8 or stage-1 result had been read. v1.4 (run log D-034) corrects the history-start rule and the inner split of §3a after the gaps study found daily and 4-hour bars inside some hourly files; search stage 1 and study A9 had made only scratch smoke runs and no result of either had been read. v1.5 adds §3b (search stage 2), written after stage 1 (run P3-0020) and the follow-up description P3-0022 were read and before any stage-2 run. v1.6 (owner instruction O-014) adds §3c, the price-action setup library (stage 3), written before any stage-3 run. Nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
+**Status: v1.7 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 added §3a (search stage 1) and §2a (atlas batch 2), written when both were started and before any of their results was read. v1.3 (owner instruction O-013) adds study A9 (§2b: holding over breaks, risk against reward; spread as a share of risk) and rewrites execution rules 3 and 7 in §5; no candidate exists and no A8 or stage-1 result had been read. v1.4 (run log D-034) corrects the history-start rule and the inner split of §3a after the gaps study found daily and 4-hour bars inside some hourly files; search stage 1 and study A9 had made only scratch smoke runs and no result of either had been read. v1.5 adds §3b (search stage 2), written after stage 1 (run P3-0020) and the follow-up description P3-0022 were read and before any stage-2 run. v1.6 (owner instruction O-014) adds §3c, the price-action setup library (stage 3), written before any stage-3 run. v1.7 (owner instruction O-015) adds §3d (level census, fixed) and §3e (work list of the further parts of stage 3, whose exact definitions are added here before each part runs). Nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
 that planned to test 21 known strategy families (owner instruction O-008). Instrument groups are
 fixed in `reports/universe_groups.csv` from the phase-1 inventory and cost map: a group is the
 track plus the market class (`fx_major_minor`, `fx_cross`, `fx_exotic`, `index`, `commodity`,
@@ -273,6 +273,61 @@ simulator with financing before anything else.
 **Lower timeframes.** The same library is run on M15 (and M5 if useful) for forex, indices and
 metals once the owner uploads those bars, with H1 as the trend timeframe; that run is logged as
 its own part of stage 3 before it starts.
+
+### 3d. Level census: how price behaves at levels (owner instruction O-015; descriptive, not counted)
+
+**Question.** When price comes to a level that traders watch, does it bounce or break more often
+than at an arbitrary line? A level type that does no better than an arbitrary line cannot carry a
+trading rule, whatever the entry and exit.
+
+**Levels** (each known from closed bars only; moving values taken at the previous bar's close):
+1. EMA and SMA 9, 20, 50, 100, 200 of the timeframe; EMA and SMA 20, 50, 200 of bars 4 and 24
+   times longer.
+2. VWAP anchored at the day, the week and the month (tick volume); day VWAP ± 2 standard deviations.
+3. Previous day's high, low, close; today's open; previous week's high, low, close; previous
+   month's high and low; high and low of the Asian hours (00:00–08:59 server time, known from 09:00).
+4. Round numbers: multiples of the largest of 1, 2, 5 × a power of ten that is at most twice the
+   median daily ATR of the instrument.
+5. Highest high and lowest low of the previous 20 and 55 bars.
+6. Multi-touch levels: at least 3 swing points of the last 250 bars within 0.25 A of their mean;
+   and the same where the swing points come from at least two timeframes (the timeframe, 4 times
+   and 24 times longer).
+7. Volume nodes: the price with the most tick volume in the previous day and in the previous
+   5 days (bins of 0.25 daily ATR).
+8. The midpoint of the current range between the last swing high and swing low of bars 24 times
+   longer (the line between "premium" and "discount").
+9. **Arbitrary lines for comparison:** every level above shifted by +1.37 A and by −1.37 A.
+
+**Event.** A test from above: the previous close is more than 0.25 A above the level, the bar's
+low comes within 0.1 A of it, and no test of that level in the 5 bars before (mirror image from
+below). **Measured** over the next 12 and 48 bars: whether price first moves 1 A away from the
+level (bounce) or 1 A through it (break; a bar that does both counts as a break); the share of
+test bars that close back on the side they came from; the mean move away from the level in A.
+Reported against the arbitrary lines, by level type, cell and timeframe (H1, H4, D1), with the
+higher-timeframe trend and against it, and for the first and second half of each instrument's
+history; the difference to the arbitrary lines with a block-bootstrap interval by week (labelled).
+
+### 3e. Further parts of stage 3 (work list; exact definitions are written here before each runs)
+
+1. **Level trades.** For level types that beat the arbitrary lines: rebound, break, and
+   break-and-retest entries with structural stops and the stage-3 exits. Counted.
+2. **Indicator and pattern families.** RSI (overbought / oversold turn, divergence), MACD (signal
+   cross, zero cross, divergence), Bollinger bands, the Turtle rules (20- and 55-bar breakouts
+   with their exits and adds), opening-range breakout (needs M15), candle patterns (engulfing,
+   pin bar, inside-bar break), chart patterns from swings (double top / bottom, head and
+   shoulders, flags). Counted.
+3. **Position structures**, run in the event simulator on account equity with leverage 1:30,
+   financing and margin stop-out: (a) two-sided entry with a stop on each side, the loser cut
+   small and the winner left to run; (b) adding to winners (pyramiding) with a trailed stop;
+   (c) scaling into "discount" and "premium" zones without a stop, exit on the return to the
+   origin (EMA, VWAP, volume node, round number), with and without an account-level emergency
+   exit. (c) is judged on floating drawdown, time under water, worst episode and stop-outs as
+   well as profit, because it has no risk per trade. Counted.
+4. **Combinations.** Agreement of several setups and levels at the same place and time; a model
+   that scores each setup signal from its context. Counted.
+5. **Options levels** (put wall, call wall, gamma flip): only if the owner supplies a dated
+   history of those levels; a strategy also needs them delivered to the bot every day.
+6. **Lower timeframes.** Parts 1–4 on M15 (and M5) for forex, indices and metals after upload.
 
 ## 4. Reporting
 

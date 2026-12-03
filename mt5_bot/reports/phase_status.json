@@ -23,8 +23,8 @@
     {
       "id": 3,
       "name": "Market behaviour study",
-      "percent": 55,
-      "note": "atlas batches 1 and 2 and the weekend study done (N = 163): known rules do not beat random entries after costs; holding through weekends costs less than closing and reopening; running: discovery search stage 1"
+      "percent": 70,
+      "note": "atlas, weekend study and search stage 1 done (N = 28,497): no single market condition gives an edge after costs; the only survivors are long positions in markets that rose anyway; running: stage 2 (weekend-gap fade in forex, turn of the month, pooled model)"
     },
     {
       "id": 4,

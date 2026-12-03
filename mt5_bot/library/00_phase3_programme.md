@@ -1,6 +1,6 @@
 # Phase 3 programme — strategies derived from market behaviour
 
-**Status: v1.4 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 added §3a (search stage 1) and §2a (atlas batch 2), written when both were started and before any of their results was read. v1.3 (owner instruction O-013) adds study A9 (§2b: holding over breaks, risk against reward; spread as a share of risk) and rewrites execution rules 3 and 7 in §5; no candidate exists and no A8 or stage-1 result had been read. v1.4 (run log D-034) corrects the history-start rule and the inner split of §3a after the gaps study found daily and 4-hour bars inside some hourly files; search stage 1 and study A9 had made only scratch smoke runs and no result of either had been read. Nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
+**Status: v1.5 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 added §3a (search stage 1) and §2a (atlas batch 2), written when both were started and before any of their results was read. v1.3 (owner instruction O-013) adds study A9 (§2b: holding over breaks, risk against reward; spread as a share of risk) and rewrites execution rules 3 and 7 in §5; no candidate exists and no A8 or stage-1 result had been read. v1.4 (run log D-034) corrects the history-start rule and the inner split of §3a after the gaps study found daily and 4-hour bars inside some hourly files; search stage 1 and study A9 had made only scratch smoke runs and no result of either had been read. v1.5 adds §3b (search stage 2), written after stage 1 (run P3-0020) and the follow-up description P3-0022 were read and before any stage-2 run. Nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
 that planned to test 21 known strategy families (owner instruction O-008). Instrument groups are
 fixed in `reports/universe_groups.csv` from the phase-1 inventory and cost map: a group is the
 track plus the market class (`fx_major_minor`, `fx_cross`, `fx_exotic`, `index`, `commodity`,
@@ -164,6 +164,59 @@ dropped from training. Judged once on part B: mean R of the top 10% and top 2% o
 row per run in `reports/registry.csv` carries the count. A survivor is not a candidate: it still
 needs a stated reason, the comparison with yardsticks and random entries, stage 2 (combinations,
 exits, position building) and the freeze before confirmation.
+
+### 3b. Search stage 2: fixed definitions (written before the run)
+
+**Why not more blind combinations.** Stage 1 (run P3-0020) tested 28,318 single conditions: none
+survived on H1 or H4, and the 56 survivors on D1 are long positions in markets that rose anyway.
+The boosted-tree models, which combine up to three conditions by themselves, found nothing on the
+newer part in any of the 8 large cells. Mining pairs and triples blindly would multiply the same
+noise. Stage 2 therefore tests a few mechanisms that the atlas points to, each with its reason,
+plus two cheap checks.
+
+**Conventions.** As §3a (D-034), with one correction (run log D-035): an hour passes the spread
+test when its median spread is at most the larger of twice the instrument's all-hours median and
+that median plus 2 points (the old test failed every non-zero hour of instruments whose median
+is 0). Inner split A/B per cell as in §3a. No financing in the screening engine: anything that
+holds up is re-run in the event simulator with financing.
+
+**M1. Weekend-gap fade in forex.** Reason: one hour after the weekend reopen, price moved back
+toward Friday's close over the next 32 hours, for gaps up and gaps down (P3-0022: −0.23 A and
+−0.20 A for gaps above 0.5 A in majors and minors; the much larger move back measured from the
+very first quote is a bid-price effect of the wide reopening spread and is not used); markets
+here revert at this horizon (A3). Cells: H1 long-track `fx_major_minor` and `fx_cross`. Signal:
+after a break of more than 30 hours, at the close of the first bar, gap = open of the second bar
+− last close before the break, in A (ATR(20) at the last bar before the break). If |gap| > g,
+enter against the gap at the open of the second bar (if that hour fails the spread test: the
+next hour that passes within 3 bars, else no trade). Stop 2 A. Six definitions per cell:
+g = 0.5 and 1.0, each with time exit after 8 bars, time exit after 32 bars, and target at
+Friday's close with time exit after 32 bars. Reported by gap direction, by part A and B, with the
+t-statistic of weekend sums, the share of instruments positive, and against the same entries
+with random direction (1,000 sets). 12 definitions.
+
+**M2. Turn of the month in shares, funds and indices.** Reason: A4 measured positive returns on
+the first three trading days of a month and negative on the last three in recent-track shares,
+in both halves of 2016–2021, which is usually put down to monthly investment flows; it has not
+been checked on other instruments and years. D1 cells: long-track index, etf_us, share_us;
+recent-track share_us, etf_us, share_au, share_uk, share_de, share_europe_other; and long-track
+`fx_major_minor` as a placebo, where no such flow exists. Two definitions per cell: **long** at
+the open of the first trading day of the month, exit at the close of the third; **short** at the
+open of the third-last weekday of the month, exit at the close of the last (weekdays counted
+from the calendar, so no look-ahead). Stop 2 A. Reported by part, with the t-statistic of monthly
+sums and against random entry days with the same holding time (1,000 sets). 20 definitions.
+
+**M3. One model across markets.** Stage 1c could only fit cells with 20,000 events. Here one
+boosted-tree model per track, timeframe (H4, D1) and direction is trained on part A of all cells
+of that track and timeframe together (features as ranks, the group as an extra input), same
+settings as 1c, judged once on part B (top 10% and top 2%), overall and per group. 8 definitions.
+
+**M4. Yardsticks under the corrected data rules.** Y1–Y4 rerun exactly as in batch 1 but with the
+D-034 and D-035 conventions, as the reference line for stage 2. 4 definitions per cell.
+
+**Counting.** Every definition is one row in `reports/registry_stage2.csv` (merged into
+`reports/registry.csv` by the lead). Nothing here is a candidate; what holds in both parts, beats
+the random benchmark and the yardsticks goes on to the event simulator with financing, then to
+exits and position building, then to the freeze.
 
 ## 4. Reporting
 

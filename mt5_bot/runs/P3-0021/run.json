@@ -1,0 +1,22 @@
+{
+  "run_id": "P3-0021",
+  "started_utc": "2026-12-03T15:44:01Z",
+  "script": "/home/user/Robertino/mt5_bot/research/p3_atlas2/a8b_gap_sign.py",
+  "arguments": [],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "589097073cd880180f01ab46d7ba991749932ecf",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_atlas2/tables/a8b_gap_sign_anchor.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas2/tables/a8b_reopen_hours.csv"
+  ],
+  "study": "A8b gap sign and anchor",
+  "finished_utc": "2026-12-03T15:44:02Z",
+  "notes": {
+    "wall_seconds": 1.8,
+    "n_unit_errors": 0,
+    "date_range": "pending"
+  }
+}

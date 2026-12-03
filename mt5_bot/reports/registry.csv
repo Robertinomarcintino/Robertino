@@ -162,3 +162,4 @@ Y1-CH3-REENTER-H4-recent:share_us,P3-0018,2026-12-03,3,weekend_structure,3f071cf
 Y1-CH3-REENTER_SKIPWIDE-H1-long:fx_cross,P3-0018,2026-12-03,3,weekend_structure,af49bf2932867a2349804ffd8d529a3e53e3cbcee8bf39df91a6b93cfcfc7f57,long:fx_cross,H1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,17503,0.335314,0.888815,,,,,,
 Y1-CH3-REENTER_SKIPWIDE-H1-long:fx_major_minor,P3-0018,2026-12-03,3,weekend_structure,36a4398640996b04bdcd412ffd07dfa7147d12d37256eef181c8404321a374ba,long:fx_major_minor,H1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,29640,0.336066,0.903687,,,,,,
 Y1-CH3-REENTER_SKIPWIDE-H1-long:index,P3-0018,2026-12-03,3,weekend_structure,b768531be6bc9aff772e263a9346d4456dd237d1505c75f4465aea5d209961f7,long:index,H1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,2201,0.335302,1.05413,,,,,,
+MINING-S1:P3-0020,P3-0020,2026-12-03,3,mining_s1,936561af078c11d5f435543de473663ef25088e1e8708259e231b8a5f82ff734,all,H1;H4;D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,28334,,,,,,,,

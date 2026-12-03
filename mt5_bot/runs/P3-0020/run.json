@@ -7,6 +7,32 @@
   "export_name": "mt5bot_export",
   "cost_model": "cm-mt5-0.1",
   "git_commit": "26ea3b47ad3b45d063828947343ca3f5e07ed9ff",
-  "status": "running",
-  "outputs": []
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_search/tables/s1a_baseline_unconditional.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_search/tables/s1b_partA_passers_trades.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_search/tables/s1_skipped_units.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_search/tables/s1c_importance.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_search/tables/s1a_counts.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_search/tables/s1_excluded_instruments_and_cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_search/tables/s1a_results.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_search/tables/s1c_results.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_search/tables/s1a_survivors.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_search/tables/s1_cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_search/tables/s1a_binning.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_search/figures/s1_partB_t_partA_passers.png",
+    "/home/user/Robertino/mt5_bot/reports/registry_mining_stage1.csv.gz"
+  ],
+  "study": "S1 condition scan",
+  "finished_utc": "2026-12-03T15:39:18Z",
+  "notes": {
+    "wall_seconds": 1974.8,
+    "n_definitions_1a": 28318,
+    "n_definitions_1c": 16,
+    "n_definitions_total": 28334,
+    "seed": 20261204,
+    "n_resamples_1b": 500,
+    "n_unit_errors": 29,
+    "registry_written": true
+  }
 }

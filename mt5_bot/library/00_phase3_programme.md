@@ -1,13 +1,13 @@
 # Phase 3 programme — strategies derived from market behaviour
 
-**Status: v1.13 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 added §3a (search stage 1) and §2a (atlas batch 2), written when both were started and before any of their results was read. v1.3 (owner instruction O-013) adds study A9 (§2b: holding over breaks, risk against reward; spread as a share of risk) and rewrites execution rules 3 and 7 in §5; no candidate exists and no A8 or stage-1 result had been read. v1.4 (run log D-034) corrects the history-start rule and the inner split of §3a after the gaps study found daily and 4-hour bars inside some hourly files; search stage 1 and study A9 had made only scratch smoke runs and no result of either had been read. v1.5 adds §3b (search stage 2), written after stage 1 (run P3-0020) and the follow-up description P3-0022 were read and before any stage-2 run. v1.6 (owner instruction O-014) adds §3c, the price-action setup library (stage 3), written before any stage-3 run. v1.7 (owner instruction O-015) adds §3d (level census, fixed) and §3e (work list of the further parts of stage 3, whose exact definitions are added here before each part runs). v1.8 (owner instruction O-016) adds the zone and volume part to §3d, written before any census result was read, and the data source for options levels in §3e. v1.9 adds §3f (indicator and pattern families) and §3g (position structures), the exact definitions of items 2 and 3 of the §3e work list, written after the stage-3 run P3-0028 and its diagnostics P3-0033 were read and before any run of either part. v1.10 adds §3h (combinations: agreement of setups and levels, and a context model), item 4 of the §3e work list, written after P3-0037 to P3-0039 and the level census were read and before any §3h run; no §3g result had been read. v1.11 adds two logged variants: the account-size variant of Q2 and Q3 in §3g (the module reported from scratch runs, without performance figures, that the minimum lot may block every first fill on forex at 10,000 USD; written before any Q2 or Q3 result was read) and H1b and H2b in §3h (agreement and context model without the standing-order families, written after run P3-0040 showed that the H1 count as specified is almost constant and that standing orders dominate the sample). v1.12 (owner instruction O-017: "you can just do the opposite") adds §3i, the mirror image of every setup, written after the runs up to P3-0043 were read and before any §3i run. Nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
+**Status: v1.14 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 added §3a (search stage 1) and §2a (atlas batch 2), written when both were started and before any of their results was read. v1.3 (owner instruction O-013) adds study A9 (§2b: holding over breaks, risk against reward; spread as a share of risk) and rewrites execution rules 3 and 7 in §5; no candidate exists and no A8 or stage-1 result had been read. v1.4 (run log D-034) corrects the history-start rule and the inner split of §3a after the gaps study found daily and 4-hour bars inside some hourly files; search stage 1 and study A9 had made only scratch smoke runs and no result of either had been read. v1.5 adds §3b (search stage 2), written after stage 1 (run P3-0020) and the follow-up description P3-0022 were read and before any stage-2 run. v1.6 (owner instruction O-014) adds §3c, the price-action setup library (stage 3), written before any stage-3 run. v1.7 (owner instruction O-015) adds §3d (level census, fixed) and §3e (work list of the further parts of stage 3, whose exact definitions are added here before each part runs). v1.8 (owner instruction O-016) adds the zone and volume part to §3d, written before any census result was read, and the data source for options levels in §3e. v1.9 adds §3f (indicator and pattern families) and §3g (position structures), the exact definitions of items 2 and 3 of the §3e work list, written after the stage-3 run P3-0028 and its diagnostics P3-0033 were read and before any run of either part. v1.10 adds §3h (combinations: agreement of setups and levels, and a context model), item 4 of the §3e work list, written after P3-0037 to P3-0039 and the level census were read and before any §3h run; no §3g result had been read. v1.11 adds two logged variants: the account-size variant of Q2 and Q3 in §3g (the module reported from scratch runs, without performance figures, that the minimum lot may block every first fill on forex at 10,000 USD; written before any Q2 or Q3 result was read) and H1b and H2b in §3h (agreement and context model without the standing-order families, written after run P3-0040 showed that the H1 count as specified is almost constant and that standing orders dominate the sample). v1.12 (owner instruction O-017: "you can just do the opposite") adds §3i, the mirror image of every setup, written after the runs up to P3-0043 were read and before any §3i run. Nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
 that planned to test 21 known strategy families (owner instruction O-008). Instrument groups are
 fixed in `reports/universe_groups.csv` from the phase-1 inventory and cost map: a group is the
 track plus the market class (`fx_major_minor`, `fx_cross`, `fx_exotic`, `index`, `commodity`,
 `crypto`, `etf_us`, `share_us`, `share_uk`, `share_de`, `share_au`, `share_hk`,
 `share_europe_other`). A group is tested on a timeframe only with at least 5 affordable
 instruments there. Forwards and perpetual CFDs repeat a cash market and are not counted as
-separate instruments. v1.13 (owner instruction O-018) adds §3j, the stop audit: what price did after a stop-out, and the same entries with wider stops or no stop; written before any of its results existed.
+separate instruments. v1.13 (owner instruction O-018) adds §3j, the stop audit: what price did after a stop-out, and the same entries with wider stops or no stop; written before any of its results existed. v1.14 adds §3k, the M15 work (setup and indicator library on M15, opening-range breakout, fill-bar check), written after the M15 data was accepted (DT-006) and before any M15 result existed.
 
 All work in this programme uses **discovery data only**: up to 2018-12-31 on the long track and
 up to 2021-12-31 on the recent track (`PLAN.md` §4). The data loader enforces it per instrument.
@@ -594,6 +594,51 @@ Fill rules as §3c (in the fill bar of a limit order the stop counts if touched;
 target inside one bar). Reported next to the base E1 definition: win rate, average win and
 loss, mean R net and at zero cost, worst single trade in R (N0). Survivor rule and random
 benchmark for part-A passers as §3c. Every variant × definition × cell counts toward N.
+
+### 3k. M15: library, opening range, fill-bar check (written before the run)
+
+**Data rule.** The M15 history of an instrument starts at the first calendar year with at least
+4,000 M15 bars of which at least half of the steps are exactly 900 seconds (DT-006). Discovery
+data only. Universe: instruments within the 15% cost rule on M15 (`reports/cost_map_m15.csv`)
+that have M15 history in discovery. Cells need at least 5 such instruments: expected
+`long:fx_major_minor` (9), `long:fx_cross` (5), `long:index` (5); others are listed, not run.
+An entry in an hour that fails the D-035 spread test is not taken. A = ATR(20) of M15 bars.
+Part A / part B: the rule of §3a applied to the cell's M15 bars. Costs as §3c; no financing in
+screening (I-018).
+
+**Part 1: the library on M15 (counted).** S1–S13 (§3c) and I1–I16 (§3f) exactly as written, on
+M15 bars. Higher-timeframe trend: close above the EMA20 of H1 bars and that EMA rising (H1 bars
+completed before the signal bar). Filters none, trend, trend + session (09:00–18:59 server
+time). Exits as written (E1–E3 for S, the family exits for I; bar counts unchanged, so 64 bars
+are 16 hours). "Previous day" and daily levels use server days.
+
+**Part 2: opening-range breakout (counted).** Session start T: 10:00 server time (London and
+European cash open) and 16:30 (New York cash open). Forex cells: both; index cell: 16:30 for
+NAS100, US30, US2000, 10:00 for FRA40; an index whose cash open moves against server time
+(HK50) is left out of part 2 and listed. Opening range = high and low of the first N bars from
+T, N = 2 (30 minutes) or 4 (60 minutes). No range-size filter. Two readings:
+- *Breakout*: buy stop at range high + 0.1 A, sell stop at range low − 0.1 A, placed at the
+  close of the range, valid for 16 bars, the first to fill cancels the other. Stop: the other
+  side of the range (floor 0.5 A; skipped when more than 4 A away).
+- *Failed breakout* (fakeout): within 16 bars after the range, a bar closes above the range
+  high and one of the next 4 bars closes back inside the range: sell at the next open. Stop:
+  highest high since the range ended + 0.25 A (floor 0.5 A, cap 4 A). Long side mirrored.
+Exits: E1 (target 2 R, at most 64 bars) and ED (no target; closed at the open of the 22:45
+server-time bar of the same day). Filters none and trend (as part 1). Long and short separately.
+One trade per instrument, session and day. In the bar that fills a stop entry the protective
+stop counts if touched (conservative, as §3f).
+
+**Part 3: fill-bar check (descriptive, not counted).** Run P3-0039 found that the loss of the
+breakout families on H1 comes mostly from the rule that the stop counts in the bar that fills a
+stop entry. M15 bars can show what happened inside that hour. For I9, I10 and I13 on H1, on the
+M15 universe: the fill hour is stepped through its four M15 bars (the conservative rule applied
+only inside the M15 bar that fills). Reported: share of fill-hour stop-outs that remain, and
+mean R at zero cost and net under the H1 rule and under the M15-resolved rule, parts A and B.
+If the M15-resolved result is positive, the M15-resolved definition is a new logged variant
+with its own count before anything else is done with it.
+
+**Judging.** Survivor rule, chance expectation and random benchmark as §3c (D1 thresholds do
+not apply). Every definition × cell of parts 1 and 2 counts toward N.
 
 ## 4. Reporting
 

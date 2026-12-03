@@ -1,6 +1,6 @@
 # Phase 3 programme — strategies derived from market behaviour
 
-**Status: v1.1 — FROZEN 2026-12-03.** v1.1 adds the descriptive study A8 (gaps); nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
+**Status: v1.2 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 adds §3a (the fixed definitions of search stage 1) and §2a (the fixed definitions of atlas batch 2), written when both were started and before any of their results was read; nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
 that planned to test 21 known strategy families (owner instruction O-008). Instrument groups are
 fixed in `reports/universe_groups.csv` from the phase-1 inventory and cost map: a group is the
 track plus the market class (`fx_major_minor`, `fx_cross`, `fx_exotic`, `index`, `commodity`,
@@ -45,6 +45,25 @@ fixed number of bars; 0.5% risk per trade. Exits and position building are studi
 
 Each study produces tables, figures and a short `findings.md` with run IDs and the data hash.
 
+### 2a. Atlas batch 2: fixed definitions (A8 and A5)
+
+- **A8.** H1 bars. A break is any step between consecutive H1 bars longer than one hour: daily break
+  (over 1 h, up to 6 h), overnight (over 6 h, up to 30 h), weekend or holiday (over 30 h). Gap =
+  first open after the break minus last close before it, in A = ATR(20) at the last bar before the
+  break. Reported per group: breaks per year, |gap| percentiles, share above 0.25 / 0.5 / 1 / 2 A,
+  share of breaks that jump a stop 1 / 1.5 / 2 / 3 A away and the excess beyond it, spread in the
+  first hour after the break against the all-hours median, and the next 8 and 32 bars after gaps
+  above 0.5 A and 1 A, signed by the gap, in both halves of discovery.
+- **A5.** Lead-lag on H1 for fixed pairs (each index against each other index; XAUUSD against
+  EURUSD, USDJPY, US500; each major or minor pair against EURUSD; AUDUSD and NZDUSD against XAUUSD
+  and US500): correlation of the return of one over the last k bars with the return of the other
+  over the next k bars, k = 1, 4, 24, both directions, first and second half separately; a pair-lag
+  "holds" with the same sign and |correlation| ≥ 0.03 in both halves; the count holding is reported
+  against the count tested. Relative strength inside a group (D1: 5, 20, 60 bars; H4: 6, 30, 120
+  bars; groups with at least 8 instruments): next-period return of the top third minus the bottom
+  third by past return ÷ A, without costs. Median pairwise correlation inside each group by year.
+  M5 and M15 lead-lag waits for those bars (not yet uploaded).
+
 ## 3. Discovery engine (counts toward N: every evaluated definition × instrument group)
 
 1. **Feature library.** About 60 measurements of market state, each computed only from bars that
@@ -62,6 +81,50 @@ Each study produces tables, figures and a short `findings.md` with run IDs and t
    in at least 60% of the instruments of its group, beat the yardsticks and random entries, and
    have a stated reason why it should work. Then it is frozen and sent once to confirmation
    (`PLAN.md` §3.3), where at most 30 candidates are ever run.
+
+### 3a. Search stage 1: fixed definitions (written before the run; nothing here is tuned afterwards)
+
+**Harness conventions (run log D-031).** History of an instrument starts, on every timeframe, at
+the first calendar year with at least 1,000 H1 bars. H4 and D1 entries are charged the median
+spread of the first hour, at or after the bar's open, whose median spread is at most twice the
+instrument's all-hours median; H1 entries in an hour that fails this test are not taken.
+Commission as published (`commission_published.csv`). Cells: track × group × timeframe with at
+least 5 affordable instruments; H1 on the long track only, H4 and D1 on both.
+
+**Inner split of discovery.** Part A: to 2012-12-31 (long track) or 2019-12-31 (recent track).
+Part B: the rest of discovery. Definitions are ranked on A and checked once on B. Both parts are
+discovery data; passing B is not confirmation.
+
+**1a. Single-condition scan.** States: every feature of the feature library. Continuous features
+are cut into three bins (low, middle, high) by their rank within the previous 2,000 bars of the
+same instrument (no value before 500 bars exist); discrete features use their own values (hour of
+day, weekday, flags, agreement counts, run lengths capped at 5). Each state × direction (long,
+short) × exit (T8: 8 bars; T32: 32 bars; CH3: 3 A chandelier, at most 256 bars; all with a 2 A
+initial stop) × cell is one definition and one count toward N. Statistic: mean R after costs over
+all bars in the state, pooled over the cell; t-statistic of the weekly sum of R (robust to
+overlapping events inside a week); share of instruments with a positive mean. The unconditional
+mean R of the cell (all bars) is reported next to every condition.
+
+**Survivor rule.** Part A: mean R > 0, weekly t ≥ 3.0, at least 300 events (100 on D1), positive
+in at least 60% of instruments. And part B: mean R > 0, weekly t ≥ 2.0, positive in at least 60%
+of instruments. The number of definitions expected to pass by chance alone (tested × 0.00135 for
+A, × 0.023 of those for B) is reported beside the number that did.
+
+**1b. Trade-level check.** Everything that passed part A (at most the 200 highest t per cell) is
+re-run as real trades, one position at a time per instrument, against 500 sets of random entries,
+on A and on B. Same definitions, not new variants.
+
+**1c. Machine learning.** Per cell with at least 20,000 part-A events: gradient-boosted trees
+(scikit-learn `HistGradientBoostingRegressor`, depth 3, learning rate 0.05, 300 rounds, at least
+200 samples per leaf) trained on part A to predict the T32 outcome of a long and, separately, of a
+short entry from all features (as causal ranks); the last 64 bars before the A/B boundary are
+dropped from training. Judged once on part B: mean R of the top 10% and top 2% of predictions
+(thresholds from part A). Two definitions per cell.
+
+**Counting.** Every definition is one row in `reports/registry_mining_stage1.csv.gz`; one summary
+row per run in `reports/registry.csv` carries the count. A survivor is not a candidate: it still
+needs a stated reason, the comparison with yardsticks and random entries, stage 2 (combinations,
+exits, position building) and the freeze before confirmation.
 
 ## 4. Reporting
 

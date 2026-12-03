@@ -1,0 +1,5 @@
+# run P3-0040 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-03
+tf,n_cells,n_fit_rows,n_last_third_rows,n_B_rows,cut_epoch,cut_date,thr_K1,thr_K2,thr_K3,b_reads,model_frozen_before_B
+H1,3,1672339,836141,1493190,1259841600,2009-12-03,0.00957093,-0.03806,0,1,True
+H4,10,577852,288880,537890,1330041600,2012-02-24,0.0728612,0.0139738,0,1,True
+D1,15,253753,126846,234228,1385683200,2013-11-29,0.0306609,-0.0238817,0,1,True

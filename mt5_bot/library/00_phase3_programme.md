@@ -1,6 +1,6 @@
 # Phase 3 programme — strategies derived from market behaviour
 
-**Status: v1.10 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 added §3a (search stage 1) and §2a (atlas batch 2), written when both were started and before any of their results was read. v1.3 (owner instruction O-013) adds study A9 (§2b: holding over breaks, risk against reward; spread as a share of risk) and rewrites execution rules 3 and 7 in §5; no candidate exists and no A8 or stage-1 result had been read. v1.4 (run log D-034) corrects the history-start rule and the inner split of §3a after the gaps study found daily and 4-hour bars inside some hourly files; search stage 1 and study A9 had made only scratch smoke runs and no result of either had been read. v1.5 adds §3b (search stage 2), written after stage 1 (run P3-0020) and the follow-up description P3-0022 were read and before any stage-2 run. v1.6 (owner instruction O-014) adds §3c, the price-action setup library (stage 3), written before any stage-3 run. v1.7 (owner instruction O-015) adds §3d (level census, fixed) and §3e (work list of the further parts of stage 3, whose exact definitions are added here before each part runs). v1.8 (owner instruction O-016) adds the zone and volume part to §3d, written before any census result was read, and the data source for options levels in §3e. v1.9 adds §3f (indicator and pattern families) and §3g (position structures), the exact definitions of items 2 and 3 of the §3e work list, written after the stage-3 run P3-0028 and its diagnostics P3-0033 were read and before any run of either part. v1.10 adds §3h (combinations: agreement of setups and levels, and a context model), item 4 of the §3e work list, written after P3-0037 to P3-0039 and the level census were read and before any §3h run; no §3g result had been read. Nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
+**Status: v1.11 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 added §3a (search stage 1) and §2a (atlas batch 2), written when both were started and before any of their results was read. v1.3 (owner instruction O-013) adds study A9 (§2b: holding over breaks, risk against reward; spread as a share of risk) and rewrites execution rules 3 and 7 in §5; no candidate exists and no A8 or stage-1 result had been read. v1.4 (run log D-034) corrects the history-start rule and the inner split of §3a after the gaps study found daily and 4-hour bars inside some hourly files; search stage 1 and study A9 had made only scratch smoke runs and no result of either had been read. v1.5 adds §3b (search stage 2), written after stage 1 (run P3-0020) and the follow-up description P3-0022 were read and before any stage-2 run. v1.6 (owner instruction O-014) adds §3c, the price-action setup library (stage 3), written before any stage-3 run. v1.7 (owner instruction O-015) adds §3d (level census, fixed) and §3e (work list of the further parts of stage 3, whose exact definitions are added here before each part runs). v1.8 (owner instruction O-016) adds the zone and volume part to §3d, written before any census result was read, and the data source for options levels in §3e. v1.9 adds §3f (indicator and pattern families) and §3g (position structures), the exact definitions of items 2 and 3 of the §3e work list, written after the stage-3 run P3-0028 and its diagnostics P3-0033 were read and before any run of either part. v1.10 adds §3h (combinations: agreement of setups and levels, and a context model), item 4 of the §3e work list, written after P3-0037 to P3-0039 and the level census were read and before any §3h run; no §3g result had been read. v1.11 adds two logged variants: the account-size variant of Q2 and Q3 in §3g (the module reported from scratch runs, without performance figures, that the minimum lot may block every first fill on forex at 10,000 USD; written before any Q2 or Q3 result was read) and H1b and H2b in §3h (agreement and context model without the standing-order families, written after run P3-0040 showed that the H1 count as specified is almost constant and that standing orders dominate the sample). Nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
 that planned to test 21 known strategy families (owner instruction O-008). Instrument groups are
 fixed in `reports/universe_groups.csv` from the phase-1 inventory and cost map: a group is the
 track plus the market class (`fx_major_minor`, `fx_cross`, `fx_exotic`, `index`, `commodity`,
@@ -449,6 +449,16 @@ stopped the episode ends with both losses.
 - X0a and X0b have no defined worst case, so under `PLAN.md` §2 ("Hard stop") they are analysed
   and reported but cannot become candidates; X1 and X2 can.
 
+**Account-size variant of Q2 and Q3 (v1.11, written before any Q2 or Q3 result was read).**
+With 0.5% of 10,000 USD spread over a wide ladder, or 0.125% per unit, the position can fall below
+the broker's minimum of 0.01 lot, and the fill is then declined, not rounded up. Rule: in every
+cell where, in the 10,000 USD run, at least 90% of the first fills of a definition are declined
+for minimum volume, that definition is run again in that cell on an account of 100,000 USD, all
+else equal, as its own logged definition (suffix `-100k`), counted toward N. R per episode does
+not depend on the account size; the variant shows what the structure does where it can be
+traded. A `-100k` survivor is not a candidate for a 10,000 USD account (`PLAN.md` §2, start
+equity 10,000) and is reported as such.
+
 **Judging.** Per definition and cell, on episodes: parts A and B, mean R, profit factor, win
 rate, reward-to-risk, t of weekly sums, share of instruments positive; on the account: net
 result, maximum drawdown of daily marked-to-market equity, longest time under water, worst
@@ -485,6 +495,19 @@ Each with filter none and trend, exits E1 and E3: 16 definitions per cell and ti
 the survivor rule and the random benchmark of §3c. For reading the result, the mean R of all base
 signals by value of *agree* (0, 1, 2, 3+) and of *levels* (0, 1, 2, 3+) is reported at zero cost
 and net.
+
+**H1b. Agreement without the standing orders (v1.11, a new logged variant; written after run
+P3-0040).** In H1 as specified, I9, I10 and I13 place orders at almost every bar, so *agree* is
+almost never below 2, and the standing I9 pair holds the position slot so that I10–I16 never
+trade. H1b repeats C1, C2 and C4 with I9, I10 and I13 removed from the base signals and from the
+count (base = S1–S13, I1–I8, I11, I12, I14–I16); all else as H1. C3 does not use *agree* and is
+not repeated, but its H1b counterpart with the reduced base is run as C3b so that the one-position
+slot is comparable. 16 definitions per cell and timeframe, counted toward N.
+
+**H2b (v1.11, same reason).** The H2 sample is likewise dominated by the standing orders of I9,
+I10 and I13 (most of its rows). H2b repeats H2 exactly on the reduced base of H1b: same features
+(*agree* counted on the reduced base), settings, seed, cuts, rules K1–K3 and judging. 3
+definitions per cell and timeframe, counted toward N.
 
 **H2. Context model.** Does anything known at the signal bar tell good signals from bad ones?
 - Sample: every base signal, simulated alone (no one-position rule) with exit E1, net of costs;

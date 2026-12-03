@@ -1,0 +1,41 @@
+{
+  "run_id": "P3-0065",
+  "started_utc": "2026-12-03T20:19:13Z",
+  "script": "research/p3_search2/run_stage2.py",
+  "arguments": [
+    "--cells",
+    "D1|long|fx_major_minor,D1|recent|share_us,H4|recent|share_us",
+    "--out",
+    "research/p3_search2/bb",
+    "--nproc",
+    "2",
+    "--bb"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "eabf07c60711fa5872436c0ae00f82ec54e5f4ed",
+  "status": "ok_with_skips",
+  "outputs": [
+    "research/p3_search2/bb/tables/m2_results.csv",
+    "research/p3_search2/bb/tables/m2_by_year.csv",
+    "research/p3_search2/bb/tables/m2_cells.csv",
+    "research/p3_search2/bb/tables/m2_skipped_cells.csv",
+    "research/p3_search2/bb/tables/m2_skipped_units.csv",
+    "research/p3_search2/bb/tables/m2_cum_r.csv",
+    "research/p3_search2/bb/figures/m2_mean_r_by_cell.png",
+    "research/p3_search2/bb/figures/m2_cum_r_long_share_us.png"
+  ],
+  "study": "S2-M2",
+  "finished_utc": "2026-12-03T20:19:16Z",
+  "notes": {
+    "wall_seconds": 3.5,
+    "n_unit_errors": 11,
+    "date_range": "1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31)",
+    "mechanism": "M2",
+    "seed": 20261207,
+    "n_sets": 1000,
+    "n_definitions": 4,
+    "cells_skipped_absent_from_stage1": []
+  }
+}

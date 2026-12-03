@@ -74,3 +74,35 @@ def test_stage3_cell_filter_gives_identical_cell_result(tmp_path):
     bp = pd.read_csv(part / "tables" / "s3_partA_passers_benchmark.csv", comment="#")
     bf = bf[bf["cell"] == "recent:toy_c"].sort_values("variant_id").reset_index(drop=True)
     pd.testing.assert_frame_equal(bf, bp.sort_values("variant_id").reset_index(drop=True), check_dtype=False)
+
+
+def test_stage1_cell_filter_gives_identical_cell_result(tmp_path):
+    """Real discovery data through the loader (skipped when the export is absent): a small stage-1 run (D1, 6 instruments per
+    cell, no machine learning) with and without ``--cells`` gives the same tables for the selected cell, trade-level
+    check included (same seeds), and ``--bb`` makes no difference to the results."""
+    from research.p3_atlas import common as C
+    from research.p3_search import run_stage1 as R1
+    try:
+        g = C.universe_table()
+    except Exception as e:      # noqa: BLE001
+        pytest.skip("export not available: %s" % e)
+    cells = [(tr, grp) for tr, grp, _ in C.active_groups(g, "D1")]
+    if len(cells) < 2:
+        pytest.skip("fewer than two D1 cells")
+    tr, grp = cells[1]
+    sel = "D1|%s|%s" % (tr, grp)
+    common = ["--tfs", "D1", "--limit", "6", "--no-ml", "--no-registry", "--nproc", "1"]
+    R1.main(common + ["--out", str(tmp_path / "full"), "--runs-root", str(tmp_path / "r1")])
+    R1.main(common + ["--out", str(tmp_path / "part"), "--runs-root", str(tmp_path / "r2"), "--cells", sel, "--bb"])
+
+    def load(d, name):
+        x = pd.read_csv(d / "tables" / name, comment="#")
+        return x[(x["track"] == tr) & (x["group"] == grp)].sort_values(list(x.columns[:12])).reset_index(drop=True)
+
+    for name in ("s1a_results.csv.gz", "s1b_partA_passers_trades.csv", "s1a_baseline_unconditional.csv", "s1_cells.csv"):
+        f, p = load(tmp_path / "full", name), load(tmp_path / "part", name)
+        assert len(f) > 0 or name == "s1b_partA_passers_trades.csv"
+        drop = [c for c in f.columns if c.startswith("sec_")]
+        pd.testing.assert_frame_equal(f.drop(columns=drop), p.drop(columns=drop), check_dtype=False)
+    allp = pd.read_csv(tmp_path / "part" / "tables" / "s1a_results.csv.gz", comment="#")
+    assert set(zip(allp["track"], allp["group"])) == {(tr, grp)}

@@ -1,0 +1,5 @@
+# run P3-0058 | data 8c1cdac9326c644a | discovery bars of the cells (long track to 2018-12-31, recent track to 2021-12-31); A/B boundary per cell (fixed 2013-01-01 long / 2020-01-01 recent, or 60%-of-bars month end, see s1_cells.csv) | cost model cm-mt5-0.1 | 2026-12-03
+tf,track,group,n_instruments,n_bars,n_entry_fail_bars,n_spread_only,events_A_T32_long,events_B_T32_long,weeks_A,weeks_B,boundary_epoch,boundary_date,boundary_rule,share_bars_before_fixed_date,share_bars_before_boundary,events_A_for_ml,ml_note,sec_cache,sec_1a,sec_1b,sec_1c,n_passA,n_1b
+H4,recent,share_us,146,156233,0,0,94143,51568,265,34,1619827200,2021-05-01,quantile,0.046405,0.640959,24265,fitted,30,7.8,181.7,357.9,8,8
+D1,recent,share_us,262,97565,0,0,53461,25421,272,21,1625097600,2021-07-01,quantile,0.0123405,0.656198,863,events in part A 863 < 20000,34,4.1,605.8,0.5,39,39
+D1,long,fx_major_minor,18,103368,0,0,72080,30009,1352,307,1356998400,2013-01-01,fixed,0.70429,0.70429,63156,fitted,6.1,1.7,13,172,6,6

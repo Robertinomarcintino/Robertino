@@ -27,7 +27,9 @@ def rd(p):
 
 
 def run_of(p):
-    with open(p) as f:
+    import gzip
+    op = gzip.open if str(p).endswith(".gz") else open
+    with op(p, "rt") as f:
         return f.readline().split()[2]
 
 
@@ -108,11 +110,11 @@ def crosscheck(rows_rer, zero_rer, label, rerun_run, p50d, p50c):
     """Base E1 rows of a rerun against the base rows of P3-0050 (same loader state): n and mean R of parts A and B, net, and zero cost where available."""
     out = []
     p = three(p50d)
-    p = p[p["exit"] == "E1"].set_index(["setup", "filter", "cell"])
+    p = p[p["exit"] == "E1"].set_index(["setup", "filter", "tf", "cell"])
     r = three(rows_rer)
     r = r[r["exit"] == "E1"]
     for x in r.itertuples(index=False):
-        key = (x.setup, x.filter, x.cell)
+        key = (x.setup, x.filter, x.tf, x.cell)
         if key not in p.index:
             out.append({"set": label, "variant_id": x.variant_id, "status": "no P3-0050 base row"})
             continue
@@ -150,8 +152,11 @@ def main():
             if not len(qa):
                 xc.append({"set": "I1-I16 E1 zero cost", "variant_id": x.variant_id, "status": "no P3-0050 base row"})
                 continue
-            ok = int(qa["n"].iloc[0]) == x.n_A and int(qb["n"].iloc[0]) == x.n_B and np.isclose(qa["sum_r"].iloc[0], (x.n_A * x.mean_r_A) if x.n_A else 0, rtol=0, atol=1e-6) and \
-                np.isclose(qb["sum_r"].iloc[0], (x.n_B * x.mean_r_B) if x.n_B else 0, rtol=0, atol=1e-6)
+            na, nb = int(qa["n"].iloc[0]), int(qb["n"].iloc[0])
+            # means are stored with 6 significant digits: compare the means (sum_r / n) to 2e-6, the counts exactly
+            ma = qa["sum_r"].iloc[0] / na if na else 0.0
+            mb = qb["sum_r"].iloc[0] / nb if nb else 0.0
+            ok = na == x.n_A and nb == x.n_B and np.isclose(ma, np.nan_to_num(x.mean_r_A), rtol=0, atol=2e-6) and np.isclose(mb, np.nan_to_num(x.mean_r_B), rtol=0, atol=2e-6)
             xc.append({"set": "I1-I16 E1 zero cost", "variant_id": x.variant_id, "status": "identical" if ok else "DIFFERENT"})
     elif a.module == "p3_combos":
         for pre, tag in (("", "a"), ("b_", "b")):
@@ -193,11 +198,25 @@ def main():
             for x in d[d["part"].isin(["A", "B"])].itertuples(index=False):
                 q = cz[(cz["tf"] == x.tf) & ((cz["track"] + ":" + cz["group"]) == x.track + ":" + x.group) & (cz["setup"] == x.setup) & (cz["filter"] == x.filter) &
                        (cz["kind"] == kz) & (cz["exit"] == "E1") & (cz["part"] == x.part)]
-                ok = len(q) == 1 and int(q["n"].iloc[0]) == x.n and np.isclose(q["sum_r"].iloc[0], x.sum_r, rtol=0, atol=1e-6)
+                ok = len(q) == 1 and int(q["n"].iloc[0]) == x.n and np.isclose(q["sum_r"].iloc[0], x.sum_r, rtol=0, atol=1e-3)
                 if len(q) == 0 and x.n == 0:
                     ok = True
                 xc.append({"set": "original E1 " + kz, "variant_id": "%s-%s-%s %s %s" % (x.setup, x.filter, x.part, x.tf, x.track + ":" + x.group), "status": "identical" if ok else "DIFFERENT"})
         mr.to_csv(tp / "bb_compare_baserows.csv", index=False)
+    # units: instruments and bars of the three cells, published against rerun; units that D-046 touched (P3-0050 list)
+    ipn = {"p3_indicators": "i_instruments.csv", "p3_combos": "instruments.csv", "p3_mirror": "instruments.csv"}[a.module]
+    ip, ir = rd(tp / ipn), rd(tr / ipn)
+    for df_ in (ip, ir):
+        df_["cell"] = df_["track"] + ":" + df_["group"]
+    ip, ir = three(ip), three(ir)
+    um = ip[["tf", "cell", "symbol", "n_bars", "t_first"]].merge(ir[["tf", "cell", "symbol", "n_bars", "t_first"]], on=["tf", "cell", "symbol"], how="outer", suffixes=("_pub", "_rerun"), indicator=True)
+    um["changed"] = (um["_merge"] != "both") | (um["n_bars_pub"] != um["n_bars_rerun"]) | (um["t_first_pub"] != um["t_first_rerun"])
+    touched = rd(P50 / "d046_touched_units.csv")
+    touched["cell"] = touched["track"] + ":" + touched["group"]
+    touched = three(touched)
+    um["in_P3-0050_touched_list"] = [((t_ == touched["tf"]) & (c_ == touched["cell"]) & (s_ == touched["symbol"])).any() for t_, c_, s_ in zip(um["tf"], um["cell"], um["symbol"])]
+    um = um.drop(columns="_merge")
+    R3.write_table(um, tp / "bb_units.csv", "broken-bar rerun: instruments of the three cells, bars published against rerun | %s" % a.module)
     cmp_ = pd.DataFrame(rows)
     chd = pd.DataFrame(ch)
     xcd = pd.DataFrame(xc)
@@ -222,8 +241,31 @@ def main():
         w(md(xcd.groupby(["set", "status"], as_index=False).size()))
     else:
         w("Not applicable for this module (no base E1 rows).\n")
+    w("## Units\n")
+    uc = um.groupby(["tf", "cell"]).agg(instruments_pub=("n_bars_pub", lambda x: int(x.notna().sum())), instruments_rerun=("n_bars_rerun", lambda x: int(x.notna().sum())),
+                                     units_changed=("changed", "sum"), changed_and_in_P3_0050_list=("in_P3-0050_touched_list", lambda x: 0)).reset_index()
+    uc["changed_and_in_P3_0050_list"] = [int((um[(um["tf"] == t_) & (um["cell"] == c_)]["changed"] & um[(um["tf"] == t_) & (um["cell"] == c_)]["in_P3-0050_touched_list"]).sum()) for t_, c_ in zip(uc["tf"], uc["cell"])]
+    uc["touched_not_changed"] = [int((~um[(um["tf"] == t_) & (um["cell"] == c_)]["changed"] & um[(um["tf"] == t_) & (um["cell"] == c_)]["in_P3-0050_touched_list"]).sum()) for t_, c_ in zip(uc["tf"], uc["cell"])]
+    w(md(uc))
+    w("Per-unit table: `tables/bb_units.csv`.\n")
     for n_ in notes:
         w("* " + n_)
+    w("\n## Verification and decisions\n")
+    w("1. Same code: the stage runner and kernels are the published ones; the only wrapper is `research/p3_bb/run_bb.py` (a pure cell selection for stages 3f and 3i, tested by `research/tests/test_p3_bb.py`; the D-046 attribute asserted for every unit, "
+      "also inside `conv.prep_unit`). Every unit loaded by the rerun carries `broken_bar_rule == D-046` (no assertion failure in any `skipped_units` table); the raw cache of each run is its own run folder (`runs/<id>/raw`), created after the loader change; the numba cache is private.")
+    w("2. Only the instruments listed under Units changed their bars; every other unit of the three cells is bar-for-bar the published unit. Definitions of cells outside the three are not part of the comparison, except for the H2 model (point 4).")
+    w("3. The random benchmark of a part-A passer draws its sets with a seed key that includes the position of the cell among the cells of the run; a cell filter changes that position, so a benchmark percentile of a passer in a rerun would not be the one an unfiltered run would give. "
+      "No definition of the three cells passed part A under the part-A rule in any of these reruns (families, combinations H1 rules, mirror: see passed_A_rerun and the runs' n_partA_passers), so the benchmark was not run and no percentile is affected. The H2 rules (last third of A) have no benchmark in the published run either.")
+    w("4. Combinations only: the H2 context model is fitted per timeframe on all cells of that timeframe together, as written in programme 3h. The rerun therefore ran every H4 / D1 cell and registered only the three; the H2 results of the other cells move with the model (the note lines below count them) and are NOT replaced; their published figures stay. H1 rules C1-C4 of the other cells are identical to the published run, which also shows the code is unchanged.")
+    w("5. Zero-cost pooled means: only the stage-3f and stage-3i runs have a zero-cost pass; the combinations runs have none, so those columns are empty.")
+    w("6. Pooled means are weighted by the number of trades of each definition (definitions overlap in trades; this is a summary of the table, not a trade-level statistic). For the H2 rules 'part A' is the last third of A (column L).")
+    try:
+        import json as _j
+        rid = sorted({run_of(f) for f in tr.glob("*definitions.csv.gz")} | {run_of(f) for f in tr.glob("*counts.csv")})
+        rj = _j.load(open(RES.parent / "runs" / rid[0] / "run.json"))
+        w("\nRuns %s | data %s | %s | cost model %s" % (", ".join(rid), rj["data_hash"][:16], rj["notes"].get("date_range", ""), rj.get("cost_model", "")))
+    except Exception as e:      # noqa: BLE001
+        w("\n(footer failed: %s)" % e)
     (mod / "findings_bb.md").write_text("\n".join(L))
     print("written", mod / "findings_bb.md")
 

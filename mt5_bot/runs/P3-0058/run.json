@@ -15,6 +15,32 @@
   "export_name": "mt5bot_export",
   "cost_model": "cm-mt5-0.1",
   "git_commit": "dd5f7af5f1f237350fadab800fc03bec4bb77c2d",
-  "status": "running",
-  "outputs": []
+  "status": "ok_with_skips",
+  "outputs": [
+    "research/p3_search/bb/tables/s1a_baseline_unconditional.csv",
+    "research/p3_search/bb/tables/s1b_partA_passers_trades.csv",
+    "research/p3_search/bb/tables/s1_skipped_units.csv",
+    "research/p3_search/bb/tables/s1c_importance.csv",
+    "research/p3_search/bb/tables/s1a_counts.csv",
+    "research/p3_search/bb/tables/s1_excluded_instruments_and_cells.csv",
+    "research/p3_search/bb/tables/s1a_results.csv.gz",
+    "research/p3_search/bb/tables/s1c_results.csv",
+    "research/p3_search/bb/tables/s1a_survivors.csv",
+    "research/p3_search/bb/tables/s1_cells.csv",
+    "research/p3_search/bb/tables/s1a_binning.csv",
+    "research/p3_search/bb/figures/s1_partB_t_partA_passers.png",
+    "/home/user/Robertino/mt5_bot/reports/registry_mining_stage1.csv.gz"
+  ],
+  "study": "S1 condition scan",
+  "finished_utc": "2026-12-03T20:16:36Z",
+  "notes": {
+    "wall_seconds": 771.9,
+    "n_definitions_1a": 3340,
+    "n_definitions_1c": 4,
+    "n_definitions_total": 3344,
+    "seed": 20261204,
+    "n_resamples_1b": 500,
+    "n_unit_errors": 14,
+    "registry_written": true
+  }
 }

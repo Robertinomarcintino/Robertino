@@ -861,3 +861,17 @@ def test_q3_x1c_no_stopped_episode_loses_more_than_one_r_on_a_gapless_random_ser
             n += 1
             assert -e.net_pnl <= rec["planned_risk"] * (1 + 1e-9) + 1e-6, (seed, e, rec)
     assert n >= 5, n          # the bound is checked on real stopped episodes, not vacuously
+
+
+def test_account_size_variant_of_a_rerun_keeps_the_definition_ids_without_the_rerun_suffix(tmp_path):
+    """P3-0060 (the 100,000 USD step of the Q2 rerun) stripped the rerun suffix twice and ran 0 of the 10 selected definitions. The
+    ids handed to the worker must be the plain definition ids ('Q2-B1-g0.5'): the worker adds '-r1-100k' itself."""
+    from research.p3_structures import run_stage3g as R
+    pd.DataFrame({"variant_id": ["Q2-B1-g0.5-r1-D1:c", "Q2-B2-g1-r1-D1:c"], "tf": "D1", "cell": "c", "n_episodes": [1, 5]}).to_csv(tmp_path / "s3g_Q2r_account.csv", index=False)
+    pd.DataFrame({"variant_id": ["Q2-B1-g0.5-r1-D1:c", "Q2-B2-g1-r1-D1:c"], "cell": "c", "tf": "D1", "reason": "skip_min_volume_runs",
+                  "count": [20, 1]}).to_csv(tmp_path / "s3g_Q2r_skips_by_reason.csv", index=False)
+    sel = R.select_100k("Q2r", tmp_path, "-r1")
+    assert list(sel["definition"]) == ["Q2-B1-g0.5", "Q2-B2-g1"] and list(sel["selected"]) == [True, False]
+    assert R.only_from_selection(sel) == {("D1", "c"): {"Q2-B1-g0.5"}}
+    from research.p3_structures import defs
+    assert "Q2-B1-g0.5" in {d["id"] for d in defs.definitions("Q2")}

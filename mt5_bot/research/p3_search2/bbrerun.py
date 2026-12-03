@@ -81,12 +81,12 @@ def compare(pub, new, cell_cols, key_cols, n_a, m_a, n_b, m_b, pass_col, surv_co
             row["published_" + k] = sp[k]
             row["rerun_" + k] = sn[k]
         summ.append(row)
-        m = p.merge(n, on=key_cols, how="outer", suffixes=("_pub", "_new"), indicator=True)
+        m = p.merge(n, on=key_cols, how="outer", suffixes=("_pub", "_new"), indicator="merge_side")
         for r in m.itertuples(index=False):
             d = r._asdict()
             pa, na = d.get(pass_col + "_pub") if pass_col else None, d.get(pass_col + "_new") if pass_col else None
             ps, ns = d.get(surv_col + "_pub") if surv_col else None, d.get(surv_col + "_new") if surv_col else None
-            side = str(d["_merge"])
+            side = str(d["merge_side"])
             norm = lambda x: bool(x) if x is not None and x == x else False      # noqa: E731
             changed = side != "both" or norm(pa) != norm(na) or norm(ps) != norm(ns)
             if not changed:

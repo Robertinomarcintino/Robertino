@@ -1,0 +1,170 @@
+# broken-bar rerun comparison (section 3l) | published tables /home/user/Robertino/mt5_bot/research/p3_indicators/tables against rerun tables /home/user/Robertino/mt5_bot/research/p3_indicators/bb_run/tables | p3_indicators
+set,variant_id,status,n_A_rerun,n_A_P3-0050,mean_r_A_rerun,mean_r_A_P3-0050,n_B_rerun,n_B_P3-0050,mean_r_B_rerun,mean_r_B_P3-0050
+I1-I16 E1 net,I1-none-E1-H4-recent:share_us,identical,3398,3398,-0.134851,-0.134851,1871,1871,-0.0814802,-0.0814802
+I1-I16 E1 net,I1-trend-E1-H4-recent:share_us,identical,290,290,-0.0353409,-0.0353409,189,189,-0.0758756,-0.0758756
+I1-I16 E1 net,I2-none-E1-H4-recent:share_us,identical,583,583,-0.150159,-0.150159,349,349,-0.00214272,-0.00214272
+I1-I16 E1 net,I2-trend-E1-H4-recent:share_us,identical,26,26,-0.184015,-0.184015,27,27,0.250581,0.250581
+I1-I16 E1 net,I3-none-E1-H4-recent:share_us,identical,3003,3003,-0.00967691,-0.00967691,2341,2341,-0.088384,-0.088384
+I1-I16 E1 net,I3-trend-E1-H4-recent:share_us,identical,2744,2744,-0.0290724,-0.0290724,2135,2135,-0.0793626,-0.0793626
+I1-I16 E1 net,I4-none-E1-H4-recent:share_us,identical,2697,2697,-0.0614179,-0.0614179,1499,1499,-0.0442723,-0.0442723
+I1-I16 E1 net,I4-trend-E1-H4-recent:share_us,identical,491,491,0.0646521,0.0646521,333,333,-0.0176916,-0.0176916
+I1-I16 E1 net,I5-none-E1-H4-recent:share_us,identical,1067,1067,-0.110907,-0.110907,599,599,-0.00880294,-0.00880294
+I1-I16 E1 net,I5-trend-E1-H4-recent:share_us,identical,327,327,0.119712,0.119712,205,205,-0.0383785,-0.0383785
+I1-I16 E1 net,I6-none-E1-H4-recent:share_us,identical,1616,1616,-0.0775493,-0.0775493,919,919,-0.0742706,-0.0742706
+I1-I16 E1 net,I6-trend-E1-H4-recent:share_us,identical,400,400,-0.0318494,-0.0318494,281,281,-0.0703136,-0.0703136
+I1-I16 E1 net,I7-none-E1-H4-recent:share_us,identical,4823,4823,-0.188414,-0.188414,2640,2640,-0.173893,-0.173893
+I1-I16 E1 net,I7-trend-E1-H4-recent:share_us,identical,1375,1375,-0.0876966,-0.0876966,966,966,-0.190906,-0.190906
+I1-I16 E1 net,I8-none-E1-H4-recent:share_us,identical,619,619,-0.203654,-0.203654,362,362,-0.153477,-0.153477
+I1-I16 E1 net,I8-trend-E1-H4-recent:share_us,identical,304,304,-0.0472585,-0.0472585,183,183,-0.215568,-0.215568
+I1-I16 E1 net,I11-none-E1-H4-recent:share_us,identical,1162,1162,-0.100781,-0.100781,624,624,-0.143444,-0.143444
+I1-I16 E1 net,I11-trend-E1-H4-recent:share_us,identical,368,368,0.0663627,0.0663627,274,274,-0.260678,-0.260678
+I1-I16 E1 net,I12-none-E1-H4-recent:share_us,identical,1094,1094,-0.060338,-0.060338,654,654,-0.11108,-0.11108
+I1-I16 E1 net,I12-trend-E1-H4-recent:share_us,identical,425,425,0.0179488,0.0179488,301,301,-0.0953928,-0.0953928
+I1-I16 E1 net,I13-none-E1-H4-recent:share_us,identical,5110,5110,-0.0978456,-0.0978456,2867,2867,-0.18682,-0.18682
+I1-I16 E1 net,I13-trend-E1-H4-recent:share_us,identical,2872,2872,-0.116093,-0.116093,2164,2164,-0.277759,-0.277759
+I1-I16 E1 net,I14-none-E1-H4-recent:share_us,identical,162,162,-0.0847744,-0.0847744,93,93,0.0258781,0.0258781
+I1-I16 E1 net,I14-trend-E1-H4-recent:share_us,identical,73,73,0.0371831,0.0371831,46,46,-0.0704405,-0.0704405
+I1-I16 E1 net,I15-none-E1-H4-recent:share_us,identical,475,475,-0.110902,-0.110902,283,283,-0.0816529,-0.0816529
+I1-I16 E1 net,I15-trend-E1-H4-recent:share_us,identical,203,203,-0.102965,-0.102965,135,135,0.0288248,0.0288248
+I1-I16 E1 net,I16-none-E1-H4-recent:share_us,identical,725,725,-0.0252356,-0.0252356,349,349,-0.0952269,-0.0952269
+I1-I16 E1 net,I16-trend-E1-H4-recent:share_us,identical,335,335,-0.0303537,-0.0303537,207,207,-0.0795219,-0.0795219
+I1-I16 E1 net,I1-none-E1-D1-long:fx_major_minor,identical,2487,2487,-0.0403797,-0.0403797,1075,1075,-0.0361883,-0.0361883
+I1-I16 E1 net,I1-trend-E1-D1-long:fx_major_minor,identical,657,657,0.00150199,0.00150199,363,363,-0.200443,-0.200443
+I1-I16 E1 net,I2-none-E1-D1-long:fx_major_minor,identical,439,439,-0.10124,-0.10124,179,179,0.111411,0.111411
+I1-I16 E1 net,I2-trend-E1-D1-long:fx_major_minor,identical,62,62,0.0875794,0.0875794,34,34,-0.177459,-0.177459
+I1-I16 E1 net,I3-none-E1-D1-long:fx_major_minor,identical,3014,3014,-0.00310608,-0.00310608,1341,1341,-0.0850251,-0.0850251
+I1-I16 E1 net,I3-trend-E1-D1-long:fx_major_minor,identical,2203,2203,0.0190411,0.0190411,1022,1022,-0.1108,-0.1108
+I1-I16 E1 net,I4-none-E1-D1-long:fx_major_minor,identical,1993,1993,0.00236718,0.00236718,853,853,0.0161858,0.0161858
+I1-I16 E1 net,I4-trend-E1-D1-long:fx_major_minor,identical,749,749,0.0415441,0.0415441,361,361,-0.104907,-0.104907
+I1-I16 E1 net,I5-none-E1-D1-long:fx_major_minor,identical,831,831,0.053596,0.053596,342,342,-0.0240058,-0.0240058
+I1-I16 E1 net,I5-trend-E1-D1-long:fx_major_minor,identical,389,389,-0.00925504,-0.00925504,159,159,-0.0747203,-0.0747203
+I1-I16 E1 net,I6-none-E1-D1-long:fx_major_minor,identical,1303,1303,-0.0081959,-0.0081959,555,555,0.0126121,0.0126121
+I1-I16 E1 net,I6-trend-E1-D1-long:fx_major_minor,identical,466,466,0.164801,0.164801,243,243,-0.105479,-0.105479
+I1-I16 E1 net,I7-none-E1-D1-long:fx_major_minor,identical,3695,3695,-0.0552726,-0.0552726,1591,1591,-0.0665517,-0.0665517
+I1-I16 E1 net,I7-trend-E1-D1-long:fx_major_minor,identical,1374,1374,0.0036741,0.0036741,721,721,-0.112861,-0.112861
+I1-I16 E1 net,I8-none-E1-D1-long:fx_major_minor,identical,480,480,-0.0109448,-0.0109448,205,205,-0.0517933,-0.0517933
+I1-I16 E1 net,I8-trend-E1-D1-long:fx_major_minor,identical,217,217,0.0315021,0.0315021,103,103,-0.151158,-0.151158
+I1-I16 E1 net,I11-none-E1-D1-long:fx_major_minor,identical,789,789,-0.0967378,-0.0967378,405,405,0.0361273,0.0361273
+I1-I16 E1 net,I11-trend-E1-D1-long:fx_major_minor,identical,288,288,-0.124055,-0.124055,175,175,-0.15656,-0.15656
+I1-I16 E1 net,I12-none-E1-D1-long:fx_major_minor,identical,766,766,-0.108556,-0.108556,338,338,0.0166246,0.0166246
+I1-I16 E1 net,I12-trend-E1-D1-long:fx_major_minor,identical,301,301,0.0127803,0.0127803,136,136,0.0412749,0.0412749
+I1-I16 E1 net,I13-none-E1-D1-long:fx_major_minor,identical,3683,3683,-0.0355306,-0.0355306,1543,1543,-0.0226558,-0.0226558
+I1-I16 E1 net,I13-trend-E1-D1-long:fx_major_minor,identical,2236,2236,-0.0269865,-0.0269865,1001,1001,-0.20233,-0.20233
+I1-I16 E1 net,I14-none-E1-D1-long:fx_major_minor,identical,122,122,0.0228006,0.0228006,51,51,0.445668,0.445668
+I1-I16 E1 net,I14-trend-E1-D1-long:fx_major_minor,identical,48,48,0.0443765,0.0443765,24,24,-0.194908,-0.194908
+I1-I16 E1 net,I15-none-E1-D1-long:fx_major_minor,identical,397,397,0.0426743,0.0426743,168,168,-0.133337,-0.133337
+I1-I16 E1 net,I15-trend-E1-D1-long:fx_major_minor,identical,161,161,-0.0557989,-0.0557989,76,76,-0.281022,-0.281022
+I1-I16 E1 net,I16-none-E1-D1-long:fx_major_minor,identical,387,387,0.0907885,0.0907885,179,179,-0.0681005,-0.0681005
+I1-I16 E1 net,I16-trend-E1-D1-long:fx_major_minor,identical,168,168,0.12026,0.12026,83,83,-0.00476956,-0.00476956
+I1-I16 E1 net,I1-none-E1-D1-recent:share_us,identical,2282,2282,-0.239294,-0.239294,1061,1061,-0.0981852,-0.0981852
+I1-I16 E1 net,I1-trend-E1-D1-recent:share_us,identical,5,5,0.79249,0.79249,94,94,0.136701,0.136701
+I1-I16 E1 net,I2-none-E1-D1-recent:share_us,identical,367,367,-0.154908,-0.154908,201,201,0.0186188,0.0186188
+I1-I16 E1 net,I2-trend-E1-D1-recent:share_us,identical,0,0,,,8,8,-0.129184,-0.129184
+I1-I16 E1 net,I3-none-E1-D1-recent:share_us,identical,926,926,0.156015,0.156015,819,819,-0.0276758,-0.0276758
+I1-I16 E1 net,I3-trend-E1-D1-recent:share_us,identical,49,49,0.300797,0.300797,413,413,-0.0374328,-0.0374328
+I1-I16 E1 net,I4-none-E1-D1-recent:share_us,identical,1563,1563,-0.117674,-0.117674,845,845,-0.133267,-0.133267
+I1-I16 E1 net,I4-trend-E1-D1-recent:share_us,identical,10,10,0.279312,0.279312,118,118,0.0790969,0.0790969
+I1-I16 E1 net,I5-none-E1-D1-recent:share_us,identical,648,648,-0.0230948,-0.0230948,300,300,-0.211467,-0.211467
+I1-I16 E1 net,I5-trend-E1-D1-recent:share_us,identical,5,5,0.779728,0.779728,44,44,-0.103988,-0.103988
+I1-I16 E1 net,I6-none-E1-D1-recent:share_us,identical,891,891,-0.217683,-0.217683,531,531,-0.122621,-0.122621
+I1-I16 E1 net,I6-trend-E1-D1-recent:share_us,identical,5,5,0.195621,0.195621,59,59,-0.231803,-0.231803
+I1-I16 E1 net,I7-none-E1-D1-recent:share_us,identical,2922,2922,-0.205849,-0.205849,1652,1652,-0.194131,-0.194131
+I1-I16 E1 net,I7-trend-E1-D1-recent:share_us,identical,27,27,-0.5473,-0.5473,281,281,-0.170726,-0.170726
+I1-I16 E1 net,I8-none-E1-D1-recent:share_us,identical,274,274,-0.170953,-0.170953,195,195,-0.165069,-0.165069
+I1-I16 E1 net,I8-trend-E1-D1-recent:share_us,identical,6,6,0.992024,0.992024,31,31,-0.0624852,-0.0624852
+I1-I16 E1 net,I11-none-E1-D1-recent:share_us,identical,565,565,-0.0422921,-0.0422921,333,333,0.0968971,0.0968971
+I1-I16 E1 net,I11-trend-E1-D1-recent:share_us,identical,6,6,-1.00381,-1.00381,57,57,0.0497252,0.0497252
+I1-I16 E1 net,I12-none-E1-D1-recent:share_us,identical,580,580,-0.137037,-0.137037,281,281,-0.128088,-0.128088
+I1-I16 E1 net,I12-trend-E1-D1-recent:share_us,identical,9,9,-0.39025,-0.39025,51,51,0.19319,0.19319
+I1-I16 E1 net,I13-none-E1-D1-recent:share_us,identical,2385,2385,-0.0859816,-0.0859816,1412,1412,-0.200019,-0.200019
+I1-I16 E1 net,I13-trend-E1-D1-recent:share_us,identical,28,28,0.274407,0.274407,356,356,-0.128358,-0.128358
+I1-I16 E1 net,I14-none-E1-D1-recent:share_us,identical,99,99,0.202849,0.202849,52,52,-0.348705,-0.348705
+I1-I16 E1 net,I14-trend-E1-D1-recent:share_us,identical,1,1,-1.00277,-1.00277,5,5,-0.583817,-0.583817
+I1-I16 E1 net,I15-none-E1-D1-recent:share_us,identical,286,286,0.0119381,0.0119381,151,151,-0.0975121,-0.0975121
+I1-I16 E1 net,I15-trend-E1-D1-recent:share_us,identical,3,3,0.0524582,0.0524582,23,23,0.0886559,0.0886559
+I1-I16 E1 net,I16-none-E1-D1-recent:share_us,identical,402,402,0.239952,0.239952,161,161,-0.0933717,-0.0933717
+I1-I16 E1 net,I16-trend-E1-D1-recent:share_us,identical,3,3,-0.00280539,-0.00280539,37,37,-0.139393,-0.139393
+I1-I16 E1 zero cost,I1-none-E1-H4-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I1-trend-E1-H4-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I2-none-E1-H4-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I2-trend-E1-H4-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I3-none-E1-H4-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I3-trend-E1-H4-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I4-none-E1-H4-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I4-trend-E1-H4-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I5-none-E1-H4-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I5-trend-E1-H4-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I6-none-E1-H4-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I6-trend-E1-H4-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I7-none-E1-H4-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I7-trend-E1-H4-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I8-none-E1-H4-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I8-trend-E1-H4-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I11-none-E1-H4-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I11-trend-E1-H4-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I12-none-E1-H4-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I12-trend-E1-H4-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I13-none-E1-H4-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I13-trend-E1-H4-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I14-none-E1-H4-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I14-trend-E1-H4-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I15-none-E1-H4-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I15-trend-E1-H4-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I16-none-E1-H4-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I16-trend-E1-H4-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I1-none-E1-D1-long:fx_major_minor,identical,,,,,,,,
+I1-I16 E1 zero cost,I1-trend-E1-D1-long:fx_major_minor,identical,,,,,,,,
+I1-I16 E1 zero cost,I2-none-E1-D1-long:fx_major_minor,identical,,,,,,,,
+I1-I16 E1 zero cost,I2-trend-E1-D1-long:fx_major_minor,identical,,,,,,,,
+I1-I16 E1 zero cost,I3-none-E1-D1-long:fx_major_minor,identical,,,,,,,,
+I1-I16 E1 zero cost,I3-trend-E1-D1-long:fx_major_minor,identical,,,,,,,,
+I1-I16 E1 zero cost,I4-none-E1-D1-long:fx_major_minor,identical,,,,,,,,
+I1-I16 E1 zero cost,I4-trend-E1-D1-long:fx_major_minor,identical,,,,,,,,
+I1-I16 E1 zero cost,I5-none-E1-D1-long:fx_major_minor,identical,,,,,,,,
+I1-I16 E1 zero cost,I5-trend-E1-D1-long:fx_major_minor,identical,,,,,,,,
+I1-I16 E1 zero cost,I6-none-E1-D1-long:fx_major_minor,identical,,,,,,,,
+I1-I16 E1 zero cost,I6-trend-E1-D1-long:fx_major_minor,identical,,,,,,,,
+I1-I16 E1 zero cost,I7-none-E1-D1-long:fx_major_minor,identical,,,,,,,,
+I1-I16 E1 zero cost,I7-trend-E1-D1-long:fx_major_minor,identical,,,,,,,,
+I1-I16 E1 zero cost,I8-none-E1-D1-long:fx_major_minor,identical,,,,,,,,
+I1-I16 E1 zero cost,I8-trend-E1-D1-long:fx_major_minor,identical,,,,,,,,
+I1-I16 E1 zero cost,I11-none-E1-D1-long:fx_major_minor,identical,,,,,,,,
+I1-I16 E1 zero cost,I11-trend-E1-D1-long:fx_major_minor,identical,,,,,,,,
+I1-I16 E1 zero cost,I12-none-E1-D1-long:fx_major_minor,identical,,,,,,,,
+I1-I16 E1 zero cost,I12-trend-E1-D1-long:fx_major_minor,identical,,,,,,,,
+I1-I16 E1 zero cost,I13-none-E1-D1-long:fx_major_minor,identical,,,,,,,,
+I1-I16 E1 zero cost,I13-trend-E1-D1-long:fx_major_minor,identical,,,,,,,,
+I1-I16 E1 zero cost,I14-none-E1-D1-long:fx_major_minor,identical,,,,,,,,
+I1-I16 E1 zero cost,I14-trend-E1-D1-long:fx_major_minor,identical,,,,,,,,
+I1-I16 E1 zero cost,I15-none-E1-D1-long:fx_major_minor,identical,,,,,,,,
+I1-I16 E1 zero cost,I15-trend-E1-D1-long:fx_major_minor,identical,,,,,,,,
+I1-I16 E1 zero cost,I16-none-E1-D1-long:fx_major_minor,identical,,,,,,,,
+I1-I16 E1 zero cost,I16-trend-E1-D1-long:fx_major_minor,identical,,,,,,,,
+I1-I16 E1 zero cost,I1-none-E1-D1-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I1-trend-E1-D1-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I2-none-E1-D1-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I2-trend-E1-D1-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I3-none-E1-D1-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I3-trend-E1-D1-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I4-none-E1-D1-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I4-trend-E1-D1-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I5-none-E1-D1-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I5-trend-E1-D1-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I6-none-E1-D1-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I6-trend-E1-D1-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I7-none-E1-D1-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I7-trend-E1-D1-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I8-none-E1-D1-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I8-trend-E1-D1-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I11-none-E1-D1-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I11-trend-E1-D1-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I12-none-E1-D1-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I12-trend-E1-D1-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I13-none-E1-D1-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I13-trend-E1-D1-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I14-none-E1-D1-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I14-trend-E1-D1-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I15-none-E1-D1-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I15-trend-E1-D1-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I16-none-E1-D1-recent:share_us,identical,,,,,,,,
+I1-I16 E1 zero cost,I16-trend-E1-D1-recent:share_us,identical,,,,,,,,

@@ -1,0 +1,8 @@
+# run P3-0058 | data 8c1cdac9326c644a | discovery bars of the cells (long track to 2018-12-31, recent track to 2021-12-31); A/B boundary per cell (fixed 2013-01-01 long / 2020-01-01 recent, or 60%-of-bars month end, see s1_cells.csv) | cost model cm-mt5-0.1 | 2026-12-03
+tf,track,group,tested,passed_A,survivors,expected_pass_A_by_chance,expected_survivors_by_chance
+D1,long,fx_major_minor,1110,6,0,1.4985,0.0344655
+D1,recent,share_us,1096,39,0,1.4796,0.0340308
+H4,recent,share_us,1134,8,0,1.5309,0.0352107
+ALL,ALL,ALL,3340,53,0,4.509,0.103707
+D1,ALL,ALL,2206,45,0,2.9781,0.0684963
+H4,ALL,ALL,1134,8,0,1.5309,0.0352107

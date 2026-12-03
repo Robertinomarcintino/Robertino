@@ -1,0 +1,5 @@
+# broken-bar rerun comparison (section 3l) | published tables /home/user/Robertino/mt5_bot/research/p3_mirror/tables against rerun tables /home/user/Robertino/mt5_bot/research/p3_mirror/bb_run/tables | p3_mirror
+set,tf,cell,tested_pub,tested_rerun,passed_A_pub,passed_A_rerun,survivors_pub,survivors_rerun,meanR_net_A_pub,meanR_net_A_rerun,meanR_net_B_pub,meanR_net_B_rerun,n_defs_unmatched,n_defs_numbers_changed,n_status_changed,meanR_zero_A_pub,meanR_zero_A_rerun,meanR_zero_B_pub,meanR_zero_B_rerun
+mirror trades,D1,long:fx_major_minor,52,52,0,0,0,0,-0.0243479,-0.0243119,0.00312593,0.00312593,0,40,0,-0.0177533,-0.0177108,0.010952,0.010952
+mirror trades,D1,recent:share_us,52,52,0,0,0,0,-0.0600434,-0.0597497,-0.0432991,-0.0431693,0,36,0,-0.0223631,-0.021972,-0.00861633,-0.00863899
+mirror trades,H4,recent:share_us,52,52,0,0,0,0,-0.0951823,-0.0940627,-0.0652123,-0.0651501,0,48,0,-0.0517141,-0.0508229,-0.0210376,-0.0210458

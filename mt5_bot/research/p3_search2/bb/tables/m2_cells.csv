@@ -1,0 +1,4 @@
+# run P3-0065 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-03
+tf,track,group,n_instruments,boundary_epoch,boundary_rule,share_bars_before_fixed_date,t_first,t_last,n_spread_only,boundary_date
+D1,recent,share_us,262,1625097600,quantile,0.0123405,1456790400,1640908800,0,2021-07-01
+D1,long,fx_major_minor,18,1356998400,fixed,0.70429,536457600,1546214400,0,2013-01-01

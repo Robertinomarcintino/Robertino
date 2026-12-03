@@ -1,0 +1,13 @@
+# run P3-0065 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-03
+tf,track,group,symbol,error
+D1,recent,share_us,ADBE.US-24,excluded (D-034): 24-hour copy of ADBE.US in the same cell
+D1,recent,share_us,BABA.US-24,excluded (D-034): 24-hour copy of BABA.US in the same cell
+D1,recent,share_us,BIDU.US-24,excluded (D-034): 24-hour copy of BIDU.US in the same cell
+D1,recent,share_us,GME.US-24,excluded (D-034): 24-hour copy of GME.US in the same cell
+D1,recent,share_us,GOOG.US-24,excluded (D-034): 24-hour copy of GOOG.US in the same cell
+D1,recent,share_us,INTC.US-24,excluded (D-034): 24-hour copy of INTC.US in the same cell
+D1,recent,share_us,JNJ.US-24,excluded (D-034): 24-hour copy of JNJ.US in the same cell
+D1,recent,share_us,KO.US-24,excluded (D-034): 24-hour copy of KO.US in the same cell
+D1,recent,share_us,MSFT.US-24,excluded (D-034): 24-hour copy of MSFT.US in the same cell
+D1,recent,share_us,UBER.US-24,excluded (D-034): 24-hour copy of UBER.US in the same cell
+D1,recent,share_us,UNH.US-24,excluded (D-034): 24-hour copy of UNH.US in the same cell

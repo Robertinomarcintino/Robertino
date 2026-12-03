@@ -1,0 +1,14 @@
+# broken-bar rerun comparison (section 3l) | published tables /home/user/Robertino/mt5_bot/research/p3_combos/tables against rerun tables /home/user/Robertino/mt5_bot/research/p3_combos/bb_run/tables | p3_combos
+set,tf,cell,tested_pub,tested_rerun,passed_A_pub,passed_A_rerun,survivors_pub,survivors_rerun,meanR_net_A_pub,meanR_net_A_rerun,meanR_net_B_pub,meanR_net_B_rerun,n_defs_unmatched,n_defs_numbers_changed,n_status_changed,meanR_zero_A_pub,meanR_zero_A_rerun,meanR_zero_B_pub,meanR_zero_B_rerun
+H1 rules C1-C4 part A (variant a),D1,long:fx_major_minor,16,16,0,0,0,0,0.0244382,0.0237274,-0.086728,-0.0859939,0,16,0,,,,
+H1 rules C1-C4 part A (variant a),D1,recent:share_us,16,16,0,0,0,0,-0.035741,-0.0389959,-0.228206,-0.230265,0,16,0,,,,
+H1 rules C1-C4 part A (variant a),H4,recent:share_us,16,16,0,0,0,0,-0.0775334,-0.0811471,-0.180663,-0.181392,0,16,0,,,,
+H2 context model part L (variant a),D1,long:fx_major_minor,3,3,0,0,0,0,,,-0.0626794,-0.0434487,0,3,0,,,,
+H2 context model part L (variant a),D1,recent:share_us,3,3,0,3,0,0,0.130733,0.183366,-0.0691308,-0.0545635,0,3,3,,,,
+H2 context model part L (variant a),H4,recent:share_us,3,3,0,0,0,0,-0.104251,-0.0960958,-0.0374481,-0.0739174,0,3,0,,,,
+H1 rules C1-C4 part A (variant b),D1,long:fx_major_minor,16,16,0,0,0,0,0.0200959,0.0202669,-0.0349192,-0.0352752,0,16,0,,,,
+H1 rules C1-C4 part A (variant b),D1,recent:share_us,16,16,0,0,0,0,-0.103397,-0.105415,-0.196998,-0.198992,0,16,0,,,,
+H1 rules C1-C4 part A (variant b),H4,recent:share_us,16,16,0,0,0,0,-0.0490114,-0.0502452,-0.193641,-0.193753,0,16,0,,,,
+H2 context model part L (variant b),D1,long:fx_major_minor,3,3,0,0,0,0,,,-0.049958,-0.0354055,0,3,0,,,,
+H2 context model part L (variant b),D1,recent:share_us,3,3,0,0,0,0,0.0536155,0.0900099,-0.0570496,-0.0213504,0,3,0,,,,
+H2 context model part L (variant b),H4,recent:share_us,3,3,0,0,0,0,-0.0835091,-0.104492,-0.0588933,-0.0828904,0,3,0,,,,

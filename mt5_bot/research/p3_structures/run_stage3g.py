@@ -227,6 +227,15 @@ def select_100k(part, tables, rerun_suffix="") -> pd.DataFrame:
     return out
 
 
+def only_from_selection(selection) -> dict:
+    """{(tf, cell): {definition id without any suffix}} of the selected rows of ``select_100k``. (P3-0060 stripped the rerun suffix a
+    second time here, which turned 'Q2-B1-g0.5' into 'Q2-B1-g0', matched nothing and ran 0 of 10 selected definitions: fixed, tested.)"""
+    only = {}
+    for r in selection[selection["selected"]].itertuples(index=False):
+        only.setdefault((r.tf, r.cell), set()).add(r.definition)
+    return only
+
+
 def append_summary_row(path, row):
     """One line appended in one write at the very end (the file's last line is checked to end with a newline first)."""
     path = Path(path)
@@ -296,10 +305,7 @@ def main(argv=None):
         only = {}
         if big:
             selection = select_100k(src_tag, Path(big), a.rerun_suffix)
-            for r in selection[selection["selected"]].itertuples(index=False):
-                only.setdefault((r.tf, r.cell), set()).add(r.definition)
-            if a.rerun_suffix:
-                only = {k: {x[:-len(a.rerun_suffix)] for x in v} for k, v in only.items()}
+            only = only_from_selection(selection)       # definition ids WITHOUT the rerun suffix (select_100k strips it once; the worker adds it back)
             cells = [c for c in cells if (c["tf"], cell_name(c)) in only]
         tasks = [{"cell": c, "part": part, "limit": a.limit, "raw": str(raw), "start": start, "suffix": suffix,
                   "only": (only.get((c["tf"], cell_name(c))) if big else (set(a.only.split(",")) if a.only else None))} for c in cells]

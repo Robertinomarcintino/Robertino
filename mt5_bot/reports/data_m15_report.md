@@ -18,12 +18,12 @@ First and last bar time of every file were read (structure only). Latest bar of 
 `reports/inventory_m15.csv` (one row per symbol), `reports/inventory_m15_by_year.csv`, short text `reports/inventory_m15.md`. Highlights:
 
 - 227 files, 42,254,065 bars, 0 duplicate or out-of-order times, 0 files with raw-double blocks, and the bar count of every file equals the export's own inventory (`n_presealed`).
-- Share of bars exactly 900 s after the previous one: median 0.989. Below 0.90: BTCAUD 0.88, BTCEUR 0.77, COMPUSD 0.87, ETHEUR 0.77, ETHGBP 0.77, PAXGUSD 0.00, XAUTUSD 0.00, GER40-F 0.88, AUS200 0.86, GER40 0.88. This is normal for sessions with breaks (indices, metals, `GER40*`, `AUS200`) and shows early-year daily or hourly placeholder bars for the crypto crosses.
+- Share of bars exactly 900 s after the previous one: median 0.989. Below 0.90: BTCAUD 0.88, BTCEUR 0.77, COMPUSD 0.87, ETHEUR 0.77, ETHGBP 0.77, PAXGUSD 0.00, XAUTUSD 0.00, GER40-F 0.88, AUS200 0.86, GER40 0.88. This is normal for sessions with breaks (indices, metals, `GER40*`, `AUS200`) and, for the crypto crosses and COMPUSD, daily bars in the first years and hourly bars in 2021 and 2022 before real M15 begins in 2023.
 - **Files that are not M15:** `PAXGUSD` and `XAUTUSD` hold only hourly bars (every step 3,600 s, 25,557 bars from 2023-01-01). Their start-year rule result is none. Track `none`, so research never loads them, but they must not be taken as M15.
 - **Early daily or weekly placeholders** inside M15 files (as in I-015 for H1): for most indices, metals, commodities and BTCUSD the file begins with one bar per day or per week for years; real M15 starts only later (index and commodity files mostly 2017 or 2020, see section 5). Longest gaps are mostly the 2006 to 2012 placeholder years, e.g. NOKJPY and NOKSEK 2012-10-19 (4.9 years), Copper 2010-07-05, BTCUSD 2016-10-05.
 - Zero-range bars (high = low): median share 0.0011; highest `SANUSD` 0.245, `ETHAUD` 0.080, `COMPUSD` 0.061 (thin crypto crosses), `EURHUF` 0.048.
 - Tick volume present, never negative; all zero in the development period for 8 symbols (`ATMUSD`, `MANUSD`, `NERUSD`, `SANUSD`, `SHBUSD`, `TRXUSD`, `NAS100-PERP`, `US500-PERP`). Real volume non-zero for 101 symbols.
-- `spread` column: never negative, but **not a usable cost series**: 19 symbols have spread 0 throughout; before 2019 it is a stepwise placeholder in the symbols that have it (as DT-003 found for M1) and the median over the symbol medians is 30 points. Costs must come from the tick statistics, as in the cost map.
+- `spread` column: never negative, but **not a usable cost series**: 19 symbols have spread 0 throughout; for 102 of the 121 symbols with bars before 2019 its median there is non-zero and it differs from the 2019 to 2022 median, which looks like the placeholder DT-003 found for M1 (not checked bar by bar); the median over the symbol medians is 30 points. Costs must come from the tick statistics, as in the cost map.
 - 68 symbols (fx_exotic 29, crypto 21, duplicate_contract 9, commodity 7, fx_cross 1, fx_major_minor 1) have no M15 bar before 2022-12-01: only counts and times are inventoried, no price statistics.
 
 ### Missing symbols: 233 expected, 227 arrived
@@ -132,7 +132,7 @@ Discovery periods: long track before 2019-01-01, recent track before 2022-01-01;
 | index | recent | 5 | 5 | 5 | 2017 | 2020 | 2020 | 2 | 46346 |
 
 
-Reading: M15 depth is the broker's, not the export's. FX majors, minors and crosses have 13 to 20 discovery years (start 1999 to 2010; `fx_cross` 10 of 10, `fx_major_minor` 18 of 18 long-track). Indices, commodities, metals and crypto have real M15 only from 2017 (or 2020 for several indices such as US500, GER40, AUS200) or later: two years of discovery in the long track. Long-track index: 10 of 14 have M15 in discovery (2017 start). Crypto long track: 1 of 6. Exotic FX: all 31 long-track from 2006 to 2017.
+Reading: M15 depth is the broker's, not the export's. FX majors, minors and crosses (long track) have 9 to 20 discovery years (start 1999 to 2010; `fx_cross` 10 of 10, `fx_major_minor` 18 of 18 long-track). Indices, commodities, metals and crypto have real M15 only from 2017 (or 2020 for several indices such as US500, GER40, AUS200) or later: two years of discovery in the long track. Long-track index: 10 of 14 have M15 in discovery (2017 start). Crypto long track: 1 of 6. Exotic FX: all 31 long-track from 2006 to 2017.
 
 ## 6. Costs on M15 (PLAN section 5)
 

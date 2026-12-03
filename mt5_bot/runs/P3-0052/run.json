@@ -1,0 +1,17 @@
+{
+  "run_id": "P3-0052",
+  "started_utc": "2026-12-03T19:47:52Z",
+  "script": "research/p3_m15/run_m15.py",
+  "arguments": [
+    "--part",
+    "lib",
+    "--nproc",
+    "2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "353f23d6674a0cfe8e071da8df01e5ce3147862d",
+  "status": "running",
+  "outputs": []
+}

@@ -1,0 +1,5 @@
+# run P3-0051 | data 8c1cdac9326c644a | 1999-01-04 .. 2018-12-31 (discovery, M15 bars after the M15 history rule; long track to 2018-12-31) | cost model cm-mt5-0.1 | 2026-12-03
+tf,track,group,cell,n_instruments,boundary_epoch,boundary_rule,share_bars_before_fixed_date,t_first,t_last,n_definitions,setups,instruments,boundary_date
+M15,long,fx_cross,long:fx_cross,5,1356998400,fixed,0.697158,915442200,1546299900,32,"OB-1000-2,OF-1000-2,OB-1000-4,OF-1000-4,OB-1630-2,OF-1630-2,OB-1630-4,OF-1630-4","EURCHF,EURGBP,EURJPY,GBPCHF,GBPJPY",2013-01-01
+M15,long,fx_major_minor,long:fx_major_minor,9,1356998400,fixed,0.671728,915436800,1546299900,32,"OB-1000-2,OF-1000-2,OB-1000-4,OF-1000-4,OB-1630-2,OF-1630-2,OB-1630-4,OF-1630-4","AUDUSD,EURAUD,EURUSD,GBPAUD,GBPUSD,NZDUSD,USDCAD,USDCHF,USDJPY",2013-01-01
+M15,long,index,long:index,5,1525132800,quantile,0,1483347600,1546299900,32,"OB-1000-2,OF-1000-2,OB-1000-4,OF-1000-4,OB-1630-2,OF-1630-2,OB-1630-4,OF-1630-4","FRA40,HK50,NAS100,US2000,US30",2018-05-01

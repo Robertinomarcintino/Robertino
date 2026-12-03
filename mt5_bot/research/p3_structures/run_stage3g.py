@@ -185,10 +185,11 @@ def family_table(eps_files, boundary_of) -> pd.DataFrame:
 
 
 def rules_text(part, did):
-    suffix = "-100k" if did.endswith("-100k") else ""
-    for d in DF.definitions(part):
-        if d["id"] + suffix == did:
-            return d["text"] + (" | ACCOUNT 100,000 USD (not a candidate for a 10,000 USD account)" if suffix else "")
+    for suffix in ("", "-100k", "-r1", "-r1-100k"):
+        for d in DF.definitions(part):
+            if d["id"] + suffix == did:
+                return d["text"] + (" | RERUN s3l (D-046 / metals)" if "-r1" in suffix else "") + \
+                    (" | ACCOUNT 100,000 USD (not a candidate for a 10,000 USD account)" if "100k" in suffix else "")
     raise KeyError(did)
 
 
@@ -209,7 +210,7 @@ def registry_rows(part, run_id, date, dh, wide, acc):
     return pd.DataFrame(rows, columns=REG_COLS)
 
 
-def select_100k(part, tables) -> pd.DataFrame:
+def select_100k(part, tables, rerun_suffix="") -> pd.DataFrame:
     """Every definition x cell of the 10,000 USD run of ``part`` with its share of first fills declined for minimum volume:
     declined runs / (declined runs + episodes started); selected when the share is at least 0.9 (programme v1.11)."""
     acc = pd.read_csv(Path(tables) / ("s3g_%s_account.csv" % part), comment="#")
@@ -221,6 +222,8 @@ def select_100k(part, tables) -> pd.DataFrame:
     out["share_first_fills_declined"] = out["declined_min_volume_runs"] / tot.where(tot > 0)
     out["selected"] = (out["share_first_fills_declined"] >= 0.9)
     out["definition"] = [v.split("-%s:" % t, 1)[0] for v, t in zip(out["variant_id"], out["tf"])]
+    if rerun_suffix:
+        out["definition"] = [x[: -len(rerun_suffix)] if x.endswith(rerun_suffix) else x for x in out["definition"]]
     return out
 
 
@@ -239,7 +242,7 @@ def append_summary_row(path, row):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--part", required=True, choices=("Q1", "Q2", "Q3"))
+    ap.add_argument("--part", required=True, choices=("Q1", "Q2", "Q3", "Q3c"))
     ap.add_argument("--out", default=None, help="output folder (default research/p3_structures; REQUIRED for smoke runs)")
     ap.add_argument("--runs-root", default=None)
     ap.add_argument("--limit", type=int, default=0, help="smoke: first N instruments per cell (pipeline check only)")
@@ -247,6 +250,10 @@ def main(argv=None):
     ap.add_argument("--registry", default=None)
     ap.add_argument("--summary-registry", default=None)
     ap.add_argument("--no-registry", action="store_true")
+    ap.add_argument("--label", default=None, help="table prefix (default the part); used for reruns so that published tables are not overwritten")
+    ap.add_argument("--cells", default=None, help="only these cells, e.g. D1:recent:share_us,H4:recent:share_us (tf:track:group)")
+    ap.add_argument("--only", default=None, help="only these definition ids (scratch checks)")
+    ap.add_argument("--rerun-suffix", default="", help="suffix of the definition ids of a rerun, e.g. -r1 (a changed data rule is a new variant)")
     ap.add_argument("--account-100k-from", default=None, help="tables folder of the 10,000 USD run of this part: runs every definition x cell with >= 90%% of its first fills declined for minimum volume again on a 100,000 USD account (suffix -100k)")
     a = ap.parse_args(argv)
     smoke = bool(a.limit)
@@ -258,8 +265,10 @@ def main(argv=None):
     big = a.account_100k_from
     if big and part == "Q1":
         ap.error("the account-size variant exists for Q2 and Q3 only")
-    start, suffix = (100_000.0, "-100k") if big else (10_000.0, "")
-    tag = part + ("_100k" if big else "")
+    start, suffix = (100_000.0, a.rerun_suffix + "-100k") if big else (10_000.0, a.rerun_suffix)
+    src_tag = a.label or part
+    tag = src_tag + ("_100k" if big else "")
+    base_part = {"Q3c": "Q3c"}.get(part, part)
     out = Path(a.out) if a.out else HERE
     tables, figures = out / "tables", out / "figures"
     tables.mkdir(parents=True, exist_ok=True)
@@ -278,16 +287,22 @@ def main(argv=None):
     status, notes = "failed", {"part": part}
     try:
         cells = D.stage1_cells(DF.PARTS[part])
+        if a.cells:
+            want = {tuple(x.split(":", 2)) for x in a.cells.split(",")}
+            cells = [c for c in cells if (c["tf"], c["track"], c["group"]) in want]
+            assert len(cells) == len(want), "unknown cell in --cells"
         cells.sort(key=lambda c: (GROUP_ORDER.get(c["group"], 9), c["tf"], c["track"], c["group"]))
         selection = None
         only = {}
         if big:
-            selection = select_100k(part, Path(big))
+            selection = select_100k(src_tag, Path(big), a.rerun_suffix)
             for r in selection[selection["selected"]].itertuples(index=False):
                 only.setdefault((r.tf, r.cell), set()).add(r.definition)
+            if a.rerun_suffix:
+                only = {k: {x[:-len(a.rerun_suffix)] for x in v} for k, v in only.items()}
             cells = [c for c in cells if (c["tf"], cell_name(c)) in only]
         tasks = [{"cell": c, "part": part, "limit": a.limit, "raw": str(raw), "start": start, "suffix": suffix,
-                  "only": only.get((c["tf"], cell_name(c)))} for c in cells]
+                  "only": (only.get((c["tf"], cell_name(c))) if big else (set(a.only.split(",")) if a.only else None))} for c in cells]
         weight = {"H1": 30, "H4": 6, "D1": 1}
         order = sorted(range(len(tasks)), key=lambda k: -weight[tasks[k]["cell"]["tf"]] * len(tasks[k]["cell"]["rows"]))
         res = [None] * len(tasks)

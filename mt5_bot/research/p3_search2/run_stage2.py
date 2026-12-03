@@ -25,7 +25,9 @@ sys.path.insert(0, str(MT5))
 from research.common import dataloader as dl  # noqa: E402
 from research.common import runlog  # noqa: E402
 from research.p3_atlas import common as C  # noqa: E402
+from research.p3_atlas import registry_rows  # noqa: E402
 from research.p3_search2 import conv as V  # noqa: E402
+from research.p3_search2 import bbrerun as BB  # noqa: E402
 from research.p3_search2 import m1_gapfade as M1  # noqa: E402
 from research.p3_search2 import m2_turnofmonth as M2  # noqa: E402
 from research.p3_search2 import m3_pooled_ml as M3  # noqa: E402
@@ -101,9 +103,13 @@ def collect(tasks, raw, errors):
     return ok
 
 
-def tasks_for(cells, a, extra=None):
+def tasks_for(cells, a, extra=None, ids=None):
+    """One task per cell. ``cell_id`` is a seed key of the random sets: the position in the unfiltered cell list (``ids``,
+    {(tf, track, group): position}), so that a --cells run draws the same sets as the full run."""
     out = []
     for i, c in enumerate(cells):
+        if ids is not None:
+            i = ids[(c["tf"], c["track"], c["group"])]
         t = {"cell": c, "cell_id": i, "limit": a.limit}
         t.update(extra or {})
         out.append(t)
@@ -112,11 +118,15 @@ def tasks_for(cells, a, extra=None):
 
 # ------------------------------------------------------------------------------------------
 def run_m1(a, dh):
-    ctx = Ctx("M1", a, dh)
     want = {("H1", "long", "fx_major_minor"), ("H1", "long", "fx_cross")}
     cells = [c for c in V.cell_rows("H1") if (c["tf"], c["track"], c["group"]) in want]
     cells.sort(key=lambda c: c["group"])
-    tasks = tasks_for(cells, a)
+    ids = {(c["tf"], c["track"], c["group"]): i for i, c in enumerate(cells)}
+    cells = V.select_cells(cells, a.only)
+    if not cells:
+        return None, []
+    ctx = Ctx("M1", a, dh)
+    tasks = tasks_for(cells, a, ids=ids)
     errors = []
     raw = C.pool_map(M1.worker, tasks, nproc=a.nproc)
     res = collect(tasks, raw, errors)
@@ -152,14 +162,18 @@ def run_m1(a, dh):
 
 
 def run_m2(a, dh):
-    ctx = Ctx("M2", a, dh)
     s1 = V.stage1_cell_set()
     absent = [c for c in M2.CELLS if ("D1", c[0], c[1]) not in s1]
     present = [c for c in M2.CELLS if c not in absent]
     cells = [c for c in V.cell_rows("D1") if (c["track"], c["group"]) in present]
     order = {c: i for i, c in enumerate(M2.CELLS)}
     cells.sort(key=lambda c: order[(c["track"], c["group"])])
-    tasks = tasks_for(cells, a)
+    ids = {(c["tf"], c["track"], c["group"]): i for i, c in enumerate(cells)}
+    cells = V.select_cells(cells, a.only)
+    if not cells:
+        return None, []
+    ctx = Ctx("M2", a, dh)
+    tasks = tasks_for(cells, a, ids=ids)
     errors = []
     raw = C.pool_map(M2.worker, tasks, nproc=a.nproc)
     res = collect(tasks, raw, errors)
@@ -196,8 +210,15 @@ def run_m2(a, dh):
 
 
 def run_m3(a, dh):
-    ctx = Ctx("M3", a, dh)
     cells = [c for tf in ("H4", "D1") for c in V.cell_rows(tf)]
+    if a.only:
+        # M3 fits one model per track and timeframe on all its cells: a cell filter selects the pools (tf, track) that
+        # contain a named cell and runs each of those pools whole
+        pools = {(c["tf"], c["track"]) for c in V.select_cells(cells, a.only)}
+        cells = [c for c in cells if (c["tf"], c["track"]) in pools]
+        if not cells:
+            return None, []
+    ctx = Ctx("M3", a, dh)
     rawdir = ctx.run.dir / "raw"
     rawdir.mkdir(exist_ok=True)
     tasks = tasks_for(cells, a, {"rawdir": str(rawdir)})
@@ -244,8 +265,10 @@ def run_m3(a, dh):
 
 
 def run_m4(a, dh):
+    cells = V.select_cells([c for tf in ("H1", "H4", "D1") for c in V.cell_rows(tf)], a.only)
+    if not cells:
+        return None, []
     ctx = Ctx("M4", a, dh)
-    cells = [c for tf in ("H1", "H4", "D1") for c in V.cell_rows(tf)]
     w = {"H1": 12, "H4": 3, "D1": 1}
     cells.sort(key=lambda c: -len(c["rows"]) * w[c["tf"]])
     tasks = tasks_for(cells, a)
@@ -259,6 +282,8 @@ def run_m4(a, dh):
     parts = pd.DataFrame([x for r in res for x in r["parts"]]).sort_values(["tf", "track", "group", "yardstick", "leg", "part"])
     info["boundary_date"] = [str(pd.Timestamp(int(b), unit="s").date()) for b in info["boundary_epoch"]]
     s1 = V.stage1_cell_set()
+    if a.only:
+        s1 = {c for c in s1 if c in a.only}
     mine = set(zip(info["tf"], info["track"], info["group"]))
     chk = pd.DataFrame([{"tf": t, "track": tr, "group": g, "in_stage1": (t, tr, g) in s1, "in_this_run": (t, tr, g) in mine}
                         for (t, tr, g) in sorted(s1 | mine) if ((t, tr, g) in s1) != ((t, tr, g) in mine)],
@@ -301,16 +326,29 @@ def main(argv=None):
     ap.add_argument("--nproc", type=int, default=C.NPROC)
     ap.add_argument("--registry", default=str(REGISTRY))
     ap.add_argument("--no-registry", action="store_true")
+    ap.add_argument("--cells", default="", help="comma list tf|track|group: run only these cells (M3: the pools that contain them)")
+    ap.add_argument("--bb", action="store_true", help="broken-bar rerun (s3l): BB- ids appended to the registry, summary rows S2-BB-<mech>")
     a = ap.parse_args(argv)
+    a.only = V.parse_cells(a.cells)
     dh = dl.data_hash(C.REPO, C.EXPORT)
     mechs = [m.strip() for m in a.mech.split(",") if m.strip()]
-    all_regs, summary = [], []
+    all_regs, summary, sums = [], [], []
     for m in mechs:
         ctx, regs = RUNNERS[m](a, dh)
+        if ctx is None:
+            print("RESULT %s no selected cell, mechanism not run" % m)
+            continue
         all_regs += regs
         summary.append((m, ctx.run_id, len(regs)))
+        if a.bb and not a.no_registry:
+            sums.append(BB.summary_row("S2-BB-%s:%s" % (m, ctx.run_id), ctx.run_id, ctx.date, FAMILIES[m],
+                                       "S2 broken-bar rerun %s | %s" % (m, COMMON_TEXT), dh, len(regs)))
     if not a.no_registry:
-        write_registry(a.registry, all_regs, mechs)
+        if a.bb:
+            BB.append_stage_registry(a.registry, pd.DataFrame(all_regs, columns=REG_COLS))
+            registry_rows.append(sums)
+        else:
+            write_registry(a.registry, all_regs, mechs)
     for m, rid, n in summary:
         print("RESULT %s %s definitions=%d" % (m, rid, n))
     return summary

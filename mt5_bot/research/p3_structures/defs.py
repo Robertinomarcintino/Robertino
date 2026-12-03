@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from . import strategies as S
 
-PARTS = {"Q1": ("H1",), "Q2": ("H1", "H4", "D1"), "Q3": ("H1",)}
+PARTS = {"Q1": ("H1",), "Q2": ("H1", "H4", "D1"), "Q3": ("H1",), "Q3c": ("H1",)}
 
 Q1_TEXT = {
     "TA": "trigger TA: the 09:00 server-time bar opens", "TB": "trigger TB: the 16:00 server-time bar opens",
@@ -23,7 +23,9 @@ Q3_ORIG = {"O1": "origin O1 EMA200 of H1", "O2": "origin O2 week VWAP", "O3": "o
            "O4": "origin O4 SMA20 of server days"}
 Q3_EXIT = {"X0a": "X0a no stop, X1 sizing", "X0b": "X0b = X0a with 5x units",
            "X1": "X1 stop 2 Ad beyond the last rung, 0.5% for the full ladder",
-           "X2": "X2 = X1 plus a time close at 240 bars"}
+           "X2": "X2 = X1 plus a time close at 240 bars",
+           "X1c": "X1c: at the first fill the whole ladder is frozen (remaining rungs stay at the prices of the first-fill bar's origin and Ad), stop 2 Ad beyond the last rung, full ladder stopped loses 0.5%, target follows the origin each bar",
+           "X2c": "X2c = X1c plus a time close at 240 bars"}
 
 
 def _fmt(x):
@@ -60,6 +62,14 @@ def definitions(part: str) -> list:
                 for ex in S.Q3_EXITS:
                     out.append({"id": "Q3-%s-%s-%s" % (o, lad, ex), "structure": "Q3", "key": o, "rest": "%s %s" % (lad, ex),
                                 "text": "Q3 scaling into stretched prices | %s | ladder %s = %s x Ad as limits below (above for shorts) the origin, recomputed every bar | exit at the origin | %s | max 8 open episodes"
+                                        % (Q3_ORIG[o], lad, "/".join(_fmt(k) for k in S.Q3_LADDERS[lad]), Q3_EXIT[ex]),
+                                "make": (lambda ua, o=o, l=lad, e=ex: S.Q3(ua, o, l, e))})
+    elif part == "Q3c":
+        for o in ("O1", "O2", "O3", "O4"):
+            for lad in ("La", "Lb"):
+                for ex in S.Q3C_EXITS:
+                    out.append({"id": "Q3-%s-%s-%s" % (o, lad, ex), "structure": "Q3c", "key": o, "rest": "%s %s" % (lad, ex),
+                                "text": "Q3 corrected ladder stop (s3l) | %s | ladder %s = %s x Ad as limits below (above for shorts) the origin, recomputed every bar until the first fill | exit at the origin | %s | max 8 open episodes"
                                         % (Q3_ORIG[o], lad, "/".join(_fmt(k) for k in S.Q3_LADDERS[lad]), Q3_EXIT[ex]),
                                 "make": (lambda ua, o=o, l=lad, e=ex: S.Q3(ua, o, l, e))})
     else:

@@ -35,6 +35,7 @@ def build_cache(cell: dict, rawdir: Path) -> tuple:
         sym = row["symbol"]
         try:
             u = H.load_unit(row["file_name"], tf)
+            assert u.attrs.get("broken_bar_rule") == "D-046", "D-046 not applied to %s %s" % (sym, tf)
             if len(u) < 50:
                 raise ValueError("fewer than 50 bars")
             if sym not in st.tables or not np.isfinite(st.overall.get(sym, np.nan)):

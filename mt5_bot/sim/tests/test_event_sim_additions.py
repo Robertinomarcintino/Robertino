@@ -127,3 +127,61 @@ def test_reprice_to_an_unreachable_price_keeps_the_order_standing_and_a_later_pr
     res = sim(S(), rows)
     assert len(res.tickets) == 1 and res.tickets.iloc[0]["entry_price"] == pytest.approx(99.5)
     assert res.tickets.iloc[0]["entry_time"] == T0 + 3600 * 5
+
+
+# ------------------------------------------------------------------------------------------------ metals (I-021)
+def _margin_run(spec_kw, rows, conversions=None):
+    """Opens 0.5 lot at bar 1 and reads the used margin at the close of bars 2..4 and the stop-out-free equity."""
+    seen = []
+
+    class S:
+        def on_bar(self, ctx, sym, i):
+            if i == 1:
+                ctx.buy(sym, 0.5)
+            if i >= 2:
+                seen.append(ctx._sim.used_margin(T0 + 3600 * (i + 1)))
+    a = np.asarray(rows, float)
+    t = T0 + 3600 * np.arange(len(a), dtype=np.int64)
+    inst = es.Instrument(spec(**spec_kw), es.BarSeries(t, a[:, 0], a[:, 1], a[:, 2], a[:, 3], spread=np.full(len(a), SP)))
+    res = es.simulate(S(), {"TST": inst}, conversions=conversions, config=es.SimConfig(close_open_at_end=True))
+    return res, seen
+
+
+def test_metal_quoted_in_usd_has_the_same_margin_and_result_as_a_currency_converted_at_its_own_price():
+    """XAU-like (margin in XAU, profit USD, mode 5, 5% margin rate, contract 100): margin = lots x 100 x 0.05 x price. The same
+    instrument declared with a margin currency 'ZZZ' whose conversion series is the instrument's own close gives the same margin
+    path, the same ticket and the same net result."""
+    px = [2000 + 5 * k for k in range(8)]
+    rows = [[p, p + 3, p - 3, p + 1] for p in px]
+    kw = dict(calc_mode=5, margin_rate_initial_buy=0.05, margin_rate_initial_sell=0.05)
+    metal, m1 = _margin_run(dict(kw, currency_base="XAU", currency_margin="XAU"), rows)
+    t = T0 + 3600 * np.arange(len(rows), dtype=np.int64)
+    a = np.asarray(rows, float)
+    ser = es.ConversionSeries("ZZZ", t + 3600, a[:, 3])           # at the close of bar i (= open of bar i+1): the instrument's own close
+    synth, m2 = _margin_run(dict(kw, currency_base="USD", currency_margin="ZZZ"), rows, conversions={"ZZZ": ser})
+    assert len(m1) == len(m2) == 6
+    assert m1[0] == pytest.approx(0.5 * 100 * 0.05 * (rows[2][3]), rel=0.002)       # 0.5 lot x 100 x 5% x close of bar 2
+    assert m1 == pytest.approx(m2, rel=1e-9)
+    assert metal.tickets["net_pnl"].tolist() == pytest.approx(synth.tickets["net_pnl"].tolist())
+    assert metal.tickets["entry_price"].tolist() == synth.tickets["entry_price"].tolist()
+
+
+def test_metal_cross_margin_is_ounces_times_own_price_times_the_quote_currency_rate():
+    """XAUEUR-like: 1 lot x 100 oz x 5% = 5 oz; price 2000 EUR; EUR -> USD 1.10: margin 5 x 2000 x 1.10 = 11,000 USD. No XAU series is needed,
+    only the EUR series that converts the profit."""
+    rows = [[2000.0, 2001.0, 1999.0, 2000.0]] * 6
+    a = np.asarray(rows, float)
+    t = T0 + 3600 * np.arange(len(a), dtype=np.int64)
+    eur = es.ConversionSeries.from_bars(es.BarSeries(t, np.full(6, 1.1), np.full(6, 1.1), np.full(6, 1.1), np.full(6, 1.1)), "EUR", "EUR", "USD", "USD")
+    sp = spec(calc_mode=5, margin_rate_initial_buy=0.05, margin_rate_initial_sell=0.05, currency_base="XAU", currency_margin="XAU", currency_profit="EUR")
+    inst = es.Instrument(sp, es.BarSeries(t, a[:, 0], a[:, 1], a[:, 2], a[:, 3], spread=np.full(6, SP)))
+    got = {}
+
+    class S:
+        def on_bar(self, ctx, sym, i):
+            if i == 0:
+                s = ctx._sim.by_name[sym]
+                got["m"] = ctx._sim.margin_of(s, 1, 1.0, 2000.0, T0 + 3600)
+    es.simulate(S(), {"TST": inst}, conversions={"EUR": eur})
+    assert got["m"] == pytest.approx(11000.0)
+    assert es.METAL_BASES == ("XAU", "XAG", "XPT", "XPD")

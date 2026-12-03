@@ -1,13 +1,13 @@
 # Phase 3 programme — strategies derived from market behaviour
 
-**Status: v1.16 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 added §3a (search stage 1) and §2a (atlas batch 2), written when both were started and before any of their results was read. v1.3 (owner instruction O-013) adds study A9 (§2b: holding over breaks, risk against reward; spread as a share of risk) and rewrites execution rules 3 and 7 in §5; no candidate exists and no A8 or stage-1 result had been read. v1.4 (run log D-034) corrects the history-start rule and the inner split of §3a after the gaps study found daily and 4-hour bars inside some hourly files; search stage 1 and study A9 had made only scratch smoke runs and no result of either had been read. v1.5 adds §3b (search stage 2), written after stage 1 (run P3-0020) and the follow-up description P3-0022 were read and before any stage-2 run. v1.6 (owner instruction O-014) adds §3c, the price-action setup library (stage 3), written before any stage-3 run. v1.7 (owner instruction O-015) adds §3d (level census, fixed) and §3e (work list of the further parts of stage 3, whose exact definitions are added here before each part runs). v1.8 (owner instruction O-016) adds the zone and volume part to §3d, written before any census result was read, and the data source for options levels in §3e. v1.9 adds §3f (indicator and pattern families) and §3g (position structures), the exact definitions of items 2 and 3 of the §3e work list, written after the stage-3 run P3-0028 and its diagnostics P3-0033 were read and before any run of either part. v1.10 adds §3h (combinations: agreement of setups and levels, and a context model), item 4 of the §3e work list, written after P3-0037 to P3-0039 and the level census were read and before any §3h run; no §3g result had been read. v1.11 adds two logged variants: the account-size variant of Q2 and Q3 in §3g (the module reported from scratch runs, without performance figures, that the minimum lot may block every first fill on forex at 10,000 USD; written before any Q2 or Q3 result was read) and H1b and H2b in §3h (agreement and context model without the standing-order families, written after run P3-0040 showed that the H1 count as specified is almost constant and that standing orders dominate the sample). v1.12 (owner instruction O-017: "you can just do the opposite") adds §3i, the mirror image of every setup, written after the runs up to P3-0043 were read and before any §3i run. Nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
+**Status: v1.17 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 added §3a (search stage 1) and §2a (atlas batch 2), written when both were started and before any of their results was read. v1.3 (owner instruction O-013) adds study A9 (§2b: holding over breaks, risk against reward; spread as a share of risk) and rewrites execution rules 3 and 7 in §5; no candidate exists and no A8 or stage-1 result had been read. v1.4 (run log D-034) corrects the history-start rule and the inner split of §3a after the gaps study found daily and 4-hour bars inside some hourly files; search stage 1 and study A9 had made only scratch smoke runs and no result of either had been read. v1.5 adds §3b (search stage 2), written after stage 1 (run P3-0020) and the follow-up description P3-0022 were read and before any stage-2 run. v1.6 (owner instruction O-014) adds §3c, the price-action setup library (stage 3), written before any stage-3 run. v1.7 (owner instruction O-015) adds §3d (level census, fixed) and §3e (work list of the further parts of stage 3, whose exact definitions are added here before each part runs). v1.8 (owner instruction O-016) adds the zone and volume part to §3d, written before any census result was read, and the data source for options levels in §3e. v1.9 adds §3f (indicator and pattern families) and §3g (position structures), the exact definitions of items 2 and 3 of the §3e work list, written after the stage-3 run P3-0028 and its diagnostics P3-0033 were read and before any run of either part. v1.10 adds §3h (combinations: agreement of setups and levels, and a context model), item 4 of the §3e work list, written after P3-0037 to P3-0039 and the level census were read and before any §3h run; no §3g result had been read. v1.11 adds two logged variants: the account-size variant of Q2 and Q3 in §3g (the module reported from scratch runs, without performance figures, that the minimum lot may block every first fill on forex at 10,000 USD; written before any Q2 or Q3 result was read) and H1b and H2b in §3h (agreement and context model without the standing-order families, written after run P3-0040 showed that the H1 count as specified is almost constant and that standing orders dominate the sample). v1.12 (owner instruction O-017: "you can just do the opposite") adds §3i, the mirror image of every setup, written after the runs up to P3-0043 were read and before any §3i run. Nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
 that planned to test 21 known strategy families (owner instruction O-008). Instrument groups are
 fixed in `reports/universe_groups.csv` from the phase-1 inventory and cost map: a group is the
 track plus the market class (`fx_major_minor`, `fx_cross`, `fx_exotic`, `index`, `commodity`,
 `crypto`, `etf_us`, `share_us`, `share_uk`, `share_de`, `share_au`, `share_hk`,
 `share_europe_other`). A group is tested on a timeframe only with at least 5 affordable
 instruments there. Forwards and perpetual CFDs repeat a cash market and are not counted as
-separate instruments. v1.13 (owner instruction O-018) adds §3j, the stop audit: what price did after a stop-out, and the same entries with wider stops or no stop; written before any of its results existed. v1.14 adds §3k, the M15 work (setup and indicator library on M15, opening-range breakout, fill-bar check), written after the M15 data was accepted (DT-006) and before any M15 result existed. v1.15 adds the broken-bar rule (run log D-046) to the harness conventions of §3a; it applies to every run started after it, and the cells it touches in earlier runs are rerun as new logged runs. v1.16 adds §3l: the reruns of the three cells touched by the broken-bar rule, the event-simulator units skipped for a missing metal conversion, and the corrected ladder stop X1c / X2c of Q3; written before any of their results existed.
+separate instruments. v1.13 (owner instruction O-018) adds §3j, the stop audit: what price did after a stop-out, and the same entries with wider stops or no stop; written before any of its results existed. v1.14 adds §3k, the M15 work (setup and indicator library on M15, opening-range breakout, fill-bar check), written after the M15 data was accepted (DT-006) and before any M15 result existed. v1.15 adds the broken-bar rule (run log D-046) to the harness conventions of §3a; it applies to every run started after it, and the cells it touches in earlier runs are rerun as new logged runs. v1.16 adds §3l: the reruns of the three cells touched by the broken-bar rule, the event-simulator units skipped for a missing metal conversion, and the corrected ladder stop X1c / X2c of Q3; written before any of their results existed. v1.17 (owner instruction O-020) adds §3m: the structure pyramid (adds after each break of structure with the stop of the whole position moved up first), time-window filters, and the zone-recovery hedge; written before any of their results existed.
 
 All work in this programme uses **discovery data only**: up to 2018-12-31 on the long track and
 up to 2021-12-31 on the recent track (`PLAN.md` §4). The data loader enforces it per instrument.
@@ -667,6 +667,62 @@ beyond the last rung, sizing as X1 (the full ladder stopped loses 0.5% of equity
 still follows the origin each bar, as in X1. X2c = X1c with the 240-bar limit of X2. Run for all
 origins and ladders on the three H1 cells at 10,000 USD and, by the account-size rule of v1.11,
 at 100,000 USD where at least 90% of first fills are declined for minimum volume. Counted.
+
+### 3m. Structure pyramid, time windows, recovery hedge (owner instruction O-020; written before the run)
+
+**Why.** Q2 (§3g) added units every 0.5 or 1 A with the stop 2 A behind the newest fill and no
+break-even step, so a pyramid could still end at a loss. The owner describes a different
+structure: add only after a break of structure, with the stop of the whole position first moved
+behind the new swing so that the enlarged position cannot end negative. That is tested here as
+written, together with entries limited to time windows and a recovery hedge.
+
+**Q5. Structure pyramid (event simulator as §3g: 10,000 USD, 1:30, financing, hedging account;
+cells and A/B boundaries of Q2; counted).** Long side described; short is the mirror.
+- *Swings*: §3c (7 bars, known 3 bars later). A *break of structure* (BOS) is a close above the
+  latest known swing high that has not been broken before.
+- *Bases*: B3 (trend pullback S13, as Q2); B4: a BOS in the direction of the higher-timeframe
+  trend (§3c trend filter), entry at the next open; B1 (20-bar breakout I9, stop entry as Q2).
+  Initial stop: B3 as S13; B4 and B1: latest known swing low − 0.25 A; floor 0.5 A, signal
+  skipped when the stop is more than 4 A away. First unit sized at 0.5% of equity (R = this
+  risk).
+- *Break-even step* (BE on / off): once a bar closes at least 1 R in profit, the stop moves to
+  the first fill price.
+- *Trail*: after every newly known swing low above the current stop, the stop of all units
+  moves to that swing low − 0.25 A; never loosened. No target. At most 256 bars from the first
+  fill.
+- *Adds*: at each BOS that occurs after the last fill, one unit is added at the next open, at
+  most 3 adds. First the stop of all units is moved to the latest known swing low − 0.25 A (if
+  higher than the current stop). Sizing of the add: **safe**: the largest volume, not above the
+  first unit's, such that the whole position closed at the new stop gives at least zero before
+  costs; no add if that is below the minimum volume. **equal**: the first unit's volume; the
+  engine's 0.5% episode cap and 4% portfolio cap decide whether it fills.
+- *Reference*: the same entry, break-even step and trail without adds.
+Definitions: 3 bases × BE on / off × (safe, equal, no adds) = 18 per cell and timeframe.
+Reported per definition: episodes, win rate, average win and loss, mean R (parts A and B),
+share of episodes that received at least one add, mean R of those episodes and of the others,
+share of episodes with adds that still ended at a loss (and why: gap, costs, cap), account
+result, maximum drawdown. Survivor rule as §3c on episodes. Account-size variant as v1.11.
+
+**Q6. Time windows (screening kernels; counted).** S1–S13 and I1–I16 with all their exits, filter
+none and trend, on the H1 cells (§3c) and the M15 cells (§3k), entries allowed only when the
+signal bar opens inside a window. Windows in UTC, converted from server time (UTC+3 while the
+United States is on summer time, UTC+2 otherwise): W1 13:00–17:59 (the hours in which the owner
+enters most of his trades, OT-001; New York morning), W2 07:00–09:59 (London morning),
+W3 00:00–05:59 (Asia). Judging as §3c. The stage-1 scan already tested each single hour of the
+day as a state with fixed exits; this tests the setups inside windows.
+
+**Q7. Recovery hedge (event simulator as Q5; H1 cells; counted).** Trigger: B3 or B4 (long
+described). Zone z = 1 A or 2 A (A at the trigger), target distance T = 2 z. Leg 1: buy 1 unit
+at the entry E, target E + T. If price falls to E − z: leg 2, sell 2 units, target E − z − T.
+If price then returns to E: leg 3, buy 4 units, target E + T; leg 4 (where allowed): sell 8
+units at E − z, target E − z − T. Legs are stop orders placed in advance. When either target is
+reached, every leg is closed. Maximum legs L = 2, 3 or 4; after the last allowed leg, the
+opposite target level is the hard stop of the whole basket. The unit is sized so that this
+worst case loses 0.5% of equity at the trigger (R). At most 256 bars, then everything is closed
+at the next open. One basket per instrument. Definitions: 2 triggers × 2 zones × 3 leg limits
+= 12 per H1 cell. Reported as Q5 plus: share of baskets ending at each leg count, at the hard
+stop, by time; spread and financing paid as a share of gross result; largest margin used.
+A basket has a hard, bounded loss, so it is not excluded by `PLAN.md` §2.
 
 ## 4. Reporting
 

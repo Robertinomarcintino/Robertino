@@ -27,6 +27,8 @@ from research.common import dataloader as dl  # noqa: E402
 from research.common import runlog  # noqa: E402
 from research.p3_atlas import common as C  # noqa: E402
 from research.p3_search2 import conv as V  # noqa: E402
+from research.p3_search2 import bbrerun as BB  # noqa: E402
+from research.p3_atlas import registry_rows  # noqa: E402
 from research.p3_setups.sim import adapter, core, defs, figs, pipeline, randbench, stats  # noqa: E402
 
 REG_COLS = ["variant_id", "run_id", "date", "phase", "family", "rules_hash", "instrument_group", "timeframe",
@@ -90,6 +92,7 @@ def build_cells(a, src, tfs):
         cells = []
         for tf in tfs:
             cells += V.cell_rows(tf)
+    cells = V.select_cells(cells, getattr(a, "only", None))
     out = []
     for c in cells:
         setups = [s for s in src.SETUPS if src.applicable(s, c["tf"], c["group"])]
@@ -126,7 +129,13 @@ def main(argv=None):
     ap.add_argument("--n-sets", type=int, default=randbench.N_SETS)
     ap.add_argument("--registry", default=None)
     ap.add_argument("--no-registry", action="store_true")
+    ap.add_argument("--cells", default="", help="comma list tf|track|group: run only these cells (pure selection)")
+    ap.add_argument("--cell-order", default=None,
+                    help="csv with tf,track,group in the order of an earlier full run (s3_cells.csv): the cell's position there is its "
+                         "random-benchmark seed key, so a --cells run draws the same random sets as the full run (default: position among the cells run)")
+    ap.add_argument("--bb", action="store_true", help="broken-bar rerun (s3l): BB- ids appended to the registry, summary SETUPS-S3-BB")
     a = ap.parse_args(argv)
+    a.only = V.parse_cells(a.cells)
     smoke = bool(a.limit or a.smoke_toy)
     if smoke and not a.out:
         ap.error("smoke runs (--limit / --smoke-toy) need --out pointing at a scratch folder")
@@ -207,7 +216,12 @@ def main(argv=None):
     t3 = time.time()
     passers = wide[wide["pass_A"]]
     tasks3 = []
-    for cid, (ci, c, tk, inf) in enumerate(ok_cells):
+    order_map = None
+    if a.cell_order:
+        o = pd.read_csv(a.cell_order, comment="#")
+        order_map = {(r.tf, r.track, r.group): k for k, r in enumerate(o.itertuples(index=False))}
+    for pos, (ci, c, tk, inf) in enumerate(ok_cells):
+        cid = pos if order_map is None else order_map[(c["tf"], c["track"], c["group"])]
         cell = "%s:%s" % (c["track"], c["group"])
         p = passers[(passers["tf"] == c["tf"]) & (passers["cell"] == cell)]
         didx = {x: k for k, x in enumerate(c["defs"])}
@@ -252,7 +266,12 @@ def main(argv=None):
     if not a.no_registry:
         reg_path = Path(a.registry) if a.registry else (DEFAULT_REGISTRY if not smoke else Path(a.out) / "registry_stage3.csv.gz")
         assert reg["variant_id"].is_unique
-        reg.to_csv(reg_path, index=False, lineterminator="\n", compression="gzip")
+        if a.bb:
+            BB.append_stage_registry(reg_path, reg)
+            registry_rows.append([BB.summary_row("SETUPS-S3-BB:%s" % ctx.run_id, ctx.run_id, ctx.date, FAMILY,
+                                                 "S3 broken-bar rerun | " + defs.COMMON_TEXT, ctx.dh, len(reg), "/".join(tfs))])
+        else:
+            reg.to_csv(reg_path, index=False, lineterminator="\n", compression="gzip")
         ctx.outputs.append(str(reg_path))
     figs.make_figures(wide, ctx)
     from research.p3_setups import make_findings

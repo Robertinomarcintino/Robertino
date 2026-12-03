@@ -422,6 +422,7 @@ class Q2(Base):
 # ============================================================================================================ Q3
 Q3_LADDERS = {"La": (1.5, 2.5, 3.5, 4.5), "Lb": (2.0, 3.0, 4.0, 5.0)}
 Q3_EXITS = ("X0a", "X0b", "X1", "X2")
+Q3C_EXITS = ("X1c", "X2c")       # programme v1.16 s3l: ladder frozen at the first fill
 Q3_AGE_X2 = 240
 LADDER_UNITS = 14.0           # sum over the 4 rungs of (distance of the rung to the X1 stop) in Ad: 5 + 4 + 3 + 2 for La and Lb
 
@@ -435,6 +436,9 @@ class Q3(Base):
     def __init__(self, ua, origin, ladder, exit_):
         super().__init__(ua)
         self.origin, self.ladder, self.ks, self.exit = origin, ladder, Q3_LADDERS[ladder], exit_
+        self.frozen_ladder = exit_ in ("X1c", "X2c")          # rung prices fixed at the first fill
+        self.has_stop = exit_ in ("X1", "X2", "X1c", "X2c")
+        self.time_close = exit_ in ("X2", "X2c")
         self.mult = 5.0 if exit_ == "X0b" else 1.0
         self.st = {}
         self.lists = {}
@@ -452,7 +456,7 @@ class Q3(Base):
             gid = self.group(ctx, sym)
             vmin = ctx.spec(sym).volume_min
             s = self.st[sym] = SimpleNamespace(dir=0, j0=-1, lots=0.0, S=None, consumed=[False] * 4, t0=0, closing=False,
-                                               last_skip_j=-10 ** 9, slots={1: [], -1: []})
+                                               last_skip_j=-10 ** 9, slots={1: [], -1: []}, fro=None)
             for side in (1, -1):
                 for k in range(4):
                     s.slots[side].append(Slot(lambda c, p, side=side, k=k: (c.buy_limit if side > 0 else c.sell_limit)(
@@ -475,7 +479,7 @@ class Q3(Base):
                 st.dir, st.consumed, st.closing, st.S = 0, [False] * 4, False, None
             elif st.closing:
                 return
-            elif self.exit == "X2" and i - st.j0 + 1 >= Q3_AGE_X2:
+            elif self.time_close and i - st.j0 + 1 >= Q3_AGE_X2:
                 st.closing = True
                 for p in pos:
                     ctx.close(p.ticket)
@@ -493,7 +497,11 @@ class Q3(Base):
             for k in range(4):
                 if st.dir == side and st.consumed[k]:
                     continue
-                set_price(ctx, slots[k], (O - side * self.ks[k] * Ad) if valid else dead_price(side))
+                if self.frozen_ladder and st.dir != 0:
+                    # X1c / X2c: the remaining rungs stay at the prices of the first-fill bar (spread-hour rule still applies)
+                    set_price(ctx, slots[k], st.fro[k] if okl[j] else dead_price(side))
+                else:
+                    set_price(ctx, slots[k], (O - side * self.ks[k] * Ad) if valid else dead_price(side))
         if pos and O == O:
             for p in pos:
                 if p.tp != O:
@@ -528,7 +536,8 @@ class Q3(Base):
                     self.bump("skip_margin", sym, j)
                     return None
                 st.dir, st.j0, st.lots, st.t0, st.closing = d, j, lots, t, False
-                st.S = (O - d * (self.ks[3] + 2.0) * Ad) if self.exit in ("X1", "X2") else None
+                st.S = (O - d * (self.ks[3] + 2.0) * Ad) if self.has_stop else None
+                st.fro = [O - d * kk * Ad for kk in self.ks]
                 st.consumed = [False] * 4
                 self.n_active += 1
                 self.eps[(sym, t)] = {"j0": j, "planned_risk": lots * LADDER_UNITS * Ad * vpp,

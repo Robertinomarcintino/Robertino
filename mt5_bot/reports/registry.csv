@@ -328,3 +328,4 @@ STRUCTURES-S3G:P3-0048,P3-0048,2026-12-03,3,s3g_structures,2500d0dd6f370828fcb0d
 STOPAUDIT-S3J:P3-0050,P3-0050,2026-12-03,3,s3j_stopaudit,2b10b9bc6b4fb1e4312c8fbb3c32c3d3638fbbfa935c2f07a554992be6a63c3f,all,H1;H4;D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,9330,,,,,,,,
 M15ORB-S3K:P3-0051,P3-0051,2026-12-03,3,s3k_m15_orb,841856b0a04d9ca32c4c90f702801e354263e95fcd6d7239b193cbee36a3b9a5,all,M15,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,96,,,,,,,,
 M15LIB-S3K:P3-0052,P3-0052,2026-12-03,3,s3k_m15_library,e166a61c69d2b7f6ca58ea42640deda65a2d47cc1c252c2634b8a3de0329d58b,all,M15,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,795,,,,,,,,
+INDICATORS-BB:P3-0054,P3-0054,2026-12-03,3,s3f_indicators,c1778193e4d1ec431610cc5524e191a3a2620921ed1f6501ffd74cac9e4f482c,three D-046 cells,H4;D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,300,,,,,,,,

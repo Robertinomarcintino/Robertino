@@ -29,6 +29,7 @@ from research.p3_atlas import common as C  # noqa: E402
 from research.p3_atlas import registry_rows  # noqa: E402
 from research.p3_search import mining as M  # noqa: E402
 from research.p3_search import stages as S  # noqa: E402
+from research.p3_search2 import bbrerun as BB  # noqa: E402
 
 SEED = 20261204
 FAMILY = "mining_s1"
@@ -144,6 +145,8 @@ def main(argv=None):
     ap.add_argument("--out", default=str(HERE))
     ap.add_argument("--runs-root", default=None)
     ap.add_argument("--no-registry", action="store_true")
+    ap.add_argument("--registry", default=str(REG_GZ), help="registry file to write (default: the stage-1 registry)")
+    ap.add_argument("--bb", action="store_true", help="broken-bar rerun (s3l): BB- ids appended to the registry, summary MINING-S1-BB")
     ap.add_argument("--no-ml", action="store_true")
     ap.add_argument("--no-1b", action="store_true")
     ap.add_argument("--tfs", default="H1,H4,D1")
@@ -260,14 +263,17 @@ def main(argv=None):
     reg = pd.DataFrame(rows, columns=REG_COLS)
     assert len(reg) == n_total and reg["variant_id"].is_unique, "registry rows / variant ids"
     if not a.no_registry:
-        with gzip.open(REG_GZ, "wt", encoding="utf-8", newline="\n") as f:
-            reg.to_csv(f, index=False, lineterminator="\n")
-        summ = {"variant_id": "MINING-S1:%s" % run.run_id, "run_id": run.run_id, "date": date, "phase": "3",
+        summ = {"variant_id": "MINING-S1%s:%s" % ("-BB" if a.bb else "", run.run_id), "run_id": run.run_id, "date": date, "phase": "3",
                 "family": FAMILY, "rules_hash": hashlib.sha256((RULE_TEXT % ("<all>", "<all>")).encode()).hexdigest(),
                 "instrument_group": "all", "timeframe": "H1;H4;D1", "direction": "both", "period": "discovery",
                 "data_hash": dh[:16], "cost_model": "cm-mt5-0.1", "n_trades": n_total}
+        if a.bb:
+            BB.append_stage_registry(a.registry, reg)
+        else:
+            with gzip.open(a.registry, "wt", encoding="utf-8", newline="\n") as f:
+                reg.to_csv(f, index=False, lineterminator="\n")
         registry_rows.append([summ])
-    outputs.append(str(REG_GZ))
+    outputs.append(str(a.registry))
     wall = time.time() - t_all
     runlog.finish_run(run, outputs, "ok" if not errors else "ok_with_skips",
                       notes={"wall_seconds": round(wall, 1), "n_definitions_1a": n_defs_1a, "n_definitions_1c": n_ml_defs,

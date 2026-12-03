@@ -127,8 +127,8 @@ def prepare_cell(cell: dict, limit: int = 0) -> CellUnits:
                 need = {spec.currency_profit} - {ACCOUNT}
                 mc = spec.currency_margin
                 if mc != ACCOUNT and not (spec.calc_mode in (0, 5) and mc == spec.currency_base
-                                          and spec.currency_profit == ACCOUNT):
-                    need.add(mc)                      # (margin in the base currency of a USD-profit symbol is charged at the price)
+                                          and (spec.currency_profit == ACCOUNT or mc in es.METAL_BASES)):
+                    need.add(mc)                      # (margin in the base currency of a USD-profit symbol, or of a metal, is charged at the price)
                 for ccy in sorted(need):
                     ser = out.conversions.get(ccy) or conversion_series(ccy, tf)
                     out.conversions[ccy] = ser
@@ -141,6 +141,9 @@ def prepare_cell(cell: dict, limit: int = 0) -> CellUnits:
             out.skipped.append({"tf": tf, "track": cell["track"], "group": cell["group"], "symbol": u.symbol,
                                 "error": "not run on the event simulator: " + err})
             continue
+        if err is None:
+            # D-046 (broken-bar rule) is the default of harness.load_unit; assert that this path really applied it
+            assert u.frame.attrs.get("broken_bar_rule") == "D-046", "D-046 not applied to %s %s" % (u.symbol, tf)
         out.specs[u.symbol] = spec
         keep.append(u)
     out.units = keep

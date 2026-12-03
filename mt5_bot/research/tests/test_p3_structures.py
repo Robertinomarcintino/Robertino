@@ -606,7 +606,8 @@ def logged_run(fn, frame):
 CASES = [("Q1-TA-R1", q1("TA", 1.0, "R1")), ("Q1-TB-R2", q1("TB", 0.5, "R2")), ("Q1-TC-R1", q1("TC", 1.0, "R1")),
          ("Q2-B1-add", q2("B1", 0.5)), ("Q2-B2-noadd", q2("B2", None, 0.005)), ("Q2-B3-add", q2("B3", 1.0)),
          ("Q3-O1-X1", q3("O1", "La", "X1")), ("Q3-O2-X2", q3("O2", "Lb", "X2")), ("Q3-O3-X0a", q3("O3", "La", "X0a")),
-         ("Q3-O4-X1", q3("O4", "Lb", "X1"))]
+         ("Q3-O4-X1", q3("O4", "Lb", "X1")),
+         ("Q3-O1-X1c", q3("O1", "La", "X1c")), ("Q3-O2-X2c", q3("O2", "Lb", "X2c"))]
 
 
 @pytest.mark.parametrize("name,fn", CASES)
@@ -741,11 +742,11 @@ def test_no_look_ahead_every_array_read_is_within_the_decision_bar(name, fn):
 # =================================================================================================== definitions, account view, registry
 def test_definition_counts_and_unique_ids():
     from research.p3_structures import defs
-    got = {p: defs.definitions(p) for p in ("Q1", "Q2", "Q3")}
-    assert {p: len(v) for p, v in got.items()} == {"Q1": 12, "Q2": 12, "Q3": 32}
+    got = {p: defs.definitions(p) for p in ("Q1", "Q2", "Q3", "Q3c")}
+    assert {p: len(v) for p, v in got.items()} == {"Q1": 12, "Q2": 12, "Q3": 32, "Q3c": 16}
     ids = [d["id"] for v in got.values() for d in v]
-    assert len(set(ids)) == len(ids) == 56
-    assert defs.PARTS == {"Q1": ("H1",), "Q2": ("H1", "H4", "D1"), "Q3": ("H1",)}
+    assert len(set(ids)) == len(ids) == 72
+    assert defs.PARTS == {"Q1": ("H1",), "Q2": ("H1", "H4", "D1"), "Q3": ("H1",), "Q3c": ("H1",)}
     assert sorted({d["id"] for d in got["Q2"] if d["key"] == "B1"}) == ["Q2-B1-g0.5", "Q2-B1-g1", "Q2-B1-noadd0.125", "Q2-B1-noadd0.5"]
 
 
@@ -813,3 +814,50 @@ def test_account_size_rule_selects_definitions_with_at_least_90_percent_first_fi
                   "count": [9, 8, 500]}).to_csv(tmp_path / "s3g_Q3_skips_by_reason.csv", index=False)
     s = R.select_100k("Q3", tmp_path).set_index("variant_id")
     assert list(s["selected"]) == [True, False, False] and s.loc["A-H1:c", "definition"] == "A"
+
+
+# =================================================================================================== Q3 corrected ladder stop (s3l)
+def test_q3_x1c_freezes_the_ladder_at_the_first_fill_and_a_stopped_episode_loses_at_most_one_r():
+    """O = 100, Ad = 0.2, La: rungs 99.7, 99.5, 99.3, 99.1; stop 2 Ad beyond the last rung = 98.7 (fixed at the first fill). After the
+    first fill (bar 6) the origin and Ad change every bar (O up to 103, Ad doubled): the standing rungs of X1c stay at 99.5 / 99.3 / 99.1
+    (X1 would follow them and fill other prices). All four rungs fill at their frozen prices, the price then falls through the stop
+    (no gap: the bar opens above 98.7), every ticket exits at 98.7 and the episode loses lots x 14 Ad x 100 = planned risk (1.000 R) plus costs
+    (spread of the exit, none here as the exit is a bid stop)."""
+    rows = q3_rows({10: (99.1, 99.15, 98.5, 98.6)})
+
+    def mk(ua):
+        u = ua["TST"]
+        O = np.full(u.n, 100.0)
+        O[7:] = 103.0
+        Ad = np.full(u.n, 0.2)
+        Ad[7:] = 0.4
+        u._m["q3"] = {k: O for k in ("O1", "O2", "O3", "O4")} | {"Ad": Ad}
+        return ST.Q3(ua, "O1", "La", "X1c")
+    st, res, _ = run(mk, [mkunit(rows)], close_end=True)
+    first = res.episodes.sort_values("entry_time").iloc[0]
+    t = res.tickets[res.tickets["episode_id"] == first["episode_id"]].sort_values("entry_time")
+    assert list(t["entry_price"].round(6)) == [99.7, 99.5, 99.3, 99.1]
+    assert (t["sl_initial"].round(6) == 98.7).all() and (t["exit_price"].round(6) == 98.7).all() and set(t["exit_reason"]) == {"sl"}
+    rec = st.eps[("TST", int(first["entry_time"]))]
+    assert rec["planned_risk"] == pytest.approx(0.17 * 14 * 0.2 * 100)                      # 0.17 lot x 14 Ad x 100 = 47.6
+    loss = -first["net_pnl"]
+    assert loss <= rec["planned_risk"] + 1e-9 and loss >= 0.98 * rec["planned_risk"]       # 1 R: rungs fill at their limit prices, exits at the stop
+
+
+def test_q3_x1c_no_stopped_episode_loses_more_than_one_r_on_a_gapless_random_series():
+    """Synthetic random walk without gaps, origin and Ad moving every bar. Bound: a rung fills AT its limit price (no spread or slippage
+    on the entry side of the test instrument: commission 0, swap mode 0), the stop fills AT the stop price when the bar opens above it
+    (no gap), so the loss of an episode ended by the stop is at most lots x (sum over filled rungs of (rung - stop)) x 100 <= planned
+    risk; on a real instrument the bound is planned risk + commission + financing + gap slippage."""
+    n = 0
+    for seed in range(21, 41):
+        st, res, ua = run(lambda ua: ST.Q3(ua, "O1", "La", "X1c"), [unit_from_frame(rw_frame(4000, seed))], close_end=True)
+        tk = res.tickets
+        for e in res.episodes.itertuples(index=False):
+            rec = st.eps.get(("TST", int(e.entry_time)))
+            t = tk[tk["episode_id"] == e.episode_id]
+            if rec is None or not (t["exit_reason"] == "sl").any():
+                continue
+            n += 1
+            assert -e.net_pnl <= rec["planned_risk"] * (1 + 1e-9) + 1e-6, (seed, e, rec)
+    assert n >= 5, n          # the bound is checked on real stopped episodes, not vacuously

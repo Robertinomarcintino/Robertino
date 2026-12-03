@@ -135,6 +135,9 @@ class ConversionSeries:
         return self._rl[i]
 
 
+METAL_BASES = ("XAU", "XAG", "XPT", "XPD")
+
+
 @dataclass
 class SimConfig:
     start_balance: float = 10_000.0
@@ -579,6 +582,10 @@ class Simulation:
             return amt
         if mode in (0, 5) and mc == spec.currency_base and spec.currency_profit == self.acct:
             return amt * price
+        if mode in (0, 5) and mc == spec.currency_base and mc in METAL_BASES:
+            # metal cross (XAUEUR, XAGAUD, ...): the margin is in ounces; its value is amt x the instrument's own price in the
+            # quote currency, converted with the quote currency's series (the same one that converts the profit)
+            return amt * price * self.conv(s, t)
         return amt * self.rate(mc, t)
 
     # ------------------------------------------------------------------------------ account state

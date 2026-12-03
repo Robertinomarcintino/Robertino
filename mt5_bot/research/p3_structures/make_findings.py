@@ -69,10 +69,13 @@ def definition_id(variant_id, tf):
     return variant_id.split("-%s:" % tf, 1)[0]
 
 
+TAGMAP = {"Q1": ("Q1", ""), "Q2": ("Q2", ""), "Q3": ("Q3", ""), "Q2_100k": ("Q2", "-100k"), "Q3_100k": ("Q3", "-100k"),
+          "Q2r": ("Q2", "-r1"), "Q2r_100k": ("Q2", "-r1-100k"), "Q3c": ("Q3c", ""), "Q3c_100k": ("Q3c", "-100k")}
+
+
 def section(tag, tables):
-    part = tag.split("_")[0]
+    part, sfx = TAGMAP[tag]
     big = tag.endswith("_100k")
-    sfx = "-100k" if big else ""
     de, foot = read(tables, "s3g_%s_definitions.csv.gz" % tag)
     if de is None:
         return "## %s\n\nNot run%s.\n" % (tag, " (no definition x cell reached the 90% rule, or not run yet)" if big else " yet"), None
@@ -101,7 +104,7 @@ def section(tag, tables):
     out.append(md(cc, list(cc.columns), {"expected_passed_A_by_chance": f2, "expected_survivors_by_chance": lambda x: "%.4f" % x}))
     g = de.groupby(["tf", "filter"]).agg(tested=("variant_id", "size"), passed_A=("pass_A", "sum"), survivors=("survivor", "sum"),
                                           no_episode=("n_all", lambda s: int((s.fillna(0) == 0).sum()))).reset_index()
-    lab = {"Q1": "trigger", "Q2": "base", "Q3": "origin"}[part]
+    lab = {"Q1": "trigger", "Q2": "base", "Q3": "origin", "Q3c": "origin"}[part]
     g = g.rename(columns={"filter": lab})
     out.append("\nBy %s and timeframe:\n" % lab)
     out.append(md(g, list(g.columns), {}))
@@ -186,7 +189,7 @@ def section(tag, tables):
         out.append(md(t, cols, {"n_A": i0, "n_B": i0, "mean_r_A_weighted": f3, "mean_r_B_weighted": f3, "net_usd_sum": f2, "max_dd_pct_worst": f2,
                                 "worst_episode_pct": f2, "financing_paid_usd": f2}))
         out.append("\nMean R is episode-weighted over the cells. Mean R is measured in units of each variant's own first-unit risk, so the 0.5% no-add variant and the 0.125% variants are not directly comparable per R; compare net result and drawdown, which are in USD and percent of the account.\n")
-    if part == "Q3":
+    if part in ("Q3", "Q3c"):
         a3 = acc.copy()
         a3["worst"] = a3["share_worst_exit"].fillna(0) * a3["n_episodes"]
         s = a3.groupby("definition", sort=False).agg(episodes=("n_episodes", "sum"), worst=("worst", "sum"),
@@ -226,6 +229,129 @@ def section(tag, tables):
     return "\n".join(out) + "\n", run_id
 
 
+# ------------------------------------------------------------------------------------------------ comparisons (programme v1.16 s3l)
+def _defn(v, tf, sfx):
+    d = definition_id(v, tf)
+    return d[: -len(sfx)] if sfx and d.endswith(sfx) else d
+
+
+def _load(tables, tag, sfx):
+    de, foot = read(tables, "s3g_%s_definitions.csv.gz" % tag)
+    if de is None:
+        return None, None
+    de["definition"] = [_defn(v, t, sfx) for v, t in zip(de["variant_id"], de["tf"])]
+    return de, re.match(r"run (\S+)", foot).group(1)
+
+
+def _wmean(d, col, w):
+    ww = d[w].fillna(0)
+    return float((d[col].fillna(0) * ww).sum() / ww.sum()) if ww.sum() > 0 else float("nan")
+
+
+def compare_q2(tables, pub_tag, new_tag, new_sfx, title):
+    pub, rp = _load(tables, pub_tag, "-100k" if pub_tag.endswith("100k") else "")
+    new, rn = _load(tables, new_tag, new_sfx)
+    if pub is None or new is None:
+        return "## %s\n\nNot available.\n" % title
+    cells_old = set(zip(pub["tf"], pub["cell"]))
+    out = ["## %s\n" % title, "Published: run %s. Rerun: run %s. Only cells that existed in the published run are compared; cells or definitions that are new are in the rerun's own section above.\n" % (rp, rn)]
+    new_old = new[[(t, c) in cells_old for t, c in zip(new["tf"], new["cell"])]]
+    pub_c = pub[[(t, c) in set(zip(new_old["tf"], new_old["cell"])) for t, c in zip(pub["tf"], pub["cell"])]]
+    rows = []
+    for (tf, cell), dn in new_old.groupby(["tf", "cell"], sort=False):
+        dp = pub_c[(pub_c["tf"] == tf) & (pub_c["cell"] == cell)]
+        rows.append({"tf": tf, "cell": cell, "tested_pub": len(dp), "tested_new": len(dn), "passed_A_pub": int(dp["pass_A"].sum()), "passed_A_new": int(dn["pass_A"].sum()),
+                     "survivors_pub": int(dp["survivor"].sum()), "survivors_new": int(dn["survivor"].sum()),
+                     "episodes_pub": i0(dp["n_all"].sum()), "episodes_new": i0(dn["n_all"].sum())})
+    t1 = pd.DataFrame(rows)
+    out.append("### Tested, passed A, survivors per cell (published against rerun)\n\n" + md(t1, list(t1.columns), {}))
+    tot = {"tested": (len(pub_c), len(new_old)), "passed A": (int(pub_c["pass_A"].sum()), int(new_old["pass_A"].sum())),
+           "survivors": (int(pub_c["survivor"].sum()), int(new_old["survivor"].sum()))}
+    out.append("\nTotal over the compared cells (published / rerun): " + "; ".join("%s %d / %d" % (k, a, b) for k, (a, b) in tot.items()) + ".\n")
+    fam = []
+    for dname, dn in new_old.groupby("definition", sort=False):
+        dp = pub_c[pub_c["definition"] == dname]
+        fam.append({"definition": dname, "mean_r_A_pub": f3(_wmean(dp, "mean_r_A", "n_A")), "mean_r_A_new": f3(_wmean(dn, "mean_r_A", "n_A")),
+                    "mean_r_B_pub": f3(_wmean(dp, "mean_r_B", "n_B")), "mean_r_B_new": f3(_wmean(dn, "mean_r_B", "n_B")),
+                    "episodes_pub": i0(dp["n_all"].sum()), "episodes_new": i0(dn["n_all"].sum()),
+                    "net_usd_pub": f2(dp["net_usd"].sum()), "net_usd_new": f2(dn["net_usd"].sum()),
+                    "max_dd_pct_worst_pub": f2(dp["max_dd_pct"].max()), "max_dd_pct_worst_new": f2(dn["max_dd_pct"].max())})
+    t2 = pd.DataFrame(fam)
+    out.append("\n### Mean R (episode-weighted, parts A and B) and account results per definition over the compared cells\n\n" + md(t2, list(t2.columns), {}))
+    ch = new_old.merge(pub_c[["definition", "tf", "cell", "pass_A", "pass_B", "survivor"]], on=["definition", "tf", "cell"], suffixes=("_new", "_pub"))
+    chg = ch[(ch["pass_A_new"] != ch["pass_A_pub"]) | (ch["pass_B_new"] != ch["pass_B_pub"]) | (ch["survivor_new"] != ch["survivor_pub"])]
+    if len(chg):
+        out.append("\n### Definitions whose pass / fail status changed\n\n" + md(chg[["definition", "tf", "cell", "pass_A_pub", "pass_A_new", "pass_B_pub", "pass_B_new", "survivor_pub", "survivor_new"]],
+                                                                               ["definition", "tf", "cell", "pass_A_pub", "pass_A_new", "pass_B_pub", "pass_B_new", "survivor_pub", "survivor_new"], {}))
+    else:
+        out.append("\n### Definitions whose pass / fail status changed\n\nNone: of the %d definitions x cells compared, no pass A, pass B or survivor flag differs between the published run and the rerun.\n" % len(ch))
+    only_new = new[[(t, c) not in cells_old for t, c in zip(new["tf"], new["cell"])]]
+    if len(only_new):
+        out.append("\nCells that did not exist in the published run (not compared): %s; definitions x cells %d, passed A %d, survivors %d.\n" % (
+            ", ".join(sorted(set("%s %s" % (t, c) for t, c in zip(only_new["tf"], only_new["cell"])))), len(only_new), int(only_new["pass_A"].sum()), int(only_new["survivor"].sum())))
+    return "\n".join(out) + "\n"
+
+
+def pool_exit(tables, tag, sfx, exits):
+    de, rid = _load(tables, tag, sfx)
+    fam, _ = read(tables, "s3g_%s_family.csv" % tag)
+    acc, _ = read(tables, "s3g_%s_account.csv" % tag)
+    if de is None:
+        return []
+    acc["definition"] = [_defn(v, t, sfx) for v, t in zip(acc["variant_id"], acc["tf"])]
+    fam = fam.copy()
+    fam["definition"] = [x[: -len(sfx)] if sfx and x.endswith(sfx) else x for x in fam["definition"]]
+    rows = []
+    for ex in exits:
+        key = lambda d: d.split("-")[3] == ex          # noqa: E731
+        d = de[[key(x) for x in de["definition"]]]
+        a = acc[[key(x) for x in acc["definition"]]]
+        fm = fam[[key(x) for x in fam["definition"]]]
+        r = {"run": rid, "exit": ex, "definitions_x_cells": len(d), "passed_A": int(d["pass_A"].sum()), "survivors": int(d["survivor"].sum())}
+        for p in ("A", "B"):
+            f = fm[fm["part"] == p]
+            n, wr = f["episodes"], f["win_rate"].fillna(0)
+            r["episodes_" + p] = n.sum()
+            r["win_rate_" + p] = (n * wr).sum() / n.sum() if n.sum() else np.nan
+            nw, nl = (n * wr), (n * (1 - wr))
+            r["avg_win_r_" + p] = (nw * f["avg_win_r"].fillna(0)).sum() / nw.sum() if nw.sum() else np.nan
+            r["avg_loss_r_" + p] = (nl * f["avg_loss_r"].fillna(0)).sum() / nl.sum() if nl.sum() else np.nan
+            r["mean_r_" + p] = _wmean(d, "mean_r_" + p, "n_" + p)
+        r["share_ending_at_stop"] = float((a["share_worst_exit"].fillna(0) * a["n_episodes"]).sum() / a["n_episodes"].sum()) if a["n_episodes"].sum() else np.nan
+        r["net_usd_sum"] = a["net_usd"].sum()
+        r["max_dd_pct_worst"] = a["max_dd_pct"].max()
+        r["longest_underwater_days"] = a["longest_underwater_days"].max()
+        r["worst_episode_pct"] = a["worst_episode_pct"].min()
+        r["stop_outs"] = a["stop_outs"].sum()
+        r["financing_paid_usd"] = a["financing_paid_usd"].sum()
+        r["largest_floating_loss_usd"] = a["floor_min_usd"].min()
+        r["largest_floating_loss_pct"] = a["floor_min_pct_of_balance"].min()
+        rows.append(r)
+    return rows
+
+
+def compare_q3c(tables):
+    out = ["## Q3 corrected ladder stop: X1c / X2c next to X0a, X1, X2\n"]
+    for big, (pub_tag, new_tag) in (("10,000 USD", ("Q3", "Q3c")), ("100,000 USD", ("Q3_100k", "Q3c_100k"))):
+        sf = "-100k" if big.startswith("100") else ""
+        rows = pool_exit(tables, pub_tag, sf, ("X0a", "X1", "X2")) + pool_exit(tables, new_tag, sf, ("X1c", "X2c"))
+        if not rows:
+            out.append("### %s\n\nNot run.\n" % big)
+            continue
+        t = pd.DataFrame(rows)
+        out.append("### %s account (pooled over origins, ladders and cells; the figures of X0a, X1, X2 are those of the published run in column `run`)\n" % big)
+        c1 = ["run", "exit", "definitions_x_cells", "passed_A", "survivors", "episodes_A", "win_rate_A", "avg_win_r_A", "avg_loss_r_A", "mean_r_A",
+              "episodes_B", "win_rate_B", "avg_win_r_B", "avg_loss_r_B", "mean_r_B"]
+        c2 = ["run", "exit", "share_ending_at_stop", "net_usd_sum", "max_dd_pct_worst", "longest_underwater_days", "worst_episode_pct", "stop_outs",
+              "financing_paid_usd", "largest_floating_loss_usd", "largest_floating_loss_pct"]
+        fm = {c: f3 for c in c1[5:]} | {"episodes_A": i0, "episodes_B": i0, "share_ending_at_stop": f3, "net_usd_sum": f2, "max_dd_pct_worst": f2,
+                                         "longest_underwater_days": i0, "worst_episode_pct": f2, "stop_outs": i0, "financing_paid_usd": f2,
+                                         "largest_floating_loss_usd": f2, "largest_floating_loss_pct": f2}
+        out.append(md(t, c1, fm) + "\n" + md(t, c2, fm))
+    out.append("\nIn X1 and X2 the rungs follow the moving origin while the stop is fixed at the first fill, so a stopped episode can lose more than the planned 1 R (published: `Q3` section, P3-0046 lead note). In X1c and X2c the ladder is frozen at the first fill; the unit tests show the bound (loss of a stopped episode at most planned risk plus costs and gap slippage on a series without gaps). `share_ending_at_stop` = episodes with at least one ticket closed by its stop or by the margin stop-out.\n")
+    return "\n".join(out) + "\n"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--tables", default=str(HERE / "tables"))
@@ -237,6 +363,14 @@ def main(argv=None):
         s, rid = section(p, tables)
         parts.append(s)
         runs[p] = rid
+    parts.append("# Follow-ups of programme section 3l (v1.16)\n")
+    for p in ("Q2r", "Q2r_100k", "Q3c", "Q3c_100k"):
+        s, rid = section(p, tables)
+        parts.append(s)
+        runs[p] = rid
+    parts.append(compare_q2(tables, "Q2", "Q2r", "-r1", "Q2 rerun (metals and D-046 cells) against P3-0045"))
+    parts.append(compare_q2(tables, "Q2_100k", "Q2r_100k", "-r1-100k", "Q2 rerun, 100,000 USD variant, against P3-0048"))
+    parts.append(compare_q3c(tables))
     head = ["# Stage 3g: position structures (programme v1.9 s3g) - findings\n",
             "Runs: " + ", ".join("%s = %s" % (p, r or "not run") for p, r in runs.items()) + ". Every number below is copied from the tables of those runs (folder `tables/`). Plain reading: a structure is a way of holding positions (two-sided entry, adding to winners, scaling into stretched prices). Each definition runs on one account of 10,000 USD per cell with all the cell's instruments, hedging, leverage 1:30, financing, margin check and stop-out on.\n",
             "A definition 'passes A' when it meets the stage-3 rule on the first part of the data and 'survives' when it also meets the weaker rule on the second part. Expected-by-chance figures say how many would pass if there were no edge at all.\n",

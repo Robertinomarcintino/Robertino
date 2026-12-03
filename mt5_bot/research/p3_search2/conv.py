@@ -72,6 +72,7 @@ def prep_unit(row: dict, tf: str, st) -> Unit:
     """Load one instrument (D-034 history start), attach the D-035 spread and the commission."""
     sym = row["symbol"]
     u = H.load_unit(row["file_name"], tf)
+    assert u.attrs.get("broken_bar_rule") == "D-046", "D-046 not applied to %s %s" % (sym, tf)
     if len(u) < 50:
         raise ValueError("fewer than 50 bars")
     if sym not in st.tables or not np.isfinite(st.overall.get(sym, np.nan)):
@@ -82,6 +83,29 @@ def prep_unit(row: dict, tf: str, st) -> Unit:
     comm, known = C.commission_price_table(sym)
     return Unit(sym, tf, t, *(u[k].to_numpy(np.float64) for k in ("open", "high", "low", "close")),
                 atr_wilder(u), pts * st.points[sym], ok, float(comm[sym]), bool(known), int((~ok).sum()), u)
+
+
+def parse_cells(text) -> set | None:
+    """"tf|track|group,tf|track|group" -> {(tf, track, group)}; empty text -> None (no filter)."""
+    if not text:
+        return None
+    out = set()
+    for part in str(text).split(","):
+        part = part.strip()
+        if part:
+            bits = tuple(x.strip() for x in part.split("|"))
+            if len(bits) != 3:
+                raise ValueError("cell %r is not tf|track|group" % part)
+            out.add(bits)
+    return out or None
+
+
+def select_cells(cells: list, only: set | None) -> list:
+    """Pure selection: the cells (dicts with tf, track, group) named in ``only``, in their original order and
+    unchanged; ``only`` None or empty returns the list as it is."""
+    if not only:
+        return cells
+    return [c for c in cells if (c["tf"], c["track"], c["group"]) in only]
 
 
 def cell_rows(tf: str, only: set | None = None) -> list:

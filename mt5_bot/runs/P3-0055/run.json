@@ -1,0 +1,46 @@
+{
+  "run_id": "P3-0055",
+  "started_utc": "2026-12-03T20:02:38Z",
+  "script": "research/p3_indicators/run_stage3f.py",
+  "arguments": [
+    "--stage",
+    "3f",
+    "--nproc",
+    "2",
+    "--zero-cost-of",
+    "P3-0054"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "dd5f7af5f1f237350fadab800fc03bec4bb77c2d",
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_indicators/bb_run/tables/z_results.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_indicators/bb_run/tables/z_definitions.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_indicators/bb_run/tables/z_anatomy.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_indicators/bb_run/tables/z_skipped_units.csv"
+  ],
+  "study": "S3f-indicators-zero-cost-BB-zero-cost-diagnostic",
+  "source_run": "P3-0054",
+  "source": "real",
+  "finished_utc": "2026-12-03T20:03:02Z",
+  "notes": {
+    "wall_seconds": 23.2,
+    "phase1_s": 22.1,
+    "n_unit_errors": 14,
+    "date_range": "1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31)",
+    "smoke": false,
+    "tf": [
+      "H4",
+      "D1"
+    ],
+    "n_definitions_x_cells_rerun": 300,
+    "source_run": "P3-0054",
+    "diagnostic": true,
+    "registry": null,
+    "note": "zero-cost diagnostic; no variant defined, nothing added to the registry or N"
+  },
+  "broken_bar_rule": "D-046",
+  "note_bb": "Broken-bar rerun (programme v1.16 section 3l, I-022) of the cells ['D1 long:fx_major_minor', 'D1 recent:share_us', 'H4 recent:share_us'] under rule D-046; stage runner unchanged; cell selection by wrapping conv.cell_rows."
+}

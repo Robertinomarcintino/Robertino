@@ -1,0 +1,150 @@
+# Phase 3 market atlas, batch 2: A8 gaps over breaks and A5 cross-market (findings)
+
+DISCOVERY data only (long track to 2018-12-31, recent track to 2021-12-31, enforced per instrument by `dataloader.load_bars(..., period="discovery")`). Cost model `cm-mt5-0.1`. Data hash (first 16 hex of the manifest SHA-256) `8c1cdac9326c644a`. Descriptive only: no trading rule, nothing registered, nothing counts toward N. Every number below is read from `tables/*.csv`, which carry the run ID and data hash in their first line; figures carry the same footer. Code: `a8_gaps.py`, `a5_crossmarket.py`, `run_batch2.py` (one command, {{TOTAL_WALL}} s wall time), tests in `research/tests/test_p3_atlas2.py`.
+
+| study | run ID | wall s | what |
+|---|---|---|---|
+| A8 | {{A8_RUN}} | {{A8_WALL}} | gaps over daily breaks, overnight and weekend / holiday breaks, H1 |
+| A5 | {{A5_RUN}} | {{A5_WALL}} | lead-lag on H1, relative-strength persistence on D1 and H4, D1 dispersion |
+
+## Read these limits first
+
+1. **Some exported "H1" series are not hourly.** `tables/a8_data_density.csv` lists, per instrument, the calendar years in which fewer than half of the steps between bars are exactly one hour. US500 is one bar per day in all 20 of its years (it cannot be used for hourly work at all); GER40 (3 years) and AUS200 (2 years) hold 4-hour steps before 2018; the three long-track ETFs (KBE.US, KRE.US, XBI.US) are not hourly for 12 to 13 years; NKE.US for 27; the recent-track ETCUSD for all 6. The brief defines a break as any step above one hour, so in those years a missing hour is counted as a "daily break". I report **two variants** side by side: `as_defined` (the brief, all steps) and `hourly_years` (only bars in calendar years that are hourly by the 50% test above). The headline is `as_defined`; where the two differ materially the text says so. The variant is a data-validity check made after seeing the density table, not a result-driven choice, but it is an addition to the brief.
+2. **Bars are BID prices**, so a gap includes any widening of the spread at the reopen. The spread table is the tick table of the last 40 days only (about 10 days for shares; 1 to 6 days per weekday-hour cell, `n_days`); it describes today's spreads, not the 2000-2021 spreads that go with the gaps.
+3. **Instruments are not independent** (FX pairs share currencies, indices and shares share markets) and pairs and windows overlap; counts and t statistics show relative size, not p-values.
+4. **Duplicate shares inside the groups.** The universe table does not mark the 24-hour copies ("-24" symbols) as duplicates. They are in the D1 / H4 relative-strength and dispersion groups: 13 of the affordable D1 units, 4 of the H4 units (none on H1). BABA.US and BABA.US-24 have identical closes, which makes the recent `share_us` dispersion exactly 1.00 in 2016 to 2018 (those two were the only instruments with data); years with fewer than 5 instruments are in `a5_dispersion_by_year.csv` but not read in the text.
+5. **Single events set the maximum.** The largest |gap| are BTCUSD 2,268 A, ACB.US 1,202 A, EURCHF 626 A and CZR.US 468 A (`tables/a8_instrument.csv`). The maximum is shown as measured; read the percentiles.
+6. **Index history on H1 is short.** Most long-track indices start in 2015 or 2016 on H1 (`n_joined_bars` in the A5 tables); only the FX pairs, gold and crude go back to 1999 to 2016.
+
+# A8 Gaps over breaks (run {{A8_RUN}})
+
+**What was measured.** On H1 bars of every instrument affordable on H1, both tracks (long and recent; group size not restricted, the number of instruments is in every table): every step between consecutive bars longer than one hour is a break, classed as daily (more than 1 h, up to 6 h), overnight (up to 30 h) or weekend / holiday (longer). The gap is the open of the first bar after the break minus the close of the last bar before it, in A = ATR(20) Wilder of that H1 series at the last bar before the break. A stop "d A away" is jumped when the open is beyond it; each break is counted as one hypothetical long and one hypothetical short (both directions pooled, 2 x breaks positions); the excess is the distance past the stop in A. Tables: `a8_instrument.csv`, `a8_group.csv`, `a8_jumped_stop.csv`, `a8_continuation.csv`, `a8_spread_group.csv`, `a8_spread_instrument.csv`, `a8_exceedance.csv`, `a8_data_density.csv`; figures `figures/a8_gap_size_by_class.png`, `a8_jumped_stop_shares.png`.
+
+## Size of the gap (|gap| in A; shares of breaks; variant `as_defined`)
+
+{{GAP_AS_DEFINED}}
+
+The hourly-years variant for the two groups where it changes the picture:
+
+{{GAP_HOURLY}}
+
+Other groups (as defined):
+
+{{GAP_OTHER}}
+
+**What it shows.**
+
+- FX has the largest gaps relative to its own hourly ATR, and almost all of its breaks are weekends. In `fx_major_minor` (18 pairs, 15,599 breaks, about 57 a year per pair, 92% of them weekend or holiday) the median |gap| is 0.50 A, the 90th percentile 1.59 A, the 99th 4.08 A; 23% of breaks are larger than 1 A and 6% larger than 2 A. `fx_cross` is the same (median 0.46, p90 1.51, p99 4.29). Daily breaks in FX are rare (about 2.5 a year per pair) and smaller (median 0.26 A); the few overnight breaks are the largest (median 0.89 A, p90 2.96 A for majors and minors, 188 events). The mean signed gap is about zero for majors and minors (-0.01 A) and slightly negative for crosses (-0.11 A, helped by a few very large negative gaps).
+- Indices (10, 16,759 breaks, about 245 a year per index) are dominated by daily breaks that move almost nothing (median 0.03 A, p99 1.1 A) because the market is closed for an hour or two. Overnight and weekend breaks are as large as in FX at the top end (p90 1.2 and 1.4 A, p99 3.6 and 4.4 A). In the hourly-years variant the whole group is larger (median 0.16 A, p90 1.09 A, p99 3.59 A), because the removed 4-hour and daily steps were many small "breaks" that are not market breaks.
+- Share CFDs have a gap every session. Long track (3 instruments only, AMC, NKE, PYPL; most of the NKE history is not hourly): median 0.17 A, p90 0.58 A. Recent track (34 instruments, 17,091 breaks, 2016 to 2021): median 0.54 A, p75 1.04 A, p90 1.78 A, p99 4.59 A; 27% of breaks are larger than 1 A and 8% larger than 2 A, and weekend / holiday gaps are larger again (median 0.66 A, p90 2.16 A). The long-track and recent-track figures do not agree; the hourly-years long track (median 0.25 A, 1,213 breaks) moves toward the recent one but rests on a few instruments.
+- Commodities (gold, crude, silver, long track): daily breaks are small (median 0.15 A), weekends median 0.32 A, p90 1.2 A. US ETFs: overnight median 0.20 A on the long track (3 ETFs), 0.43 A on the recent track (5 ETFs; weekends 1.19 A).
+
+## Jumped stops (share of hypothetical positions with the stop jumped; in brackets the median / 90th percentile of the excess beyond the stop in A)
+
+Variant `as_defined`, stops 1, 1.5, 2 and 3 A from the last close before the break:
+
+{{JUMP_AS_DEFINED}}
+
+Hourly-years variant (index and long-track shares):
+
+{{JUMP_HOURLY}}
+
+**What it shows.** A 2 A stop was jumped in 3.0% of the hypothetical FX positions over a break (6.0% of FX breaks have one of the two sides jumped); over weekends the loss beyond the stop had a median of 0.66 A and a 90th percentile of 2.9 A; for a 1 A stop the share is 11.7%. In indices the total share is lower (0.9% at 2 A) only because the many tiny daily breaks dilute it: over weekends 3.0% of 2 A stops are jumped (5.4% in the hourly-years variant) and overnight 1.9% (3.6%). In recent-track shares 3.9% of all 2 A stops are jumped, 3.4% overnight and 5.7% over weekends, with a median excess of 0.65 to 0.87 A and a 90th percentile of 2.9 to 3.5 A. Any group with overnight or weekend closures shows stops jumped by more than a stop-distance's worth of the plan in a few percent of breaks; only hourly continuous trading is spared.
+
+**For the execution rules and strategy design.** Rule 2 (re-check price at the reopen) will cancel a large share of entries after a weekend: in FX about half of weekend reopenings are more than 0.5 A from the previous close and a quarter more than 1 A (against a 2 A stop that is 0.25 and 0.5 of the stop distance); in recent-track shares half of the overnight reopenings are more than 0.5 A. The fraction is a declared parameter of the candidate and this table prices each choice. Gap losses beyond the stop are not an edge case for the simulator: with a 2 A stop, holding through every weekend loses more than planned in about 3% of FX positions per side and 3 to 6% of index and share positions, with a tail of several A.
+
+## Does the gap continue or reverse? (return in A from the open of the first bar after the break to the close of the 8th or 32nd bar, signed in the direction of the gap; positive = continues; variant `as_defined`)
+
+Gaps above 0.5 A and above 1 A, all break classes together (`share continue` = share of cases with a positive signed return; `contig` = windows with no further break inside; 1st / 2nd half = first / second half of each instrument's discovery period):
+
+{{CONT_ALL}}
+
+By break class, FX majors and minors and indices, gaps above 0.5 A, 8 and 32 bars:
+
+{{CONT_CLASS}}
+
+**What it shows.** In FX the move after a gap is on average against the gap: for gaps above 0.5 A the mean over the next 8 bars is -0.20 A (median -0.21; 43.5% of cases continue) and over 32 bars -0.31 A; for gaps above 1 A -0.30 A and -0.42 A. The sign is the same in both halves of the discovery period (8 bars: -0.13 and -0.26). Crosses are similar (-0.26 A over weekends at 8 bars). The overnight FX class (117 events) has a mean near zero and a negative median. Indices show no direction: mean +0.01 A, median -0.06 A, 48.5% continue; the classes differ in sign (daily -0.11, overnight +0.12, weekend -0.02 A at 8 bars) and the 32-bar windows nearly always contain another break (57 contiguous windows of 2,303). Shares: small negative means (-0.11 A long track, -0.07 A recent track at 8 bars), 47 to 49% continue, and the two halves of the recent track disagree (+0.01 and -0.15 A).
+
+**For strategy design.** In FX the gap tends to retrace partly within the next hours (about 0.2 A against a median gap of 0.5 A), so an entry in the gap direction at the reopen pays for that retrace. Nothing consistent is shown for indices or shares. Bars are bid, and the spread is wider at the reopen (next section), which can by itself make the first bar's open look like an overshoot; I did not separate the two.
+
+## Spread after the break (tick table: last 40 days of ticks, about 10 days for shares)
+
+Median over instruments of [median spread in the bucket of the modal reopening hour] / [all-hours median spread], by weekday of the reopening (0 = Monday). Cell: ratio (number of instruments, modal reopening server hour h). The modal hour is the most frequent hour of the first bar after a break on that weekday, from discovery bars, all break classes pooled; weekdays with fewer than 20 reopenings are left out:
+
+{{SPREAD}}
+
+**What it shows.** FX spreads in the first hour after the reopen are about 1.2 to 1.5 times the all-hours median (majors and minors: Monday 1.17, Tuesday 1.50, Wednesday 1.50, Thursday 1.25, Friday 1.39; crosses 1.07 to 1.33), indices 1.0 (the daily break is short and the reopening hour is already at the normal level; modal hour 2), recent-track shares 2.5 to 2.8 (hour 16), long-track shares 1.1 to 1.7 (2 instruments). The second hour is back at 1.0 to 1.2 for FX and indices (`median_ratio_second_hour` in the table). This describes the last 40 days only; the gap analysis uses 2000 to 2021 prices. Where an instrument has several kinds of break on the same weekday (indices have a daily break and a weekend break on Monday) the modal hour is the daily one and the weekend reopening is not separated.
+
+**What is NOT shown (A8).** Gaps in the confirmation, validation or sealed periods; gaps on the ask side; any path inside a gap (a stop can be hit before the first bar of the reopen is formed; the bar's own high and low are not used); whether a break is a market closure or a hole in the export (bars cannot tell: a missing hour looks like a 2-hour break); spreads before the last 40 days; the effect of the 24-hour copy symbols; costs; any rule.
+
+# A5 Cross-market (run {{A5_RUN}})
+
+## Lead-lag (H1, long track)
+
+**What was measured.** 69 fixed unordered pairs: each of the 10 long-track indices affordable on H1 against each other index (45); XAUUSD against EURUSD, USDJPY and US500 (3); each other `fx_major_minor` pair against EURUSD (17); AUDUSD and NZDUSD against XAUUSD and US500 (4). Series are joined on time (inner join, nothing filled); returns are log close-to-close; for k = 1, 4, 24 **joined** bars the correlation of r_x(t-k..t) with r_y(t..t+k) at every bar t (windows overlap), both directions, separately on the first and the second half of the common period (midpoint in time). The bar: same sign in both halves and |corr| of at least 0.03 in both. Control (an addition to the brief): the same statistic with the target returns shifted by 52 weeks of joined bars (8,736 positions), which breaks the pairing and keeps the distributions; it shows how often the bar is met by chance in this data. Tables: `a5_leadlag_pairs.csv`, `a5_leadlag_flags.csv`, `a5_leadlag_summary.csv`, `a5_leadlag_untested_pairs.csv`.
+
+{{A5_SUMMARY}}
+
+Tested = pair x lag x direction rows with at least 500 windows in each half. The full design is 69 x 3 x 2 = 414. In `as_defined` the 12 pairs with US500 could not be tested (its "H1" file is one bar per day: joined series of 12 to 1,375 bars). In `hourly_years` 16 pairs cannot be joined for the same reason or because AUS200 / GER40 have almost no hourly years, and 6 more have fewer than 500 windows in a half at some lag. Pairs that could not be joined:
+
+{{A5_UNTESTED}}
+
+The 14 largest flagged pair-lags (as defined; same-time = correlation of r_x(t-k..t) with r_y(t-k..t) over the whole period; control columns are the shifted statistic on each half):
+
+{{A5_TOP}}
+
+**What it shows.**
+
+- Of 342 tested pair-lags (57 pairs), 54 meet the bar (16%); the shifted control meets it 17 times (5%). Same sign in both halves, regardless of size, happens in 202 (59%). In the hourly-years variant 28 of 282 meet the bar and the control 11.
+- All the strength is in index pairs: 52 of 216 index-index pair-lags meet the bar (control 16), against 1 of 102 FX pairs versus EURUSD (control 0), 1 of 12 for AUDUSD / NZDUSD versus gold and US500 (control 0) and 0 of 12 for gold versus EURUSD, USDJPY and US500 (control 1). Lagged correlations between FX pairs and EURUSD are essentially nil (median |corr| 0.007): no hourly lead-lag within FX, and none between gold and FX or US500 that holds in both halves.
+- By lag: k = 1 gives 18 of 114 (control 1), k = 4 gives 18 of 114 (control 3), k = 24 gives 18 of 114 (control 13). At 24 bars the shifted control meets the bar almost as often as the real pairs, so the 24-bar flags are consistent with chance (overlapping 24-bar windows make the correlation noisy: standard error about sqrt(24 / n) = 0.03 for n = 25,000). k = 1 and k = 4 are well above the control.
+- The k = 1 flags are all index pairs, and 14 of the 18 have AUS200 or GER40 as the leader, with correlations of 0.17 to 0.38 (GER40 to FRA40: 0.38, 0.39 in the first half, 0.36 in the second) and same-time correlations of 0.2 to 0.4. GER40 and AUS200 are exactly the series with 4-hour steps in their early years; in the hourly-years variant the GER40 flags disappear. AUS200 as a leader stays (5 pairs, corr 0.37 to 0.54 in the first half and 0.04 to 0.09 in the second, about 2,500 joined bars each, i.e. one year of hourly data). What a lagged correlation measures here is largely the order of trading sessions and the irregular joined bars: the leader's window can end before the follower's window starts, and consecutive joined bars can be hours apart. I did not test this explanation.
+- Same-time correlation for context: index pairs 0.21 to 0.84 (median 0.56, k = 1 returns); `fx_major_minor` pairs against EURUSD -0.75 to 0.61 (median 0.07; the sign depends on the quote convention).
+
+**For strategy design.** There is no linear hourly lead-lag inside FX or between gold, FX and US stock indices that survives both halves, so a cross-market filter of the form "EURUSD or gold moved, so the other will follow" has nothing to stand on in this data. Between indices a sequence effect exists but it looks like session timing between markets open at different hours, usable (if at all) as "what the earlier session did", with its data caveats (short history, sparse early bars), not as a lead-lag between simultaneously open markets.
+
+## Relative strength persistence inside groups (D1 and H4; groups with at least 8 instruments; costs NOT included)
+
+**What was measured.** At every L-th point of the group calendar (times at which at least 8, and at least half of the instruments active that year, have a bar), instruments with a bar at t-L, t and t+L are ranked by their L-bar change of close divided by their A at t. The spread is the average next-L-bar change (same A) of the top third minus the bottom third (n // 3 names each; at least 8 participants). L = 5, 20, 60 on D1 and 6, 30, 120 on H4. `n reb.` is the number of rebalance dates; t is the mean over its standard error across those non-overlapping dates; `share >0` the share of positive periods; the halves split the rebalance dates at their midpoint in time. Positive = past leaders kept winning (persistence), negative = they reverted. Table `a5_relative_strength.csv`; figure `figures/a5_relative_strength_spread.png`.
+
+{{RS}}
+
+**What it shows.**
+
+- Of 54 (timeframe, group, L) cells only 7 have |t| above 2 (about 3 would be expected by chance if the cells were independent, which they are not). Four are negative (D1 `fx_cross` L = 20: -0.67 A, t -2.43; D1 long `share_us` L = 20: -2.21 A, t -2.27 on 11 dates and 8 shares; D1 recent `share_uk` L = 60; H4 `fx_cross` L = 120: -1.63 A, t -2.17) and three positive (H4 long `index` L = 6: +0.118 A, t 2.26; H4 recent `etf_us` L = 120 and `share_us` L = 120, +4.68 A each, t 2.76 and 2.75, on 6 and 10 dates only). None of the 7 has |t| above 2 in both halves with the same sign.
+- The cells with the most rebalance dates are the most reliable and show nothing: D1 `fx_major_minor` L = 5: +0.04 A, t 0.78 (1,073 dates); H4 `fx_major_minor` L = 6: +0.001 A, t 0.02 (4,992 dates); H4 `fx_cross` L = 6: -0.005 A, t -0.13 (3,042 dates). The one short-horizon cell with a sizeable t is H4 long `index` L = 6 (441 dates, 54% positive periods): +0.02 A in the first half of the dates (t 0.30) and +0.21 A in the second (t 2.76), so it rests on the second half. Longer horizons have 3 to 21 rebalance dates and their t statistics carry no weight.
+- Across groups the sign is mixed. On D1 at L = 5, 11 of 12 groups have a spread within +/-0.2 A; at L = 20, 9 of 12 are negative (strongest `fx_cross`, negative in both halves). Two groups are positive at all three D1 horizons (long `index`, recent `share_us`), none of them with |t| above 1.3.
+
+**For strategy design.** Ranking inside a group by past return and holding the top against the bottom shows no persistent advantage in this data, before costs; the nearest thing to a pattern is a mild reversal at 20 days on D1 in most groups, which is not significant cell by cell. Per-instrument momentum or mean-reversion ideas get no support from relative strength inside a group.
+
+## Dispersion (D1, median pairwise same-day correlation of returns by calendar year)
+
+`a5_dispersion_by_year.csv` has every year; the summary uses years with at least 5 instruments (those with at least 60 returns in the year). `median_corr` is the signed median over years of the yearly median over pairs, `median_abs_corr` the same for |corr| (FX pairs are quoted both ways, so the signed number is near zero for a group that is in fact tightly linked). Figure `figures/a5_dispersion_by_year.png`.
+
+{{DISP}}
+
+**What it shows.** US ETFs, indices (2015 to 2018 only), crypto (5 instruments), recent-track US shares and long-track US shares behave much like one market (median pairwise correlation 0.3 to 0.7; recent-track US shares 0.34 in 2019, 0.35 in 2020 and 0.19 in 2021). `fx_major_minor` has a median |corr| of about 0.4 (signed near 0), `fx_cross` about 0.36 (signed 0.19), `fx_exotic` about 0.30 and commodities 0.1 to 0.2: the least "one market" groups. Dispersion is not constant over time: FX majors and minors reach a yearly median |corr| of 0.54 in 2008 and 0.29 in 2015.
+
+**For strategy design.** Ten positions in an index group or in US shares behave as far fewer than ten independent positions (pairwise correlation 0.3 to 0.7); FX, crosses and commodities offer more diversification at group level. This matters for the portfolio open-risk cap and for guard rails such as "at least 60% of the group's instruments", which count correlated instruments as independent evidence.
+
+**What is NOT shown (A5).** Lead-lag at M5 to M30 (only H1 was asked and run); lead-lag on the recent track; conditional lead-lag (after large moves, by session); costs, swap or trading of any ranking; relative strength by sector or across groups; confirmation or later periods; a significance test (counts are compared with the shifted control only, and pairs and windows overlap).
+
+# Open points and decisions that the brief did not fix
+
+(The first smoke runs, on 2 instruments per group and then on all data, went to a scratch run folder, not under `runs/`; one change followed them, item 12.)
+
+1. A8 universe: H1 on both tracks (batch 1 used long only for H1) and no minimum group size, because the headline asks for `share_us` and only 3 long-track shares are H1-affordable (34 on the recent track). Both are shown as separate rows.
+2. The `hourly_years` variant and the data-density table (limit 1) are additions; the primary variant is the brief's.
+3. D-031 (1) start rule: D1 is clipped to start at the first calendar year in which the unit's H1 series has at least 1,000 bars (`common2.load_unit_d31`); where no year reaches 1,000 H1 bars the first bar's year is used (US500, ETCUSD and similar). H1 and H4 use batch 1's trim. D-031 (2) (entry timing on H4 / D1) is not used in descriptive studies.
+4. Years of data (for breaks per year): sum over calendar years of (last bar minus first bar) in that year; for the hourly variant only the hourly years.
+5. A gap with a missing or non-positive A (warm-up) is dropped; a gap of exactly 0 counts as a break with |gap| 0.
+6. Jumped-stop share: positions = 2 x breaks (one long, one short each); the share of breaks with at least one side jumped is in the same table. Excess = |gap| - d over jumped positions.
+7. Continuation: from the open of the first bar after the break to the close of the N-th bar (that bar counts as bar 1), A before the break, sign of the gap; threshold on |gap| above 0.5 A or 1 A; all windows by bar count, plus a "contiguous" column without further breaks; halves by the time of the first bar after the break within each instrument's discovery period.
+8. Spread: "modal break hour" = the most frequent server hour of the first bar after a break, per instrument and per weekday of that bar, all classes pooled, at least 20 events; "first hour after" = that hour's bucket; "all-hours median" = `SpreadTable.overall` (n_days-weighted median of the bucket medians); a second-hour ratio is added; group value = median across instruments.
+9. Lead-lag: log returns; k counted in joined bars; every bar t, overlapping windows; halves at the time midpoint of the joined series; at least 500 valid windows per half; "index" = the 10 long-track indices affordable on H1 (AUS200, FRA40, GER40, HK50, JPN225, NAS100, UK100, US2000, US30, US500); each unordered pair in both directions; AUDUSD and NZDUSD are in the FX-versus-EURUSD set and again versus gold and US500; the shifted control and the `hourly_years` variant are additions.
+10. Relative strength: groups with at least 8 affordable instruments on the timeframe, both tracks; rebalance every L-th point of the group calendar starting at point L; thirds of n // 3 names; score and outcome divided by A at the rebalance bar; at least 8 participants; halves by rebalance time; no costs.
+11. Dispersion: D1 only, log returns, pairs with at least 60 common returns in the year, `median_abs_corr` added, years with fewer than 5 instruments not read in the text.
+12. **Group calendar rule changed once after a smoke run.** The first version kept every time stamp at which at least 8 instruments had a bar. In the smoke run the recent-track `share_us` H4 group then showed 14 participants on average out of 149, because sparse extra time stamps counted as rebalance points. The rule became "at least max(8, half of the instruments active in that calendar year)", applied to all groups, before the logged run. No relative-strength conclusion had been drawn from the smoke output.
+13. The "-24" 24-hour copies and any other unflagged duplicate series stay in the groups (limit 4); excluding them would be a rule change.
+14. Outputs: batch 1's `Ctx` writes into `p3_atlas/`; `common2.Ctx2` redirects tables and figures to `p3_atlas2/` and leaves batch 1 untouched.
+15. Not written because outside the allowed folders: entries in `run_log.md` / `open_issues.md`. Worth logging there: limits 1, 4 and 5 (missing hourly bars of US500, GER40, AUS200 and three ETFs; unflagged "-24" duplicates).

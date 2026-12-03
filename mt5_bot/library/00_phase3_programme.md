@@ -1,6 +1,6 @@
 # Phase 3 programme — strategies derived from market behaviour
 
-**Status: v1.3 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 added §3a (search stage 1) and §2a (atlas batch 2), written when both were started and before any of their results was read. v1.3 (owner instruction O-013) adds study A9 (§2b: holding over breaks, risk against reward; spread as a share of risk) and rewrites execution rules 3 and 7 in §5; no candidate exists and no A8 or stage-1 result had been read. Nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
+**Status: v1.4 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 added §3a (search stage 1) and §2a (atlas batch 2), written when both were started and before any of their results was read. v1.3 (owner instruction O-013) adds study A9 (§2b: holding over breaks, risk against reward; spread as a share of risk) and rewrites execution rules 3 and 7 in §5; no candidate exists and no A8 or stage-1 result had been read. v1.4 (run log D-034) corrects the history-start rule and the inner split of §3a after the gaps study found daily and 4-hour bars inside some hourly files; search stage 1 and study A9 had made only scratch smoke runs and no result of either had been read. Nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
 that planned to test 21 known strategy families (owner instruction O-008). Instrument groups are
 fixed in `reports/universe_groups.csv` from the phase-1 inventory and cost map: a group is the
 track plus the market class (`fx_major_minor`, `fx_cross`, `fx_exotic`, `index`, `commodity`,
@@ -116,16 +116,23 @@ is a step of more than 30 hours between consecutive bars; an overnight break is 
 
 ### 3a. Search stage 1: fixed definitions (written before the run; nothing here is tuned afterwards)
 
-**Harness conventions (run log D-031).** History of an instrument starts, on every timeframe, at
-the first calendar year with at least 1,000 H1 bars. H4 and D1 entries are charged the median
-spread of the first hour, at or after the bar's open, whose median spread is at most twice the
-instrument's all-hours median; H1 entries in an hour that fails this test are not taken.
-Commission as published (`commission_published.csv`). Cells: track × group × timeframe with at
-least 5 affordable instruments; H1 on the long track only, H4 and D1 on both.
+**Harness conventions (run log D-031, corrected by D-034).** H1 and H4: the history of an
+instrument starts at the first calendar year in which its H1 series has at least 1,000 bars and
+at least half of the steps between bars are exactly one hour. D1: it starts at the first calendar
+year with at least 200 daily bars of which fewer than 5% have high = low. An instrument without
+such a year inside discovery is left out and listed. "-24" copies of a share are left out when
+the share itself is in the cell. H4 and D1 entries are charged the median spread of the first
+hour, at or after the bar's open, whose median spread is at most twice the instrument's all-hours
+median; H1 entries in an hour that fails this test are not taken. Commission as published
+(`commission_published.csv`). Cells: track × group × timeframe with at least 5 affordable
+instruments after these rules; H1 on the long track only, H4 and D1 on both.
 
-**Inner split of discovery.** Part A: to 2012-12-31 (long track) or 2019-12-31 (recent track).
-Part B: the rest of discovery. Definitions are ranked on A and checked once on B. Both parts are
-discovery data; passing B is not confirmation.
+**Inner split of discovery.** Part A ends on 2012-12-31 (long track) or 2019-12-31 (recent track)
+when between 40% and 80% of the cell's bars lie before that date; otherwise at the end of the
+month below which 60% of the cell's bars lie (hourly history of indices, commodities and shares
+starts around 2016, so the fixed date would leave part A empty). Part B is the rest of discovery.
+Definitions are ranked on A and checked once on B. Both parts are discovery data; passing B is
+not confirmation.
 
 **1a. Single-condition scan.** States: every feature of the feature library. Continuous features
 are cut into three bins (low, middle, high) by their rank within the previous 2,000 bars of the

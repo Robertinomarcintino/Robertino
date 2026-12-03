@@ -48,21 +48,67 @@ def first_good_year(times, min_bars: int = F.SPARSE_MIN_BARS):
     return int(good[0]) if len(good) else None
 
 
+class NoHistory(Exception):
+    """No calendar year qualifies (D-034): the instrument is left out of the timeframe."""
+
+
+def first_good_year_h1(times, min_bars: int = F.SPARSE_MIN_BARS, min_hourly: float = 0.5):
+    """D-034 (a): first calendar year with >= min_bars bars AND at least half of the steps between
+    consecutive bars of that year exactly 3,600 s; None if there is none."""
+    t = np.asarray(times, dtype=np.int64)
+    if len(t) < 2:
+        return None
+    years = pd.to_datetime(t, unit="s").year.to_numpy()
+    for y in np.unique(years):
+        tt = t[years == y]
+        if len(tt) >= min_bars and len(tt) > 1 and (np.diff(tt) == 3600).mean() >= min_hourly:
+            return int(y)
+    return None
+
+
+def first_good_year_d1(bars: pd.DataFrame, min_bars: int = 200, max_flat: float = 0.05):
+    """D-034 (b): first calendar year with >= 200 D1 bars and fewer than 5% with high == low."""
+    if len(bars) == 0:
+        return None
+    t = bars["time"].to_numpy(np.int64)
+    years = pd.to_datetime(t, unit="s").year.to_numpy()
+    flat = (bars["high"].to_numpy() == bars["low"].to_numpy())
+    for y in np.unique(years):
+        m = years == y
+        if m.sum() >= min_bars and flat[m].mean() < max_flat:
+            return int(y)
+    return None
+
+
 def load_unit(file_name: str, tf: str, repo=None, export=None) -> pd.DataFrame:
-    """Discovery bars of one unit on ``tf`` with the D-031 history start taken from the H1 series."""
+    """Discovery bars of one unit on ``tf`` with the D-034 history start (H1/H4: hourly-year rule on the H1
+    series; D1: rule on the D1 series). Raises NoHistory when no year qualifies."""
     repo = repo or C.REPO
     export = export or C.EXPORT
-    h1 = dl.load_bars(repo, export, "H1", file_name, period="discovery")[PRICE_COLS]
-    y0 = first_good_year(h1["time"].to_numpy())
     if tf == "D1":
         b = dl.load_bars(repo, export, "D1", file_name, period="discovery")[PRICE_COLS]
-        tt = b["time"].to_numpy(np.int64)
+        y0 = first_good_year_d1(b)
     else:
-        b, tt = h1, h1["time"].to_numpy(np.int64)
-    if y0 is not None:
-        b = b.loc[pd.to_datetime(tt, unit="s").year.to_numpy() >= y0]
-    b = b.reset_index(drop=True)
+        b = dl.load_bars(repo, export, "H1", file_name, period="discovery")[PRICE_COLS]
+        y0 = first_good_year_h1(b["time"].to_numpy())
+    if y0 is None:
+        raise NoHistory("no qualifying year for %s on %s" % (file_name, tf))
+    b = b.loc[pd.to_datetime(b["time"].to_numpy(np.int64), unit="s").year.to_numpy() >= y0].reset_index(drop=True)
     return C.resample_h4(b) if tf == "H4" else b
+
+
+def cell_boundary(track: str, times_list) -> tuple:
+    """D-034 correction 2. times_list: bar-time arrays of the cell's instruments. Returns (boundary epoch,
+    share of bars before the fixed date, 'fixed'|'quantile'). Boundary = first second of part B."""
+    fixed = BOUNDARY[track]
+    allt = np.concatenate([np.asarray(t, np.int64) for t in times_list])
+    share = float((allt < fixed).mean())
+    if 0.40 <= share <= 0.80:
+        return fixed, share, "fixed"
+    q = int(np.sort(allt)[int(0.6 * (len(allt) - 1))])
+    ts = pd.Timestamp(q, unit="s")
+    nxt = (ts + pd.offsets.MonthBegin(1)).normalize() if ts.day != 1 or ts != ts.normalize() else ts + pd.offsets.MonthBegin(1)
+    return int(nxt.timestamp()), share, "quantile"
 
 
 def hourly_table(st, symbol: str) -> tuple:

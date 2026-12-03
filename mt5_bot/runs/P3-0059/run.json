@@ -17,6 +17,35 @@
   "export_name": "mt5bot_export",
   "cost_model": "cm-mt5-0.1",
   "git_commit": "dd5f7af5f1f237350fadab800fc03bec4bb77c2d",
-  "status": "running",
-  "outputs": []
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_structures/tables/s3g_Q2r_results.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_structures/tables/s3g_Q2r_definitions.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_structures/tables/s3g_Q2r_counts.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_structures/tables/s3g_Q2r_account.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_structures/tables/s3g_Q2r_skips_by_reason.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_structures/tables/s3g_Q2r_skipped_units.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_structures/tables/s3g_Q2r_failed_definitions.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_structures/tables/s3g_Q2r_cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_structures/tables/s3g_Q2r_family.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_structures/tables/s3g_Q2r_survivors.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_structures/figures/s3g_Q2r_meanR_A_vs_B.png",
+    "/home/user/Robertino/mt5_bot/research/p3_structures/figures/s3g_Q2r_account.png",
+    "/home/user/Robertino/mt5_bot/reports/registry_stage3g.csv.gz"
+  ],
+  "study": "S3G-structures-Q2r",
+  "finished_utc": "2026-12-03T20:06:22Z",
+  "notes": {
+    "part": "Q2",
+    "wall_seconds": 155.3,
+    "date_range": "1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31)",
+    "smoke": false,
+    "n_definition_cells": 72,
+    "n_failed_definition_cells": 0,
+    "n_unit_skips": 15,
+    "n_partA_passers": 0,
+    "n_survivors": 0,
+    "nproc": 1,
+    "registry_detail": "/home/user/Robertino/mt5_bot/reports/registry_stage3g.csv.gz"
+  }
 }

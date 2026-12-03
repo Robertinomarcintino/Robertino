@@ -1,0 +1,5 @@
+# run P3-0060 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-03
+tf,cell,n_instruments_run,boundary_epoch,boundary_date,n_definitions_ok,n_definitions_failed,seconds,instruments
+D1,long:fx_major_minor,17,1356998400,2013-01-01,0,0,0.8,AUDCAD;AUDCHF;AUDJPY;AUDUSD;EURAUD;EURNZD;EURUSD;GBPAUD;GBPNZD;GBPUSD;NZDCAD;NZDCHF;NZDJPY;NZDUSD;USDCAD;USDCHF;USDJPY
+D1,long:commodity,10,1441065600,2015-09-01,0,0,0.1,Copper;Soybeans;SpotCrude;Wheat;XAGEUR;XAGUSD;XAUAUD;XAUEUR;XAUUSD;XPTUSD
+D1,recent:commodity,12,1577836800,2020-01-01,0,0,0.1,Cocoa;Coffee;Cotton;LDSugar;NatGas;SpotBrent;Sugar;XAGAUD;XAUCHF;XAUGBP;XAUJPY;XPDUSD

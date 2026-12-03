@@ -38,3 +38,66 @@ def summary_row(variant_id, run_id, date, family, text, dh, n_defs, tf="H1;H4;D1
             "rules_hash": hashlib.sha256(text.encode()).hexdigest(), "instrument_group": "bb-cells", "timeframe": tf,
             "direction": "both", "period": "discovery", "data_hash": dh[:16], "cost_model": "cm-mt5-0.1",
             "n_trades": int(n_defs)}
+
+
+# ------------------------------------------------------------------------------------------
+# comparison of a rerun with the published run (read-only on the published tables)
+# ------------------------------------------------------------------------------------------
+import numpy as np  # noqa: E402
+
+CELLS_BB = [("D1", "long", "fx_major_minor"), ("D1", "recent", "share_us"), ("H4", "recent", "share_us")]
+
+
+def read_table(path) -> pd.DataFrame:
+    return pd.read_csv(path, comment="#")
+
+
+def pooled_mean(df, n_col, m_col) -> float:
+    d = df[[n_col, m_col]].dropna()
+    d = d[d[n_col] > 0]
+    return float((d[n_col] * d[m_col]).sum() / d[n_col].sum()) if len(d) else float("nan")
+
+
+def cell_summary(df, n_a, m_a, n_b, m_b, pass_col, surv_col) -> dict:
+    """Counts and event-weighted pooled mean R (net of costs) of all definitions of one cell."""
+    return {"tested": int(len(df)), "passed_A": int(df[pass_col].sum()) if pass_col else None,
+            "survivors": int(df[surv_col].sum()) if surv_col else None,
+            "pooled_mean_r_A": pooled_mean(df, n_a, m_a), "pooled_mean_r_B": pooled_mean(df, n_b, m_b),
+            "events_A": int(df[n_a].fillna(0).sum()), "events_B": int(df[n_b].fillna(0).sum())}
+
+
+def compare(pub, new, cell_cols, key_cols, n_a, m_a, n_b, m_b, pass_col, surv_col, stat_cols, pub_run, new_run, stage,
+            cells=CELLS_BB):
+    """(summary, changes): one summary row per cell (published vs rerun) and one row per definition whose pass or survivor
+    status differs between the runs (or that exists in only one of them) with both sets of statistics."""
+    summ, chg = [], []
+    for cell in cells:
+        sel = lambda d: d[(d[cell_cols[0]] == cell[0]) & (d[cell_cols[1]] == cell[1]) & (d[cell_cols[2]] == cell[2])]   # noqa: E731
+        p, n = sel(pub), sel(new)
+        sp = cell_summary(p, n_a, m_a, n_b, m_b, pass_col, surv_col)
+        sn = cell_summary(n, n_a, m_a, n_b, m_b, pass_col, surv_col)
+        row = {"stage": stage, "tf": cell[0], "track": cell[1], "group": cell[2], "published_run": pub_run, "rerun": new_run}
+        for k in sp:
+            row["published_" + k] = sp[k]
+            row["rerun_" + k] = sn[k]
+        summ.append(row)
+        m = p.merge(n, on=key_cols, how="outer", suffixes=("_pub", "_new"), indicator=True)
+        for r in m.itertuples(index=False):
+            d = r._asdict()
+            pa, na = d.get(pass_col + "_pub") if pass_col else None, d.get(pass_col + "_new") if pass_col else None
+            ps, ns = d.get(surv_col + "_pub") if surv_col else None, d.get(surv_col + "_new") if surv_col else None
+            side = str(d["_merge"])
+            norm = lambda x: bool(x) if x is not None and x == x else False      # noqa: E731
+            changed = side != "both" or norm(pa) != norm(na) or norm(ps) != norm(ns)
+            if not changed:
+                continue
+            o = {"stage": stage, "tf": cell[0], "track": cell[1], "group": cell[2], "published_run": pub_run, "rerun": new_run,
+                 "presence": {"both": "both", "left_only": "published only", "right_only": "rerun only"}[side]}
+            for k in key_cols:
+                o[k] = d[k]
+            for k in ([pass_col] if pass_col else []) + ([surv_col] if surv_col else []):
+                o["published_" + k], o["rerun_" + k] = d.get(k + "_pub"), d.get(k + "_new")
+            for k in stat_cols:
+                o["published_" + k], o["rerun_" + k] = d.get(k + "_pub"), d.get(k + "_new")
+            chg.append(o)
+    return pd.DataFrame(summ), pd.DataFrame(chg)

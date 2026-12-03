@@ -1,0 +1,8 @@
+# run P3-0059 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-03
+scope,tested,passed_A,survivors,expected_passed_A_by_chance,expected_survivors_by_chance,defs_with_no_trade
+all,72,0,0,0.0972,0.0022356,16
+tf=D1,48,0,0,0.0648,0.0014904,16
+tf=H4,24,0,0,0.0324,0.0007452,0
+setup=Q2,72,0,0,0.0972,0.0022356,16
+tf=D1 setup=Q2,48,0,0,0.0648,0.0014904,16
+tf=H4 setup=Q2,24,0,0,0.0324,0.0007452,0

@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
+MAX_DETAIL = 30
 sys.path.insert(0, str(HERE.parents[1]))
 
 from research.p3_setups.sim import defs  # noqa: E402
@@ -124,6 +125,10 @@ def build(out: Path) -> str:
                  "and its reasons and the yardstick comparison are still to be written.\n" % len(surv))
         sb = surv.merge(bench[["variant_id", "pct_mean_A", "pct_t_A", "pct_mean_B", "pct_t_B", "rand_mean_p95_A", "rand_mean_p95_B"]], on="variant_id", how="left") \
             if len(bench) else surv
+        sb = sb.sort_values("t_weekly_B", ascending=False)
+        if len(sb) > MAX_DETAIL:
+            L.append("Detail is given for the %d with the highest part-B weekly t; the others are in `tables/s3_survivors.csv`.\n" % MAX_DETAIL)
+            sb = sb.head(MAX_DETAIL)
         for r in sb.itertuples(index=False):
             L.append("**%s**" % r.variant_id)
             L.append("- Part A: n %d, mean R %s, win rate %s, profit factor %s, weekly t %s, instruments positive %s of %d; long %s / short %s mean R; "
@@ -157,10 +162,10 @@ def build(out: Path) -> str:
         if int(d["survivor"].sum()) == 0:
             nf.append("No survivor on %s (%d definitions x cells tested, %d passed part A)." % (tf, len(d), int(d["pass_A"].sum())))
     pos = wide[(wide["mean_r_A"] > 0) & (wide["mean_r_B"] > 0)]
-    nf.append("%d of %d definitions x cells have a positive mean R in both parts; %d of those have a weekly t of at least 2 in both parts. "
-              "Positive mean R after costs in both halves is therefore %s, not rare." % (
+    nf.append("%d of %d definitions x cells have a positive mean R in both parts; %d of those have a weekly t of at least 2 in both parts "
+              "and %d a weekly t of at least 3 in part A and 2 in part B regardless of the trade-count and instrument-share conditions." % (
                   len(pos), len(wide), int(((pos["t_weekly_A"] >= 2) & (pos["t_weekly_B"] >= 2)).sum()),
-                  "common" if len(pos) > 0.2 * len(wide) else "uncommon"))
+                  int(((pos["t_weekly_A"] >= 3) & (pos["t_weekly_B"] >= 2)).sum())))
     nt = wide[wide["n_all"].fillna(0) == 0]
     if len(nt):
         nf.append("%d definitions x cells produced no trade at all (see the signal funnel); they count toward N." % len(nt))

@@ -3,18 +3,17 @@
 
 D-056 (share and fund instruments): close-to-close change into bar t that (a) is a pure gap: |close-open| of bar t <= 3 x the median
 |close-open| of the 20 bars before (at least 5 bars before are needed), (b) has a ratio within 3% of a simple split ratio
-(1/2, 1/3, 1/4, 1/5, 2/3, 3/4, n and 1/n for n up to 10; relative distance |ratio/s - 1| <= 0.03), (c) is not reversed by half within 5 bars
+(n and 1/n for a whole number n from 2 to 10 (D-060: 2/3 and 3/4 removed); relative distance |ratio/s - 1| <= 0.03), (c) is not reversed by half within 5 bars
 (some close t+1..t+5 at least half of the move back).
 D-057 (forex, index, commodity, VIX exempt): bar t is a price-level error when |close[t]-close[t-1]| >= 10% of close[t-1], at least 70% of that move
 is the gap close[t-1] -> open[t] (same direction), close[t+1] reverses at least half of it, and at least 70% of the move out
 (close[t] -> close[t+1]) is the gap close[t] -> open[t+1] (same direction).
-Decisions of the Data module where the text is ambiguous (the reading that drops less data): (1) the split set is the programme's list
-(no 3/2, 4/3, 4/5, 5/4); (2) fewer than 5 bars before bar t: D-056 not assessable, bar not flagged; (3) a bar without a next bar is not tested; (4) the 'open-to-close move' of D-056 (a) is measured relative to the open, |close/open - 1|,
+Decisions of the Data module where the text is ambiguous (the reading that drops less data): (1) the split set is n and 1/n, n = 2..10 (D-060); (2) fewer than 5 bars before bar t: D-056 not assessable, bar not flagged; (3) a bar without a next bar is not tested; (4) the 'open-to-close move' of D-056 (a) is measured relative to the open, |close/open - 1|,
 because an absolute measure would compare the new price level with the old one and could never accept a reverse split of 3 or more.
 """
 import numpy as np
 
-SPLIT_RATIOS = tuple(sorted(set([1.0 / n for n in range(2, 11)] + [float(n) for n in range(2, 11)] + [2.0 / 3.0, 3.0 / 4.0])))
+SPLIT_RATIOS = tuple(sorted(set([1.0 / n for n in range(2, 11)] + [float(n) for n in range(2, 11)])))
 SPLIT_TOL = 0.03
 PURE_GAP_MULT = 3.0
 PURE_GAP_WIN = 20

@@ -144,7 +144,7 @@ def apply_broken_bar_rule(b: pd.DataFrame, name: str = "unit", tf: str = "") -> 
 # ------------------------------------------------------------------------------------------
 # price-step rules D-056 / D-057 (programme v1.23 data note). Start date from the instrument's OWN D1 file only.
 # ------------------------------------------------------------------------------------------
-D057_ENABLED = False          # D-057 is implemented and tested but NOT switched on: it does not catch the FRA40 2009-03-17 bar (see DT-009 report).
+D057_ENABLED = True           # D-060: D-057 on by default (known limit: FRA40 2009-03-17 stays in the data).
 D056_GROUPS_PREFIX = "share_"
 D056_GROUPS = {"etf_us"}
 D057_GROUPS = {"fx_major_minor", "fx_cross", "fx_exotic", "index", "commodity"}
@@ -155,7 +155,7 @@ _STEP_CACHE = {}
 def loader_rules_version(d057=None) -> str:
     """String a run records to say which loader rules it ran with."""
     on = D057_ENABLED if d057 is None else bool(d057)
-    return "loader rules v3: D-034, D-035, M15, D-046, D-056" + (", D-057" if on else " (D-057 implemented, off)")
+    return "loader rules v3: D-034, D-035, M15, D-046, D-056" + (", D-057" if on else " (D-057 off)")
 
 
 def price_rule_of(file_name: str, d057=None):

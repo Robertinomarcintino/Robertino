@@ -362,3 +362,4 @@ STRETCH-S3S:P3-0105,P3-0105,2026-12-03,3,s3s_extreme_stretch,c8d9efafe67b37ab2ba
 STRETCH-S3S:P3-0106,P3-0106,2026-12-03,3,s3s_extreme_stretch,81fec464ce05a1bc9f9fc55c1a5419b1e1e8a9e01d077221484c2d8e50a5e7c7,all,D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,24,,,,,,,,
 GAPS-S3T:P3-0109,P3-0109,2026-12-03,3,s3t_gaps,4629b63f5c10e91d817921ad375d30b7817e840154c6aabcc388af38805e3cdd,all,D1/H1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,1728,,,,,,,,
 GAPW-S3W:P3-0112,P3-0112,2026-12-03,3,s3w_gapdown_long,2c7473244e2067936bb4c720b55c109dc18f0e0c6e52e96b869fcfa9f5dc2deb,all,D1/H4,long,discovery,8c1cdac9326c644a,cm-mt5-0.1,153,,,,,,,,
+GAPX-S3X:P3-0114,P3-0114,2026-12-03,3,s3x_session_gaps_m15,49ac814a82393039879b39fccc4944e392ed46e0972ee0b1b4112a8bb57f44a9,all,M15,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,192,,,,,,,,

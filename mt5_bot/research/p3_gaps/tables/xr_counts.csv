@@ -1,0 +1,8 @@
+# run P3-0114 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; M15 history rule; D-046) | cost model cm-mt5-0.1 | 2026-12-03 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+scope,tested,passed_A,survivors,expected_passed_A_by_chance,expected_survivors_by_chance,defs_with_no_trade
+all,192,2,0,0.2592,0.0059616,0
+tf=M15,192,2,0,0.2592,0.0059616,0
+setup=GAPX-FADE,96,2,0,0.1296,0.0029808,0
+setup=GAPX-FOLLOW,96,0,0,0.1296,0.0029808,0
+tf=M15 setup=GAPX-FADE,96,2,0,0.1296,0.0029808,0
+tf=M15 setup=GAPX-FOLLOW,96,0,0,0.1296,0.0029808,0

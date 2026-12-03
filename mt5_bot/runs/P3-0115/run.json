@@ -1,0 +1,17 @@
+{
+  "run_id": "P3-0115",
+  "started_utc": "2026-12-03T23:41:48Z",
+  "script": "research/p3_cz34/run_cz34.py",
+  "arguments": [
+    "--tf",
+    "D1",
+    "--nproc",
+    "2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "720ee63b6432ed05b093cf100f409b7400caaaff",
+  "status": "running",
+  "outputs": []
+}

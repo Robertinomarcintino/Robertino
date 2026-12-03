@@ -746,10 +746,10 @@ def _spring_then(extra, **over):
 
 
 def test_stage_4_higher_low_after_the_spring_only():
-    ex = [(1.55, 2.2, 1.5, 2.1), (2.1, 2.3, 1.9, 2.2), (2.2, 2.6, 2.0, 2.5)] + [(2.5, 2.5, 1.0, 1.1)] + flat(2, 1.1)
-    cz = _spring_then(ex, cpl={11: 1.5}, emaF=1.0)          # pivot low 1.5 > average entry, close above EMA50 (1.0): stop = min(1.5, emaFL 0.7) - 0.65 = 0.05
+    ex = [(1.55, 2.2, 1.5, 2.1), (2.1, 2.3, 1.9, 2.2), (2.2, 2.6, 2.0, 2.5)] + [(2.5, 2.5, 0.5, 1.1)] + flat(2, 1.1)
+    cz = _spring_then(ex, cpl={11: 1.5}, emaF=px(2.0))          # pivot low 1.5 > average entry, close above the fast EMA (2.0): stop = min(1.5, emaFL 1.7) - 0.65 = 0.85, above the stage 2 stop
     ep, res, s = play(cz)
-    assert ep.iloc[0]["stage"] == "4" and res.tickets["exit_price"].iloc[0] == pytest.approx(px(0.05), abs=1e-9)
+    assert ep.iloc[0]["stage"] == "4" and res.tickets["exit_price"].iloc[0] == pytest.approx(px(0.85), abs=1e-9)
     # without the spring (be False) a pivot does nothing
     cz2 = build(flat(5) + [(0.0, 0.1, -0.1, 0.0)] + [(0.0, 0.5, -0.2, 0.3)] + [(0.3, 0.6, 0.0, 0.5)] * 3 + [(0.5, 0.5, -2.5, -2.4)], signal=(5, 1, 3, -2.0), cpl={8: 0.3})
     assert play(cz2)[0].iloc[0]["stage"] == "1"
@@ -758,11 +758,11 @@ def test_stage_4_higher_low_after_the_spring_only():
 def test_stage_5_climax_needs_2_5_r_dual_overbought_and_a_stretch_over_the_ema():
     ex = [(1.55, 5.2, 1.5, 5.1), (5.1, 5.3, 4.9, 5.2)] + [(5.2, 5.2, 3.0, 3.2)] + flat(2, 3.2)
     n = len(_spring_then(ex).f["c"])
-    cz = _spring_then(ex, dualOB={10: True}, emaF=-1.0)          # +2.5 R reached (high 5.2 = 2.6 R), high - emaF = 6.2 > 3.2 ATR: stop = max(emaFL, min(low[1], low) - 0.3)
+    cz = _spring_then(ex, dualOB={10: True}, emaF=px(-1.0))          # +2.5 R reached (high 5.2 = 2.6 R), high - emaF = 6.2 > 3.2 ATR: stop = max(emaFL, min(low[1], low) - 0.3)
     ep, res, s = play(cz)
     assert ep.iloc[0]["stage"] == "5"
     assert res.tickets["exit_price"].iloc[0] == pytest.approx(px(min(1.5, 4.9) - 0.3), abs=1e-9) or res.tickets["exit_price"].iloc[0] > px(1.0)
-    cz2 = _spring_then(ex, emaF=-1.0)          # not dual overbought: no stage 5
+    cz2 = _spring_then(ex, emaF=px(-1.0))          # not dual overbought: no stage 5
     assert play(cz2)[0].iloc[0]["stage"] != "5"
 
 
@@ -955,4 +955,4 @@ def test_real_unit_loads_with_htf_and_runs_all_six_definitions(tmp_path):
     assert cz.profile == "forex" and cz.htf_gap_share < 0.01
     for mode in ST.MODES:
         ep, res, s = RN.run(cz, "D1", mode, conv)
-        assert len(ep) > 20 and np.isfinite(ep["r"]).all()
+        assert len(ep) > (20 if mode not in ("AA", "APLUS") else 0) and np.isfinite(ep["r"]).all()

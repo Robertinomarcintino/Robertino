@@ -12,6 +12,10 @@
   "export_name": "mt5bot_export",
   "cost_model": "cm-mt5-0.1",
   "git_commit": "c1a0124fe30c1b277c9c0ad06987b3d614f86e8a",
-  "status": "running",
-  "outputs": []
+  "status": "failed",
+  "outputs": [],
+  "finished_utc": "2026-12-03T18:18:19Z",
+  "notes": {
+    "reason": "worker killed by the out-of-memory killer (anon-rss 8.4 GB); run stopped by hand; never quoted; redone under a new run ID"
+  }
 }

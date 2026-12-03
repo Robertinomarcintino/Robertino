@@ -148,7 +148,8 @@ D057_ENABLED = True           # D-060: D-057 on by default (known limit: FRA40 2
 D056_GROUPS_PREFIX = "share_"
 D056_GROUPS = {"etf_us"}
 D057_GROUPS = {"fx_major_minor", "fx_cross", "fx_exotic", "index", "commodity"}
-D057_EXEMPT = {"VIX"}
+D057_EXEMPT = {"VIX", "USDX"}      # D-061 v1.27: USDX neither judged nor used as corroboration
+CONSEC_DAYS = 4
 _STEP_CACHE = {}
 
 
@@ -211,6 +212,8 @@ def index_corroboration(repo, export) -> list:
         c = b["close"].to_numpy(np.float64)
         r = np.full(len(c), np.nan)
         r[1:] = c[1:] / c[:-1] - 1.0
+        dd = b["time"].to_numpy(np.int64) // 86400
+        r[1:][np.diff(dd) > CONSEC_DAYS] = np.nan      # D-061 v1.27: a move across a data hole (> 4 calendar days) is no corroboration
         out.append((fn, b["time"].to_numpy(np.int64) // 86400, r))
     _IDX_CACHE.clear()
     _IDX_CACHE[key] = out

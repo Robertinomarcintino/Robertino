@@ -1,0 +1,30 @@
+{
+  "run_id": "P3-0094",
+  "started_utc": "2026-12-03T22:23:26Z",
+  "script": "research/p3_pairs/run_part1.py",
+  "arguments": [],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "d65a13b9e39c52210b507b8cbc821228b33d8499",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/part1_P3-0094_events.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/part1_P3-0094_per_pair.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/part1_P3-0094_per_group.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/part1_P3-0094_pooled.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/part1_P3-0094_pairs_left_out.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/part1_P3-0094_d051_moves.csv"
+  ],
+  "study": "S3r-part1-descriptive",
+  "source": "real",
+  "broken_bar_rule": "D-046",
+  "finished_utc": "2026-12-03T22:23:27Z",
+  "notes": {
+    "date_range": "2007-05-10 .. 2018-08-30 (discovery periods of the tracks; part A only)",
+    "events": 560,
+    "pairs_run": 9,
+    "pairs_left_out": 1,
+    "counted": false
+  }
+}

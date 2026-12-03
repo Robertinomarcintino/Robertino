@@ -1,0 +1,6 @@
+# run P3-0094 | data 8c1cdac9326c644a | 2007-05-10 .. 2018-08-30 (discovery periods of the tracks; part A only) | cost model cm-mt5-0.1 | 2026-12-03
+group,n,events,returned_before_4,stopped_at_4,timeout,median_bars_all,median_bars_returned,gross_pct_mean,cost_pct_mean,net_pct_mean,spread_pct_mean,commission_pct_mean,financing_pct_mean
+indices,60,248,0.770161,0.0443548,0.185484,30,23,-0.0675559,0.345769,-0.413325,0.026122,0,0.319647
+indices,120,152,0.486842,0.0328947,0.480263,57,28.5,-0.0704506,0.480054,-0.550504,0.026582,0,0.453472
+metals,60,99,0.757576,0.0707071,0.171717,29,26,-0.245937,0.834102,-1.08004,0.122274,0,0.711828
+metals,120,61,0.442623,0.0983607,0.459016,57,35,-0.918344,1.0304,-1.94874,0.120448,0,0.909949

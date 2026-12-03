@@ -1,0 +1,3 @@
+# run P3-0094 | data 8c1cdac9326c644a | 2007-05-10 .. 2018-08-30 (discovery periods of the tracks; part A only) | cost model cm-mt5-0.1 | 2026-12-03
+group,pair,reason
+energy,SpotBrent-SpotCrude,0 common days after D-046/D-051 (fewer than 200): no usable history

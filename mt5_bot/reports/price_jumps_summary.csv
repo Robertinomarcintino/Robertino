@@ -1,0 +1,59 @@
+section,key,value,note
+d051_cells,D1|long|index,3.0,"touched: FRA40(-53 bars, start 2009-03-18);HK50(-197 bars, start 2008-10-28);JPN225(-237 bars, start 2008-02-12)"
+d051_cells,D1|recent|commodity,2.0,"touched: NatGas(-227 bars, start 2018-11-16);SpotBrent(-442 bars, start 2019-09-17)"
+d051,instruments_with_reverting_bar,6.0,of 101 forex/index/commodity D1 series
+d051,reverting_bars,23.0,
+d051,unreversed_moves_ge10pct,104.0,"listed for review, no rule"
+share_class,unclear,38.0,
+share_class,real-move-like,23.0,
+share_class,reverting error,19.0,
+share_class,split-like gap,2.0,
+share_sensitivity,pure_gap_ordinary_range_unreversed_any_ratio,18.0,15 series; ratio not required to be a simple split
+share_sensitivity,split_like_if_tolerance_0.02,2.0,CSX.US 2021-06-29; GOOGL.US 2014-04-03
+share_sensitivity,split_like_if_tolerance_0.03,4.0,CSX.US 2021-06-29; CZR.US 2020-07-21; GOOGL.US 2014-04-03; ISRG.US 2021-10-05
+share_sensitivity,split_like_if_tolerance_0.05,7.0,CSX.US 2021-06-29; CZR.US 2020-07-21; GOOGL.US 2014-04-03; ISRG.US 2021-10-05; NVDA.US 2008-07-03; NVDA.US-24 2008-07-03; TMUS.US 2013-05-01
+share_sensitivity,flagged_moves_rows,82.0,ratio <= 0.70 or >= 1.40; -24 copies counted as separate rows (21)
+share_sensitivity,flagged_moves_with_insufficient_prior_bars,2.0,fewer than 5 bars before: range / volume not assessable (classified unclear unless reverting)
+d051_unreversed_by_group,commodity,34.0,
+d051_unreversed_by_group,fx_cross,7.0,
+d051_unreversed_by_group,fx_exotic,7.0,
+d051_unreversed_by_group,fx_major_minor,8.0,
+d051_unreversed_by_group,index,48.0,
+share_series,scanned_series,717.0,
+share_series,series_with_flagged_move,41.0,
+share_series,series_with_split_like,2.0,
+share_series,plain_series_with_split_like,2.0,of 616 plain series
+history_lost,R-a_bars_lost_all_share_D1,1568.0,of 559497 bars = 0.28%
+history_lost,R-a_instruments_cut,2.0,
+history_lost,R-a_instruments_below_50_bars_left,0.0,
+history_lost,R-a_median_share_lost_of_cut_instruments,0.5171012849584278,
+history_lost_by_group_D1,R-a|long|share_de,0.0,of 39252 bars = 0.00%; instruments cut 0 of 13; below 50 left 0
+history_lost_by_group_D1,R-a|long|share_uk,0.0,of 85567 bars = 0.00%; instruments cut 0 of 24; below 50 left 0
+history_lost_by_group_D1,R-a|long|share_us,1445.0,of 191757 bars = 0.75%; instruments cut 1 of 56; below 50 left 0
+history_lost_by_group_D1,R-a|recent|share_au,0.0,of 22786 bars = 0.00%; instruments cut 0 of 45; below 50 left 0
+history_lost_by_group_D1,R-a|recent|share_de,0.0,of 3809 bars = 0.00%; instruments cut 0 of 11; below 50 left 0
+history_lost_by_group_D1,R-a|recent|share_europe_other,0.0,of 8862 bars = 0.00%; instruments cut 0 of 9; below 50 left 0
+history_lost_by_group_D1,R-a|recent|share_uk,0.0,of 24313 bars = 0.00%; instruments cut 0 of 81; below 50 left 0
+history_lost_by_group_D1,R-a|recent|share_us,123.0,of 183151 bars = 0.07%; instruments cut 1 of 478; below 50 left 0
+history_lost,R-b_bars_lost_all_share_D1,40318.0,of 559497 bars = 7.21%
+history_lost,R-b_instruments_cut,41.0,
+history_lost,R-b_instruments_below_50_bars_left,0.0,
+history_lost,R-b_median_share_lost_of_cut_instruments,0.2969903463940943,
+history_lost_by_group_D1,R-b|long|share_de,949.0,of 39252 bars = 2.42%; instruments cut 2 of 13; below 50 left 0
+history_lost_by_group_D1,R-b|long|share_uk,14239.0,of 85567 bars = 16.64%; instruments cut 7 of 24; below 50 left 0
+history_lost_by_group_D1,R-b|long|share_us,22187.0,of 191757 bars = 11.57%; instruments cut 11 of 56; below 50 left 0
+history_lost_by_group_D1,R-b|recent|share_au,0.0,of 22786 bars = 0.00%; instruments cut 0 of 45; below 50 left 0
+history_lost_by_group_D1,R-b|recent|share_de,0.0,of 3809 bars = 0.00%; instruments cut 0 of 11; below 50 left 0
+history_lost_by_group_D1,R-b|recent|share_europe_other,773.0,of 8862 bars = 8.72%; instruments cut 1 of 9; below 50 left 0
+history_lost_by_group_D1,R-b|recent|share_uk,5.0,of 24313 bars = 0.02%; instruments cut 1 of 81; below 50 left 0
+history_lost_by_group_D1,R-b|recent|share_us,2165.0,of 183151 bars = 1.18%; instruments cut 19 of 478; below 50 left 0
+share_cells,H4|recent|share_us,1.0,"n=146 bars=156638; R-a: 1 instr, 580 bars lost (0.4%); R-b: 9 instr, 4444 bars lost (2.8%)"
+share_cells,D1|recent|share_us,1.0,"n=262 bars=97865; R-a: 1 instr, 123 bars lost (0.1%); R-b: 11 instr, 1226 bars lost (1.3%)"
+share_cells,D1|recent|share_au,0.0,"n=33 bars=16746; R-a: 0 instr, 0 bars lost (0.0%); R-b: 0 instr, 0 bars lost (0.0%)"
+share_cells,D1|recent|share_uk,0.0,"n=33 bars=9263; R-a: 0 instr, 0 bars lost (0.0%); R-b: 1 instr, 5 bars lost (0.1%)"
+share_cells,H4|recent|share_au,0.0,"n=10 bars=10354; R-a: 0 instr, 0 bars lost (0.0%); R-b: 0 instr, 0 bars lost (0.0%)"
+share_cells,H4|recent|share_europe_other,0.0,"n=7 bars=17898; R-a: 0 instr, 0 bars lost (0.0%); R-b: 1 instr, 457 bars lost (2.6%)"
+share_cells,H4|long|share_us,0.0,"n=5 bars=10801; R-a: 0 instr, 0 bars lost (0.0%); R-b: 1 instr, 0 bars lost (0.0%)"
+share_cells,D1|long|share_us,0.0,"n=7 bars=21342; R-a: 0 instr, 0 bars lost (0.0%); R-b: 1 instr, 4830 bars lost (22.6%)"
+share_cells,D1|recent|share_europe_other,0.0,"n=8 bars=7838; R-a: 0 instr, 0 bars lost (0.0%); R-b: 1 instr, 773 bars lost (9.9%)"
+share_cells,D1|recent|share_de,0.0,"n=7 bars=2789; R-a: 0 instr, 0 bars lost (0.0%); R-b: 0 instr, 0 bars lost (0.0%)"

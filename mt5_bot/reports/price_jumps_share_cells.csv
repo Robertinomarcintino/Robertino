@@ -1,0 +1,11 @@
+tf,track,group,split_like_instruments,flagged_instruments,n_instruments,n_bars,instruments_with_split_like,bars_lost_Ra,share_lost_Ra,instruments_with_flagged,bars_lost_Rb,share_lost_Rb
+H4,recent,share_us,CSX.US,CSX.US;CZR.US;EVRG.US;GME.US;ISRG.US;PZZA.US;UBER.US;W.US;ZM.US,146,156638,1,580,0.00370281,9,4444,0.0283711
+D1,recent,share_us,CSX.US,CSX.US;CZR.US;EVRG.US;FANG.US;GME.US;ISRG.US;PTEN.US;PZZA.US;UBER.US;W.US;ZM.US,262,97865,1,123,0.00125683,11,1226,0.0125275
+D1,recent,share_au,,,33,16746,0,0,0,0,0,0
+D1,recent,share_uk,,MCG.GB,33,9263,0,0,0,1,5,0.000539782
+H4,recent,share_au,,,10,10354,0,0,0,0,0,0
+H4,recent,share_europe_other,,NOKIA.FI,7,17898,0,0,0,1,457,0.0255336
+H4,long,share_us,,C.US,5,10801,0,0,0,1,0,0
+D1,long,share_us,,C.US,7,21342,0,0,0,1,4830,0.226314
+D1,recent,share_europe_other,,NOKIA.FI,8,7838,0,0,0,1,773,0.0986221
+D1,recent,share_de,,,7,2789,0,0,0,0,0,0

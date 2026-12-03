@@ -1,0 +1,229 @@
+symbol,file_name,group,track,kind,time,ratio,move_pct,next_move_pct,prev_close,close,next_close,table,bars,first_bar,reverting_bars,last_reverting_bar,history_start_under_rule,bars_lost,share_lost,unreversed_moves_ge10
+NatGas,NatGas,commodity,recent,reverting (D-051),2018-11-14,1.15486,15.4861,-17.4704,4.094,4.728,3.902,event,,,,,,,,
+NatGas,NatGas,commodity,recent,reverting (D-051),2018-11-15,0.825296,-17.4704,12.532,4.728,3.902,4.391,event,,,,,,,,
+NatGas,NatGas,commodity,recent,unreversed move >= 10%,2018-11-16,1.12532,12.532,4.57754,3.902,4.391,4.592,event,,,,,,,,
+NatGas,NatGas,commodity,recent,unreversed move >= 10%,2018-11-28,1.10514,10.5137,-1.79459,4.185,4.625,4.542,event,,,,,,,,
+NatGas,NatGas,commodity,recent,unreversed move >= 10%,2018-12-31,0.898742,-10.1258,-0.682827,3.259,2.929,2.909,event,,,,,,,,
+NatGas,NatGas,commodity,recent,unreversed move >= 10%,2020-08-03,1.15463,15.4634,4.15306,1.856,2.143,2.232,event,,,,,,,,
+NatGas,NatGas,commodity,recent,unreversed move >= 10%,2021-09-27,1.12032,12.0324,-0.240964,5.186,5.81,5.796,event,,,,,,,,
+NatGas,NatGas,commodity,recent,unreversed move >= 10%,2021-10-25,1.12324,12.324,-2.73008,5.185,5.824,5.665,event,,,,,,,,
+NatGas,NatGas,commodity,recent,unreversed move >= 10%,2021-11-29,0.888309,-11.1691,-5.60453,5.363,4.764,4.497,event,,,,,,,,
+Soybeans,Soybeans,commodity,long,unreversed move >= 10%,2013-07-01,0.828517,-17.1483,-0.154345,1564,1295.8,1293.8,event,,,,,,,,
+Soybeans,Soybeans,commodity,long,unreversed move >= 10%,2014-07-07,0.830545,-16.9455,-1.04185,1386.8,1151.8,1139.8,event,,,,,,,,
+SpotBrent,SpotBrent,commodity,recent,reverting (D-051),2019-09-16,1.12844,12.8437,-5.73551,59.64,67.3,63.44,event,,,,,,,,
+SpotBrent,SpotBrent,commodity,recent,unreversed move >= 10%,2020-03-09,0.738205,-26.1795,13.4364,45.57,33.64,38.16,event,,,,,,,,
+SpotBrent,SpotBrent,commodity,recent,unreversed move >= 10%,2020-03-10,1.13436,13.4364,-4.16667,33.64,38.16,36.57,event,,,,,,,,
+SpotBrent,SpotBrent,commodity,recent,unreversed move >= 10%,2020-03-16,0.861386,-13.8614,-2.72578,35.35,30.45,29.62,event,,,,,,,,
+SpotBrent,SpotBrent,commodity,recent,unreversed move >= 10%,2020-04-02,1.15316,15.316,17.2831,25.79,29.74,34.88,event,,,,,,,,
+SpotBrent,SpotBrent,commodity,recent,unreversed move >= 10%,2020-04-03,1.17283,17.2831,-3.4117,29.74,34.88,33.69,event,,,,,,,,
+SpotBrent,SpotBrent,commodity,recent,unreversed move >= 10%,2020-04-21,0.799577,-20.0423,4.41306,28.34,22.66,23.66,event,,,,,,,,
+SpotBrent,SpotBrent,commodity,recent,unreversed move >= 10%,2020-04-30,1.10546,10.5459,-0.411523,24.18,26.73,26.62,event,,,,,,,,
+SpotBrent,SpotBrent,commodity,recent,unreversed move >= 10%,2020-05-05,1.13184,13.1841,-5.62009,28.14,31.85,30.06,event,,,,,,,,
+SpotBrent,SpotBrent,commodity,recent,unreversed move >= 10%,2021-11-26,0.885488,-11.4512,1.86812,81.913,72.533,73.888,event,,,,,,,,
+Sugar,Sugar,commodity,recent,unreversed move >= 10%,2018-10-01,1.14236,14.2363,4.84639,10.115,11.555,12.115,event,,,,,,,,
+XAGEUR,XAGEUR,commodity,long,unreversed move >= 10%,2013-04-15,0.880425,-11.9575,1.544,19.862,17.487,17.757,event,,,,,,,,
+XAGUSD,XAGUSD,commodity,long,unreversed move >= 10%,2008-08-15,0.899576,-10.0424,2.35849,14.14,12.72,13.02,event,,,,,,,,
+XAGUSD,XAGUSD,commodity,long,unreversed move >= 10%,2008-09-17,1.13971,13.9713,-0.0839631,10.45,11.91,11.9,event,,,,,,,,
+XAGUSD,XAGUSD,commodity,long,unreversed move >= 10%,2008-10-02,0.86251,-13.749,2.595,12.51,10.79,11.07,event,,,,,,,,
+XAGUSD,XAGUSD,commodity,long,unreversed move >= 10%,2008-10-10,0.820066,-17.9934,7.58342,12.06,9.89,10.64,event,,,,,,,,
+XAGUSD,XAGUSD,commodity,long,unreversed move >= 10%,2011-05-05,0.882024,-11.7976,0.562122,39.33,34.69,34.885,event,,,,,,,,
+XAGUSD,XAGUSD,commodity,long,unreversed move >= 10%,2011-09-23,0.856844,-14.3156,0.032568,35.835,30.705,30.715,event,,,,,,,,
+XAGUSD,XAGUSD,commodity,long,unreversed move >= 10%,2013-04-15,0.877328,-12.2672,2.75959,25.939,22.757,23.385,event,,,,,,,,
+XAUUSD,XAUUSD,commodity,long,unreversed move >= 10%,2008-09-17,1.10735,10.7347,-1.22842,779.25,862.9,852.3,event,,,,,,,,
+XPDUSD,XPDUSD,commodity,recent,unreversed move >= 10%,2020-02-28,0.898772,-10.1228,-1.14688,2848.33,2560,2530.64,event,,,,,,,,
+XPDUSD,XPDUSD,commodity,recent,unreversed move >= 10%,2020-03-12,0.776947,-22.3053,-1.94582,2302.55,1788.96,1754.15,event,,,,,,,,
+XPDUSD,XPDUSD,commodity,recent,unreversed move >= 10%,2020-03-24,1.13464,13.4636,20.4545,1709.42,1939.57,2336.3,event,,,,,,,,
+XPDUSD,XPDUSD,commodity,recent,unreversed move >= 10%,2020-03-25,1.20455,20.4545,-0.754612,1939.57,2336.3,2318.67,event,,,,,,,,
+XPDUSD,XPDUSD,commodity,recent,unreversed move >= 10%,2020-04-21,0.895797,-10.4203,0.488322,2148.88,1924.96,1934.36,event,,,,,,,,
+XPDUSD,XPDUSD,commodity,recent,unreversed move >= 10%,2021-06-17,0.889491,-11.0509,-0.871584,2779.69,2472.51,2450.96,event,,,,,,,,
+CADCHF,CADCHF,fx_cross,long,unreversed move >= 10%,2009-01-26,0.880148,-11.9852,-0.172099,1.0563,0.9297,0.9281,event,,,,,,,,
+CADCHF,CADCHF,fx_cross,long,unreversed move >= 10%,2015-01-15,0.851487,-14.8513,-1.50547,0.85265,0.72602,0.71509,event,,,,,,,,
+CHFJPY,CHFJPY,fx_cross,long,unreversed move >= 10%,2015-01-15,1.16235,16.2347,2.52033,115.105,133.792,137.164,event,,,,,,,,
+EURCHF,EURCHF,fx_cross,long,unreversed move >= 10%,2015-01-19,0.848669,-15.1331,-0.880898,1.20253,1.02055,1.01156,event,,,,,,,,
+GBPCHF,GBPCHF,fx_cross,long,unreversed move >= 10%,2015-01-15,0.849359,-15.0641,-1.56385,1.55164,1.3179,1.29729,event,,,,,,,,
+GBPJPY,GBPJPY,fx_cross,long,unreversed move >= 10%,2008-10-28,1.1022,10.2196,0.35831,144.33,159.08,159.65,event,,,,,,,,
+GBPJPY,GBPJPY,fx_cross,long,unreversed move >= 10%,2016-06-24,0.88444,-11.556,0.146356,157.598,139.386,139.59,event,,,,,,,,
+CHFSGD,CHFSGD,fx_exotic,long,unreversed move >= 10%,2015-01-15,1.20421,20.4206,-2.48186,1.30961,1.57704,1.5379,event,,,,,,,,
+EURTRY,EURTRY,fx_exotic,long,unreversed move >= 10%,2018-08-10,1.1424,14.2397,7.14323,6.40667,7.31896,7.84177,event,,,,,,,,
+GBPTRY,GBPTRY,fx_exotic,long,unreversed move >= 10%,2018-08-10,1.14821,14.8214,7.04888,7.12029,8.17562,8.75191,event,,,,,,,,
+USDMXN,USDMXN,fx_exotic,long,unreversed move >= 10%,2011-12-21,1.12168,12.1681,-0.0448716,12.3183,13.8172,13.811,event,,,,,,,,
+USDTRY,USDTRY,fx_exotic,long,unreversed move >= 10%,2018-08-10,1.15313,15.3133,7.19459,5.54981,6.39967,6.8601,event,,,,,,,,
+USDZAR,USDZAR,fx_exotic,long,unreversed move >= 10%,2008-10-15,1.17308,17.308,-5.65185,9.1085,10.685,10.0811,event,,,,,,,,
+USDZAR,USDZAR,fx_exotic,long,unreversed move >= 10%,2011-12-21,1.17067,17.067,-0.396709,7.01312,8.21005,8.17748,event,,,,,,,,
+AUDCHF,AUDCHF,fx_major_minor,long,unreversed move >= 10%,2015-01-15,0.860031,-13.9969,-1.36919,0.83054,0.71429,0.70451,event,,,,,,,,
+AUDJPY,AUDJPY,fx_major_minor,long,unreversed move >= 10%,2008-10-13,1.10073,10.0726,-0.196491,64.73,71.25,71.11,event,,,,,,,,
+AUDJPY,AUDJPY,fx_major_minor,long,unreversed move >= 10%,2008-10-28,1.15807,15.8074,0.525584,55.86,64.69,65.03,event,,,,,,,,
+EURNZD,EURNZD,fx_major_minor,long,unreversed move >= 10%,2009-01-26,1.1912,19.1197,-0.639156,2.1015,2.5033,2.4873,event,,,,,,,,
+NZDCHF,NZDCHF,fx_major_minor,long,unreversed move >= 10%,2015-01-15,0.864114,-13.5886,-2.09005,0.78625,0.67941,0.66521,event,,,,,,,,
+NZDJPY,NZDJPY,fx_major_minor,long,unreversed move >= 10%,2008-10-24,0.896853,-10.3147,-3.73832,58.46,52.43,50.47,event,,,,,,,,
+NZDJPY,NZDJPY,fx_major_minor,long,unreversed move >= 10%,2008-10-28,1.11809,11.809,0.106326,50.47,56.43,56.49,event,,,,,,,,
+USDCHF,USDCHF,fx_major_minor,long,unreversed move >= 10%,2015-01-15,0.87413,-12.587,-1.22205,1.01851,0.89031,0.87943,event,,,,,,,,
+CN50,CN50,index,recent,unreversed move >= 10%,2020-03-16,0.896945,-10.3055,4.56258,13344.3,11969.1,12515.2,event,,,,,,,,
+EUSTX50,EUSTX50,index,long,unreversed move >= 10%,2016-06-24,0.896813,-10.3187,-0.657486,3052.7,2737.7,2719.7,event,,,,,,,,
+FRA40,FRA40,index,long,reverting (D-051),2009-03-17,0.854494,-14.5506,14.9416,2804,2396,2754,event,,,,,,,,
+FRA40,FRA40,index,long,unreversed move >= 10%,2009-03-18,1.14942,14.9416,-0.653595,2396,2754,2736,event,,,,,,,,
+GER40,GER40,index,long,unreversed move >= 10%,2008-10-13,1.114,11.3996,2.70644,4544,5062,5199,event,,,,,,,,
+GER40,GER40,index,long,unreversed move >= 10%,2008-10-28,1.11257,11.2572,-0.290276,4335,4823,4809,event,,,,,,,,
+GER40,GER40,index,long,unreversed move >= 10%,2008-11-24,1.10346,10.3465,0.131752,4127,4554,4560,event,,,,,,,,
+HK50,HK50,index,long,reverting (D-051),2008-10-27,0.873039,-12.6961,14.3428,12618,11016,12596,event,,,,,,,,
+HK50,HK50,index,long,unreversed move >= 10%,2008-01-23,1.10718,10.7179,-2.28726,21758,24090,23539,event,,,,,,,,
+HK50,HK50,index,long,unreversed move >= 10%,2008-10-13,1.10239,10.2386,3.19397,14797,16312,16833,event,,,,,,,,
+HK50,HK50,index,long,unreversed move >= 10%,2008-10-28,1.14343,14.3428,0.841537,11016,12596,12702,event,,,,,,,,
+HK50,HK50,index,long,unreversed move >= 10%,2008-10-30,1.12817,12.8169,-2.51919,12702,14330,13969,event,,,,,,,,
+JPN225,JPN225,index,long,reverting (D-051),2007-03-21,1.1371,13.7097,-10.745,17163,19516,17419,event,,,,,,,,
+JPN225,JPN225,index,long,reverting (D-051),2007-04-30,1.16776,16.7759,-14.9811,17400,20319,17275,event,,,,,,,,
+JPN225,JPN225,index,long,reverting (D-051),2007-07-16,1.25851,25.8512,-20.6369,18239,22954,18217,event,,,,,,,,
+JPN225,JPN225,index,long,reverting (D-051),2007-09-17,1.52533,52.533,-35.7616,16127,24599,15802,event,,,,,,,,
+JPN225,JPN225,index,long,reverting (D-051),2007-09-24,1.62766,62.7659,-38.2269,16313,26552,16402,event,,,,,,,,
+JPN225,JPN225,index,long,reverting (D-051),2007-10-08,1.62731,62.7307,-38.2067,17065,27770,17160,event,,,,,,,,
+JPN225,JPN225,index,long,reverting (D-051),2007-11-23,1.78259,78.2591,-42.975,14889,26541,15135,event,,,,,,,,
+JPN225,JPN225,index,long,reverting (D-051),2007-12-24,1.84368,84.3678,-44.7083,15257,28129,15553,event,,,,,,,,
+JPN225,JPN225,index,long,reverting (D-051),2008-01-14,1.8757,87.57,-47.2079,14111,26468,13973,event,,,,,,,,
+JPN225,JPN225,index,long,reverting (D-051),2008-02-11,1.73742,73.742,-42.4213,13017,22616,13022,event,,,,,,,,
+JPN225,JPN225,index,long,unreversed move >= 10%,2007-03-22,0.89255,-10.745,0.355933,19516,17419,17481,event,,,,,,,,
+JPN225,JPN225,index,long,unreversed move >= 10%,2007-05-01,0.850189,-14.9811,0.694645,20319,17275,17395,event,,,,,,,,
+JPN225,JPN225,index,long,unreversed move >= 10%,2007-05-03,1.18896,18.8962,0.768784,17395,20682,20841,event,,,,,,,,
+JPN225,JPN225,index,long,unreversed move >= 10%,2007-05-07,0.847848,-15.2152,-0.073571,20841,17670,17657,event,,,,,,,,
+JPN225,JPN225,index,long,unreversed move >= 10%,2007-07-17,0.793631,-20.6369,-1.10336,22954,18217,18016,event,,,,,,,,
+JPN225,JPN225,index,long,unreversed move >= 10%,2007-09-18,0.642384,-35.7616,3.67042,24599,15802,16382,event,,,,,,,,
+JPN225,JPN225,index,long,unreversed move >= 10%,2007-09-25,0.617731,-38.2269,0.207292,26552,16402,16436,event,,,,,,,,
+JPN225,JPN225,index,long,unreversed move >= 10%,2007-10-09,0.617933,-38.2067,0.104895,27770,17160,17178,event,,,,,,,,
+JPN225,JPN225,index,long,unreversed move >= 10%,2007-11-26,0.57025,-42.975,0.581434,26541,15135,15223,event,,,,,,,,
+JPN225,JPN225,index,long,unreversed move >= 10%,2007-12-25,0.552917,-44.7083,0.649392,28129,15553,15654,event,,,,,,,,
+JPN225,JPN225,index,long,unreversed move >= 10%,2007-12-31,1.81689,81.6893,-0.906051,15308,27813,27561,event,,,,,,,,
+JPN225,JPN225,index,long,unreversed move >= 10%,2008-01-04,0.546398,-45.3602,-1.29331,26887,14691,14501,event,,,,,,,,
+JPN225,JPN225,index,long,unreversed move >= 10%,2008-01-15,0.527921,-47.2079,-3.34932,26468,13973,13505,event,,,,,,,,
+JPN225,JPN225,index,long,unreversed move >= 10%,2008-02-12,0.575787,-42.4213,0.353248,22616,13022,13068,event,,,,,,,,
+JPN225,JPN225,index,long,unreversed move >= 10%,2008-10-14,1.14161,14.1614,1.04784,8276,9448,9547,event,,,,,,,,
+JPN225,JPN225,index,long,unreversed move >= 10%,2008-10-16,0.885933,-11.4067,2.79026,9547,8458,8694,event,,,,,,,,
+JPN225,JPN225,index,long,unreversed move >= 10%,2009-03-18,1.10727,10.7272,4.59235,7178,7948,8313,event,,,,,,,,
+SPA35,SPA35,index,long,unreversed move >= 10%,2008-10-13,1.10647,10.6468,2.70189,8998,9956,10225,event,,,,,,,,
+SPA35,SPA35,index,long,unreversed move >= 10%,2010-05-10,1.13681,13.6814,-2.9845,9078,10320,10012,event,,,,,,,,
+SPA35,SPA35,index,long,unreversed move >= 10%,2016-06-24,0.866187,-13.3813,-0.363495,8893,7703,7675,event,,,,,,,,
+VIX,VIX,index,recent,reverting (D-051),2020-03-18,1.31088,31.0881,-21.7391,57.9,75.9,59.4,event,,,,,,,,
+VIX,VIX,index,recent,reverting (D-051),2020-04-14,0.892531,-10.7469,7.46538,37.22,33.22,35.7,event,,,,,,,,
+VIX,VIX,index,recent,reverting (D-051),2020-04-21,1.10729,10.7295,-7.09305,37.56,41.59,38.64,event,,,,,,,,
+VIX,VIX,index,recent,reverting (D-051),2020-09-03,1.12638,12.6384,-7.72591,32.52,36.63,33.8,event,,,,,,,,
+VIX,VIX,index,recent,reverting (D-051),2021-05-12,1.1585,15.8499,-9.33689,22.65,26.24,23.79,event,,,,,,,,
+VIX,VIX,index,recent,reverting (D-051),2021-07-19,1.13284,13.284,-6.80035,20.25,22.94,21.38,event,,,,,,,,
+VIX,VIX,index,recent,reverting (D-051),2021-11-26,1.25447,25.4466,-11.2009,20.71,25.98,23.07,event,,,,,,,,
+VIX,VIX,index,recent,reverting (D-051),2021-11-29,0.887991,-11.2009,10.4898,25.98,23.07,25.49,event,,,,,,,,
+VIX,VIX,index,recent,unreversed move >= 10%,2020-03-05,1.14286,14.2857,18.5811,25.9,29.6,35.1,event,,,,,,,,
+VIX,VIX,index,recent,unreversed move >= 10%,2020-03-06,1.18581,18.5811,-7.40741,29.6,35.1,32.5,event,,,,,,,,
+VIX,VIX,index,recent,unreversed move >= 10%,2020-03-09,1.21538,21.5385,-5.56962,32.5,39.5,37.3,event,,,,,,,,
+VIX,VIX,index,recent,unreversed move >= 10%,2020-03-12,1.18473,18.4729,-6.23701,40.6,48.1,45.1,event,,,,,,,,
+VIX,VIX,index,recent,unreversed move >= 10%,2020-03-16,1.27093,27.0925,0.34662,45.4,57.7,57.9,event,,,,,,,,
+VIX,VIX,index,recent,unreversed move >= 10%,2020-03-19,0.782609,-21.7391,-0.505051,75.9,59.4,59.1,event,,,,,,,,
+VIX,VIX,index,recent,unreversed move >= 10%,2020-03-23,0.874388,-12.5612,-18.4701,61.3,53.6,43.7,event,,,,,,,,
+VIX,VIX,index,recent,unreversed move >= 10%,2020-03-24,0.815299,-18.4701,8.46682,53.6,43.7,47.4,event,,,,,,,,
+VIX,VIX,index,recent,unreversed move >= 10%,2020-06-11,1.36862,36.8623,-11.0799,28.62,39.17,34.83,event,,,,,,,,
+VIX,VIX,index,recent,unreversed move >= 10%,2020-06-12,0.889201,-11.0799,-2.52656,39.17,34.83,33.95,event,,,,,,,,
+VIX,VIX,index,recent,unreversed move >= 10%,2020-10-28,1.11094,11.0935,-3.2525,31.55,35.05,33.91,event,,,,,,,,
+VIX,VIX,index,recent,unreversed move >= 10%,2021-01-27,1.26447,26.4466,-6.01966,25.75,32.56,30.6,event,,,,,,,,
+VIX,VIX,index,recent,unreversed move >= 10%,2021-02-25,1.16123,16.1225,-4.37348,24.81,28.81,27.55,event,,,,,,,,
+VIX,VIX,index,recent,unreversed move >= 10%,2021-05-14,0.876839,-12.3161,3.97891,23.79,20.86,21.69,event,,,,,,,,
+VIX,VIX,index,recent,unreversed move >= 10%,2021-09-20,1.10717,10.7175,-3.03767,22.3,24.69,23.94,event,,,,,,,,
+VIX,VIX,index,recent,unreversed move >= 10%,2021-09-28,1.10557,10.5566,0.173611,20.84,23.04,23.08,event,,,,,,,,
+VIX,VIX,index,recent,unreversed move >= 10%,2021-11-30,1.1049,10.4898,6.35543,23.07,25.49,27.11,event,,,,,,,,
+VIX,VIX,index,recent,unreversed move >= 10%,2021-12-07,0.887662,-11.2338,-5.01931,26.26,23.31,22.14,event,,,,,,,,
+Cocoa,Cocoa,commodity,recent,,,,,,,,,instrument_summary,1015,2018-01-02,0,,2018-01-02,0,0,0
+Coffee,Coffee,commodity,recent,,,,,,,,,instrument_summary,1012,2018-01-02,0,,2018-01-02,0,0,0
+Copper,Copper,commodity,long,,,,,,,,,instrument_summary,1030,2015-01-02,0,,2015-01-02,0,0,0
+Cotton,Cotton,commodity,recent,,,,,,,,,instrument_summary,1015,2018-01-02,0,,2018-01-02,0,0,0
+LDSugar,LDSugar,commodity,recent,,,,,,,,,instrument_summary,969,2018-01-02,0,,2018-01-02,0,0,0
+NatGas,NatGas,commodity,recent,,,,,,,,,instrument_summary,1033,2018-01-02,2,2018-11-15,2018-11-16,227,0.219748,7
+Soybeans,Soybeans,commodity,long,,,,,,,,,instrument_summary,1515,2013-01-02,0,,2013-01-02,0,0,2
+SpotBrent,SpotBrent,commodity,recent,,,,,,,,,instrument_summary,1035,2018-01-02,1,2019-09-16,2019-09-17,442,0.427053,9
+SpotCrude,SpotCrude,commodity,long,,,,,,,,,instrument_summary,2394,2010-05-02,0,,2010-05-02,0,0,0
+Sugar,Sugar,commodity,recent,,,,,,,,,instrument_summary,1013,2018-01-02,0,,2018-01-02,0,0,1
+Wheat,Wheat,commodity,long,,,,,,,,,instrument_summary,1768,2012-01-03,0,,2012-01-03,0,0,0
+XAGAUD,XAGAUD,commodity,recent,,,,,,,,,instrument_summary,258,2021-01-04,0,,2021-01-04,0,0,0
+XAGEUR,XAGEUR,commodity,long,,,,,,,,,instrument_summary,1503,2013-03-04,0,,2013-03-04,0,0,1
+XAGUSD,XAGUSD,commodity,long,,,,,,,,,instrument_summary,3141,2007-01-01,0,,2007-01-01,0,0,7
+XAUAUD,XAUAUD,commodity,long,,,,,,,,,instrument_summary,1793,2012-01-02,0,,2012-01-02,0,0,0
+XAUCHF,XAUCHF,commodity,recent,,,,,,,,,instrument_summary,258,2021-01-04,0,,2021-01-04,0,0,0
+XAUEUR,XAUEUR,commodity,long,,,,,,,,,instrument_summary,1506,2013-03-04,0,,2013-03-04,0,0,0
+XAUGBP,XAUGBP,commodity,recent,,,,,,,,,instrument_summary,258,2021-01-04,0,,2021-01-04,0,0,0
+XAUJPY,XAUJPY,commodity,recent,,,,,,,,,instrument_summary,1030,2018-01-02,0,,2018-01-02,0,0,0
+XAUUSD,XAUUSD,commodity,long,,,,,,,,,instrument_summary,5231,1999-01-04,0,,1999-01-04,0,0,1
+XPDUSD,XPDUSD,commodity,recent,,,,,,,,,instrument_summary,1029,2018-01-02,0,,2018-01-02,0,0,6
+XPTUSD,XPTUSD,commodity,long,,,,,,,,,instrument_summary,1611,2013-01-02,0,,2013-01-02,0,0,0
+CADCHF,CADCHF,fx_cross,long,,,,,,,,,instrument_summary,6577,1994-01-03,0,,1994-01-03,0,0,2
+CADJPY,CADJPY,fx_cross,long,,,,,,,,,instrument_summary,3376,2007-02-12,0,,2007-02-12,0,0,0
+CHFJPY,CHFJPY,fx_cross,long,,,,,,,,,instrument_summary,7331,1992-02-19,0,,1992-02-19,0,0,1
+EURCAD,EURCAD,fx_cross,long,,,,,,,,,instrument_summary,5027,2000-01-03,0,,2000-01-03,0,0,0
+EURCHF,EURCHF,fx_cross,long,,,,,,,,,instrument_summary,7061,1994-01-03,0,,1994-01-03,0,0,1
+EURGBP,EURGBP,fx_cross,long,,,,,,,,,instrument_summary,7120,1994-01-03,0,,1994-01-03,0,0,0
+EURJPY,EURJPY,fx_cross,long,,,,,,,,,instrument_summary,6967,1994-01-03,0,,1994-01-03,0,0,0
+GBPCAD,GBPCAD,fx_cross,long,,,,,,,,,instrument_summary,3145,2008-01-02,0,,2008-01-02,0,0,0
+GBPCHF,GBPCHF,fx_cross,long,,,,,,,,,instrument_summary,6538,1996-01-02,0,,1996-01-02,0,0,1
+GBPJPY,GBPJPY,fx_cross,long,,,,,,,,,instrument_summary,7071,1994-01-03,0,,1994-01-03,0,0,2
+AUDSGD,AUDSGD,fx_exotic,long,,,,,,,,,instrument_summary,1814,2012-01-02,0,,2012-01-02,0,0,0
+CHFSGD,CHFSGD,fx_exotic,long,,,,,,,,,instrument_summary,1554,2013-01-02,0,,2013-01-02,0,0,1
+EURCZK,EURCZK,fx_exotic,long,,,,,,,,,instrument_summary,1089,2015-01-02,0,,2015-01-02,0,0,0
+EURHUF,EURHUF,fx_exotic,long,,,,,,,,,instrument_summary,1100,2015-01-01,0,,2015-01-01,0,0,0
+EURMXN,EURMXN,fx_exotic,long,,,,,,,,,instrument_summary,1074,2015-01-02,0,,2015-01-02,0,0,0
+EURNOK,EURNOK,fx_exotic,long,,,,,,,,,instrument_summary,1655,2013-04-01,0,,2013-04-01,0,0,0
+EURPLN,EURPLN,fx_exotic,long,,,,,,,,,instrument_summary,1101,2015-01-01,0,,2015-01-01,0,0,0
+EURSEK,EURSEK,fx_exotic,long,,,,,,,,,instrument_summary,1665,2013-03-19,0,,2013-03-19,0,0,0
+EURSGD,EURSGD,fx_exotic,long,,,,,,,,,instrument_summary,1554,2013-01-02,0,,2013-01-02,0,0,0
+EURTRY,EURTRY,fx_exotic,long,,,,,,,,,instrument_summary,2182,2011-01-03,0,,2011-01-03,0,0,1
+EURZAR,EURZAR,fx_exotic,long,,,,,,,,,instrument_summary,843,2016-01-04,0,,2016-01-04,0,0,0
+GBPMXN,GBPMXN,fx_exotic,recent,,,,,,,,,instrument_summary,779,2019-01-02,0,,2019-01-02,0,0,0
+GBPNOK,GBPNOK,fx_exotic,long,,,,,,,,,instrument_summary,1114,2015-01-01,0,,2015-01-01,0,0,0
+GBPSEK,GBPSEK,fx_exotic,long,,,,,,,,,instrument_summary,1113,2015-01-02,0,,2015-01-02,0,0,0
+GBPSGD,GBPSGD,fx_exotic,long,,,,,,,,,instrument_summary,1699,2013-03-19,0,,2013-03-19,0,0,0
+GBPTRY,GBPTRY,fx_exotic,long,,,,,,,,,instrument_summary,1521,2013-02-18,0,,2013-02-18,0,0,1
+NOKJPY,NOKJPY,fx_exotic,long,,,,,,,,,instrument_summary,259,2018-01-02,0,,2018-01-02,0,0,0
+NOKSEK,NOKSEK,fx_exotic,long,,,,,,,,,instrument_summary,259,2018-01-02,0,,2018-01-02,0,0,0
+SEKJPY,SEKJPY,fx_exotic,long,,,,,,,,,instrument_summary,1555,2013-01-02,0,,2013-01-02,0,0,0
+SGDJPY,SGDJPY,fx_exotic,long,,,,,,,,,instrument_summary,2993,2008-01-02,0,,2008-01-02,0,0,0
+USDCNH,USDCNH,fx_exotic,long,,,,,,,,,instrument_summary,842,2016-01-04,0,,2016-01-04,0,0,0
+USDCZK,USDCZK,fx_exotic,long,,,,,,,,,instrument_summary,1088,2015-01-02,0,,2015-01-02,0,0,0
+USDHUF,USDHUF,fx_exotic,long,,,,,,,,,instrument_summary,1103,2015-01-01,0,,2015-01-01,0,0,0
+USDMXN,USDMXN,fx_exotic,long,,,,,,,,,instrument_summary,2754,2008-01-02,0,,2008-01-02,0,0,1
+USDNOK,USDNOK,fx_exotic,long,,,,,,,,,instrument_summary,3650,2006-02-06,0,,2006-02-06,0,0,0
+USDPLN,USDPLN,fx_exotic,long,,,,,,,,,instrument_summary,1653,2013-03-19,0,,2013-03-19,0,0,0
+USDSEK,USDSEK,fx_exotic,long,,,,,,,,,instrument_summary,5424,1999-01-01,0,,1999-01-01,0,0,0
+USDSGD,USDSGD,fx_exotic,long,,,,,,,,,instrument_summary,3657,2006-01-10,0,,2006-01-10,0,0,0
+USDTHB,USDTHB,fx_exotic,long,,,,,,,,,instrument_summary,2254,2011-01-02,0,,2011-01-02,0,0,0
+USDTRY,USDTRY,fx_exotic,long,,,,,,,,,instrument_summary,2214,2011-01-03,0,,2011-01-03,0,0,1
+USDZAR,USDZAR,fx_exotic,long,,,,,,,,,instrument_summary,3253,2006-01-13,0,,2006-01-13,0,0,2
+ZARJPY,ZARJPY,fx_exotic,long,,,,,,,,,instrument_summary,2807,2009-01-01,0,,2009-01-01,0,0,0
+AUDCAD,AUDCAD,fx_major_minor,long,,,,,,,,,instrument_summary,5353,1999-01-01,0,,1999-01-01,0,0,0
+AUDCHF,AUDCHF,fx_major_minor,long,,,,,,,,,instrument_summary,6383,1995-01-02,0,,1995-01-02,0,0,1
+AUDJPY,AUDJPY,fx_major_minor,long,,,,,,,,,instrument_summary,7030,1994-01-03,0,,1994-01-03,0,0,2
+AUDNZD,AUDNZD,fx_major_minor,long,,,,,,,,,instrument_summary,6587,1994-01-03,0,,1994-01-03,0,0,0
+AUDUSD,AUDUSD,fx_major_minor,long,,,,,,,,,instrument_summary,7093,1994-01-03,0,,1994-01-03,0,0,0
+EURAUD,EURAUD,fx_major_minor,long,,,,,,,,,instrument_summary,3876,2005-01-03,0,,2005-01-03,0,0,0
+EURNZD,EURNZD,fx_major_minor,long,,,,,,,,,instrument_summary,5085,1999-08-20,0,,1999-08-20,0,0,1
+EURUSD,EURUSD,fx_major_minor,long,,,,,,,,,instrument_summary,8418,1989-01-03,0,,1989-01-03,0,0,0
+GBPAUD,GBPAUD,fx_major_minor,long,,,,,,,,,instrument_summary,3146,2008-01-02,0,,2008-01-02,0,0,0
+GBPNZD,GBPNZD,fx_major_minor,long,,,,,,,,,instrument_summary,2234,2011-01-03,0,,2011-01-03,0,0,0
+GBPUSD,GBPUSD,fx_major_minor,long,,,,,,,,,instrument_summary,7098,1994-01-03,0,,1994-01-03,0,0,0
+NZDCAD,NZDCAD,fx_major_minor,long,,,,,,,,,instrument_summary,2974,2008-01-02,0,,2008-01-02,0,0,0
+NZDCHF,NZDCHF,fx_major_minor,long,,,,,,,,,instrument_summary,2987,2008-01-02,0,,2008-01-02,0,0,1
+NZDJPY,NZDJPY,fx_major_minor,long,,,,,,,,,instrument_summary,3227,2007-02-12,0,,2007-02-12,0,0,2
+NZDUSD,NZDUSD,fx_major_minor,long,,,,,,,,,instrument_summary,6967,1994-02-01,0,,1994-02-01,0,0,0
+USDCAD,USDCAD,fx_major_minor,long,,,,,,,,,instrument_summary,7102,1994-01-03,0,,1994-01-03,0,0,0
+USDCHF,USDCHF,fx_major_minor,long,,,,,,,,,instrument_summary,8906,1987-01-02,0,,1987-01-02,0,0,1
+USDJPY,USDJPY,fx_major_minor,long,,,,,,,,,instrument_summary,8902,1987-01-01,0,,1987-01-01,0,0,0
+AUS200,AUS200,index,long,,,,,,,,,instrument_summary,2661,2009-01-02,0,,2009-01-02,0,0,0
+CA60,CA60,index,recent,,,,,,,,,instrument_summary,248,2021-01-04,0,,2021-01-04,0,0,0
+CN50,CN50,index,recent,,,,,,,,,instrument_summary,1508,2016-02-25,0,,2016-02-25,0,0,1
+EURX,EURX,index,recent,,,,,,,,,instrument_summary,486,2020-02-19,0,,2020-02-19,0,0,0
+EUSTX50,EUSTX50,index,long,,,,,,,,,instrument_summary,1522,2013-01-02,0,,2013-01-02,0,0,1
+FRA40,FRA40,index,long,,,,,,,,,instrument_summary,2580,2009-01-02,1,2009-03-17,2009-03-18,53,0.0205426,1
+GER40,GER40,index,long,,,,,,,,,instrument_summary,2764,2008-01-05,0,,2008-01-05,0,0,3
+HK50,HK50,index,long,,,,,,,,,instrument_summary,2718,2008-01-07,1,2008-10-27,2008-10-28,197,0.0724798,4
+JPN225,JPN225,index,long,,,,,,,,,instrument_summary,3060,2007-03-15,10,2008-02-11,2008-02-12,237,0.077451,17
+JPYX,JPYX,index,recent,,,,,,,,,instrument_summary,486,2020-02-19,0,,2020-02-19,0,0,0
+NAS100,NAS100,index,long,,,,,,,,,instrument_summary,2743,2009-01-02,0,,2009-01-02,0,0,0
+SCI25,SCI25,index,long,,,,,,,,,instrument_summary,773,2016-01-04,0,,2016-01-04,0,0,0
+SPA35,SPA35,index,long,,,,,,,,,instrument_summary,2778,2008-03-11,0,,2008-03-11,0,0,3
+UK100,UK100,index,long,,,,,,,,,instrument_summary,2757,2008-03-06,0,,2008-03-06,0,0,0
+US2000,US2000,index,long,,,,,,,,,instrument_summary,1549,2013-01-02,0,,2013-01-02,0,0,0
+US30,US30,index,long,,,,,,,,,instrument_summary,2746,2009-01-02,0,,2009-01-02,0,0,0
+US500,US500,index,long,,,,,,,,,instrument_summary,1562,2013-01-02,0,,2013-01-02,0,0,0
+USDX,USDX,index,long,,,,,,,,,instrument_summary,4883,2000-01-03,0,,2000-01-03,0,0,0
+VIX,VIX,index,recent,,,,,,,,,instrument_summary,481,2020-03-03,8,2021-11-29,2021-11-30,458,0.952183,18

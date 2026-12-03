@@ -1,0 +1,4 @@
+# run P3-0094 | data 8c1cdac9326c644a | 2007-05-10 .. 2018-08-30 (discovery periods of the tracks; part A only) | cost model cm-mt5-0.1 | 2026-12-03
+universe,symbol,group,last_jump_date,new_start
+pairs_long,FRA40,index,2009-03-17,2009-03-18
+pairs_recent,SpotBrent,commodity,2019-09-16,2019-09-17

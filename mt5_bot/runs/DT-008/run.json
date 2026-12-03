@@ -1,0 +1,25 @@
+{
+  "run_id": "DT-008",
+  "started_utc": "2026-12-03T22:20:55Z",
+  "script": "research/p3_search/scan_price_jumps.py",
+  "arguments": [],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": null,
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/reports/price_jumps_d051.csv",
+    "/home/user/Robertino/mt5_bot/reports/price_jumps_shares.csv",
+    "/home/user/Robertino/mt5_bot/reports/price_jumps_share_instruments.csv",
+    "/home/user/Robertino/mt5_bot/reports/price_jumps_share_cells.csv",
+    "/home/user/Robertino/mt5_bot/reports/price_jumps_summary.csv",
+    "/home/user/Robertino/mt5_bot/reports/price_jumps.md"
+  ],
+  "finished_utc": "2026-12-03T22:21:00Z",
+  "notes": {
+    "date_range": "discovery (long track to 2018-12-31, recent track to 2021-12-31), history start D-034, D-046 on; nothing from 2025-12-01",
+    "wall_seconds": 5,
+    "scan_only": true
+  }
+}

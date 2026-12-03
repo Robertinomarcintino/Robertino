@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""DT-009: effect of the loader price-step rules D-056 / D-057 (programme v1.23 data note), discovery only, one process.
-Outputs reports/price_step_rules_*.csv and runs/DT-009/run.json. Nothing is changed in the data."""
+"""DT-010: effect of the loader price-step rules D-056 / D-057 (programme v1.23 data note), discovery only, one process.
+Outputs reports/price_step_rules_*.csv and runs/DT-010/run.json. Nothing is changed in the data."""
 import json, sys, time
 from pathlib import Path
 import numpy as np, pandas as pd
@@ -15,10 +15,10 @@ R = MT5 / "reports"
 
 def main():
     t0 = time.time()
-    run = {"run_id": "DT-009", "started_utc": runlog.now_utc(), "script": "research/p3_search/scan_price_step_rules.py", "arguments": [],
+    run = {"run_id": "DT-010", "started_utc": runlog.now_utc(), "script": "research/p3_search/scan_price_step_rules.py", "arguments": [],
            "data_hash": dl.data_hash(C.REPO, C.EXPORT), "export_name": C.EXPORT, "cost_model": dl.COST_MODEL, "git_commit": None,
            "status": "running", "outputs": [], "rules_version": H.loader_rules_version(), "d057_enabled": H.D057_ENABLED}
-    rd = MT5 / "runs" / "DT-009"; rd.mkdir(parents=True, exist_ok=True)
+    rd = MT5 / "runs" / "DT-010"; rd.mkdir(parents=True, exist_ok=True)
     (rd / "run.json").write_text(json.dumps(run, indent=2), encoding="utf-8")
     g = pd.read_csv(R / "universe_groups.csv")
     g = g[g["track"].isin(["long", "recent"])].sort_values(["group", "symbol"])

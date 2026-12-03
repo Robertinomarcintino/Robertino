@@ -1,9 +1,6 @@
 d057_variant,tf,track,group,instruments_in_cell,touched,touched_names,bars_dropped,cell_bars_stage1,share_of_cell_bars,in_stage1_cells
-0,H4,long,share_us,5,2,AMC.US;C.US,0,10801,0.0,1
-0,H4,recent,share_us,146,4,CSX.US;GAP.US;ISRG.US;WYNN.US,2201,156638,0.014051507297079891,1
-0,D1,long,share_us,7,2,AMC.US;C.US,5703,21342,0.26721956705088556,1
-0,D1,recent,share_au,33,1,STO.AU,47,16746,0.00280664039173534,1
-0,D1,recent,share_us,262,4,CSX.US;GAP.US;ISRG.US;WYNN.US,592,97865,0.0060491493383742915,1
+0,H4,recent,share_us,146,2,CSX.US;ISRG.US,1299,156638,0.008293006805500582,1
+0,D1,recent,share_us,262,2,CSX.US;ISRG.US,314,97865,0.003208501507178256,1
 1,H1,long,index,10,1,JPN225,0,114834,0.0,1
 1,H4,long,index,11,1,JPN225,0,36462,0.0,1
 1,D1,long,index,14,1,JPN225,237,35096,0.00675290631410987,1

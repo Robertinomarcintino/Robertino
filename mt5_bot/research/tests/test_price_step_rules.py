@@ -58,7 +58,7 @@ def _step(o, c, k, ratio, open_ratio=None):
 def test_d056_edges():
     o, c = _flat()
     k = 400
-    for ratio, expect in ((0.5, True), (1 / 3, True), (2.0, True), (3.0, True), (1 / 10, True), (0.75 * 1.029, True), (0.75 * 1.031, False),
+    for ratio, expect in ((0.5, True), (1 / 3, True), (2.0, True), (3.0, True), (1 / 10, True), (0.75, False), (2 / 3, False), (4 / 3, False), (3 / 2, False), (0.5 * 1.029, True), (0.5 * 1.031, False), (1 / 3 * 1.029, True), (1 / 3 * 1.031, False),
                           (0.5 * 0.971, True), (0.5 * 0.969, False), (0.8, False), (0.6, False), (1.5, False)):
         oo, cc = _step(o, c, k, ratio)
         got = k in PR.d056_bars(oo, cc)
@@ -71,6 +71,8 @@ def test_d056_forward_and_reverse_split_and_no_simple_ratio():
     assert 400 in PR.d056_bars(*_step(o, c, 400, 2.0))          # reverse split 1:2
     assert 400 in PR.d056_bars(*_step(o, c, 400, 5.0))          # reverse split 1:5 (relative open-to-close test)
     assert 400 not in PR.d056_bars(*_step(o, c, 400, 0.59))     # step at no simple ratio (EVRG-like)
+    assert 400 not in PR.d056_bars(*_step(o, c, 400, 0.75))     # 3/4 and 2/3 are no longer split ratios (D-060)
+    assert 400 not in PR.d056_bars(*_step(o, c, 400, 2 / 3))
 
 
 def test_d056_pure_gap_edge():
@@ -211,7 +213,7 @@ def test_loader_d056_start_applied_to_all_timeframes(share):
         # nothing altered: kept rows equal the old frame's rows after the cut
         exp = a[a["time"] >= last_day + 86400].reset_index(drop=True)
         pd.testing.assert_frame_equal(u, exp, check_exact=True)
-    assert H.loader_rules_version().startswith("loader rules v3: D-034, D-035, M15, D-046, D-056")
+    assert H.loader_rules_version() == "loader rules v3: D-034, D-035, M15, D-046, D-056, D-057"
 
 
 def test_loader_unflagged_instrument_identical_and_switch_off(share):
@@ -244,16 +246,18 @@ def test_loader_d057_start_all_timeframes_and_vix_exempt(tmp_path, monkeypatch):
     H._STEP_CACHE.clear()
     repo = str(tmp_path / "repo")
     assert len(PR.d057_bars(o, c)) == 1
-    # default: D-057 not enabled in the loader
+    # D-060: D-057 is on by default; d057=False switches it off
     u0 = H.load_unit("IDX1", "D1", repo=repo, export=EXP)
-    assert u0.attrs["price_rule"]["rule"] is None and u0.attrs["price_rule"]["bars_dropped"] == 0
+    assert u0.attrs["price_rule"]["rule"] == "D-057" and u0.attrs["price_rule"]["bars_dropped"] > 0
+    off = H.load_unit("IDX1", "D1", repo=repo, export=EXP, d057=False)
+    assert off.attrs["price_rule"]["rule"] is None and off.attrs["price_rule"]["bars_dropped"] == 0
     for tf in ("D1", "H1", "H4"):
-        u = H.load_unit("IDX1", tf, repo=repo, export=EXP, d057=True)
+        u = H.load_unit("IDX1", tf, repo=repo, export=EXP)
         assert u.attrs["price_rule"]["rule"] == "D-057" and u.attrs["price_rule"]["flagged_bars"] == 1
         assert int(u["time"].min()) >= int(_days()[450]) + 86400
-        v = H.load_unit("VIX", tf, repo=repo, export=EXP, d057=True)
+        v = H.load_unit("VIX", tf, repo=repo, export=EXP)
         assert v.attrs["price_rule"]["rule"] is None and v.attrs["price_rule"]["bars_dropped"] == 0
-    assert "D-057" in H.loader_rules_version(d057=True)
+    assert H.loader_rules_version() == "loader rules v3: D-034, D-035, M15, D-046, D-056, D-057"
 
 
 def test_loader_without_d1_file_unchanged_and_listed(share):

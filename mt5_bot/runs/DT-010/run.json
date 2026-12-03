@@ -1,0 +1,24 @@
+{
+  "run_id": "DT-010",
+  "started_utc": "2026-12-03T22:48:15Z",
+  "script": "research/p3_search/scan_price_step_rules.py",
+  "arguments": [],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": null,
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/reports/price_step_rules_instruments.csv",
+    "/home/user/Robertino/mt5_bot/reports/price_step_rules_by_timeframe.csv",
+    "/home/user/Robertino/mt5_bot/reports/price_step_rules_cells.csv",
+    "/home/user/Robertino/mt5_bot/reports/price_step_rules_no_d1.csv"
+  ],
+  "rules_version": "loader rules v3: D-034, D-035, M15, D-046, D-056, D-057",
+  "d057_enabled": true,
+  "finished_utc": "2026-12-03T22:48:33Z",
+  "notes": {
+    "wall_seconds": 18,
+    "date_range": "discovery (long to 2018-12-31, recent to 2021-12-31); nothing from 2025-12-01"
+  }
+}

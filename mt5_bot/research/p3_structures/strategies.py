@@ -766,6 +766,8 @@ class Q5(Base):
                 self.bump(reason, sym, j)
                 st.rec["adds_declined"] += 1
                 return None
+            if not ctx.positions(sym):               # the position was stopped (e.g. at a weekend gap) before the add could fill
+                return decline("add_skip_stopped_out")
             S = st.stop
             a = d * (px - S)
             if not a > 0:

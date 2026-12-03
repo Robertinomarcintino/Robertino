@@ -1,0 +1,9 @@
+# Roll / dividend jump check (descriptive, D1, long-track index and commodity units) - NOT from a logged run
+Ad hoc script, no run ID, no table on disk: the numbers below are NOT citable under rule 1 until the check is repeated as a logged script.
+Flag: |open - previous close| > 4 Ad(ATR20) or |close-to-close log return| > 8%. Data through harness.load_unit (D-046 applied), nothing repaired.
+
+- JPN225 (from 2007): 32 flagged days; 2007 shows alternating day-to-day jumps (+12.9% / -10.9% on 2007-03-21/22; +54.9% / -34.8% on 2007-09-17/18; +65.4% / -38.2% on 2007-10-08/09), max gap 25 Ad. These are price-level errors / contract mixing, not market moves; no price is <= 0, so D-046 does not remove them.
+- Soybeans: -17.2% gap on 2013-07-01 and -16.0% on 2014-07-07 (10.5 and 9 Ad): contract-roll signature (first trading day of July). A CFD holder would not earn or pay these.
+- SPA35 / GER40 / FRA40 / HK50 / UK100 / XAGUSD / SpotCrude flagged days are mostly real market events (2008, 2010-05-10, 2011-08-08, 2016-06-24) with small opening gaps; FRA40 2009-03-17/18 shows -14.6% / +14.9% with 0.0% open gap (suspect, not established).
+- No other index or commodity unit shows an isolated gap >4 Ad: US500, US30, NAS100, US2000, USDX, SCI25, AUS200, XAU*, XPTUSD, Copper, Wheat are clean on this test. Dividend adjustments (small, 1-2% of price at most) are below this threshold and cannot be seen by it; whether index CFD bars contain dividend adjustments is NOT established.
+- Consequence if the jumps are real bar content: L1 (monthly momentum) and L5 (pairs) on `index` and `commodity` would book, or pair against, moves a CFD holder does not earn; JPN225 2007 and Soybeans 2013/2014 must be reported separately or the universes run with and without them as logged variants (decided by the lead; nothing is repaired here).

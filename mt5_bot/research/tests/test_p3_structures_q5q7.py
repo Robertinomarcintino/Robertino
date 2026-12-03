@@ -132,6 +132,18 @@ def test_q5_safe_add_stop_moved_before_the_add_volume_not_above_the_first_unit_w
     assert miss == 0 and ept.iloc[0]["adds"] == 1 and ept.iloc[0]["gross"] >= 0 and not bool(ept.iloc[0]["gap"])
 
 
+@pytest.mark.parametrize("adds", ["safe", "equal"])
+def test_q5_an_add_queued_while_the_position_is_stopped_at_the_next_open_gap_is_declined_not_filled_as_an_unrecorded_episode(adds):
+    """Same path as the pyramid test, but bar 25 opens at 100.0, below the new stop 100.75: the first unit is stopped at the open and the
+    add order of bar 24 must not open a new position (found in run P3-0072: weekend gaps, 'engine episodes without a strategy record')."""
+    path = b4_pyramid_path()
+    path[4] = (100.0, 100.2, 99.9, 100.0)
+    rows = b4_rows(path)
+    st, res, _ = run(with_q5(q5("B4", be=0, adds=adds), len(rows), bos_up=[20, 24], SL={0: 98.0, 24: 101.0}), [mkunit(rows, sp=0.0)], close_end=True)
+    ept, miss = EV.episode_table(st, res, boundary=MON + 10 ** 9)
+    assert miss == 0 and len(res.episodes) == 1 and len(res.tickets) == 1 and ept.iloc[0]["adds"] == 0 and ept.iloc[0]["adds_declined"] == 1
+
+
 def test_q5_safe_add_is_skipped_when_the_whole_position_cannot_be_nonnegative_at_the_new_stop():
     """Latest swing low 99.0: new stop 98.75 is below the first fill (100.0): at the stop the position loses, so no safe add exists."""
     rows = b4_rows(b4_pyramid_path())

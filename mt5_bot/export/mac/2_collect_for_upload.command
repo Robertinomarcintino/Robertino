@@ -6,6 +6,7 @@
 cd "$(dirname "$0")" || exit 1
 
 MAX_BYTES=95000000
+BENCH_ONLY=0
 ALSO_LOCAL=()
 PROBLEMS=0
 N_FILES=0
@@ -29,6 +30,10 @@ while [ $# -gt 0 ]; do
         echo "PROBLEM: --also-local needs M1, M5 or M15."
         finish 1
       fi
+      ;;
+    --bench-only)
+      BENCH_ONLY=1
+      shift
       ;;
     *)
       echo "PROBLEM: I do not understand the argument: $1"
@@ -228,7 +233,12 @@ stage_folder() {
 
 # ---------- main ----------
 GOT_ANY=0
-for name in mt5bot_export mt5bot_export_quicktest; do
+EXPORT_NAMES="mt5bot_export mt5bot_export_quicktest"
+if [ "$BENCH_ONLY" -eq 1 ]; then
+  EXPORT_NAMES=""
+  echo "Collecting only the Strategy Tester test results."
+fi
+for name in $EXPORT_NAMES; do
   find_output "$name"
   if [ -z "$FOUND_PATH" ]; then
     echo "Not found (fine if you did not run it): $name"
@@ -238,6 +248,53 @@ for name in mt5bot_export mt5bot_export_quicktest; do
   echo "Found the export folder: $name"
   stage_folder "$name" "$FOUND_PATH"
 done
+
+# ---------- Strategy Tester bench output (small text files) ----------
+# Only test runs that end before 2019-01-01 are copied: later dates belong to periods that must
+# not leave this computer yet.
+BENCH_LIMIT=1546300800
+bench_ok() {
+  # $1 = file, $2 = column with the time. Returns 0 when every time is before the limit.
+  [ -f "$1" ] || return 0
+  awk -F'\t' -v c="$2" -v lim="$BENCH_LIMIT" 'NR > 1 && ($c + 0) >= lim { bad = 1 } END { exit bad ? 1 : 0 }' "$1"
+}
+BENCH_PATH=""
+for root in "${ROOTS[@]}"; do
+  [ -n "$root" ] || continue
+  [ -d "$root" ] || continue
+  while IFS= read -r c; do
+    [ -n "$c" ] || continue
+    case "$c/" in
+      "$REPO"/*) continue ;;
+    esac
+    if [ -z "$BENCH_PATH" ]; then BENCH_PATH="$c"; fi
+  done < <(find "$root" -maxdepth 14 -type d -name mt5bot_bench 2>/dev/null)
+done
+if [ -n "$BENCH_PATH" ]; then
+  GOT_ANY=1
+  echo "Found the Strategy Tester test folder: mt5bot_bench"
+  for sub in "$BENCH_PATH"/*; do
+    [ -d "$sub" ] || continue
+    subname=$(basename "$sub")
+    if bench_ok "$sub/bars.tsv" 1 && bench_ok "$sub/deals.tsv" 4; then
+      mkdir -p "$REPO/mt5bot_bench/$subname"
+      n=0
+      for f in "$sub"/*.tsv; do
+        [ -f "$f" ] || continue
+        if cp -p "$f" "$REPO/mt5bot_bench/$subname/"; then
+          n=$((n + 1))
+          N_FILES=$((N_FILES + 1))
+          N_BYTES=$((N_BYTES + $(fsize "$f")))
+        fi
+      done
+      echo "  $subname: $n file(s) copied"
+    else
+      echo "  $subname: NOT copied. This test ran on dates from 2019 or later."
+      echo "  Please run the test again with the dates given in the guide."
+      PROBLEMS=$((PROBLEMS + 1))
+    fi
+  done
+fi
 
 echo
 if [ "$GOT_ANY" -eq 0 ]; then

@@ -62,8 +62,10 @@ if [ "${#FOUND[@]}" -eq 0 ]; then
   finish 1
 fi
 
+BENCH_SRC="$(cd "$HERE/../.." && pwd)/ea/bench_v1/Mt5BotBench.mq5"
 OK=0
 BAD=0
+BENCH_OK=0
 for d in "${FOUND[@]}"; do
   if cp -f "$SRC" "$d/Mt5BotExport.mq5"; then
     echo "Copied the script into:"
@@ -73,6 +75,19 @@ for d in "${FOUND[@]}"; do
     echo "COULD NOT copy into:"
     echo "  $d"
     BAD=$((BAD + 1))
+  fi
+  # the Strategy Tester test bot goes into the Experts folder next to Scripts
+  experts="${d%/Scripts}/Experts"
+  if [ -f "$BENCH_SRC" ] && [ -d "$experts" ]; then
+    if cp -f "$BENCH_SRC" "$experts/Mt5BotBench.mq5"; then
+      echo "Copied the test bot (Mt5BotBench) into:"
+      echo "  $experts"
+      BENCH_OK=$((BENCH_OK + 1))
+    else
+      echo "COULD NOT copy the test bot into:"
+      echo "  $experts"
+      BAD=$((BAD + 1))
+    fi
   fi
 done
 
@@ -92,5 +107,5 @@ if [ "$BAD" -gt 0 ] || [ "$OK" -eq 0 ]; then
   echo "PROBLEM: copied to $OK place(s), failed in $BAD place(s)."
   finish 1
 fi
-echo "DONE: the script was copied to $OK place(s)."
+echo "DONE: the script was copied to $OK place(s), the test bot to $BENCH_OK place(s)."
 finish 0

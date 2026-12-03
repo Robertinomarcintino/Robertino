@@ -517,7 +517,12 @@ def _node(tp, v, lo, hi, w):
         return np.nan
     bins = np.empty(m, np.int64)
     for k in range(m):
-        bins[k] = np.floor(tp[lo + k] / w)
+        x = np.floor(tp[lo + k] / w)
+        # a non-finite or huge value cannot be cast to an integer bin (undefined in compiled
+        # code: it becomes the smallest int64 and the node about -1e18 * w); no node then
+        if not np.isfinite(x) or abs(x) > 4.0e18:
+            return np.nan
+        bins[k] = x
     order = np.argsort(bins)
     best = -1.0
     best_bin = 0

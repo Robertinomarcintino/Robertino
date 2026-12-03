@@ -536,3 +536,23 @@ def test_zone_edge_is_in_units_of_A_not_price():
             idx, side, vec = E.zone_events(c, h, l, A, L, 0.0, 0.1)
             v = vec[[k for k in range(len(idx)) if idx[k] == 11][0]]
             assert (v[2], v[3]) == exp, (scale, hi, lo)
+
+
+def test_node_guard_non_finite_price_and_tiny_bin():
+    """Run-log I-019: a non-finite price or a bin width near zero must give no node (NaN) in the
+    compiled kernel and in its plain-python body, never a garbage price."""
+    import numpy as np
+    from research.p3_levels import levels as L
+
+    tp = np.linspace(100.0, 101.0, 50)
+    v = np.ones(50)
+    assert L._node(tp, v, 0, 50, 0.25) == L._node.py_func(tp, v, 0, 50, 0.25)
+    bad = tp.copy()
+    bad[10] = np.nan
+    vv = v.copy()
+    vv[10] = 1000.0  # the non-finite bar carries the most volume: it would win the node
+    for f in (L._node, L._node.py_func):
+        assert np.isnan(f(bad, vv, 0, 50, 0.25))
+        assert np.isnan(f(tp, v, 0, 50, 1e-300))
+    bad[10] = np.inf
+    assert np.isnan(L._node(bad, vv, 0, 50, 0.25))

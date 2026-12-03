@@ -23,8 +23,8 @@
   {
    "id": 3,
    "name": "Market behaviour study",
-   "percent": 80,
-   "note": "done on H1/H4/D1 (N = 45,973; 2 rule survivors, both long US shares 2020-2021 and not better than random entries; no candidate): market states, 13 price-action setups, level census, 16 indicator and pattern families, combinations, mirror trades, position structures, stop audit; running: M15 library, opening-range breakout, fill-bar check; open: rerun of 3 cells with broken bars, options levels (needs API key), owner's earlier trade history"
+   "percent": 85,
+   "note": "done on M15/H1/H4/D1 (N = 46,864; 2 rule survivors, both long US shares 2020-2021 and not better than random entries; no candidate): market states, 13 price-action setups, level census, 16 indicator and pattern families, combinations, mirror trades, position structures, stop audit, M15 library, opening-range breakout, fill-bar check; open: rerun of 3 cells with broken bars, gold/silver in the event simulator, options levels (needs API key), owner's earlier trade history"
   },
   {
    "id": 4,

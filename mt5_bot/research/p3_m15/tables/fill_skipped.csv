@@ -1,0 +1,2 @@
+# run P3-0053 | data 8c1cdac9326c644a | discovery bars from each instrument's first M15 bar (M15 history rule) to the end of the discovery window | cost model cm-mt5-0.1 | 2026-12-03
+symbol,cell,error

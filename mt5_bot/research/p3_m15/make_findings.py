@@ -65,8 +65,26 @@ FMT = {"win A": pc, "win B": pc, "net A": f3, "net B": f3, "zero A": f3, "zero B
 def counts_block(c: pd.DataFrame, title: str) -> list:
     r = c[c["scope"] == "all"].iloc[0]
     return ["%s: tested %d definition x cell, passed part A %d, survivors %d; expected by chance %.2f passing part A and %.3f surviving "
-            "(0.54%% and 0.0124%% of tested, the stage-3 yardstick)." % (title, r["tested"], r["passed_A"], r["survivors"],
-                                                                         r["expected_passed_A_by_chance"], r["expected_survivors_by_chance"])]
+            "(the stage-3 yardstick: %.4f%% and %.5f%% of the tested definitions)." % (
+                title, r["tested"], r["passed_A"], r["survivors"], r["expected_passed_A_by_chance"], r["expected_survivors_by_chance"],
+                100 * r["expected_passed_A_by_chance"] / r["tested"], 100 * r["expected_survivors_by_chance"] / r["tested"])]
+
+
+DECISIONS = [
+    "Universe: instruments within the 15% M15 cost rule (`reports/cost_map_m15.csv`, affordable_M15 = yes) with M15 history in discovery by the Data module's loader (history rule and D-046 on); cells with at least 5 such instruments (long:fx_major_minor 9, long:fx_cross 5, long:index 5). HK50 is in the index cell for part 1 and left out of part 2.",
+    "The D-035 entry-hour spread test is applied to every M15 bar by its hour of the week (the H1 rule on M15 bars); the hour's spread is charged. An entry bar in a failing hour is not taken.",
+    "The stage-3 and stage-3f signal modules are called with the timeframe label H1 on M15 bars (their step table has no M15); `trend_ok` is replaced by the H1 trend. An H1 bar is used for an M15 bar only if it ends at or before that M15 bar's start (the most conservative reading of 'completed before the signal bar'); trend = close above the EMA20 of H1 closes and the EMA rising (the engine's 5-bar slope); short is the mirror. The session filter (09:00-18:59) is read from the hour of the next bar's open, as on H1.",
+    "S7, S8 and S10 are written for H1; on M15 they run as written by bar counts (VWAP from the first bar of the server day, the sixth bar of the day is the sixth M15 bar; the break of more than 6 hours); S10 only in the index cell. Bar counts of all setups and exits are unchanged (64 bars = 16 hours).",
+    "Part 2: the range bars must be consecutive M15 bars from T (a day with a missing bar has no range); A is ATR(20) at the bar where the order is placed (breakout: last range bar; failed breakout: the confirming bar); the trend flag is that bar's. Breakout stop orders at range high + 0.1 A and range low - 0.1 A valid 16 bars, stop at the other side of the range, floor 0.5 A and skip beyond 4 A as in s3f.",
+    "Failed breakout: every pattern of a bar closing beyond the range within 16 bars and the first close back inside [low, high] within the next 4 bars is a candidate; the first candidate of the day that survives the filter is the trade (one per session and day). Stop: extreme since the range ended +/- 0.25 A.",
+    "Exit ED closes at the open of the first bar at or after 22:45 of the same server day (the 22:45 bar when it exists; a short pays the ask), at the close of the last bar of the day when there is none. An entry in the last bar before that exit, or later, is not a trade. E1 positions may run into the next day and then block that day's orders (one position per definition).",
+    "The order loop of part 2 is the stage-3f loop copied with one added limit (the last bar a position may use); a test shows identical trades to the original loop when the limit does not bind.",
+    "The zero-cost pass inside each counted run uses the same signals with spread 0 and commission 0; zero spread changes which orders fill and which stops are hit, so trade counts differ and pooled zero-cost figures are weighted by their own trade counts. It is not counted.",
+    "Part A / B by the rule of s3a on the cell's M15 bars; thresholds unchanged. The index cell's rule gives a boundary of 2018-05-01 (index M15 data start in 2017 and discovery ends in 2018), so index part B is eight months.",
+    "Random benchmark for part-A passers: the stage-3f routine (500 sets, market entries at random eligible bars with the definition's own stop distances and exit). It does not support exit ED; no part-A passer used ED.",
+    "Part 3: the same H1 orders (same A, stops, rows) are placed at the close of the last M15 bar of the signal hour and run on M15 bars; trails of EC and E3 are H1 quantities made effective at the last M15 bar of the completing H1 bar; time limits are 4 times the H1 counts (a time exit can differ by up to 3 M15 bars); E2's break-even test and the targets are evaluated on M15 bars in the resolved run. Rows need M15 bars for the signal hour and the order's life.",
+    "Financing is not charged in screening (I-018); any survivor still needs the event simulator with financing.",
+]
 
 
 def build(out: Path) -> str:
@@ -193,6 +211,7 @@ def build(out: Path) -> str:
         L += ["Pooled over the three cells:", "", md(pd.DataFrame(agg), {"share remaining": pc, "net R H1": f3, "net R M15": f3, "zero R H1": f3, "zero R M15": f3}), ""]
         pos = pt[(pt["net R M15"] > 0)]
         L += ["Cells x exits x parts with a positive net M15-resolved mean R: %d of %d." % (len(pos), len(pt)), ""]
+    L += ["## Decisions", ""] + ["%d. %s" % (k + 1, x) for k, x in enumerate(DECISIONS)] + [""]
     return "\n".join(L) + "\n"
 
 

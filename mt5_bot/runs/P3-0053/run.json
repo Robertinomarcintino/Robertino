@@ -1,0 +1,31 @@
+{
+  "run_id": "P3-0053",
+  "started_utc": "2026-12-03T19:53:24Z",
+  "script": "research/p3_m15/run_fillbar.py",
+  "arguments": [
+    "--nproc",
+    "2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "e7875992581dc7ba80f1a78044b70e37d73e3965",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_m15/tables/fill_raw_by_instrument.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_m15/tables/fill_cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_m15/tables/fill_instruments.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_m15/tables/fill_skipped.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_m15/tables/fill_by_cell.csv"
+  ],
+  "study": "S3k-M15-fillbar",
+  "finished_utc": "2026-12-03T19:53:46Z",
+  "notes": {
+    "wall_seconds": 22.2,
+    "smoke": false,
+    "descriptive": true,
+    "registry": null,
+    "n_unit_errors": 0,
+    "note": "fill-bar check (s3k part 3); not counted, no registry rows"
+  }
+}

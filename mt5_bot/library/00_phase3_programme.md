@@ -1,13 +1,13 @@
 # Phase 3 programme — strategies derived from market behaviour
 
-**Status: v1.18 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 added §3a (search stage 1) and §2a (atlas batch 2), written when both were started and before any of their results was read. v1.3 (owner instruction O-013) adds study A9 (§2b: holding over breaks, risk against reward; spread as a share of risk) and rewrites execution rules 3 and 7 in §5; no candidate exists and no A8 or stage-1 result had been read. v1.4 (run log D-034) corrects the history-start rule and the inner split of §3a after the gaps study found daily and 4-hour bars inside some hourly files; search stage 1 and study A9 had made only scratch smoke runs and no result of either had been read. v1.5 adds §3b (search stage 2), written after stage 1 (run P3-0020) and the follow-up description P3-0022 were read and before any stage-2 run. v1.6 (owner instruction O-014) adds §3c, the price-action setup library (stage 3), written before any stage-3 run. v1.7 (owner instruction O-015) adds §3d (level census, fixed) and §3e (work list of the further parts of stage 3, whose exact definitions are added here before each part runs). v1.8 (owner instruction O-016) adds the zone and volume part to §3d, written before any census result was read, and the data source for options levels in §3e. v1.9 adds §3f (indicator and pattern families) and §3g (position structures), the exact definitions of items 2 and 3 of the §3e work list, written after the stage-3 run P3-0028 and its diagnostics P3-0033 were read and before any run of either part. v1.10 adds §3h (combinations: agreement of setups and levels, and a context model), item 4 of the §3e work list, written after P3-0037 to P3-0039 and the level census were read and before any §3h run; no §3g result had been read. v1.11 adds two logged variants: the account-size variant of Q2 and Q3 in §3g (the module reported from scratch runs, without performance figures, that the minimum lot may block every first fill on forex at 10,000 USD; written before any Q2 or Q3 result was read) and H1b and H2b in §3h (agreement and context model without the standing-order families, written after run P3-0040 showed that the H1 count as specified is almost constant and that standing orders dominate the sample). v1.12 (owner instruction O-017: "you can just do the opposite") adds §3i, the mirror image of every setup, written after the runs up to P3-0043 were read and before any §3i run. Nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
+**Status: v1.19 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 added §3a (search stage 1) and §2a (atlas batch 2), written when both were started and before any of their results was read. v1.3 (owner instruction O-013) adds study A9 (§2b: holding over breaks, risk against reward; spread as a share of risk) and rewrites execution rules 3 and 7 in §5; no candidate exists and no A8 or stage-1 result had been read. v1.4 (run log D-034) corrects the history-start rule and the inner split of §3a after the gaps study found daily and 4-hour bars inside some hourly files; search stage 1 and study A9 had made only scratch smoke runs and no result of either had been read. v1.5 adds §3b (search stage 2), written after stage 1 (run P3-0020) and the follow-up description P3-0022 were read and before any stage-2 run. v1.6 (owner instruction O-014) adds §3c, the price-action setup library (stage 3), written before any stage-3 run. v1.7 (owner instruction O-015) adds §3d (level census, fixed) and §3e (work list of the further parts of stage 3, whose exact definitions are added here before each part runs). v1.8 (owner instruction O-016) adds the zone and volume part to §3d, written before any census result was read, and the data source for options levels in §3e. v1.9 adds §3f (indicator and pattern families) and §3g (position structures), the exact definitions of items 2 and 3 of the §3e work list, written after the stage-3 run P3-0028 and its diagnostics P3-0033 were read and before any run of either part. v1.10 adds §3h (combinations: agreement of setups and levels, and a context model), item 4 of the §3e work list, written after P3-0037 to P3-0039 and the level census were read and before any §3h run; no §3g result had been read. v1.11 adds two logged variants: the account-size variant of Q2 and Q3 in §3g (the module reported from scratch runs, without performance figures, that the minimum lot may block every first fill on forex at 10,000 USD; written before any Q2 or Q3 result was read) and H1b and H2b in §3h (agreement and context model without the standing-order families, written after run P3-0040 showed that the H1 count as specified is almost constant and that standing orders dominate the sample). v1.12 (owner instruction O-017: "you can just do the opposite") adds §3i, the mirror image of every setup, written after the runs up to P3-0043 were read and before any §3i run. Nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
 that planned to test 21 known strategy families (owner instruction O-008). Instrument groups are
 fixed in `reports/universe_groups.csv` from the phase-1 inventory and cost map: a group is the
 track plus the market class (`fx_major_minor`, `fx_cross`, `fx_exotic`, `index`, `commodity`,
 `crypto`, `etf_us`, `share_us`, `share_uk`, `share_de`, `share_au`, `share_hk`,
 `share_europe_other`). A group is tested on a timeframe only with at least 5 affordable
 instruments there. Forwards and perpetual CFDs repeat a cash market and are not counted as
-separate instruments. v1.13 (owner instruction O-018) adds §3j, the stop audit: what price did after a stop-out, and the same entries with wider stops or no stop; written before any of its results existed. v1.14 adds §3k, the M15 work (setup and indicator library on M15, opening-range breakout, fill-bar check), written after the M15 data was accepted (DT-006) and before any M15 result existed. v1.15 adds the broken-bar rule (run log D-046) to the harness conventions of §3a; it applies to every run started after it, and the cells it touches in earlier runs are rerun as new logged runs. v1.16 adds §3l: the reruns of the three cells touched by the broken-bar rule, the event-simulator units skipped for a missing metal conversion, and the corrected ladder stop X1c / X2c of Q3; written before any of their results existed. v1.17 (owner instruction O-020) adds §3m: the structure pyramid (adds after each break of structure with the stop of the whole position moved up first), time-window filters, and the zone-recovery hedge; written before any of their results existed. v1.18 (owner instruction O-022) adds §3n: the EMA cluster rejection setup S14 as the owner describes it and the context grades (A+, A, B, C) for five setups; written before any of their results existed.
+separate instruments. v1.13 (owner instruction O-018) adds §3j, the stop audit: what price did after a stop-out, and the same entries with wider stops or no stop; written before any of its results existed. v1.14 adds §3k, the M15 work (setup and indicator library on M15, opening-range breakout, fill-bar check), written after the M15 data was accepted (DT-006) and before any M15 result existed. v1.15 adds the broken-bar rule (run log D-046) to the harness conventions of §3a; it applies to every run started after it, and the cells it touches in earlier runs are rerun as new logged runs. v1.16 adds §3l: the reruns of the three cells touched by the broken-bar rule, the event-simulator units skipped for a missing metal conversion, and the corrected ladder stop X1c / X2c of Q3; written before any of their results existed. v1.17 (owner instruction O-020) adds §3m: the structure pyramid (adds after each break of structure with the stop of the whole position moved up first), time-window filters, and the zone-recovery hedge; written before any of their results existed. v1.18 (owner instruction O-022) adds §3n: the EMA cluster rejection setup S14 as the owner describes it and the context grades (A+, A, B, C) for five setups; written before any of their results existed. v1.19 adds §3o: five portfolio-level effects from the published literature (`library/01_literature_survey.md`), none of which the single-instrument tests above could see; written before any of their results existed.
 
 All work in this programme uses **discovery data only**: up to 2018-12-31 on the long track and
 up to 2021-12-31 on the recent track (`PLAN.md` §4). The data loader enforces it per instrument.
@@ -762,6 +762,71 @@ definitions per cell). Judging, chance expectation and random benchmark as §3c.
 each base the trade count and mean R net and at zero cost by grade and by each single
 condition (true against false), parts A and B, so that it is visible whether more context means
 a better trade. Every definition × cell counts toward N.
+
+### 3o. Portfolio-level effects from the literature (written before the run)
+
+**Why.** Everything above trades one instrument at a time from its own chart. The published
+effects with the best evidence are of another kind: positions in many instruments at once,
+ranked against each other or all following their own slow trend, rebalanced on a calendar.
+The survey (`library/01_literature_survey.md`) could not open its sources from this
+environment; the parameters below are the standard ones of the named papers as the lead knows
+them, fixed here before any run and not tuned. They are tests of this project, not
+replications.
+
+**Common rules.** Event simulator (10,000 USD, 1:30, spread, commission, financing every
+night, margin check, stop-out; account-size variant of v1.11 where at least 90% of orders are
+declined for minimum volume). D1 bars unless stated; discovery data; loader rules on. Ad =
+ATR(20) of daily bars. *Sizing*: a position is sized so that a move of 5 Ad against it loses
+min(0.5%, 4% / number of instruments in the universe) of equity at the time of the order.
+*Stop variants*: H5: a hard stop 5 Ad from the fill, no re-entry before the next rebalance;
+H0: no stop (analysed and counted, cannot become a candidate, `PLAN.md` §2). One instrument per
+underlying ("-24" copies, forwards and perpetuals left out). Rebalance orders are market
+orders at the open of the first bar of the period.
+*Judging* on the account's weekly returns in percent of equity: part A (weeks before the
+universe's §3a boundary) mean > 0, weekly t ≥ 3, at least 100 weeks, and at least 60% of
+instruments with a positive total result; part B mean > 0, t ≥ 2, 60% of instruments. Reported
+too: return per year, maximum drawdown, share of the gross result paid in spread, commission
+and financing, turnover, and the same account at zero cost (not counted).
+
+**L1. Time-series momentum** (Moskowitz, Ooi, Pedersen 2012). Universes: D1 `long:fx_major_minor`,
+`long:fx_cross`, `long:index`, `long:commodity`, and all long-track D1 instruments together.
+On the first trading day of each month every instrument gets a position in the direction of
+its own return over the past k = 21, 63 or 252 daily bars (long if positive, short if
+negative), held for the month. 3 look-backs × 2 stop variants × 5 universes.
+
+**L2. Currency cross-sectional momentum** (Menkhoff, Sarno, Schmeling, Schrimpf 2012). Universe:
+every long-track forex pair with USD as one leg, expressed as the foreign currency against the
+dollar. Each month the currencies are ranked by their return over the past k = 21, 63 or 252
+bars; the top third is bought and the bottom third sold against the dollar, held for the
+month. 3 look-backs × 2 stop variants.
+
+**L3. Intraday momentum in indices** (Gao, Han, Li, Zhou 2018). M15 bars; index M15 cell of §3k
+without HK50. US indices: session 16:30–23:00 server time; FRA40: 10:00–18:30. P1: the sign of
+the return from the previous session's last close to the end of the first half hour gives the
+direction of a position opened at the start of the last half hour and closed at the session's
+end. P2: taken only when the return of the half hour before the last agrees in sign. Stop
+variants here: a hard stop 2 A (M15 ATR) from the fill, or none. Sized at 0.5% for the 2 A
+distance. 2 predictors × 2 stop variants.
+
+**L4. Short-term reversal in shares** (Jegadeesh 1990; Lehmann 1990; Nagel 2012). Universes: D1
+`long:share_us` and `recent:share_us`. Each period the shares are ranked by their return over
+the formation window; the bottom tenth is bought and the top tenth sold, equal risk, held for
+the holding window: (5 bars, 5 bars) from the first trading day of each week, or (1 bar, 1
+bar) every day. Conditioning: always, or only when the 20-day standard deviation of the
+universe's equal-weighted daily return is above its 250-day median. 2 windows × 2 conditions
+× 2 stop variants × 2 universes.
+
+**L5. Pairs** (Gatev, Goetzmann, Rouwenhorst 2006). Universes: D1 `long:fx_major_minor`,
+`long:fx_cross`, `long:index`, `long:commodity`, `long:share_us`, `recent:share_us`. Periods
+of 125 bars, each preceded by a formation window of 250 bars: prices are normalised to 1 at
+the start of the formation window; the pairs with the smallest sum of squared differences are
+chosen (20 pairs; 5 where the universe has fewer than 30 instruments). In the trading period
+a pair is opened when its normalised difference exceeds 2 formation standard deviations
+(the higher is sold, the lower bought, equal risk) and closed when the difference crosses
+zero or the period ends. Stop variants: the pair is closed for good in that period when the
+difference reaches 4 standard deviations, or no stop. 2 stop variants × 6 universes.
+
+Every definition × universe counts toward N.
 
 ## 4. Reporting
 

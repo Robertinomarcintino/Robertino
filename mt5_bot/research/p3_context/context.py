@@ -86,6 +86,7 @@ def k5_room(side, close, stop, A, pdh, pdl, swh_k, swl_k) -> np.ndarray:
     """Vectorised over signals (all arguments aligned per signal)."""
     close, stop, A = (np.asarray(x, np.float64) for x in (close, stop, A))
     side = np.asarray(side)
+    pdh, pdl, swh_k, swl_k = (np.asarray(x, np.float64) for x in (pdh, pdl, swh_k, swl_k))
     R = np.maximum(np.where(side > 0, close - stop, stop - close), FLOOR_A * A)
     out = np.ones(len(close), bool)
     with np.errstate(invalid="ignore"):

@@ -296,6 +296,12 @@ def main(argv=None):
     tables, figures = out / "tables", out / "figures"
     tables.mkdir(parents=True, exist_ok=True)
     figures.mkdir(parents=True, exist_ok=True)
+    if big:
+        sel0 = select_100k(src_tag, Path(big), a.rerun_suffix)
+        if not sel0["selected"].any():
+            print("NO 100k RUN: no definition x cell of %s reaches 90%% of first fills declined for minimum volume (largest share %.3f); no run is created, nothing is counted" % (
+                src_tag, float(sel0["share_first_fills_declined"].max()) if len(sel0) else float("nan")))
+            return None
     dh = dl.data_hash(C.REPO, C.EXPORT)
     runs_root = a.runs_root or (str(out / "runs") if smoke else None)
     run = runlog.new_run("P3", script="research/p3_structures/run_stage3g.py", args=sys.argv[1:], data_hash=dh, export_name=C.EXPORT,

@@ -139,7 +139,9 @@ def test_q5_an_add_queued_while_the_position_is_stopped_at_the_next_open_gap_is_
     path = b4_pyramid_path()
     path[4] = (100.0, 100.2, 99.9, 100.0)
     rows = b4_rows(path)
-    st, res, _ = run(with_q5(q5("B4", be=0, adds=adds), len(rows), bos_up=[20, 24], SL={0: 98.0, 24: 101.0}), [mkunit(rows, sp=0.0)], close_end=True)
+    closed_at_night = dict(sessions_known=True, trade_sessions=(((7200, 86340),),) * 7)   # 00:00-02:00 closed: bars 24 and 25
+    st, res, _ = run(with_q5(q5("B4", be=0, adds=adds), len(rows), bos_up=[20, 24], SL={0: 98.0, 24: 101.0}), [mkunit(rows, sp=0.0)], close_end=True,
+                     spec_kw=closed_at_night)
     ept, miss = EV.episode_table(st, res, boundary=MON + 10 ** 9)
     assert miss == 0 and len(res.episodes) == 1 and len(res.tickets) == 1 and ept.iloc[0]["adds"] == 0 and ept.iloc[0]["adds_declined"] == 1
 

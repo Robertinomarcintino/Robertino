@@ -12,7 +12,7 @@
   "export_name": "mt5bot_export",
   "cost_model": "cm-mt5-0.1",
   "git_commit": "8d4f19036d9b2058752ff13b21e0acbaa0e1105b",
-  "status": "ok_with_failed_definitions",
+  "status": "superseded",
   "outputs": [
     "/home/user/Robertino/mt5_bot/research/p3_structures/tables/s3g_Q5_results.csv.gz",
     "/home/user/Robertino/mt5_bot/research/p3_structures/tables/s3g_Q5_definitions.csv.gz",
@@ -43,5 +43,6 @@
     "n_survivors": 0,
     "nproc": 2,
     "registry_detail": "/home/user/Robertino/mt5_bot/reports/registry_stage3g.csv.gz"
-  }
+  },
+  "superseded_note": "2026-12-03: not counted, no number from it is quoted. Q5 full run: 46 of 458 definition x cell failed with 'engine episodes without a strategy record' (H4, all with adds): an add order sent at a Friday close waited for the session and filled after the first unit had been stopped at the Monday open gap, so the engine opened a new episode the strategy had not recorded. Fixed in strategies.Q5.cb_add (add declined when no position is open, counted as add_skip_stopped_out; test test_q5_an_add_queued_while_the_position_is_stopped...). Rerun as a new logged run. The surviving definitions were unaffected by the bug, but the whole run is replaced because the code changed. Its 458 detail rows and its summary row were removed from the registries."
 }

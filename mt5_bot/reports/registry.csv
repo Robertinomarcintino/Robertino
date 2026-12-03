@@ -342,5 +342,5 @@ S2-BB-M4:P3-0067,P3-0067,2026-12-03,3,s2_m4_yardstick,b3831d7dbae919679dc0f1081e
 STRUCTURES-S3G:P3-0068,P3-0068,2026-12-03,3,s3g_structures,2500d0dd6f370828fcb0d057faad79e8f30b3655b390754da130f827132a3c2d,all,H1;H4;D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,10,,,,,,,,
 SETUPS-S3-BB:P3-0070,P3-0070,2026-12-03,3,s3_setups,6c4a4c6dd59bd2be9867275cb715dced0d1859dbb88a165e7f220e88950938a7,bb-cells,H4/D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,180,,,,,,,,
 WINDOWS-S3M:P3-0071,P3-0071,2026-12-03,3,s3m_windows,b1d411a7d3fcfd6d7f21cf54cf32bb94f6abc908eddbc094202d0ab8892fd8f2,all,H1;M15,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,3180,,,,,,,,
-STRUCTURES-S3G:P3-0072,P3-0072,2026-12-03,3,s3g_structures,1b7102ff461f810d06f577fc5847f0799f3af8c3a93283d11aa3cd27ff83d2b1,all,H1;H4;D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,458,,,,,,,,
 CONTEXT-S3N:P3-0073,P3-0073,2026-12-03,3,s3n_context,53325f2352675140f13824ee70150debf161e4b2df520c3651ccc246d6249aa3,all,H1/H4/D1/M15,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,1953,,,,,,,,
+STRUCTURES-S3G:P3-0074,P3-0074,2026-12-03,3,s3g_structures,0ace70ff18032db0adea067bcb1966b935f9c77dbfe461d94072cd361c19169d,all,H1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,36,,,,,,,,

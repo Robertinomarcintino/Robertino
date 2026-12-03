@@ -107,7 +107,7 @@ def h1_gap_records(u_t, u_o, u_h, u_l, u_c, d1: pd.DataFrame, symbol: str, tick:
     absr = gsize / A
     rec = pd.DataFrame({"t": t[j0], "year": e["year"].to_numpy(), "dir": e["dir"].to_numpy(), "band": e["band"].to_numpy(), "loc": e["loc"].to_numpy(),
                         "rel": e["rel"].to_numpy(), "runin": e["runin"].to_numpy(), "fill": fill, "half": half,
-                        "move_A": e["dir"].to_numpy() * (c[L.day_end_index(t)[j0]] - o[j0]) / A, "adv_gap": adv / gsize, "adv_A": adv / A})
+                        "move_A": e["dir"].to_numpy() * (c[L.day_end_index(t)[j0]] - o[j0]) / np.where(A > 0, A, np.nan), "adv_gap": adv / gsize, "adv_A": adv / A})
     for q, k in enumerate(HOR):
         ctl = np.full(len(e), np.nan)
         for dd, cum in ((1, cum_dn), (-1, cum_up)):

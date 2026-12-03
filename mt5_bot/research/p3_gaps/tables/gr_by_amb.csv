@@ -1,0 +1,10 @@
+# run P3-0109 | data 8c1cdac9326c644a | 1990-01-02 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; D-046) | cost model cm-mt5-0.1 | 2026-12-03 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | eligibility sha256 f716a63d87823c24
+tf,setup,exit,n,n_amb,share_ambiguous
+D1,GAP-FADE,G1,237398,2822,0.0118872
+D1,GAP-FADE,G5,217548,3478,0.0159873
+D1,GAP-FOLLOW,G1,237516,0,0
+D1,GAP-FOLLOW,G5,198314,0,0
+H1,GAP-FADE,G1,2262,0,0
+H1,GAP-FADE,G5,2158,0,0
+H1,GAP-FOLLOW,G1,2282,0,0
+H1,GAP-FOLLOW,G5,2019,0,0

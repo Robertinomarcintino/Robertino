@@ -1,0 +1,5 @@
+# run P3-0109 | data 8c1cdac9326c644a | 1990-01-02 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; D-046) | cost model cm-mt5-0.1 | 2026-12-03 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | eligibility sha256 f716a63d87823c24
+track,band,first,n
+long,1,no H1 data,19
+long,2,no H1 data,6
+long,3,no H1 data,1

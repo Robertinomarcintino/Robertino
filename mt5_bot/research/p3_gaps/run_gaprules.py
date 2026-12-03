@@ -149,6 +149,8 @@ def main(argv=None):
             yrs += r["years"]
     info_df = pd.DataFrame(infos)
     ydf = pd.DataFrame(yrs)
+    if len(ydf):
+        ydf["used"] = ydf["used"].fillna(False).astype(bool)
     t_phase1 = time.time() - t1
     date_range = ("%s .. %s (discovery; long track to 2018-12-31, recent track to 2021-12-31; D-046)" %
                   (dl.epoch_text(int(info_df["t_first"].min()), True), dl.epoch_text(int(info_df["t_last"].max()), True))) if len(info_df) else "no data"

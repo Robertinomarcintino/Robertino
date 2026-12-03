@@ -141,7 +141,10 @@ def main(argv=None):
             years.append(r["years"])
     rec = pd.concat(recs, ignore_index=True) if recs else pd.DataFrame()
     yt = pd.concat(years, ignore_index=True) if years else pd.DataFrame()
+    if len(yt):
+        yt["used"] = yt["used"].fillna(False).astype(bool)
     rec.to_pickle(raw / "gap_records_partA.pkl.gz")
+    date_range = "%s .. %s (part A only)" % (pd.Timestamp(int(rec["t"].min()), unit="s").date(), pd.Timestamp(int(rec["t"].max()), unit="s").date()) if len(rec) else "no data"
     print("phase 1 done: %d gaps, %.0fs" % (len(rec), time.time() - t0), flush=True)
     # phase 2
     cells_df = pd.DataFrame([{"tf": cells[ci]["tf"], "track": cells[ci]["track"], "group": cells[ci]["group"], "instruments": len(cells[ci]["rows"][:a.limit] if a.limit else cells[ci]["rows"]),
@@ -176,7 +179,6 @@ def main(argv=None):
     table(n_iy, "gm_instrument_years_used_count.csv")
     table(cells_df, "gm_cells.csv")
     table(pd.DataFrame(errors, columns=["tf", "track", "group", "symbol", "error"]), "gm_skipped_units.csv")
-    date_range = "%s .. %s (part A only)" % (pd.Timestamp(int(rec["t"].min()), unit="s").date(), pd.Timestamp(int(rec["t"].max()), unit="s").date()) if len(rec) else "no data"
     wall = round(time.time() - t0, 1)
     notes = {"wall_seconds": wall, "smoke": smoke, "part": "A only", "n_cells": len(cells_df), "n_gaps": int(len(rec)), "n_unit_errors": len(errors), "registry": None,
              "loader_rules": H.loader_rules_version(), "eligibility_sha256": elig_sha, "date_range": date_range}

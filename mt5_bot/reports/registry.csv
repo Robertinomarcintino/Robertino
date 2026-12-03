@@ -360,3 +360,4 @@ PAIRS-S3R:P3-0102,P3-0102,2026-12-03,3,s3r_named_pairs,acde6fb2dff645e580a52f7ae
 STRETCH-S3S:P3-0104,P3-0104,2026-12-03,3,s3s_extreme_stretch,9a390d9708be559ba88b4d159e553d4efbfee9e7f991cb1d6bb2c9b5df862bd8,all,D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,72,,,,,,,,
 STRETCH-S3S:P3-0105,P3-0105,2026-12-03,3,s3s_extreme_stretch,c8d9efafe67b37ab2ba8bf48dd3034e27434607aa6cf4690f21d124d994b9960,all,D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,24,,,,,,,,
 STRETCH-S3S:P3-0106,P3-0106,2026-12-03,3,s3s_extreme_stretch,81fec464ce05a1bc9f9fc55c1a5419b1e1e8a9e01d077221484c2d8e50a5e7c7,all,D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,24,,,,,,,,
+GAPS-S3T:P3-0109,P3-0109,2026-12-03,3,s3t_gaps,4629b63f5c10e91d817921ad375d30b7817e840154c6aabcc388af38805e3cdd,all,D1/H1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,1728,,,,,,,,

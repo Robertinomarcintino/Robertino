@@ -1,0 +1,7 @@
+# run P3-0110 | data 8c1cdac9326c644a | H1 long:index part A, before 2017-12-01 | cost model cm-mt5-0.1 | 2026-12-03 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+band,first,n
+1,no H1 data,20
+1,stop first,1
+1,target first,2
+2,no H1 data,5
+3,no H1 data,1

@@ -1,0 +1,11 @@
+# run P3-0111 | data 8c1cdac9326c644a | 1996-01-02 .. 2021-07-05 (part A only) | cost model cm-mt5-0.1 | 2026-12-03 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | eligibility file sha256 f716a63d87823c24
+tf,group,instrument_years_used
+D1,commodity,61
+D1,etf_us,91
+D1,index,44
+D1,share_au,66
+D1,share_de,11
+D1,share_europe_other,9
+D1,share_uk,37
+D1,share_us,380
+H1,index,16

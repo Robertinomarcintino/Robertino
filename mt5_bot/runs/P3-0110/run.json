@@ -1,0 +1,29 @@
+{
+  "run_id": "P3-0110",
+  "started_utc": "2026-12-03T23:22:47Z",
+  "script": "research/p3_gaps/run_trueorder.py",
+  "arguments": [],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "edf40f15ec5b59467fbed008cbfb0960f206eb6b",
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_gaps/tables/gr_to_by_band.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_gaps/tables/gr_to_all.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_gaps/tables/gr_to_by_symbol.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_gaps/tables/gr_to_errors.csv"
+  ],
+  "study": "S3t-true-order",
+  "source": "real",
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "d1_open_equals_prev_close_sha256": "f716a63d87823c2434117fd9fe893fafb2808a1d9e41310d82d5e373e63486fb",
+  "finished_utc": "2026-12-03T23:22:47Z",
+  "notes": {
+    "boundary_epoch": 1512086400,
+    "n_ambiguous_days": 29,
+    "registry": null,
+    "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+    "eligibility_sha256": "f716a63d87823c2434117fd9fe893fafb2808a1d9e41310d82d5e373e63486fb"
+  }
+}

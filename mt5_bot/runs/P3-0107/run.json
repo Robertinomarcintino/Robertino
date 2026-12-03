@@ -1,0 +1,18 @@
+{
+  "run_id": "P3-0107",
+  "started_utc": "2026-12-03T23:20:29Z",
+  "script": "research/p3_gaps/run_gapmap.py",
+  "arguments": [
+    "--nproc",
+    "2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "edf40f15ec5b59467fbed008cbfb0960f206eb6b",
+  "status": "failed",
+  "outputs": [],
+  "notes": {
+    "reason": "aborted in table writing (KeyError: object-dtype 'used' column negated with ~); no tables or registry rows written; rerun under a new run ID after the fix"
+  }
+}

@@ -1,0 +1,20 @@
+# run P3-0109 | data 8c1cdac9326c644a | 1990-01-02 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; D-046) | cost model cm-mt5-0.1 | 2026-12-03 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | eligibility sha256 f716a63d87823c24
+tf,track,group,symbol,error
+D1,long,share_us,PYPL.US-24,excluded (D-034): 24-hour copy of PYPL.US in the same cell
+D1,recent,share_us,ADBE.US-24,excluded (D-034): 24-hour copy of ADBE.US in the same cell
+D1,recent,share_us,BABA.US-24,excluded (D-034): 24-hour copy of BABA.US in the same cell
+D1,recent,share_us,BIDU.US-24,excluded (D-034): 24-hour copy of BIDU.US in the same cell
+D1,recent,share_us,GME.US-24,excluded (D-034): 24-hour copy of GME.US in the same cell
+D1,recent,share_us,GOOG.US-24,excluded (D-034): 24-hour copy of GOOG.US in the same cell
+D1,recent,share_us,INTC.US-24,excluded (D-034): 24-hour copy of INTC.US in the same cell
+D1,recent,share_us,JNJ.US-24,excluded (D-034): 24-hour copy of JNJ.US in the same cell
+D1,recent,share_us,KO.US-24,excluded (D-034): 24-hour copy of KO.US in the same cell
+D1,recent,share_us,MSFT.US-24,excluded (D-034): 24-hour copy of MSFT.US in the same cell
+D1,recent,share_us,UBER.US-24,excluded (D-034): 24-hour copy of UBER.US in the same cell
+D1,recent,share_us,UNH.US-24,excluded (D-034): 24-hour copy of UNH.US in the same cell
+H1,long,index,US500,NoHistory: no qualifying year for US500 on H1
+H1,long,index,US500,NoHistory: no qualifying year for US500 on H1
+D1,long,index,EUSTX50,true order: IndexError: index 0 is out of bounds for axis 0 with size 0
+D1,long,index,SCI25,true order: NoHistory: no qualifying year for SCI25 on H1
+D1,long,index,US2000,true order: IndexError: index 0 is out of bounds for axis 0 with size 0
+D1,long,index,US500,true order: NoHistory: no qualifying year for US500 on H1

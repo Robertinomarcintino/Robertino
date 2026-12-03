@@ -4,6 +4,9 @@ Implements PLAN.md v1.1 section 3.3 (discovery -> confirmation -> validation slo
 CONFIRMATION score among validation passers), section 4 ("Confirmation / Validation is locked by code")
 and section 6 ("Checked by gate.py, not by opinion").
 
+PLAN v1.2: a candidate has one track (long | recent); its group contains only instruments of that track
+(reports/universe_tracks.csv) and its confirmation window is that of the track. Budgets are global.
+
 Life cycle: discovery (no gate involvement) -> register -> open-confirmation -> judge-confirmation ->
 open-validation -> judge-validation -> open-sealed -> judge-sealed. `leaderboard` and `status` read only.
 
@@ -43,6 +46,7 @@ _MT5 = Path(__file__).resolve().parent.parent
 if str(_MT5) not in sys.path:
     sys.path.insert(0, str(_MT5))
 
+from research.common import dataloader as dl   # noqa: E402
 from sim import metrics as M            # noqa: E402
 from sim import proof as P              # noqa: E402
 from sim import score as S              # noqa: E402
@@ -50,7 +54,9 @@ from sim import score as S              # noqa: E402
 DEFAULT_STATE_DIR = _MT5 / "reports" / "gate"
 MAX_CONFIRMATION_MARKERS = 30     # PLAN 3.3 step 2 / s8
 MAX_VALIDATION_MARKERS = 3
-CONFIRMATION_WINDOW = ("2019-01-01", "2022-11-30")
+CONFIRMATION_WINDOW = ("2019-01-01", "2022-11-30")     # long track (PLAN v1.2: see confirmation_window)
+TRACKS = ("long", "recent")
+RECENT_NOTE = "11-month confirmation"
 VALIDATION_WINDOW = ("2022-12-01", "2025-11-30")
 DEFAULT_REGISTRY_CSV = _MT5 / "reports" / "registry.csv"
 SHRINK_KEYS = ("win_rate", "profit_factor", "reward_to_risk", "max_drawdown", "annual_return",
@@ -140,6 +146,18 @@ class State:
         return sorted(self.markers.glob(f"{kind}_{state}_*.json"))
 
 
+def confirmation_window(track: str) -> tuple[str, str]:
+    """(first date, last date) inclusive of the confirmation window of a track, from the data loader's
+    epoch bounds (single source): long 2019-01-01..2022-11-30, recent 2022-01-01..2022-11-30."""
+    lo, hi = dl.period_bounds(track, "confirmation")
+    return (str(pd.Timestamp(lo, unit="s").date()), str((pd.Timestamp(hi, unit="s") - pd.Timedelta(days=1)).date()))
+
+
+def window_months(window: tuple[str, str]) -> int:
+    """Number of calendar months spanned by a window of whole months."""
+    return (pd.Period(window[1], "M") - pd.Period(window[0], "M")).n + 1
+
+
 def _candidate(st: State, cid: str) -> dict[str, Any]:
     reg = st.load_registry()["candidates"]
     if cid not in reg:
@@ -171,9 +189,12 @@ def _read_group(path: Path) -> list[str]:
 def register(state_dir: str | Path | None, cid: str, family: str, group_file: str | Path,
              rules_file: str | Path, params_file: str | Path,
              timeframes: list[str], direction: str, steps_file: str | Path | None = None,
-             discovery_metrics_file: str | Path | None = None) -> dict[str, Any]:
+             discovery_metrics_file: str | Path | None = None, track: str | None = None,
+             tracks_csv: str | Path | None = None) -> dict[str, Any]:
     """Store a candidate (PLAN s2 "Unit of comparison": rules + parameters + instrument group
-    (>= 5 instruments) + timeframe(s) + direction mode) with the sha256 of each file. No metrics are
+    (>= 5 instruments) + timeframe(s) + direction mode) with the sha256 of each file. PLAN v1.2: ``track``
+    ('long' | 'recent') is required and EVERY instrument of the group must have that track in
+    reports/universe_tracks.csv (``tracks_csv`` injectable); offenders are listed in the refusal. No metrics are
     stored at registration (PLAN v1.1); the optional discovery metrics are kept only for the
     shrinkage report. Refuses a duplicate id or an already registered rules hash."""
     st = State(state_dir)
@@ -195,6 +216,16 @@ def register(state_dir: str | Path | None, cid: str, family: str, group_file: st
         raise GateRefusal("instrument group has duplicate symbols")
     if len(group) < P.P3_MIN_INSTRUMENTS:
         raise GateRefusal(f"instrument group has {len(group)} instruments; at least {P.P3_MIN_INSTRUMENTS} required")
+    if track not in TRACKS:
+        raise GateRefusal("track is required and must be 'long' or 'recent'")
+    try:
+        tracks = {sym: dl.track_of(sym, tracks_csv) for sym in group}
+    except (OSError, ValueError, KeyError) as exc:
+        raise GateRefusal(f"universe_tracks.csv cannot be read: {exc}")
+    bad = {sym: t for sym, t in tracks.items() if t != track}
+    if bad:
+        raise GateRefusal(f"instruments not on track {track!r}: "
+                          + ", ".join(f"{sym} ({t})" for sym, t in sorted(bad.items())))
     rules_hash = _sha256(files["rules"])
     for other_id, other in reg["candidates"].items():
         if other["files"]["rules"]["sha256"] == rules_hash:
@@ -210,6 +241,7 @@ def register(state_dir: str | Path | None, cid: str, family: str, group_file: st
         "id": cid, "family": family, "instrument_group": sorted(group),
         "group_sha256": hashlib.sha256("\n".join(sorted(group)).encode()).hexdigest(),
         "timeframes": list(timeframes), "direction": direction, "params": params, "steps": steps,
+        "track": track,
         "files": {r: {"path": str(p.resolve()), "sha256": _sha256(p)} for r, p in files.items()},
         "discovery_metrics": disc, "registered_at": _now(), "order": len(reg["candidates"]),
     }
@@ -246,7 +278,7 @@ def open_confirmation(state_dir: str | Path | None, cid: str) -> dict[str, Any]:
         raise GateRefusal(f"all {MAX_CONFIRMATION_MARKERS} confirmation runs of the project are used")
     _check_hashes(cand)
     m = {"candidate_id": cid, "kind": "confirmation", "opened_at": _now(), "hashes": _hash_record(cand),
-         "window": list(CONFIRMATION_WINDOW)}
+         "track": cand.get("track", "long"), "window": list(confirmation_window(cand.get("track", "long")))}
     _write_new(st.marker("confirmation", "open", cid), m)
     return m
 
@@ -393,7 +425,7 @@ def judge(state_dir: str | Path | None, kind: str, cid: str, episodes: str | Pat
     redteam = _yes_no(redteam_clear)
     repro = _yes_no(reproduction_ok)
     if kind == "confirmation":
-        start, end = CONFIRMATION_WINDOW
+        start, end = confirmation_window(cand.get("track", "long"))
     elif kind == "validation":
         start, end = VALIDATION_WINDOW
     else:
@@ -424,6 +456,8 @@ def judge(state_dir: str | Path | None, kind: str, cid: str, episodes: str | Pat
         ok = not failed and not rep["not_evaluated"]
         out = dict(common, **{
             "input_sha256": {k: _sha256(Path(v)) for k, v in inputs.items()},
+            "track": cand.get("track", "long"), "window_months": window_months((start, end)),
+            "note": RECENT_NOTE if cand.get("track", "long") == "recent" else None,
             "gates": rep, "t9_required": False, "failed": failed, "not_evaluated": rep["not_evaluated"],
             "overall": "PASS" if ok else "FAIL", "score": _try_score(base),
             "discovery_metrics": cand.get("discovery_metrics"),
@@ -471,7 +505,8 @@ def status(state_dir: str | Path | None) -> dict[str, Any]:
     reg = st.load_registry()["candidates"]
     rows = []
     for cid, c in reg.items():
-        row = {"id": cid, "family": c["family"], "n_instruments": len(c["instrument_group"])}
+        row = {"id": cid, "family": c["family"], "track": c.get("track", "long"),
+               "n_instruments": len(c["instrument_group"])}
         for kind in ("confirmation", "validation", "sealed"):
             op, sp = st.marker(kind, "open", cid), st.marker(kind, "spent", cid)
             r = _read_result(st, kind, cid)
@@ -513,8 +548,10 @@ def leaderboard(state_dir: str | Path | None, registry_csv: str | Path | None = 
         if r is None:
             continue
         ok = r["overall"] == "PASS"
+        trk = c.get("track", "long")
         row = {"id": cid, "family": c["family"], "instrument_group": c["instrument_group"],
-               "passed_t1_t8": ok, "failed_gates": r["failed"], "score": r["score"],
+               "track": trk, "note": RECENT_NOTE if trk == "recent" else None,
+               "window": r["window"], "window_months": r.get("window_months"), "passed_t1_t8": ok, "failed_gates": r["failed"], "score": r["score"],
                "metrics": r["metrics"], "stress_metrics": r["stress_metrics"],
                "gates": {k: g["passed"] for k, g in r["gates"]["gates"].items()},
                "shrinkage": r["shrinkage"], "on_pareto_front": False, "suggested_slot": None}
@@ -546,17 +583,18 @@ def format_leaderboard(lb: dict[str, Any]) -> str:
     lines = [f"N (variants tried) = {n if n is not None else 'unknown'}   confirmed = {lb['n_confirmed']}   "
              f"passed T1-T8 = {lb['n_passed_t1_t8']}   confirmation budget left = "
              f"{lb['confirmation_budget_remaining']}",
-             f"{'id':<14}{'score':>7} {'gates':<6}{'PF':>6}{'WR':>6}{'RR':>6}{'MDD':>7}{'mo%':>6}"
+             f"{'id':<14}{'trk':<7}{'score':>7} {'gates':<6}{'PF':>6}{'WR':>6}{'RR':>6}{'MDD':>7}{'mo%':>6}"
              f"{'ret/dd':>7} {'pareto':<6}{'slot':<5}{'d_score':>8}"]
     for r in lb["candidates"]:
         m = r["metrics"]
         sc = f"{r['score']:.1f}" if r["score"] is not None else "-"
         ds = r["shrinkage"]["score"] if r["shrinkage"] else None
-        lines.append(f"{r['id']:<14}{sc:>7} {'PASS' if r['passed_t1_t8'] else 'DROP':<6}"
+        lines.append(f"{r['id']:<14}{r['track']:<7}{sc:>7} {'PASS' if r['passed_t1_t8'] else 'DROP':<6}"
                      f"{m['profit_factor']:>6.2f}{m['win_rate']:>6.2f}{m['reward_to_risk']:>6.2f}"
                      f"{m['max_drawdown']:>7.3f}{m['profitable_month_share']:>6.2f}{m['return_over_dd']:>7.2f} "
                      f"{'yes' if r['on_pareto_front'] else '':<6}{r['suggested_slot'] or '':<5}"
-                     f"{(f'{ds:+.1f}' if ds is not None and not math.isnan(ds) else '-'):>8}")
+                     f"{(f'{ds:+.1f}' if ds is not None and not math.isnan(ds) else '-'):>8}"
+                     + (f"  [{r['note']}]" if r["note"] else ""))
     lines.append("suggested validation slots: " + (", ".join(lb["suggested_validation_slots"]) or "none"))
     return "\n".join(lines)
 
@@ -576,6 +614,8 @@ def _build_parser() -> argparse.ArgumentParser:
     r.add_argument("--timeframes", required=True, help="comma separated, e.g. H1,H4")
     r.add_argument("--direction", required=True, choices=["long", "short", "both"])
     r.add_argument("--steps-file", default=None)
+    r.add_argument("--track", required=True, choices=list(TRACKS), help="PLAN v1.2 section 4")
+    r.add_argument("--tracks-csv", default=None, help="default mt5_bot/reports/universe_tracks.csv")
     for name in ("open-confirmation", "open-validation", "open-sealed"):
         o = sub.add_parser(name)
         o.add_argument("--id", required=True)
@@ -609,7 +649,7 @@ def main(argv: list[str] | None = None) -> int:
         if a.cmd == "register":
             c = register(sd, a.id, a.family, a.group_file, a.rules_file, a.params_file,
                          [t for t in a.timeframes.split(",") if t], a.direction, a.steps_file,
-                         a.discovery_metrics)
+                         a.discovery_metrics, a.track, a.tracks_csv)
             print(f"registered {c['id']}")
         elif a.cmd == "open-confirmation":
             open_confirmation(sd, a.id)

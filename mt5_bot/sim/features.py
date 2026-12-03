@@ -4,8 +4,10 @@ Every feature at bar i uses bars <= i only (higher-timeframe and previous-day fe
 COMPLETED higher bar / day, i.e. bars strictly before the start of bar i's own group). A generic test
 (tests/test_features.py) recomputes every registered feature on truncated data and compares.
 
-DISCOVERY DATA ONLY: ``DISCOVERY_END`` and ``clip_discovery`` live here; ``load_discovery_bars`` is the
-only function in this package that reads real bar files and it clips before doing anything else.
+DISCOVERY DATA ONLY: ``DISCOVERY_END`` (long-track default) and ``clip_discovery`` live here;
+``load_discovery_bars`` is the only function in this package that reads real bar files; it takes the
+unit's track end (PLAN v1.2: long 2019-01-01, recent 2022-01-01) from the data loader's
+``period_bounds`` and clips before doing anything else. A unit of track none raises.
 
 Output: DataFrame aligned to the input index, float32, NaN during warm-up.
 This module must never import ``runners`` (look-ahead labels).
@@ -15,9 +17,15 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+_MT5 = str(Path(__file__).resolve().parents[1])
+if _MT5 not in sys.path:
+    sys.path.insert(0, _MT5)
+
 import numpy as np
 import pandas as pd
 from numpy.lib.stride_tricks import sliding_window_view
+
+from research.common import dataloader as _dl
 
 DISCOVERY_END = 1546300800          # 2019-01-01 00:00 on the raw server-time axis (exclusive)
 PRICE_COLS = ("time", "open", "high", "low", "close", "tick_volume")
@@ -34,16 +42,17 @@ def bars_to_frame(bars) -> pd.DataFrame:
     return pd.DataFrame({k: v for k, v in bars.items() if k != "meta" and hasattr(v, "__len__")})
 
 
-def clip_discovery(bars):
-    """Drop every bar with time >= DISCOVERY_END (2019-01-01). Accepts DataFrame or dict of arrays."""
+def clip_discovery(bars, end: int = DISCOVERY_END):
+    """Drop every bar with time >= end (default DISCOVERY_END = 2019-01-01, the long track; the recent
+    track ends 2022-01-01). Accepts DataFrame or dict of arrays."""
     df = bars_to_frame(bars)
-    return df.loc[df["time"].to_numpy() < DISCOVERY_END].reset_index(drop=True)
+    return df.loc[df["time"].to_numpy() < end].reset_index(drop=True)
 
 
-def assert_discovery_only(bars) -> None:
+def assert_discovery_only(bars, end: int = DISCOVERY_END) -> None:
     df = bars_to_frame(bars)
-    if len(df) and int(df["time"].max()) >= DISCOVERY_END:
-        raise AssertionError("bars at or after 2019-01-01 present: discovery data only")
+    if len(df) and int(df["time"].max()) >= end:
+        raise AssertionError("bars at or after epoch %d present: discovery data only" % end)
 
 
 def infer_step(time) -> int:
@@ -72,16 +81,30 @@ def trim_sparse_history(bars) -> pd.DataFrame:
     return df.loc[years >= good[0]].reset_index(drop=True)
 
 
-def load_discovery_bars(path) -> pd.DataFrame:
-    """Read a .bars/.bars.gz file, CLIP TO DISCOVERY FIRST, then trim the sparse early history."""
+def _unit_name(path) -> str:
+    n = Path(str(path)).name
+    for ext in (".gz", ".bars"):
+        if n.endswith(ext):
+            n = n[: -len(ext)]
+    return n
+
+
+def load_discovery_bars(path, symbol: str | None = None, tracks_csv=None) -> pd.DataFrame:
+    """Read a .bars/.bars.gz file, CLIP TO THE UNIT'S DISCOVERY END FIRST, then trim the sparse early
+    history. `symbol` is the symbol or file name of the unit (default: the file name without
+    extension); its track comes from reports/universe_tracks.csv (`tracks_csv` injectable) and the
+    end epoch from ``dataloader.period_bounds``. Track none (or a unit missing from the table) raises
+    ValueError naming the unit. Asserts that no bar at or after the end survives."""
+    name = symbol if symbol is not None else _unit_name(path)
+    _, end = _dl.period_bounds(_dl.track_of(name, tracks_csv), "discovery", name=name)
     exp = str(Path(__file__).resolve().parents[1] / "export")
     if exp not in sys.path:
         sys.path.insert(0, exp)
     import barsbin
     raw = barsbin.load_bars_bin(path)
-    df = clip_discovery(bars_to_frame(raw))
+    df = clip_discovery(bars_to_frame(raw), end)
     df = trim_sparse_history(df)
-    assert_discovery_only(df)
+    assert_discovery_only(df, end)
     return df
 
 

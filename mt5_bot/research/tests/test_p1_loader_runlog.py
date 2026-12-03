@@ -21,10 +21,10 @@ def test_constants():
     assert dl.DISCOVERY_END == 1546300800 == fx.ts(2019, 1, 1)
 
 
-def _early_h1(repo):
+def _early_h1(repo, end=(2019, 3, 1)):
     """EURUSD H1 reaching back to 2017 so that discovery has bars (the shared fixture starts 2019)."""
     spec = dict(fx.SYMS[0], start=(2017, 1, 2))
-    arr = fx.make_bars("H1", spec, 3, end=fx.ts(2019, 3, 1))
+    arr = fx.make_bars("H1", spec, 3, end=fx.ts(*end))
     p = repo / EXP / "bulk" / "bars" / "H1" / "EURUSD.bars.gz"
     barsbin.write_bars_bin(str(p), arr, spec["point"], spec["digits"])
 
@@ -125,7 +125,73 @@ def test_sealed_bar_in_file_raises(repo):
 
 def test_missing_file(repo):
     with pytest.raises(FileNotFoundError):
+        dl.load_bars(repo, EXP, "H1", "GBPUSD")       # a long-track unit without a bars file
+    with pytest.raises(ValueError, match="NOPE"):      # not in universe_tracks.csv = track none
         dl.load_bars(repo, EXP, "H1", "NOPE")
+
+
+# ------------------------------------------------------------------ PLAN v1.2 tracks
+def _tracks(tmp_path):
+    p = tmp_path / "tracks.csv"
+    p.write_text("symbol,file_name,asset_class,first_H1,track\n"
+                 "EURUSD,EURUSD,Forex,1971-01-04,recent\n"
+                 "US500,US500,Indices,1999-04-30,long\n"
+                 "AAPL.US,AAPL_US,Shares,2020-02-01,none\n")
+    return p
+
+
+def test_track_constants_and_lookup(tmp_path):
+    assert dl.RECENT_DISCOVERY_END == 1640995200 == fx.ts(2022, 1, 1)
+    p = _tracks(tmp_path)
+    assert dl.track_of("EURUSD", p) == "recent" and dl.track_of("US500", p) == "long"
+    assert dl.track_of("AAPL_US", p) == "none" and dl.track_of("AAPL.US", p) == "none"   # file_name or symbol
+    assert dl.track_of("UNKNOWN", p) == "none"
+    assert dl.track_of("EURUSD") == "long"          # real table
+    assert dl.period_bounds("long", "discovery") == (None, 1546300800)
+    assert dl.period_bounds("long", "confirmation") == (1546300800, 1669852800)
+    assert dl.period_bounds("recent", "discovery") == (None, 1640995200)
+    assert dl.period_bounds("recent", "confirmation") == (1640995200, 1669852800)
+    with pytest.raises(ValueError, match="AAPL"):
+        dl.period_bounds("none", "discovery", name="AAPL")
+    with pytest.raises(ValueError):
+        dl.period_bounds("long", "validation")
+
+
+def test_track_table_is_read_once(tmp_path):
+    p = _tracks(tmp_path)
+    assert dl.track_of("EURUSD", p) == "recent"
+    p.write_text(p.read_text().replace("EURUSD,EURUSD,Forex,1971-01-04,recent", "EURUSD,EURUSD,Forex,1971-01-04,long"))
+    assert dl.track_of("EURUSD", p) == "recent"      # cached per path
+
+
+def test_load_bars_bounds_per_track(repo, tmp_path):
+    _early_h1(repo, end=(2022, 6, 1))                 # EURUSD H1 2017-01 .. 2022-06
+    p = _tracks(tmp_path)                             # EURUSD = recent here
+    md = tmp_path / "markers"
+    md.mkdir()
+    (md / "confirmation_open_C1.json").write_text("{}")
+    d = dl.load_bars(repo, EXP, "H1", "EURUSD", tracks_csv=p)
+    assert d["time"].max() < dl.RECENT_DISCOVERY_END and d["time"].max() > dl.DISCOVERY_END   # past 2019
+    c = dl.load_bars(repo, EXP, "H1", "EURUSD", period="confirmation", candidate_id="C1",
+                     marker_dir=md, tracks_csv=p)
+    assert c["time"].min() >= dl.RECENT_DISCOVERY_END and c["time"].max() < dl.VALIDATION_FROM
+    # same file as long track
+    p2 = tmp_path / "t2.csv"
+    p2.write_text(_tracks(tmp_path).read_text().replace("1971-01-04,recent", "1971-01-04,long"))
+    d2 = dl.load_bars(repo, EXP, "H1", "EURUSD", tracks_csv=p2)
+    assert d2["time"].max() < dl.DISCOVERY_END
+    # none and unknown unit: clear error naming the unit, for both periods
+    for unit in ("AAPL_US", "NOT_IN_TABLE"):
+        for per in ("discovery", "confirmation"):
+            with pytest.raises(ValueError, match=unit):
+                dl.load_bars(repo, EXP, "H1", unit, period=per, candidate_id="C1", marker_dir=md, tracks_csv=p)
+    # confirmation still needs the unspent marker for a recent unit
+    (md / "confirmation_spent_C1.json").write_text("{}")
+    with pytest.raises(PermissionError):
+        dl.load_bars(repo, EXP, "H1", "EURUSD", period="confirmation", candidate_id="C1", marker_dir=md, tracks_csv=p)
+    # development / structure do not depend on the track
+    assert dl.load_bars(repo, EXP, "H1", "EURUSD", period="development", tracks_csv=p)["time"].max() < dl.VALIDATION_FROM
+    assert len(dl.load_bars(repo, EXP, "D1", "EURUSD", period="structure", tracks_csv=p)) > 0
 
 
 def test_read_tsv_last_row_per_key(tmp_path):

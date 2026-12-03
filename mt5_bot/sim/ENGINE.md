@@ -8,7 +8,7 @@ summary carries `commission_notice` and `cost_model`.
 | file | role |
 |---|---|
 | `costs.py` | `SpreadTable.from_tsv` (7x24 median spread in points per symbol, last row per key wins, gaps filled with the n_days-weighted median of bucket medians), `spread_price`, `stress_slip_price` (50% of that hour's median spread, at least 1 point, per fill), `commission_price` (optional table, default 0) |
-| `features.py` | 61 causal features (`FEATURES`, `compute_features`), `DISCOVERY_END = 1546300800`, `clip_discovery`, `trim_sparse_history`, `load_discovery_bars` (the only real-bar reader: clips to < 2019-01-01 first, then trims), `atr_wilder` |
+| `features.py` | 61 causal features (`FEATURES`, `compute_features`), `DISCOVERY_END = 1546300800`, `clip_discovery`, `trim_sparse_history`, `load_discovery_bars` (the only real-bar reader: clips to the unit's track end first, 2019-01-01 long / 2022-01-01 recent, then trims), `atr_wilder` |
 | `outcomes.py` | `ExitRule`, `STANDARD_EXITS`, `simulate_outcomes` (arrays), `outcomes_for_bars` (DataFrame + cost table); result per bar and direction: `r`, `bars_held`, `exit_reason`, `mae_r`, `mfe_r`, `gap` |
 | `screen.py` | `trades_from_mask`, `summarise`, `random_benchmark`, `screen_definition`, `screen_group`, `portfolio_episodes`, `portfolio_equity` |
 | `runners.py` | `find_runners` -> `RunnerLabels` (LOOK-AHEAD targets for the atlas; never a feature; test enforces that `features` never imports it) |
@@ -48,7 +48,7 @@ for N in 20/55/250: `dist_hhN_A dist_llN_A range_posN since_hhN since_llN`(N) |
 Write a function of the `Ctx` object (arrays `o h l c v t`, cached `A`, `ret_A`, `ema`, ...) returning a float array of length n that uses bars <= i only, and register it in `features.py`: `_add("name", warmup_bars, "description", fn)` (or `@register`). The generic tests in `tests/test_features.py` pick it up automatically from `FEATURES`: truncation/leakage comparison at several cut points, warm-up honesty (first valid index <= registered warm-up, no NaN afterwards), dtype and index alignment. A feature that fails must be fixed, not exempted. Never import `runners` from `features`.
 
 ## Discovery-only rule
-Real bars must enter through `features.load_discovery_bars` (or be passed through `clip_discovery`). Bars with time >= 1546300800 never reach features or outcomes.
+Real bars must enter through `features.load_discovery_bars(path, symbol=None, tracks_csv=None)` (or be passed through `clip_discovery(bars, end)`). PLAN v1.2: the end epoch depends on the unit's track in `reports/universe_tracks.csv` and comes from `dataloader.period_bounds`: long 1546300800 (2019-01-01, also the default `DISCOVERY_END`), recent 1640995200 (2022-01-01). A unit of track none, or missing from the table, raises ValueError naming it. The loader clips first, then trims, then asserts no bar at or after the end survives. Bars past the track's end never reach features or outcomes.
 
 ## Modelling choices (fixed 2026-12-02, before any strategy run)
 1. **Feature dtype:** every feature is float32, including flags, counts and calendar fields, because NaN cannot be held in int8.

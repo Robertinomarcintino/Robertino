@@ -8,6 +8,7 @@ import pytest
 import gate as G
 
 GROUP = ["EURUSD", "GBPUSD", "USDJPY", "XAUUSD", "US500"]
+RGROUP = ["R1", "R2", "R3", "R4", "R5"]
 PATTERN = [300.0, 100.0, -100.0, -100.0, -100.0]     # WR 0.4, PF 400/300 = 1.333, RR 2.0
 PATTERN_HI = [400.0, 150.0, -100.0, -100.0, -100.0]   # PF 550/300 = 1.833, RR 2.75
 MONTH_CHANGES = [250.0 if i % 5 in (0, 1, 2) else -100.0 for i in range(47)]
@@ -69,18 +70,27 @@ def env(tmp_path):
     write_set(d, "s", ("2025-12-01", "2026-11-30"), MONTH_CHANGES[:12], PATTERN, 75)
     ok = {"profit_factor": 1.4, "total_net_profit": 500.0}
     (d / "neigh.json").write_text(json.dumps([ok] * 4))
+    write_set(d, "rc", ("2022-01-01", "2022-11-30"), MONTH_CHANGES[:11], PATTERN)      # recent-track confirmation
     (d / "group.txt").write_text("\n".join(GROUP))
+    (d / "rgroup.txt").write_text("\n".join(RGROUP))
+    (d / "mixed.txt").write_text("\n".join(GROUP[:3] + RGROUP[:2]))
+    (d / "withnone.txt").write_text("\n".join(GROUP[:4] + ["NOSHARE"]))
+    (d / "tracks.csv").write_text("symbol,file_name,asset_class,first_H1,track\n"
+                                  + "".join(f"{s},{s},X,2000-01-01,long\n" for s in GROUP)
+                                  + "".join(f"{s},{s},X,2018-01-01,recent\n" for s in RGROUP)
+                                  + "NOSHARE,NOSHARE,Shares,2021-01-01,none\n")
     (d / "params.json").write_text(json.dumps({"fast": 20, "slow": 100}))       # 4 neighbours
     (d / "disc.json").write_text(json.dumps(disc_metrics()))
     return d, state
 
 
-def reg(env, cid, family, disc=True):
+def reg(env, cid, family, disc=True, track="long", group="group.txt"):
     d, state = env
     (d / f"{cid}_rules.txt").write_text(f"rules of {cid}")
     a = ["--state-dir", str(state), "register", "--id", cid, "--family", family,
-         "--group-file", str(d / "group.txt"), "--rules-file", str(d / f"{cid}_rules.txt"),
-         "--params-file", str(d / "params.json"), "--timeframes", "H1", "--direction", "both"]
+         "--group-file", str(d / group), "--rules-file", str(d / f"{cid}_rules.txt"),
+         "--params-file", str(d / "params.json"), "--timeframes", "H1", "--direction", "both",
+         "--track", track, "--tracks-csv", str(d / "tracks.csv")]
     if disc:
         a += ["--discovery-metrics", str(d / "disc.json")]
     return G.main(a)
@@ -209,7 +219,8 @@ def test_confirmation_budget_of_30_counts_spent_and_refuses_31st(env):
     d, state = env
     for i in range(31):
         (d / f"r{i}.txt").write_text(f"rules {i}")
-        G.register(state, f"K{i}", "f", d / "group.txt", d / f"r{i}.txt", d / "params.json", ["H1"], "both")
+        G.register(state, f"K{i}", "f", d / "group.txt", d / f"r{i}.txt", d / "params.json", ["H1"], "both",
+                   track="long", tracks_csv=d / "tracks.csv")
     for i in range(30):
         G.open_confirmation(state, f"K{i}")
     assert confirm(env, "K0") == 0                                  # spending a marker does not free budget
@@ -317,7 +328,8 @@ def test_register_refusals(env):
     assert reg(env, "A", "trend") == 2                       # duplicate id
     (d / "Z_rules.txt").write_text("rules of A")             # same content as A's rules
     base = ["register", "--family", "x", "--group-file", str(d / "group.txt"),
-            "--params-file", str(d / "params.json"), "--timeframes", "H1", "--direction", "long"]
+            "--params-file", str(d / "params.json"), "--timeframes", "H1", "--direction", "long",
+            "--track", "long", "--tracks-csv", str(d / "tracks.csv")]
     assert run(env, *base, "--id", "Z", "--rules-file", str(d / "Z_rules.txt")) == 2
     (d / "g4.txt").write_text("\n".join(GROUP[:4]))
     (d / "Y_rules.txt").write_text("other rules")
@@ -325,6 +337,72 @@ def test_register_refusals(env):
     b4[b4.index("--group-file") + 1] = str(d / "g4.txt")
     assert run(env, *b4, "--id", "Y", "--rules-file", str(d / "Y_rules.txt")) == 2
     assert run(env, "open-confirmation", "--id", "nobody") == 2
+
+
+def test_register_track_rules(env, capsys):
+    d, state = env
+    # mixed-track group refused, offenders listed
+    capsys.readouterr()
+    assert reg(env, "M", "x", group="mixed.txt", track="long") == 2
+    err = capsys.readouterr().err
+    assert "R1 (recent)" in err and "R2 (recent)" in err and "EURUSD" not in err
+    assert reg(env, "M", "x", group="mixed.txt", track="recent") == 2
+    err = capsys.readouterr().err
+    assert "EURUSD (long)" in err
+    # a none-track (or unknown) instrument refused
+    assert reg(env, "N", "x", group="withnone.txt", track="long") == 2
+    assert "NOSHARE (none)" in capsys.readouterr().err
+    # a long group registered as recent is refused; track is mandatory (argparse) and API refuses None
+    assert reg(env, "L", "x", track="recent") == 2
+    with pytest.raises(G.GateRefusal):
+        G.register(state, "T", "x", d / "group.txt", d / "L_rules.txt", d / "params.json", ["H1"], "both",
+                   track=None, tracks_csv=d / "tracks.csv")
+    assert rd(env, "registry.json")["candidates"] == {} if (state / "registry.json").exists() else True
+    # good registrations store the track
+    assert reg(env, "OK1", "x", track="long") == 0 and reg(env, "OK2", "y", group="rgroup.txt", track="recent") == 0
+    c = rd(env, "registry.json")["candidates"]
+    assert c["OK1"]["track"] == "long" and c["OK2"]["track"] == "recent"
+
+
+def test_recent_track_confirmation_window_and_leaderboard_note(env, capsys, tmp_path):
+    d, state = env
+    reg(env, "R", "rfam", group="rgroup.txt", track="recent")
+    reg(env, "L", "lfam", track="long")
+    assert run(env, "open-confirmation", "--id", "R") == 0
+    assert rd(env, "markers/confirmation_open_R.json")["window"] == ["2022-01-01", "2022-11-30"]
+    # judging with a 47-month long-track file: only episodes with first entry in 2022 count
+    assert confirm(env, "R", "clo") == 0
+    res = rd(env, "confirmation_result_R.json")
+    assert res["track"] == "recent" and res["window"] == ["2022-01-01", "2022-11-30"]
+    assert res["window_months"] == 11 and res["note"] == "11-month confirmation"
+    assert 0 < res["episodes_outside_period_dropped"]["base"] < 250 and res["metrics"]["n_episodes"] < 250
+    first = pd.Timestamp(res["window"][0]).timestamp()
+    # clean recent set
+    reg(env, "R2", "rfam2", group="rgroup.txt", track="recent")
+    run(env, "open-confirmation", "--id", "R2")
+    assert confirm(env, "R2", "rc") == 0
+    r2 = rd(env, "confirmation_result_R2.json")
+    assert r2["window_months"] == 11 and r2["overall"] == "PASS", r2["failed"]
+    assert r2["metrics"]["n_episodes"] == 250 and r2["episodes_outside_period_dropped"]["base"] == 0
+    # long track keeps 47 months and no note
+    run(env, "open-confirmation", "--id", "L")
+    assert confirm(env, "L", "clo") == 0
+    rl = rd(env, "confirmation_result_L.json")
+    assert rl["window"] == ["2019-01-01", "2022-11-30"] and rl["window_months"] == 47 and rl["note"] is None
+    # leaderboard flags recent-track candidates
+    capsys.readouterr()
+    assert run(env, "leaderboard", "--registry-csv", str(tmp_path / "none.csv")) == 0
+    out = capsys.readouterr().out
+    assert out.count("[11-month confirmation]") == 2          # R and R2 only
+    lb = rd(env, "leaderboard.json")
+    by = {c["id"]: c for c in lb["candidates"]}
+    assert by["R2"]["track"] == "recent" and by["R2"]["note"] == "11-month confirmation"
+    assert by["R2"]["window_months"] == 11
+    assert by["L"]["track"] == "long" and by["L"]["note"] is None and by["L"]["window_months"] == 47
+    assert G.status(state)["confirmation_budget_remaining"] == 27       # budgets are global, both tracks
+    # validation / sealed windows do not depend on the track
+    assert run(env, "open-validation", "--id", "R2") == 0
+    assert rd(env, "markers/validation_open_R2.json")["window"] == ["2022-12-01", "2025-11-30"]
 
 
 def test_tampered_rules_file_is_refused(env):

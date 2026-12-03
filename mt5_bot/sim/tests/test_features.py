@@ -154,9 +154,45 @@ def test_load_discovery_bars_clips_before_anything(monkeypatch, tmp_path):
     raw = {"time": t, "open": c, "high": c, "low": c, "close": c, "tick_volume": np.ones(n, np.int64),
            "spread": np.zeros(n, np.int32), "real_volume": np.zeros(n, np.int64), "meta": {}}
     monkeypatch.setattr(barsbin, "load_bars_bin", lambda p: raw)
-    df = F.load_discovery_bars("ignored")
+    df = F.load_discovery_bars("ignored", symbol="EURUSD")
     assert df["time"].max() < F.DISCOVERY_END
     assert len(df) == 2000
+
+
+def _tracks_csv(tmp_path):
+    p = tmp_path / "tracks.csv"
+    p.write_text("symbol,file_name,asset_class,first_H1,track\nLONGSYM,LONGSYM,Forex,2000-01-01,long\n"
+                 "RECSYM,RECSYM,Forex,2017-01-01,recent\nNONESYM,NONESYM,Shares,2021-01-01,none\n")
+    return p
+
+
+def test_clip_discovery_end_parameter():
+    end = 1640995200
+    t = np.array([end - 7200, end - 3600, end, end + 3600])
+    b = pd.DataFrame({"time": t, "open": 1.0, "high": 1.0, "low": 1.0, "close": 1.0, "tick_volume": 1})
+    assert len(F.clip_discovery(b, end)) == 2 and len(F.clip_discovery(b)) == 0   # default = 2019 date
+    with pytest.raises(AssertionError):
+        F.assert_discovery_only(b, end)
+
+
+def test_load_discovery_bars_per_track(monkeypatch, tmp_path):
+    import sys
+    sys.path.insert(0, str(Path(F.__file__).resolve().parents[1] / "export"))
+    import barsbin
+    p = _tracks_csv(tmp_path)
+    n = 40000
+    t = 1_500_000_000 + np.arange(n) * 3600                  # 2017-07 .. 2022-03, straddles both ends
+    c = np.linspace(1, 2, n)
+    raw = {"time": t, "open": c, "high": c, "low": c, "close": c, "tick_volume": np.ones(n, np.int64),
+           "spread": np.zeros(n, np.int32), "real_volume": np.zeros(n, np.int64), "meta": {}}
+    monkeypatch.setattr(barsbin, "load_bars_bin", lambda q: raw)
+    lg = F.load_discovery_bars("x/LONGSYM.bars.gz", tracks_csv=p)          # name from the path
+    rc = F.load_discovery_bars("x/anything.bars.gz", symbol="RECSYM", tracks_csv=p)
+    assert lg["time"].max() < 1546300800 < rc["time"].max() < 1640995200
+    assert len(rc) > len(lg)
+    for name in ("NONESYM", "MISSING"):
+        with pytest.raises(ValueError, match=name):
+            F.load_discovery_bars("x/%s.bars.gz" % name, tracks_csv=p)
 
 
 def test_trim_sparse_history():

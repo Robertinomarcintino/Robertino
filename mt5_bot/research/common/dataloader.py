@@ -11,6 +11,12 @@ Periods (raw server-time axis, epoch of the naive datetime as UTC):
   validation   1669852800 <= time < 1764547200; needs the marker file
                mt5_bot/reports/gate/markers/validation_open_<candidate_id>.json written by gate.py
   structure    all rows, but ONLY the `time` column is returned (structural checks, counts)
+PLAN v1.2: discovery and confirmation are per TRACK of the unit (reports/universe_tracks.csv, looked up by
+file_name, then symbol; a unit not in the table is track "none" and raises):
+  long    discovery time < 1546300800 (2019-01-01)   confirmation 1546300800 <= time < 1669852800
+  recent  discovery time < 1640995200 (2022-01-01)   confirmation 1640995200 <= time < 1669852800
+  none    neither (ValueError naming the unit)
+Validation, sealed, development and structure limits do not depend on the track.
 Sealed data (time >= 1764547200) must never be in the repository: a single such bar raises ValueError.
 """
 import gzip
@@ -30,6 +36,7 @@ import barsbin  # noqa: E402
 
 SEALED_FROM = 1764547200          # 2025-12-01 00:00:00
 DISCOVERY_END = 1546300800        # 2019-01-01 00:00:00 (discovery ends 2018-12-31 23:59:59)
+RECENT_DISCOVERY_END = 1640995200  # 2022-01-01 00:00:00 (recent track: discovery ends 2021-12-31 23:59:59)
 VALIDATION_FROM = 1669852800      # 2022-12-01 00:00:00 (development ends 2022-11-30 23:59:59)
 COST_MODEL = "cm-mt5-0.1"
 DEFAULT_REPO = "/home/user/robertino-mt5-data"
@@ -37,6 +44,14 @@ DEFAULT_MARKER_DIR = MT5_ROOT / "reports" / "gate" / "markers"
 PERIODS = ("discovery", "confirmation", "development", "validation", "structure")
 _LOCKED = ("confirmation", "validation")
 TF_SECONDS = {"M1": 60, "M5": 300, "M15": 900, "M30": 1800, "H1": 3600, "H4": 14400, "D1": 86400}
+TRACKS = ("long", "recent", "none")
+DEFAULT_TRACKS_CSV = MT5_ROOT / "reports" / "universe_tracks.csv"
+# PLAN v1.2 section 4: [lo, hi) per track and period; lo None = start of history
+TRACK_BOUNDS = {
+    "long": {"discovery": (None, DISCOVERY_END), "confirmation": (DISCOVERY_END, VALIDATION_FROM)},
+    "recent": {"discovery": (None, RECENT_DISCOVERY_END), "confirmation": (RECENT_DISCOVERY_END, VALIDATION_FROM)},
+}
+_TRACK_CACHE = {}
 _CAND_RE = re.compile(r"^[A-Za-z0-9_.\-]+$")
 
 
@@ -81,6 +96,47 @@ def _check_marker(candidate_id, marker_dir, kind="validation"):
         raise PermissionError("%s is closed: marker for %s is spent" % (kind, candidate_id))
 
 
+def _load_tracks(tracks_csv=None):
+    """{name: track} from universe_tracks.csv, read once per path (file_name and symbol both keys;
+    file_name wins on a clash)."""
+    key = str(Path(tracks_csv) if tracks_csv is not None else DEFAULT_TRACKS_CSV)
+    if key not in _TRACK_CACHE:
+        df = read_tsv_csv(key)
+        m = {}
+        for sym, fn, tr in zip(df["symbol"], df["file_name"], df["track"]):
+            if tr not in TRACKS:
+                raise ValueError("universe_tracks.csv: unknown track %r for %s" % (tr, sym))
+            m.setdefault(sym, tr)
+        for fn, tr in zip(df["file_name"], df["track"]):
+            m[fn] = tr
+        _TRACK_CACHE[key] = m
+    return _TRACK_CACHE[key]
+
+
+def read_tsv_csv(path):
+    return pd.read_csv(path, dtype=str, keep_default_na=False)
+
+
+def track_of(symbol_or_file_name, tracks_csv=None):
+    """'long' | 'recent' | 'none' for a unit (file_name first, then symbol). A unit that is not in the
+    table is 'none'."""
+    return _load_tracks(tracks_csv).get(str(symbol_or_file_name), "none")
+
+
+def period_bounds(track, period, name=None):
+    """(lo, hi) epoch bounds, lo <= time < hi (lo None = no lower bound) of 'discovery' or
+    'confirmation' for a track. Track 'none' has no discovery or confirmation: ValueError (naming
+    `name` if given)."""
+    if period not in ("discovery", "confirmation"):
+        raise ValueError("period must be 'discovery' or 'confirmation'")
+    if track not in TRACKS:
+        raise ValueError("unknown track %r" % (track,))
+    if track == "none":
+        raise ValueError("%s has track none: it has no %s data (PLAN v1.2 section 4)"
+                         % (name if name is not None else "unit", period))
+    return TRACK_BOUNDS[track][period]
+
+
 def _decode(path):
     raw = barsbin.load_bars_bin(str(path))
     t = raw["time"]
@@ -92,12 +148,16 @@ def _decode(path):
 
 
 def load_bars(repo, export_name, tf, file_name, period="discovery", candidate_id=None,
-              marker_dir=None):
-    """Bars of one unit restricted to `period` (see module doc). `marker_dir` is injectable for tests."""
+              marker_dir=None, tracks_csv=None):
+    """Bars of one unit restricted to `period` (see module doc). `marker_dir` and `tracks_csv` are
+    injectable for tests. discovery / confirmation use the bounds of the unit's track."""
     if period not in PERIODS:
         raise ValueError("period must be one of %s" % (PERIODS,))
     if period in _LOCKED:
         _check_marker(candidate_id, marker_dir, period)
+    bounds = None
+    if period in ("discovery", "confirmation"):
+        bounds = period_bounds(track_of(file_name, tracks_csv), period, name=file_name)
     path = find_bars_file(repo, export_name, tf, file_name)
     if path is None:
         raise FileNotFoundError("no bars file for %s %s in %s/%s" % (file_name, tf, repo, export_name))
@@ -107,10 +167,9 @@ def load_bars(repo, export_name, tf, file_name, period="discovery", candidate_id
         df = pd.DataFrame({"time": t})
         df.attrs.update(period=period, n=int(len(t)), source=str(path))
         return df
-    if period == "discovery":
-        m = t < DISCOVERY_END
-    elif period == "confirmation":
-        m = (t >= DISCOVERY_END) & (t < VALIDATION_FROM)
+    if bounds is not None:
+        lo, hi = bounds
+        m = (t < hi) if lo is None else ((t >= lo) & (t < hi))
     elif period == "development":
         m = t < VALIDATION_FROM
     else:

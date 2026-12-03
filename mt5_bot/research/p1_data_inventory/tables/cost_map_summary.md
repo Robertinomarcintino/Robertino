@@ -1,8 +1,8 @@
-**SPREAD ONLY: commission is not yet measured (open issue I-002), so `commission_points` is empty and every cost ratio is `spread_only`. The affordable counts below are an upper bound.** Rebuild with `--commission commission.csv` (symbol, round_trip_commission_points) once measured.
+Cost ratio uses spread plus the round-trip commission from commission.csv for the symbols listed there; other symbols are `spread_only`.
 
 # Cost map summary - mt5bot_export
 
-- run ID: P1-0009
+- run ID: P1-0012
 - data hash: 8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0
 - date range: bars 1971-01-04 .. 2022-11-30 (development only); spreads: all exported ticks (spread statistics carry no prices)
 - cost model: cm-mt5-0.1; not_affordable when cost ratio > 0.15 (PLAN s.5)
@@ -13,18 +13,18 @@ Definitions: spread = tick spread in points (ask - bid) / point; per-symbol medi
 
 | top_group | tf | affordable | not_affordable | no_data |
 |---|---|---|---|---|
-| Retail | H1 | 434 | 934 | 352 |
-| Retail | H4 | 747 | 621 | 352 |
-| Retail | D1 | 997 | 369 | 354 |
+| Retail | H1 | 191 | 1177 | 352 |
+| Retail | H4 | 449 | 919 | 352 |
+| Retail | D1 | 829 | 537 | 354 |
 
 
 ## All symbols
 
 | tf | affordable | no_data | not_affordable |
 |---|---|---|---|
-| D1 | 997 | 354 | 369 |
-| H1 | 434 | 352 | 934 |
-| H4 | 747 | 352 | 621 |
+| D1 | 829 | 354 | 537 |
+| H1 | 191 | 352 | 1177 |
+| H4 | 449 | 352 | 919 |
 
 
 ## Spread change, M1-bar spread (median, points): up to 2022 vs 2023 onward
@@ -194,4 +194,4 @@ Definitions: spread = tick spread in points (ask - bid) / point; per-symbol medi
 
 
 ---
-run P1-0009 | data 8c1cdac9326c644a | bars: 1971-01-04 .. 2022-11-30 (development); spreads: all ticks exported | cost model cm-mt5-0.1 | 2026-12-03
+run P1-0012 | data 8c1cdac9326c644a | bars: 1971-01-04 .. 2022-11-30 (development); spreads: all ticks exported | cost model cm-mt5-0.1 | 2026-12-03

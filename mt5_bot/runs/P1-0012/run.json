@@ -1,0 +1,32 @@
+{
+  "run_id": "P1-0012",
+  "started_utc": "2026-12-03T11:07:45Z",
+  "script": "research/p1_data_inventory/build_cost_map.py",
+  "arguments": [
+    "--repo",
+    "/home/user/robertino-mt5-data",
+    "--export",
+    "mt5bot_export",
+    "--commission",
+    "mt5_bot/research/p1_data_inventory/commission_published.csv"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "2ba8435ae23981d01a46c24d8a8f6a830efe9a5c",
+  "status": "ok",
+  "outputs": [
+    "cost_map.csv",
+    "cost_by_hour.csv",
+    "cost_spread_summary.csv",
+    "cost_m1_spread_by_year.csv",
+    "cost_map_summary.md",
+    "fig_spread_heatmap.png",
+    "fig_cost_ratio_h1.png"
+  ],
+  "finished_utc": "2026-12-03T11:08:31Z",
+  "notes": {
+    "issues": [],
+    "spread_only": false
+  }
+}

@@ -1,6 +1,13 @@
 # PLAN — MetaTrader 5 bot for Pepperstone Razor
 
-**Status: v1.1 — FROZEN 2026-12-02, before any strategy result existed.**
+**Status: v1.2 — FROZEN 2026-12-03, before any strategy result existed.**
+
+Change from v1.1 (owner instruction O-009: instruments with about five years of history, mostly
+share CFDs, should be tested too): §4 adds a second track with later discovery and confirmation
+dates for instruments whose history is too short for the main track. Budgets, thresholds, score,
+costs, validation, sealed period and proof tests are unchanged. No strategy had been run.
+
+History of v1.1:
 
 Changes from v1.0 (owner instruction O-008: derive new strategies from market behaviour instead of
 re-testing known families, and search widely): (1) §3.3 and §4: the development period is split
@@ -129,9 +136,23 @@ would leak the sealed period of one into the development of another):
   The metrics that count for selection (section 3.3) are those of the confirmation period.
 - **Confirmation is locked by code** like validation: the data loader returns it only for a
   registered candidate with an unspent confirmation marker from `gate.py`.
-- An instrument is used for discovery on a timeframe only with ≥ 36 months of data before
-  2019-01-01. Instruments with shorter history may still belong to a candidate's group for
-  confirmation, validation and the sealed period.
+- **Two tracks**, fixed per instrument by the date of its first H1 bar in the phase-1 inventory
+  (`reports/universe_tracks.csv`):
+
+  | Track | Instruments | Discovery | Confirmation |
+  |---|---|---|---|
+  | long | first H1 bar on or before 2016-01-01 (≥ 36 months before 2019) | start → 2018-12-31 | 2019-01-01 → 2022-11-30 |
+  | recent | first H1 bar after 2016-01-01 and on or before 2020-07-01 (≥ 18 months before 2022) | start → 2021-12-31 | 2022-01-01 → 2022-11-30 |
+
+  Instruments that start after 2020-07-01 are not used. The 2020-07-01 limit was set from the
+  inventory alone: 536 share and ETF CFDs begin in the first half of 2020. Validation, the sealed period and every
+  budget in section 8 are shared by both tracks: there are still 30 confirmations, 3 validations
+  and 1 sealed run in total.
+- A candidate belongs to one track and its group contains only instruments of that track, so that
+  research on the recent track never reads long-track instruments after 2018. The data loader
+  enforces the dates per instrument.
+- The recent track's confirmation period is only 11 months. A pass there is weaker evidence than a
+  pass on the long track, and reports say so.
 - A trade belongs to the period of its first entry. Indicators may warm up on earlier data.
 
 ## 5. Costs (cost model `cm-mt5-0.1`, filled from measured values in phase 1–2)

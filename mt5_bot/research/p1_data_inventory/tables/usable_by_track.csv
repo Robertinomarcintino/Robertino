@@ -1,0 +1,17 @@
+track,asset_class,H1,H4,D1
+long,Commodities,3,7,10
+long,Cryptocurrencies,1,5,1
+long,ETFs,3,6,7
+long,Forex,28,30,51
+long,Forwards,4,5,5
+long,Indices,10,11,14
+long,Perp CFDs,4,4,4
+long,Stocks,3,8,13
+recent,Commodities,3,6,12
+recent,Cryptocurrencies,1,5,5
+recent,ETFs,5,10,18
+recent,Forex,0,1,1
+recent,Forwards,1,4,7
+recent,Indices,0,1,3
+recent,Perp CFDs,1,1,1
+recent,Stocks,40,170,354

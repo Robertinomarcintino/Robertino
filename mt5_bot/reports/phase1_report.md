@@ -3,8 +3,8 @@
 Date 2026-12-03. Export `mt5bot_export` (script 1.1.1), data repository commit `976be29`,
 data hash `8c1cdac9326c644a` (SHA-256 of the manifest). Runs: acceptance P1-0007 (PASS),
 inventory P1-0008, cost map P1-0009, summary by class P1-0010. Cost model `cm-mt5-0.1`.
-Price-based figures use development bars only (to 2022-11-30). **Costs are spread only:
-commission is not measured yet.**
+Price-based figures use development bars only (to 2022-11-30). **Commission is from published
+rates, not yet measured on the account.**
 
 ## 1. What was received
 
@@ -38,45 +38,67 @@ Short-history rule of `PLAN.md` §4: 112 of 233 core instruments have fewer than
 development data (48.1%), below the 50% trigger, so the validation period stays 36 months on every
 timeframe.
 
-## 3. Costs (spread only)
+## 3. Costs (spread plus published commission)
 
-Rule (`PLAN.md` §5): not affordable when median spread exceeds 15% of the median bar range.
+Rule (`PLAN.md` §5): not affordable when the round-trip cost exceeds 15% of the median bar range.
+Runs P1-0011 (commission table), P1-0012 (cost map), P1-0013 (summary).
+
+Commission is taken from Pepperstone's **published** Razor rates (owner instruction O-009), not yet
+measured on the account: forex 3.50 USD per lot per side; US shares and ETFs 0.02 USD per share per
+side; UK and German shares 0.10% per side; Australian shares 0.07% per side; indices, energies,
+softs and forwards spread-only. Not established and therefore still spread-only here: metals,
+crypto, shares of other countries (201 symbols).
 
 | Asset class | Affordable H1 | Affordable H4 | Affordable D1 | Median cost ratio H1 |
 |---|---|---|---|---|
-| Forex | 29 of 62 | 35 of 62 | 55 of 62 | 0.26 |
-| Indices | 11 of 22 | 14 of 22 | 20 of 22 | 0.14 |
-| Commodities | 6 of 26 | 13 of 26 | 26 of 26 | 0.29 |
+| Stocks | 113 of 1114 | 325 of 1114 | 646 of 1112 | 0.41 |
+| ETFs | 12 of 95 | 28 of 95 | 41 of 95 | 0.56 |
+| Forex | 28 of 62 | 32 of 62 | 53 of 62 | 0.29 |
 | Cryptocurrencies | 11 of 31 | 22 of 31 | 25 of 31 | 0.18 |
+| Commodities | 6 of 26 | 13 of 26 | 26 of 26 | 0.29 |
+| Indices | 11 of 22 | 14 of 22 | 20 of 22 | 0.14 |
 | Perp CFDs | 5 of 5 | 5 of 5 | 5 of 5 | 0.06 |
 | Forwards | 5 of 13 | 10 of 13 | 13 of 13 | 0.18 |
-| ETFs | 36 of 95 | 54 of 95 | 56 of 95 | 0.21 |
-| Stocks | 331 of 1,114 | 594 of 1,114 | 797 of 1,112 | 0.26 |
 
-Counts are symbols with development bars. Examples on H1 (median spread in points ÷ median bar
-range): EURUSD 0 / 167, GBPUSD 2 / 210, USDJPY 2 / 160, XAUUSD 11 / 307, US500 4 / 104,
-GER40 9 / 410, BTCUSD 1,500 / 10,450, AAPL.US 8 / 21 (not affordable).
+Examples on H1, cost in points (spread + commission) against the median bar range: EURUSD 0 + 7.0
+against 167 (4.2%), GBPUSD 2 + 7.0 against 210 (4.3%), USDJPY 2 + 9.7 against 160 (7.3%), US500
+4 + 0 against 104 (3.8%), XAUUSD 11 + not set against 307, AAPL.US 8 + 4 against 21 (57%, not
+affordable).
 
-Spreads on the major pairs are close to zero, which is how a commission-based (Razor-type) account
-looks. On such an account the commission is the main cost, so **these affordability counts are an
-upper bound** until commission is measured.
+On the major pairs the commission is larger than the spread, as expected on a commission account.
+Spread-only counts (run P1-0009) were H1 434, H4 747, D1 997 symbols in total.
 
-## 4. Universe usable for discovery (affordable and ≥ 36 months before 2019)
+## 4. Universe by track (`PLAN.md` v1.2 §4), affordable symbols
+
+Long track (history from 2016 or earlier; discovery to 2018, confirmation 2019–2022):
 
 | Asset class | H1 | H4 | D1 |
 |---|---|---|---|
-| Forex | 28 | 33 | 53 |
-| Indices | 10 | 11 | 14 |
-| Stocks | 14 | 23 | 30 |
-| ETFs | 6 | 8 | 8 |
 | Commodities | 3 | 7 | 10 |
-| Forwards | 4 | 5 | 5 |
-| Perp CFDs | 4 | 4 | 4 |
 | Cryptocurrencies | 1 | 5 | 1 |
+| ETFs | 3 | 6 | 7 |
+| Forex | 28 | 30 | 51 |
+| Forwards | 4 | 5 | 5 |
+| Indices | 10 | 11 | 14 |
+| Perp CFDs | 4 | 4 | 4 |
+| Stocks | 3 | 8 | 13 |
 
-On H1 the deep, cheap universe is the 28 major and cross currency pairs, 10 stock indices, gold
-and crude oil. Shares and crypto are mostly too young for discovery; they can still be part of a
-candidate's group in the later periods.
+Recent track (history starting 2016-01 to 2020-07; discovery to 2021, confirmation 2022):
+
+| Asset class | H1 | H4 | D1 |
+|---|---|---|---|
+| Commodities | 3 | 6 | 12 |
+| Cryptocurrencies | 1 | 5 | 5 |
+| ETFs | 5 | 10 | 18 |
+| Forex | 0 | 1 | 1 |
+| Forwards | 1 | 4 | 7 |
+| Indices | 0 | 1 | 3 |
+| Perp CFDs | 1 | 1 | 1 |
+| Stocks | 40 | 170 | 354 |
+
+The deep, cheap ground is the long track: 28 currency pairs, 10 stock indices, gold and crude oil
+on H1. Share CFDs come in through the recent track and mainly on the daily timeframe, where
+commission and spread are small against the bar range.
 
 ## 5. Data quality and limits found
 
@@ -93,7 +115,7 @@ candidate's group in the later periods.
 
 ## 6. Decision at the checkpoint
 
-Phase 1 is complete except for commission. The data is good enough to proceed. Next is phase 2:
+Phase 1 is complete except for measuring commission on the account (published rates are used meanwhile). The data is good enough to proceed. Next is phase 2:
 a small test Expert Advisor run in the Strategy Tester to measure commission, swap and fills, and
 to check that the simulator reproduces the tester's trades.
 

@@ -1,0 +1,1725 @@
+symbol,round_trip_commission_points,asset_class,sub_class,basis
+AUDUSD,7.0,Forex,Minors,published: 3.50 USD per lot per side
+EURUSD,7.0,Forex,Majors,published: 3.50 USD per lot per side
+GBPUSD,7.0,Forex,Majors,published: 3.50 USD per lot per side
+USDCHF,6.61787,Forex,Majors,published: 3.50 USD per lot per side
+USDJPY,9.666300000000001,Forex,Majors,published: 3.50 USD per lot per side
+USDCAD,9.391899999999998,Forex,Majors,published: 3.50 USD per lot per side
+AUDNZD,11.119936457505958,Forex,Minors,published: 3.50 USD per lot per side
+AUDCAD,9.391899999999998,Forex,Minors,published: 3.50 USD per lot per side
+AUDCHF,6.61787,Forex,Minors,published: 3.50 USD per lot per side
+AUDJPY,9.666300000000001,Forex,Minors,published: 3.50 USD per lot per side
+EURAUD,10.312923566503624,Forex,Minors,published: 3.50 USD per lot per side
+CHFJPY,9.666300000000001,Forex,Crosses,published: 3.50 USD per lot per side
+EURGBP,5.806189397898159,Forex,Crosses,published: 3.50 USD per lot per side
+EURNZD,11.119936457505958,Forex,Minors,published: 3.50 USD per lot per side
+EURCHF,6.61787,Forex,Crosses,published: 3.50 USD per lot per side
+EURJPY,9.666300000000001,Forex,Crosses,published: 3.50 USD per lot per side
+EURCAD,9.391899999999998,Forex,Crosses,published: 3.50 USD per lot per side
+GBPCHF,6.61787,Forex,Crosses,published: 3.50 USD per lot per side
+GBPJPY,9.666300000000001,Forex,Crosses,published: 3.50 USD per lot per side
+CADCHF,6.61787,Forex,Crosses,published: 3.50 USD per lot per side
+GBPCAD,9.391899999999998,Forex,Crosses,published: 3.50 USD per lot per side
+CADJPY,9.666300000000001,Forex,Crosses,published: 3.50 USD per lot per side
+AUDSGD,9.521120000000002,Forex,Exotics,published: 3.50 USD per lot per side
+CHFSGD,9.521120000000002,Forex,Exotics,published: 3.50 USD per lot per side
+EURCZK,163.6628,Forex,Exotics,published: 3.50 USD per lot per side
+EURHUF,27.494249999999997,Forex,Exotics,published: 3.50 USD per lot per side
+EURMXN,134.82518,Forex,Exotics,published: 3.50 USD per lot per side
+EURNOK,68.87678,Forex,Exotics,published: 3.50 USD per lot per side
+EURPLN,31.384220000000003,Forex,Exotics,published: 3.50 USD per lot per side
+EURSEK,73.46878,Forex,Exotics,published: 3.50 USD per lot per side
+EURSGD,9.521120000000002,Forex,Exotics,published: 3.50 USD per lot per side
+EURTRY,130.14140999999998,Forex,Exotics,published: 3.50 USD per lot per side
+EURZAR,120.407,Forex,Exotics,published: 3.50 USD per lot per side
+GBPAUD,10.312923566503624,Forex,Minors,published: 3.50 USD per lot per side
+GBPMXN,134.82518,Forex,Exotics,published: 3.50 USD per lot per side
+GBPNOK,68.87678,Forex,Exotics,published: 3.50 USD per lot per side
+GBPNZD,11.119936457505958,Forex,Minors,published: 3.50 USD per lot per side
+GBPSEK,73.46878,Forex,Exotics,published: 3.50 USD per lot per side
+GBPSGD,9.521120000000002,Forex,Exotics,published: 3.50 USD per lot per side
+GBPTRY,130.14140999999998,Forex,Exotics,published: 3.50 USD per lot per side
+NOKJPY,9.666300000000001,Forex,Exotics,published: 3.50 USD per lot per side
+NOKSEK,73.46878,Forex,Exotics,published: 3.50 USD per lot per side
+NZDCAD,9.391899999999998,Forex,Minors,published: 3.50 USD per lot per side
+NZDCHF,6.61787,Forex,Minors,published: 3.50 USD per lot per side
+NZDJPY,9.666300000000001,Forex,Minors,published: 3.50 USD per lot per side
+NZDUSD,7.0,Forex,Minors,published: 3.50 USD per lot per side
+SEKJPY,9.666300000000001,Forex,Exotics,published: 3.50 USD per lot per side
+SGDJPY,9.666300000000001,Forex,Exotics,published: 3.50 USD per lot per side
+USDCNH,49.320600000000006,Forex,Exotics,published: 3.50 USD per lot per side
+USDCZK,163.6628,Forex,Exotics,published: 3.50 USD per lot per side
+USDHKD,,Forex,Exotics,not set: no conversion rate in development data
+USDHUF,27.494249999999997,Forex,Exotics,published: 3.50 USD per lot per side
+USDMXN,134.82518,Forex,Exotics,published: 3.50 USD per lot per side
+USDNOK,68.87678,Forex,Exotics,published: 3.50 USD per lot per side
+USDPLN,31.384220000000003,Forex,Exotics,published: 3.50 USD per lot per side
+USDSEK,73.46878,Forex,Exotics,published: 3.50 USD per lot per side
+USDSGD,9.521120000000002,Forex,Exotics,published: 3.50 USD per lot per side
+USDTHB,245.66359999999997,Forex,Exotics,published: 3.50 USD per lot per side
+USDTRY,130.14140999999998,Forex,Exotics,published: 3.50 USD per lot per side
+USDZAR,120.407,Forex,Exotics,published: 3.50 USD per lot per side
+ZARJPY,9.666300000000001,Forex,Exotics,published: 3.50 USD per lot per side
+USDBRL,,Forex,NDFs,not set: no conversion rate in development data
+USDIDR,,Forex,NDFs,not set: no conversion rate in development data
+USDINR,,Forex,NDFs,not set: no conversion rate in development data
+USDKRW,,Forex,NDFs,not set: no conversion rate in development data
+USDCLP,6.27396,Forex,NDFs,published: 3.50 USD per lot per side
+USDCOP,33.97562,Forex,NDFs,published: 3.50 USD per lot per side
+USDTWD,,Forex,NDFs,not set: no conversion rate in development data
+AUDDKK,,Forex,Exotics,not set: no conversion rate in development data
+AUDHUF,27.494249999999997,Forex,Exotics,published: 3.50 USD per lot per side
+AUDNOK,68.87678,Forex,Exotics,published: 3.50 USD per lot per side
+AUDPLN,31.384220000000003,Forex,Exotics,published: 3.50 USD per lot per side
+CADMXN,134.82518,Forex,Exotics,published: 3.50 USD per lot per side
+CADSGD,9.521120000000002,Forex,Exotics,published: 3.50 USD per lot per side
+CHFDKK,,Forex,Exotics,not set: no conversion rate in development data
+CHFHUF,27.494249999999997,Forex,Exotics,published: 3.50 USD per lot per side
+CHFNOK,68.87678,Forex,Exotics,published: 3.50 USD per lot per side
+CHFPLN,31.384220000000003,Forex,Exotics,published: 3.50 USD per lot per side
+CHFSEK,73.46878,Forex,Exotics,published: 3.50 USD per lot per side
+EURCNH,49.320600000000006,Forex,Exotics,published: 3.50 USD per lot per side
+EURDKK,,Forex,Exotics,not set: no conversion rate in development data
+GBPCNH,49.320600000000006,Forex,Exotics,published: 3.50 USD per lot per side
+GBPDKK,,Forex,Exotics,not set: no conversion rate in development data
+GBPHUF,27.494249999999997,Forex,Exotics,published: 3.50 USD per lot per side
+MXNJPY,966.63,Forex,Exotics,published: 3.50 USD per lot per side
+NZDCNH,49.320600000000006,Forex,Exotics,published: 3.50 USD per lot per side
+NZDHUF,27.494249999999997,Forex,Exotics,published: 3.50 USD per lot per side
+NZDSGD,9.521120000000002,Forex,Exotics,published: 3.50 USD per lot per side
+USDDKK,,Forex,Exotics,not set: no conversion rate in development data
+EURILS,,Forex,Exotics,not set: no conversion rate in development data
+USDILS,,Forex,Exotics,not set: no conversion rate in development data
+USDRON,,Forex,Exotics,not set: no conversion rate in development data
+AUDCNH,49.320600000000006,Forex,Minors,published: 3.50 USD per lot per side
+CNHJPY,9.666300000000001,Forex,Crosses,published: 3.50 USD per lot per side
+XAUAUD,,Commodities,Gold,not set
+XAUEUR,,Commodities,Gold,not set
+XAUUSD,,Commodities,Gold,not set
+Cocoa,0.0,Commodities,Softs,published: spread-only market
+Coffee,0.0,Commodities,Softs,published: spread-only market
+Cotton,0.0,Commodities,Softs,published: spread-only market
+Sugar,0.0,Commodities,Softs,published: spread-only market
+Soybeans,0.0,Commodities,Softs,published: spread-only market
+LDSugar,0.0,Commodities,Softs,published: spread-only market
+Wheat,0.0,Commodities,Softs,published: spread-only market
+SpotBrent,0.0,Commodities,Energies,published: spread-only market
+SpotCrude,0.0,Commodities,Energies,published: spread-only market
+XAUCHF,,Commodities,Gold,not set
+XAUGBP,,Commodities,Gold,not set
+XAUJPY,,Commodities,Gold,not set
+XPDUSD,,Commodities,Metals,not set
+XPTUSD,,Commodities,Metals,not set
+Copper,,Commodities,Metals,not set
+XAGAUD,,Commodities,Silver,not set
+XAGEUR,,Commodities,Silver,not set
+XAGUSD,,Commodities,Silver,not set
+NatGas,0.0,Commodities,Energies,published: spread-only market
+Corn,0.0,Commodities,Softs,published: spread-only market
+Cattle,0.0,Commodities,Softs,published: spread-only market
+Gasoline,0.0,Commodities,Energies,published: spread-only market
+Aluminium,,Commodities,Metals,not set
+Nickel,,Commodities,Metals,not set
+Zinc,,Commodities,Metals,not set
+XAGSGD,,Commodities,Silver,not set
+XAUCNH,,Commodities,Gold,not set
+XAUSGD,,Commodities,Gold,not set
+XAUTHB,,Commodities,Gold,not set
+Lead,,Commodities,Metals,not set
+AUS200,0.0,Indices,Majors,published: spread-only market
+EUSTX50,0.0,Indices,Majors,published: spread-only market
+GER40,0.0,Indices,Majors,published: spread-only market
+FRA40,0.0,Indices,Majors,published: spread-only market
+JPN225,0.0,Indices,Majors,published: spread-only market
+NAS100,0.0,Indices,Majors,published: spread-only market
+UK100,0.0,Indices,Majors,published: spread-only market
+US30,0.0,Indices,Majors,published: spread-only market
+US500,0.0,Indices,Majors,published: spread-only market
+CN50,0.0,Indices,Minors,published: spread-only market
+HK50,0.0,Indices,Minors,published: spread-only market
+SPA35,0.0,Indices,Minors,published: spread-only market
+US2000,0.0,Indices,Minors,published: spread-only market
+USDX,0.0,Indices,Currency,published: spread-only market
+VIX,0.0,Indices,Minors,published: spread-only market
+SCI25,0.0,Indices,Minors,published: spread-only market
+EURX,0.0,Indices,Currency,published: spread-only market
+JPYX,0.0,Indices,Currency,published: spread-only market
+CA60,0.0,Indices,Minors,published: spread-only market
+CHINAH,0.0,Indices,Minors,published: spread-only market
+NETH25,0.0,Indices,Minors,published: spread-only market
+SWI20,0.0,Indices,Minors,published: spread-only market
+HSTECH,0.0,Indices,Minors,published: spread-only market
+US400,0.0,Indices,Minors,published: spread-only market
+TWN,0.0,Indices,Minors,published: spread-only market
+ADAUSD,,Cryptocurrencies,Minor,not set
+AVAXUSD,,Cryptocurrencies,Minor,not set
+BCHUSD,,Cryptocurrencies,Minor,not set
+BNBUSD,,Cryptocurrencies,Minor,not set
+COMPUSD,,Cryptocurrencies,Minor,not set
+DOGEUSD,,Cryptocurrencies,Minor,not set
+DOTUSD,,Cryptocurrencies,Minor,not set
+ETCUSD,,Cryptocurrencies,Minor,not set
+GLMRUSD,,Cryptocurrencies,Minor,not set
+KSMUSD,,Cryptocurrencies,Minor,not set
+LINKUSD,,Cryptocurrencies,Minor,not set
+SOLUSD,,Cryptocurrencies,Minor,not set
+UNIUSD,,Cryptocurrencies,Minor,not set
+XLMUSD,,Cryptocurrencies,Minor,not set
+XRPUSD,,Cryptocurrencies,Minor,not set
+BTCAUD,,Cryptocurrencies,Major,not set
+BTCEUR,,Cryptocurrencies,Major,not set
+BTCGBP,,Cryptocurrencies,Major,not set
+BTCUSD,,Cryptocurrencies,Major,not set
+ETHAUD,,Cryptocurrencies,Major,not set
+ETHEUR,,Cryptocurrencies,Major,not set
+ETHGBP,,Cryptocurrencies,Major,not set
+ETHUSD,,Cryptocurrencies,Major,not set
+LTCUSD,,Cryptocurrencies,Major,not set
+XTZUSD,,Cryptocurrencies,Minor,not set
+TRUMPUSD,,Cryptocurrencies,Minor,not set
+AAVUSD,,Cryptocurrencies,Minor,not set
+ATMUSD,,Cryptocurrencies,Minor,not set
+FLOUSD,,Cryptocurrencies,Minor,not set
+JUPUSD,,Cryptocurrencies,Minor,not set
+NERUSD,,Cryptocurrencies,Minor,not set
+ONDUSD,,Cryptocurrencies,Minor,not set
+PEPUSD,,Cryptocurrencies,Minor,not set
+SHBUSD,,Cryptocurrencies,Minor,not set
+TRXUSD,,Cryptocurrencies,Minor,not set
+WIFUSD,,Cryptocurrencies,Minor,not set
+ARBUSD,,Cryptocurrencies,Minor,not set
+BNKUSD,,Cryptocurrencies,Minor,not set
+MANUSD,,Cryptocurrencies,Minor,not set
+SANUSD,,Cryptocurrencies,Minor,not set
+POLUSD,,Cryptocurrencies,Minor,not set
+SONUSD,,Cryptocurrencies,Minor,not set
+HBARUSD,,Cryptocurrencies,Minor,not set
+SUIUSD,,Cryptocurrencies,Minor,not set
+TONUSD,,Cryptocurrencies,Minor,not set
+APTUSD,,Cryptocurrencies,Minor,not set
+HYPEUSD,,Cryptocurrencies,Minor,not set
+INJUSD,,Cryptocurrencies,Minor,not set
+RENDERUSD,,Cryptocurrencies,Minor,not set
+FETUSD,,Cryptocurrencies,Minor,not set
+XAUTUSD,,Cryptocurrencies,Real World Assets,not set
+PAXGUSD,,Cryptocurrencies,Real World Assets,not set
+USCUSD,,Cryptocurrencies,Minor,not set
+0001.HK,,Stocks,Hong Kong,not set: rate for this market not established
+9988.HK,,Stocks,Hong Kong,not set: rate for this market not established
+1093.HK,,Stocks,Hong Kong,not set: rate for this market not established
+9618.HK,,Stocks,Hong Kong,not set: rate for this market not established
+0960.HK,,Stocks,Hong Kong,not set: rate for this market not established
+0939.HK,,Stocks,Hong Kong,not set: rate for this market not established
+1109.HK,,Stocks,Hong Kong,not set: rate for this market not established
+0857.HK,,Stocks,Hong Kong,not set: rate for this market not established
+0700.HK,,Stocks,Hong Kong,not set: rate for this market not established
+0688.HK,,Stocks,Hong Kong,not set: rate for this market not established
+0669.HK,,Stocks,Hong Kong,not set: rate for this market not established
+0066.HK,,Stocks,Hong Kong,not set: rate for this market not established
+0006.HK,,Stocks,Hong Kong,not set: rate for this market not established
+0005.HK,,Stocks,Hong Kong,not set: rate for this market not established
+3988.HK,,Stocks,Hong Kong,not set: rate for this market not established
+0388.HK,,Stocks,Hong Kong,not set: rate for this market not established
+1113.HK,,Stocks,Hong Kong,not set: rate for this market not established
+0386.HK,,Stocks,Hong Kong,not set: rate for this market not established
+3690.HK,,Stocks,Hong Kong,not set: rate for this market not established
+0003.HK,,Stocks,Hong Kong,not set: rate for this market not established
+0291.HK,,Stocks,Hong Kong,not set: rate for this market not established
+1211.HK,,Stocks,Hong Kong,not set: rate for this market not established
+0027.HK,,Stocks,Hong Kong,not set: rate for this market not established
+1299.HK,,Stocks,Hong Kong,not set: rate for this market not established
+2688.HK,,Stocks,Hong Kong,not set: rate for this market not established
+1398.HK,,Stocks,Hong Kong,not set: rate for this market not established
+0267.HK,,Stocks,Hong Kong,not set: rate for this market not established
+0016.HK,,Stocks,Hong Kong,not set: rate for this market not established
+0175.HK,,Stocks,Hong Kong,not set: rate for this market not established
+1810.HK,,Stocks,Hong Kong,not set: rate for this market not established
+2388.HK,,Stocks,Hong Kong,not set: rate for this market not established
+1997.HK,,Stocks,Hong Kong,not set: rate for this market not established
+2382.HK,,Stocks,Hong Kong,not set: rate for this market not established
+0002.HK,,Stocks,Hong Kong,not set: rate for this market not established
+2319.HK,,Stocks,Hong Kong,not set: rate for this market not established
+2020.HK,,Stocks,Hong Kong,not set: rate for this market not established
+2318.HK,,Stocks,Hong Kong,not set: rate for this market not established
+2269.HK,,Stocks,Hong Kong,not set: rate for this market not established
+2313.HK,,Stocks,Hong Kong,not set: rate for this market not established
+0823.HK,,Stocks,Hong Kong,not set: rate for this market not established
+3968.HK,,Stocks,Hong Kong,not set: rate for this market not established
+9999.HK,,Stocks,Hong Kong,not set: rate for this market not established
+2628.HK,,Stocks,Hong Kong,not set: rate for this market not established
+NOVOB.DK,,Stocks,Denmark,not set: rate for this market not established
+DSV.DK,,Stocks,Denmark,not set: rate for this market not established
+MAERSKB.DK,,Stocks,Denmark,not set: rate for this market not established
+COLOB.DK,,Stocks,Denmark,not set: rate for this market not established
+ORSTED.DK,,Stocks,Denmark,not set: rate for this market not established
+GMAB.DK,,Stocks,Denmark,not set: rate for this market not established
+VWS.DK,,Stocks,Denmark,not set: rate for this market not established
+CARLB.DK,,Stocks,Denmark,not set: rate for this market not established
+DANSKE.DK,,Stocks,Denmark,not set: rate for this market not established
+EQNR.NO,,Stocks,Norway,not set: rate for this market not established
+DNB.NO,,Stocks,Norway,not set: rate for this market not established
+AKRBP.NO,,Stocks,Norway,not set: rate for this market not established
+TEL.NO,,Stocks,Norway,not set: rate for this market not established
+NHY.NO,,Stocks,Norway,not set: rate for this market not established
+YAR.NO,,Stocks,Norway,not set: rate for this market not established
+MOWI.NO,,Stocks,Norway,not set: rate for this market not established
+ATCOA.SE,,Stocks,Sweden,not set: rate for this market not established
+INVEB.SE,,Stocks,Sweden,not set: rate for this market not established
+VOLVB.SE,,Stocks,Sweden,not set: rate for this market not established
+ASSAB.SE,,Stocks,Sweden,not set: rate for this market not established
+SEBA.SE,,Stocks,Sweden,not set: rate for this market not established
+HMB.SE,,Stocks,Sweden,not set: rate for this market not established
+HEXAB.SE,,Stocks,Sweden,not set: rate for this market not established
+SAND.SE,,Stocks,Sweden,not set: rate for this market not established
+EVO.SE,,Stocks,Sweden,not set: rate for this market not established
+SWEDA.SE,,Stocks,Sweden,not set: rate for this market not established
+ERICB.SE,,Stocks,Sweden,not set: rate for this market not established
+SHBA.SE,,Stocks,Sweden,not set: rate for this market not established
+NDA.FI,,Stocks,Finland,not set: rate for this market not established
+NESTE.FI,,Stocks,Finland,not set: rate for this market not established
+KNEBV.FI,,Stocks,Finland,not set: rate for this market not established
+NOKIA.FI,,Stocks,Finland,not set: rate for this market not established
+SAMPO.FI,,Stocks,Finland,not set: rate for this market not established
+UPM.FI,,Stocks,Finland,not set: rate for this market not established
+FORTUM.FI,,Stocks,Finland,not set: rate for this market not established
+RYA.IE,,Stocks,Ireland,not set: rate for this market not established
+KSP.IE,,Stocks,Ireland,not set: rate for this market not established
+BIRG.IE,,Stocks,Ireland,not set: rate for this market not established
+EDP.PT,,Stocks,Portugal,not set: rate for this market not established
+JMT.PT,,Stocks,Portugal,not set: rate for this market not established
+GALP.PT,,Stocks,Portugal,not set: rate for this market not established
+BCP.PT,,Stocks,Portugal,not set: rate for this market not established
+NVG.PT,,Stocks,Portugal,not set: rate for this market not established
+SON.PT,,Stocks,Portugal,not set: rate for this market not established
+NOS.PT,,Stocks,Portugal,not set: rate for this market not established
+ITX.ES,,Stocks,Spain,not set: rate for this market not established
+IBE.ES,,Stocks,Spain,not set: rate for this market not established
+SAN.ES,,Stocks,Spain,not set: rate for this market not established
+BBVA.ES,,Stocks,Spain,not set: rate for this market not established
+AMS.ES,,Stocks,Spain,not set: rate for this market not established
+CABK.ES,,Stocks,Spain,not set: rate for this market not established
+NTGY.ES,,Stocks,Spain,not set: rate for this market not established
+CLNX.ES,,Stocks,Spain,not set: rate for this market not established
+AENA.ES,,Stocks,Spain,not set: rate for this market not established
+TEF.ES,,Stocks,Spain,not set: rate for this market not established
+MTS.ES,,Stocks,Spain,not set: rate for this market not established
+FER.ES,,Stocks,Spain,not set: rate for this market not established
+ELE.ES,,Stocks,Spain,not set: rate for this market not established
+REP.ES,,Stocks,Spain,not set: rate for this market not established
+EBS.AT,,Stocks,Austria,not set: rate for this market not established
+OMV.AT,,Stocks,Austria,not set: rate for this market not established
+VER.AT,,Stocks,Austria,not set: rate for this market not established
+OR.FR,,Stocks,France,not set: rate for this market not established
+DG.FR,,Stocks,France,not set: rate for this market not established
+STLAP.FR,,Stocks,France,not set: rate for this market not established
+TTE.FR,,Stocks,France,not set: rate for this market not established
+AI.FR,,Stocks,France,not set: rate for this market not established
+DSY.FR,,Stocks,France,not set: rate for this market not established
+CS.FR,,Stocks,France,not set: rate for this market not established
+ERF.FR,,Stocks,France,not set: rate for this market not established
+BNP.FR,,Stocks,France,not set: rate for this market not established
+BN.FR,,Stocks,France,not set: rate for this market not established
+CAP.FR,,Stocks,France,not set: rate for this market not established
+CA.FR,,Stocks,France,not set: rate for this market not established
+SGO.FR,,Stocks,France,not set: rate for this market not established
+EL.FR,,Stocks,France,not set: rate for this market not established
+MC.FR,,Stocks,France,not set: rate for this market not established
+ML.FR,,Stocks,France,not set: rate for this market not established
+EDEN.FR,,Stocks,France,not set: rate for this market not established
+KER.FR,,Stocks,France,not set: rate for this market not established
+PUB.FR,,Stocks,France,not set: rate for this market not established
+RNO.FR,,Stocks,France,not set: rate for this market not established
+SAF.FR,,Stocks,France,not set: rate for this market not established
+HO.FR,,Stocks,France,not set: rate for this market not established
+RMS.FR,,Stocks,France,not set: rate for this market not established
+ENGI.FR,,Stocks,France,not set: rate for this market not established
+ORA.FR,,Stocks,France,not set: rate for this market not established
+EN.FR,,Stocks,France,not set: rate for this market not established
+ALO.FR,,Stocks,France,not set: rate for this market not established
+VIE.FR,,Stocks,France,not set: rate for this market not established
+SAN.FR,,Stocks,France,not set: rate for this market not established
+GLE.FR,,Stocks,France,not set: rate for this market not established
+SU.FR,,Stocks,France,not set: rate for this market not established
+AIR.FR,,Stocks,France,not set: rate for this market not established
+LR.FR,,Stocks,France,not set: rate for this market not established
+ACA.FR,,Stocks,France,not set: rate for this market not established
+RI.FR,,Stocks,France,not set: rate for this market not established
+STMPA.FR,,Stocks,France,not set: rate for this market not established
+AF.FR,,Stocks,France,not set: rate for this market not established
+CDI.FR,,Stocks,France,not set: rate for this market not established
+RCO.FR,,Stocks,France,not set: rate for this market not established
+UBI.FR,,Stocks,France,not set: rate for this market not established
+DEC.FR,,Stocks,France,not set: rate for this market not established
+ABI.BE,,Stocks,Belgium,not set: rate for this market not established
+ARGX.BE,,Stocks,Belgium,not set: rate for this market not established
+KBC.BE,,Stocks,Belgium,not set: rate for this market not established
+UCB.BE,,Stocks,Belgium,not set: rate for this market not established
+SOLB.BE,,Stocks,Belgium,not set: rate for this market not established
+GBLB.BE,,Stocks,Belgium,not set: rate for this market not established
+DIE.BE,,Stocks,Belgium,not set: rate for this market not established
+ELI.BE,,Stocks,Belgium,not set: rate for this market not established
+SOF.BE,,Stocks,Belgium,not set: rate for this market not established
+AGS.BE,,Stocks,Belgium,not set: rate for this market not established
+UMI.BE,,Stocks,Belgium,not set: rate for this market not established
+NESN.CH,,Stocks,Switzerland,not set: rate for this market not established
+NOVN.CH,,Stocks,Switzerland,not set: rate for this market not established
+UBSG.CH,,Stocks,Switzerland,not set: rate for this market not established
+CFR.CH,,Stocks,Switzerland,not set: rate for this market not established
+ABBN.CH,,Stocks,Switzerland,not set: rate for this market not established
+ZURN.CH,,Stocks,Switzerland,not set: rate for this market not established
+SIKA.CH,,Stocks,Switzerland,not set: rate for this market not established
+LONN.CH,,Stocks,Switzerland,not set: rate for this market not established
+ALC.CH,,Stocks,Switzerland,not set: rate for this market not established
+KNIN.CH,,Stocks,Switzerland,not set: rate for this market not established
+SCMN.CH,,Stocks,Switzerland,not set: rate for this market not established
+SREN.CH,,Stocks,Switzerland,not set: rate for this market not established
+GIVN.CH,,Stocks,Switzerland,not set: rate for this market not established
+PGHN.CH,,Stocks,Switzerland,not set: rate for this market not established
+SLHN.CH,,Stocks,Switzerland,not set: rate for this market not established
+GEBN.CH,,Stocks,Switzerland,not set: rate for this market not established
+SOON.CH,,Stocks,Switzerland,not set: rate for this market not established
+LOGN.CH,,Stocks,Switzerland,not set: rate for this market not established
+AMD.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+BABA.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+GOOG.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+AMZN.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+AAPL.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+BAC.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+CAT.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+CVX.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+C.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+XOM.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+F.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+GM.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+HPQ.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+IBM.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+INTC.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+JPM.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+JNJ.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+MCD.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+META.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+MSFT.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+NKE.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+NVDA.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+NFLX.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+ORCL.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+PFE.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+PG.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+SLB.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+SNAP.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+TSLA.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+BA.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+KO.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+DIS.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+UNH.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+VZ.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+RTX.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+V.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+WMT.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+AIXAd.DE,6.188000000000001,Stocks,Germany,"published: 0.10% per side, at last development close"
+NDAd.DE,15.168000000000001,Stocks,Germany,"published: 0.10% per side, at last development close"
+BC8d.DE,6.870000000000001,Stocks,Germany,"published: 0.10% per side, at last development close"
+BNRd.DE,12.02,Stocks,Germany,"published: 0.10% per side, at last development close"
+AFXd.DE,25.680000000000003,Stocks,Germany,"published: 0.10% per side, at last development close"
+CBKd.DE,1.6019999999999999,Stocks,Germany,"published: 0.10% per side, at last development close"
+EVDd.DE,11.9,Stocks,Germany,"published: 0.10% per side, at last development close"
+DUEd.DE,6.459999999999999,Stocks,Germany,"published: 0.10% per side, at last development close"
+EVKd.DE,3.7319999999999998,Stocks,Germany,"published: 0.10% per side, at last development close"
+EVTd.DE,3.3799999999999994,Stocks,Germany,"published: 0.10% per side, at last development close"
+FRAd.DE,8.28,Stocks,Germany,"published: 0.10% per side, at last development close"
+FNTNd.DE,4.264,Stocks,Germany,"published: 0.10% per side, at last development close"
+FPEd.DE,5.7,Stocks,Germany,"published: 0.10% per side, at last development close"
+G1Ad.DE,7.744,Stocks,Germany,"published: 0.10% per side, at last development close"
+GXId.DE,14.000000000000002,Stocks,Germany,"published: 0.10% per side, at last development close"
+HNR1d.DE,36.160000000000004,Stocks,Germany,"published: 0.10% per side, at last development close"
+HFGd.DE,4.684,Stocks,Germany,"published: 0.10% per side, at last development close"
+HOTd.DE,11.036,Stocks,Germany,"published: 0.10% per side, at last development close"
+BOSSd.DE,10.68,Stocks,Germany,"published: 0.10% per side, at last development close"
+SDFd.DE,4.176,Stocks,Germany,"published: 0.10% per side, at last development close"
+LXSd.DE,7.585999999999999,Stocks,Germany,"published: 0.10% per side, at last development close"
+LEGd.DE,12.228,Stocks,Germany,"published: 0.10% per side, at last development close"
+NEMd.DE,9.288,Stocks,Germany,"published: 0.10% per side, at last development close"
+PUMd.DE,9.728,Stocks,Germany,"published: 0.10% per side, at last development close"
+RAAd.DE,117.9,Stocks,Germany,"published: 0.10% per side, at last development close"
+RHMd.DE,38.980000000000004,Stocks,Germany,"published: 0.10% per side, at last development close"
+SRTd.DE,62.0,Stocks,Germany,"published: 0.10% per side, at last development close"
+G24d.DE,10.356,Stocks,Germany,"published: 0.10% per side, at last development close"
+SHLd.DE,10.172,Stocks,Germany,"published: 0.10% per side, at last development close"
+WAFd.DE,15.64,Stocks,Germany,"published: 0.10% per side, at last development close"
+SAXd.DE,8.752,Stocks,Germany,"published: 0.10% per side, at last development close"
+SY1d.DE,21.709999999999997,Stocks,Germany,"published: 0.10% per side, at last development close"
+TKAd.DE,1.06,Stocks,Germany,"published: 0.10% per side, at last development close"
+ZALd.DE,5.962,Stocks,Germany,"published: 0.10% per side, at last development close"
+ADSd.DE,24.404,Stocks,Germany,"published: 0.10% per side, at last development close"
+ALVd.DE,40.96,Stocks,Germany,"published: 0.10% per side, at last development close"
+BASd.DE,9.740000000000002,Stocks,Germany,"published: 0.10% per side, at last development close"
+BAYNd.DE,11.1,Stocks,Germany,"published: 0.10% per side, at last development close"
+BEId.DE,20.849999999999998,Stocks,Germany,"published: 0.10% per side, at last development close"
+CONd.DE,11.544,Stocks,Germany,"published: 0.10% per side, at last development close"
+DBKd.DE,2.0260000000000002,Stocks,Germany,"published: 0.10% per side, at last development close"
+DB1d.DE,35.11,Stocks,Germany,"published: 0.10% per side, at last development close"
+LHAd.DE,1.53,Stocks,Germany,"published: 0.10% per side, at last development close"
+DTEd.DE,3.88,Stocks,Germany,"published: 0.10% per side, at last development close"
+FREd.DE,5.316,Stocks,Germany,"published: 0.10% per side, at last development close"
+FMEd.DE,5.936,Stocks,Germany,"published: 0.10% per side, at last development close"
+HEId.DE,10.456,Stocks,Germany,"published: 0.10% per side, at last development close"
+IFXd.DE,6.315999999999999,Stocks,Germany,"published: 0.10% per side, at last development close"
+MRKd.DE,34.79,Stocks,Germany,"published: 0.10% per side, at last development close"
+MTXd.DE,40.019999999999996,Stocks,Germany,"published: 0.10% per side, at last development close"
+RWEd.DE,8.424,Stocks,Germany,"published: 0.10% per side, at last development close"
+SAPd.DE,20.880000000000003,Stocks,Germany,"published: 0.10% per side, at last development close"
+SIEd.DE,26.316,Stocks,Germany,"published: 0.10% per side, at last development close"
+VOWd.DE,36.78,Stocks,Germany,"published: 0.10% per side, at last development close"
+VNAd.DE,4.726,Stocks,Germany,"published: 0.10% per side, at last development close"
+AT1d.DE,0.45999999999999996,Stocks,Germany,"published: 0.10% per side, at last development close"
+GYCd.DE,1.902,Stocks,Germany,"published: 0.10% per side, at last development close"
+HLEd.DE,16.0,Stocks,Germany,"published: 0.10% per side, at last development close"
+KGXd.DE,5.425999999999999,Stocks,Germany,"published: 0.10% per side, at last development close"
+KBXd.DE,10.863999999999999,Stocks,Germany,"published: 0.10% per side, at last development close"
+QIAd.DE,10.274,Stocks,Germany,"published: 0.10% per side, at last development close"
+TMVd.DE,2.456,Stocks,Germany,"published: 0.10% per side, at last development close"
+UTDId.DE,4.044,Stocks,Germany,"published: 0.10% per side, at last development close"
+MBGd.DE,12.913999999999998,Stocks,Germany,"published: 0.10% per side, at last development close"
+P911d.DE,21.536,Stocks,Germany,"published: 0.10% per side, at last development close"
+DHLd.DE,,Stocks,Germany,not set: no development price
+DTGd.DE,,Stocks,Germany,not set: no development price
+1U1d.DE,,Stocks,Germany,not set: no development price
+TLXd.DE,,Stocks,Germany,not set: no development price
+8TRAd.DE,,Stocks,Germany,not set: no development price
+DWNId.DE,,Stocks,Germany,not set: no development price
+DWSd.DE,,Stocks,Germany,not set: no development price
+WCHd.DE,,Stocks,Germany,not set: no development price
+FIEd.DE,,Stocks,Germany,not set: no development price
+SIX2d.DE,,Stocks,Germany,not set: no development price
+TUI1d.DE,,Stocks,Germany,not set: no development price
+AGL.AU,11.088000000000001,Stocks,Australia,"published: 0.07% per side, at last development close"
+ALQ.AU,16.968,Stocks,Australia,"published: 0.07% per side, at last development close"
+AMP.AU,1.897,Stocks,Australia,"published: 0.07% per side, at last development close"
+ANZ.AU,34.678,Stocks,Australia,"published: 0.07% per side, at last development close"
+APA.AU,15.735999999999999,Stocks,Australia,"published: 0.07% per side, at last development close"
+APE.AU,17.094,Stocks,Australia,"published: 0.07% per side, at last development close"
+ARB.AU,39.508,Stocks,Australia,"published: 0.07% per side, at last development close"
+ASX.AU,98.476,Stocks,Australia,"published: 0.07% per side, at last development close"
+AMC.AU,126.21000000000001,Stocks,Australia,"published: 0.07% per side, at last development close"
+ALD.AU,39.83,Stocks,Australia,"published: 0.07% per side, at last development close"
+ANN.AU,40.306,Stocks,Australia,"published: 0.07% per side, at last development close"
+ALL.AU,48.776,Stocks,Australia,"published: 0.07% per side, at last development close"
+ALX.AU,9.842,Stocks,Australia,"published: 0.07% per side, at last development close"
+AZJ.AU,5.32,Stocks,Australia,"published: 0.07% per side, at last development close"
+BHP.AU,63.71399999999999,Stocks,Australia,"published: 0.07% per side, at last development close"
+BWP.AU,5.739999999999999,Stocks,Australia,"published: 0.07% per side, at last development close"
+BOQ.AU,10.024,Stocks,Australia,"published: 0.07% per side, at last development close"
+BAP.AU,9.674,Stocks,Australia,"published: 0.07% per side, at last development close"
+BPT.AU,2.485,Stocks,Australia,"published: 0.07% per side, at last development close"
+BGA.AU,4.8580000000000005,Stocks,Australia,"published: 0.07% per side, at last development close"
+BEN.AU,12.796,Stocks,Australia,"published: 0.07% per side, at last development close"
+CRYP.AU,0.24919999999999998,Stocks,Australia,"published: 0.07% per side, at last development close"
+BSL.AU,24.457999999999995,Stocks,Australia,"published: 0.07% per side, at last development close"
+BXB.AU,16.842,Stocks,Australia,"published: 0.07% per side, at last development close"
+BRG.AU,28.279999999999998,Stocks,Australia,"published: 0.07% per side, at last development close"
+CSL.AU,419.72,Stocks,Australia,"published: 0.07% per side, at last development close"
+CAR.AU,32.018,Stocks,Australia,"published: 0.07% per side, at last development close"
+CGF.AU,10.177999999999999,Stocks,Australia,"published: 0.07% per side, at last development close"
+CHC.AU,19.432000000000002,Stocks,Australia,"published: 0.07% per side, at last development close"
+CLW.AU,6.188,Stocks,Australia,"published: 0.07% per side, at last development close"
+CQR.AU,5.67,Stocks,Australia,"published: 0.07% per side, at last development close"
+CNU.AU,10.472,Stocks,Australia,"published: 0.07% per side, at last development close"
+CWY.AU,3.864,Stocks,Australia,"published: 0.07% per side, at last development close"
+COH.AU,295.974,Stocks,Australia,"published: 0.07% per side, at last development close"
+COL.AU,23.744,Stocks,Australia,"published: 0.07% per side, at last development close"
+CKF.AU,10.751999999999999,Stocks,Australia,"published: 0.07% per side, at last development close"
+CBA.AU,151.158,Stocks,Australia,"published: 0.07% per side, at last development close"
+CPU.AU,38.668,Stocks,Australia,"published: 0.07% per side, at last development close"
+CTD.AU,23.226,Stocks,Australia,"published: 0.07% per side, at last development close"
+DXS.AU,11.101999999999999,Stocks,Australia,"published: 0.07% per side, at last development close"
+DMP.AU,92.484,Stocks,Australia,"published: 0.07% per side, at last development close"
+DOW.AU,7.1819999999999995,Stocks,Australia,"published: 0.07% per side, at last development close"
+ELD.AU,14.405999999999999,Stocks,Australia,"published: 0.07% per side, at last development close"
+EVN.AU,3.7800000000000002,Stocks,Australia,"published: 0.07% per side, at last development close"
+FPH.AU,30.435999999999996,Stocks,Australia,"published: 0.07% per side, at last development close"
+FBU.AU,6.482,Stocks,Australia,"published: 0.07% per side, at last development close"
+FLT.AU,22.4,Stocks,Australia,"published: 0.07% per side, at last development close"
+FMG.AU,27.257999999999996,Stocks,Australia,"published: 0.07% per side, at last development close"
+GEM.AU,1.351,Stocks,Australia,"published: 0.07% per side, at last development close"
+GPT.AU,6.216,Stocks,Australia,"published: 0.07% per side, at last development close"
+GMG.AU,26.642000000000003,Stocks,Australia,"published: 0.07% per side, at last development close"
+GNC.AU,11.325999999999999,Stocks,Australia,"published: 0.07% per side, at last development close"
+HVN.AU,5.949999999999999,Stocks,Australia,"published: 0.07% per side, at last development close"
+IPH.AU,12.67,Stocks,Australia,"published: 0.07% per side, at last development close"
+IEL.AU,41.58,Stocks,Australia,"published: 0.07% per side, at last development close"
+ILU.AU,14.014,Stocks,Australia,"published: 0.07% per side, at last development close"
+IGO.AU,21.308,Stocks,Australia,"published: 0.07% per side, at last development close"
+IAG.AU,6.6499999999999995,Stocks,Australia,"published: 0.07% per side, at last development close"
+IRE.AU,13.258000000000001,Stocks,Australia,"published: 0.07% per side, at last development close"
+JBH.AU,62.55199999999999,Stocks,Australia,"published: 0.07% per side, at last development close"
+JHX.AU,40.978,Stocks,Australia,"published: 0.07% per side, at last development close"
+KGN.AU,4.787999999999999,Stocks,Australia,"published: 0.07% per side, at last development close"
+LLC.AU,10.78,Stocks,Australia,"published: 0.07% per side, at last development close"
+LYC.AU,12.04,Stocks,Australia,"published: 0.07% per side, at last development close"
+MQG.AU,250.81000000000003,Stocks,Australia,"published: 0.07% per side, at last development close"
+MFG.AU,,Stocks,Australia,not set: no development price
+MPL.AU,4.13,Stocks,Australia,"published: 0.07% per side, at last development close"
+MTS.AU,5.88,Stocks,Australia,"published: 0.07% per side, at last development close"
+MIN.AU,121.842,Stocks,Australia,"published: 0.07% per side, at last development close"
+MGR.AU,3.08,Stocks,Australia,"published: 0.07% per side, at last development close"
+MND.AU,19.026,Stocks,Australia,"published: 0.07% per side, at last development close"
+NXT.AU,13.734000000000002,Stocks,Australia,"published: 0.07% per side, at last development close"
+NAN.AU,6.607999999999999,Stocks,Australia,"published: 0.07% per side, at last development close"
+NAB.AU,44.03,Stocks,Australia,"published: 0.07% per side, at last development close"
+NWL.AU,19.236,Stocks,Australia,"published: 0.07% per side, at last development close"
+NHC.AU,8.357999999999999,Stocks,Australia,"published: 0.07% per side, at last development close"
+NWS.AU,38.976,Stocks,Australia,"published: 0.07% per side, at last development close"
+NHF.AU,10.177999999999999,Stocks,Australia,"published: 0.07% per side, at last development close"
+NEC.AU,2.9539999999999997,Stocks,Australia,"published: 0.07% per side, at last development close"
+NST.AU,14.882000000000001,Stocks,Australia,"published: 0.07% per side, at last development close"
+NUF.AU,8.372000000000002,Stocks,Australia,"published: 0.07% per side, at last development close"
+ORI.AU,20.874,Stocks,Australia,"published: 0.07% per side, at last development close"
+ORG.AU,11.046,Stocks,Australia,"published: 0.07% per side, at last development close"
+ORA.AU,4.368,Stocks,Australia,"published: 0.07% per side, at last development close"
+PRN.AU,,Stocks,Australia,not set: no development price
+PPT.AU,34.79,Stocks,Australia,"published: 0.07% per side, at last development close"
+PLS.AU,6.398,Stocks,Australia,"published: 0.07% per side, at last development close"
+PNV.AU,2.7790000000000004,Stocks,Australia,"published: 0.07% per side, at last development close"
+PMV.AU,35.616,Stocks,Australia,"published: 0.07% per side, at last development close"
+PME.AU,82.838,Stocks,Australia,"published: 0.07% per side, at last development close"
+QBE.AU,17.976,Stocks,Australia,"published: 0.07% per side, at last development close"
+QUB.AU,,Stocks,Australia,not set: no development price
+QAN.AU,8.707999999999998,Stocks,Australia,"published: 0.07% per side, at last development close"
+REA.AU,171.402,Stocks,Australia,"published: 0.07% per side, at last development close"
+RGN.AU,,Stocks,Australia,not set: no development price
+RHC.AU,91.99399999999999,Stocks,Australia,"published: 0.07% per side, at last development close"
+RRL.AU,2.709,Stocks,Australia,"published: 0.07% per side, at last development close"
+RWC.AU,4.256,Stocks,Australia,"published: 0.07% per side, at last development close"
+RMD.AU,46.844,Stocks,Australia,"published: 0.07% per side, at last development close"
+RSG.AU,0.23800000000000002,Stocks,Australia,"published: 0.07% per side, at last development close"
+RIO.AU,154.084,Stocks,Australia,"published: 0.07% per side, at last development close"
+SFR.AU,7.056,Stocks,Australia,"published: 0.07% per side, at last development close"
+STO.AU,10.318000000000001,Stocks,Australia,"published: 0.07% per side, at last development close"
+SCG.AU,4.158,Stocks,Australia,"published: 0.07% per side, at last development close"
+SEK.AU,30.827999999999996,Stocks,Australia,"published: 0.07% per side, at last development close"
+SGM.AU,18.27,Stocks,Australia,"published: 0.07% per side, at last development close"
+SKC.AU,3.612,Stocks,Australia,"published: 0.07% per side, at last development close"
+SIQ.AU,6.692,Stocks,Australia,"published: 0.07% per side, at last development close"
+SHL.AU,44.954,Stocks,Australia,"published: 0.07% per side, at last development close"
+S32.AU,5.642,Stocks,Australia,"published: 0.07% per side, at last development close"
+SPK.AU,6.706,Stocks,Australia,"published: 0.07% per side, at last development close"
+SDF.AU,7.419999999999999,Stocks,Australia,"published: 0.07% per side, at last development close"
+SGP.AU,5.32,Stocks,Australia,"published: 0.07% per side, at last development close"
+SUN.AU,16.632,Stocks,Australia,"published: 0.07% per side, at last development close"
+SUL.AU,15.358,Stocks,Australia,"published: 0.07% per side, at last development close"
+TPG.AU,6.86,Stocks,Australia,"published: 0.07% per side, at last development close"
+TAH.AU,1.47,Stocks,Australia,"published: 0.07% per side, at last development close"
+TNE.AU,,Stocks,Australia,not set: no development price
+TLS.AU,5.5440000000000005,Stocks,Australia,"published: 0.07% per side, at last development close"
+A2M.AU,8.707999999999998,Stocks,Australia,"published: 0.07% per side, at last development close"
+TWE.AU,19.18,Stocks,Australia,"published: 0.07% per side, at last development close"
+VCX.AU,2.856,Stocks,Australia,"published: 0.07% per side, at last development close"
+VEA.AU,3.85,Stocks,Australia,"published: 0.07% per side, at last development close"
+WPR.AU,3.8919999999999995,Stocks,Australia,"published: 0.07% per side, at last development close"
+WEB.AU,8.876,Stocks,Australia,"published: 0.07% per side, at last development close"
+WES.AU,68.334,Stocks,Australia,"published: 0.07% per side, at last development close"
+WBC.AU,33.278,Stocks,Australia,"published: 0.07% per side, at last development close"
+WHC.AU,14.112,Stocks,Australia,"published: 0.07% per side, at last development close"
+WTC.AU,78.904,Stocks,Australia,"published: 0.07% per side, at last development close"
+WOW.AU,48.426,Stocks,Australia,"published: 0.07% per side, at last development close"
+WOR.AU,20.594,Stocks,Australia,"published: 0.07% per side, at last development close"
+XRO.AU,99.38599999999998,Stocks,Australia,"published: 0.07% per side, at last development close"
+WDS.AU,,Stocks,Australia,not set: no development price
+TCL.AU,,Stocks,Australia,not set: no development price
+REH.AU,,Stocks,Australia,not set: no development price
+AIA.AU,,Stocks,Australia,not set: no development price
+NEM.AU,,Stocks,Australia,not set: no development price
+TLC.AU,,Stocks,Australia,not set: no development price
+EDV.AU,,Stocks,Australia,not set: no development price
+AFI.AU,,Stocks,Australia,not set: no development price
+IFT.AU,,Stocks,Australia,not set: no development price
+ARG.AU,,Stocks,Australia,not set: no development price
+YAL.AU,,Stocks,Australia,not set: no development price
+EBO.AU,,Stocks,Australia,not set: no development price
+GQG.AU,,Stocks,Australia,not set: no development price
+CIA.AU,,Stocks,Australia,not set: no development price
+SMR.AU,,Stocks,Australia,not set: no development price
+TLX.AU,,Stocks,Australia,not set: no development price
+LTR.AU,,Stocks,Australia,not set: no development price
+AUB.AU,,Stocks,Australia,not set: no development price
+NIC.AU,,Stocks,Australia,not set: no development price
+PDN.AU,,Stocks,Australia,not set: no development price
+HUB.AU,,Stocks,Australia,not set: no development price
+DRR.AU,,Stocks,Australia,not set: no development price
+VNT.AU,,Stocks,Australia,not set: no development price
+HDN.AU,,Stocks,Australia,not set: no development price
+PRU.AU,,Stocks,Australia,not set: no development price
+LOV.AU,,Stocks,Australia,not set: no development price
+DDR.AU,,Stocks,Australia,not set: no development price
+PXA.AU,,Stocks,Australia,not set: no development price
+NEU.AU,,Stocks,Australia,not set: no development price
+AIZ.AU,,Stocks,Australia,not set: no development price
+CIP.AU,,Stocks,Australia,not set: no development price
+EVT.AU,,Stocks,Australia,not set: no development price
+PNI.AU,,Stocks,Australia,not set: no development price
+LNW.AU,,Stocks,Australia,not set: no development price
+BGL.AU,,Stocks,Australia,not set: no development price
+HMC.AU,,Stocks,Australia,not set: no development price
+MP1.AU,,Stocks,Australia,not set: no development price
+III.GB,267.0,Stocks,UK,"published: 0.10% per side, at last development close"
+ADM.GB,406.8,Stocks,UK,"published: 0.10% per side, at last development close"
+AAL.GB,777.728,Stocks,UK,"published: 0.10% per side, at last development close"
+ANTO.GB,284.1,Stocks,UK,"published: 0.10% per side, at last development close"
+ABF.GB,317.9,Stocks,UK,"published: 0.10% per side, at last development close"
+AZN.GB,2238.7999999999997,Stocks,UK,"published: 0.10% per side, at last development close"
+AUTO.GB,112.67999999999999,Stocks,UK,"published: 0.10% per side, at last development close"
+AV.GB,88.5,Stocks,UK,"published: 0.10% per side, at last development close"
+BA.GB,164.16,Stocks,UK,"published: 0.10% per side, at last development close"
+BARC.GB,32.26,Stocks,UK,"published: 0.10% per side, at last development close"
+BKG.GB,761.0,Stocks,UK,"published: 0.10% per side, at last development close"
+BP.GB,100.52,Stocks,UK,"published: 0.10% per side, at last development close"
+BATS.GB,676.9,Stocks,UK,"published: 0.10% per side, at last development close"
+BLND.GB,78.98,Stocks,UK,"published: 0.10% per side, at last development close"
+BT.A.GB,24.509999999999998,Stocks,UK,"published: 0.10% per side, at last development close"
+BNZL.GB,610.8,Stocks,UK,"published: 0.10% per side, at last development close"
+BRBY.GB,432.99999999999994,Stocks,UK,"published: 0.10% per side, at last development close"
+CNA.GB,18.991999999999997,Stocks,UK,"published: 0.10% per side, at last development close"
+CCH.GB,402.99999999999994,Stocks,UK,"published: 0.10% per side, at last development close"
+CPG.GB,373.3,Stocks,UK,"published: 0.10% per side, at last development close"
+CRDA.GB,1355.6000000000001,Stocks,UK,"published: 0.10% per side, at last development close"
+DCC.GB,878.8,Stocks,UK,"published: 0.10% per side, at last development close"
+DGE.GB,762.8,Stocks,UK,"published: 0.10% per side, at last development close"
+EZJ.GB,77.52,Stocks,UK,"published: 0.10% per side, at last development close"
+EXPN.GB,580.4,Stocks,UK,"published: 0.10% per side, at last development close"
+FRES.GB,179.07999999999998,Stocks,UK,"published: 0.10% per side, at last development close"
+GSK.GB,282.28000000000003,Stocks,UK,"published: 0.10% per side, at last development close"
+GLEN.GB,113.2,Stocks,UK,"published: 0.10% per side, at last development close"
+HLMA.GB,433.8,Stocks,UK,"published: 0.10% per side, at last development close"
+HSBA.GB,102.26,Stocks,UK,"published: 0.10% per side, at last development close"
+HIK.GB,302.0,Stocks,UK,"published: 0.10% per side, at last development close"
+IMB.GB,425.0,Stocks,UK,"published: 0.10% per side, at last development close"
+INF.GB,123.56,Stocks,UK,"published: 0.10% per side, at last development close"
+IHG.GB,963.4000000000001,Stocks,UK,"published: 0.10% per side, at last development close"
+IAG.GB,26.880000000000003,Stocks,UK,"published: 0.10% per side, at last development close"
+ITRK.GB,809.0000000000001,Stocks,UK,"published: 0.10% per side, at last development close"
+ITV.GB,14.927999999999997,Stocks,UK,"published: 0.10% per side, at last development close"
+JD.GB,25.29,Stocks,UK,"published: 0.10% per side, at last development close"
+JMAT.GB,557.5999999999999,Stocks,UK,"published: 0.10% per side, at last development close"
+LAND.GB,122.63999999999999,Stocks,UK,"published: 0.10% per side, at last development close"
+LGEN.GB,50.44,Stocks,UK,"published: 0.10% per side, at last development close"
+LLOY.GB,9.405999999999999,Stocks,UK,"published: 0.10% per side, at last development close"
+LSEG.GB,1639.6000000000001,Stocks,UK,"published: 0.10% per side, at last development close"
+MNG.GB,38.519999999999996,Stocks,UK,"published: 0.10% per side, at last development close"
+MRO.GB,79.47,Stocks,UK,"published: 0.10% per side, at last development close"
+MNDI.GB,340.23,Stocks,UK,"published: 0.10% per side, at last development close"
+NG.GB,202.89999999999998,Stocks,UK,"published: 0.10% per side, at last development close"
+NXT.GB,1168.8,Stocks,UK,"published: 0.10% per side, at last development close"
+OCDO.GB,124.36,Stocks,UK,"published: 0.10% per side, at last development close"
+PSON.GB,198.07999999999998,Stocks,UK,"published: 0.10% per side, at last development close"
+PNN.GB,183.1,Stocks,UK,"published: 0.10% per side, at last development close"
+PSN.GB,253.6,Stocks,UK,"published: 0.10% per side, at last development close"
+PRU.GB,195.71999999999997,Stocks,UK,"published: 0.10% per side, at last development close"
+RKT.GB,1198.3999999999999,Stocks,UK,"published: 0.10% per side, at last development close"
+REL.GB,463.99999999999994,Stocks,UK,"published: 0.10% per side, at last development close"
+RTO.GB,107.88,Stocks,UK,"published: 0.10% per side, at last development close"
+RIO.GB,1128.0,Stocks,UK,"published: 0.10% per side, at last development close"
+RMV.GB,110.6,Stocks,UK,"published: 0.10% per side, at last development close"
+RR.GB,18.156,Stocks,UK,"published: 0.10% per side, at last development close"
+NWG.GB,52.42,Stocks,UK,"published: 0.10% per side, at last development close"
+SGE.GB,158.72,Stocks,UK,"published: 0.10% per side, at last development close"
+SBRY.GB,44.42,Stocks,UK,"published: 0.10% per side, at last development close"
+SMT.GB,152.84,Stocks,UK,"published: 0.10% per side, at last development close"
+SGRO.GB,158.35999999999999,Stocks,UK,"published: 0.10% per side, at last development close"
+SVT.GB,541.1999999999999,Stocks,UK,"published: 0.10% per side, at last development close"
+SN.GB,217.2,Stocks,UK,"published: 0.10% per side, at last development close"
+SMIN.GB,315.9,Stocks,UK,"published: 0.10% per side, at last development close"
+SPX.GB,2249.0,Stocks,UK,"published: 0.10% per side, at last development close"
+SSE.GB,342.1,Stocks,UK,"published: 0.10% per side, at last development close"
+STAN.GB,123.28,Stocks,UK,"published: 0.10% per side, at last development close"
+STJ.GB,230.3,Stocks,UK,"published: 0.10% per side, at last development close"
+TW.GB,20.61,Stocks,UK,"published: 0.10% per side, at last development close"
+TSCO.GB,45.62,Stocks,UK,"published: 0.10% per side, at last development close"
+ULVR.GB,834.5000000000001,Stocks,UK,"published: 0.10% per side, at last development close"
+UU.GB,204.7,Stocks,UK,"published: 0.10% per side, at last development close"
+VOD.GB,18.374,Stocks,UK,"published: 0.10% per side, at last development close"
+WTB.GB,519.1999999999999,Stocks,UK,"published: 0.10% per side, at last development close"
+WPP.GB,173.67999999999998,Stocks,UK,"published: 0.10% per side, at last development close"
+AJB.GB,72.24,Stocks,UK,"published: 0.10% per side, at last development close"
+ASHM.GB,45.11999999999999,Stocks,UK,"published: 0.10% per side, at last development close"
+BBY.GB,64.56,Stocks,UK,"published: 0.10% per side, at last development close"
+BWY.GB,402.40000000000003,Stocks,UK,"published: 0.10% per side, at last development close"
+CCC.GB,397.99999999999994,Stocks,UK,"published: 0.10% per side, at last development close"
+SEQI.GB,17.56,Stocks,UK,"published: 0.10% per side, at last development close"
+CTEC.GB,46.4,Stocks,UK,"published: 0.10% per side, at last development close"
+CWK.GB,618.0,Stocks,UK,"published: 0.10% per side, at last development close"
+TEM.GB,29.759999999999998,Stocks,UK,"published: 0.10% per side, at last development close"
+DNLM.GB,201.79999999999998,Stocks,UK,"published: 0.10% per side, at last development close"
+TRIG.GB,25.52,Stocks,UK,"published: 0.10% per side, at last development close"
+HVPE.GB,449.0,Stocks,UK,"published: 0.10% per side, at last development close"
+DPLM.GB,557.9999999999999,Stocks,UK,"published: 0.10% per side, at last development close"
+PCT.GB,37.599999999999994,Stocks,UK,"published: 0.10% per side, at last development close"
+FCSS.GB,44.2,Stocks,UK,"published: 0.10% per side, at last development close"
+FRAS.GB,179.89999999999998,Stocks,UK,"published: 0.10% per side, at last development close"
+FUTR.GB,277.0,Stocks,UK,"published: 0.10% per side, at last development close"
+FXPO.GB,28.319999999999997,Stocks,UK,"published: 0.10% per side, at last development close"
+BAB.GB,57.0,Stocks,UK,"published: 0.10% per side, at last development close"
+GFTU.GB,156.46,Stocks,UK,"published: 0.10% per side, at last development close"
+GNS.GB,582.0,Stocks,UK,"published: 0.10% per side, at last development close"
+GRG.GB,462.0,Stocks,UK,"published: 0.10% per side, at last development close"
+GRI.GB,48.6,Stocks,UK,"published: 0.10% per side, at last development close"
+HAS.GB,23.479999999999997,Stocks,UK,"published: 0.10% per side, at last development close"
+MNKS.GB,198.6,Stocks,UK,"published: 0.10% per side, at last development close"
+INCH.GB,166.9,Stocks,UK,"published: 0.10% per side, at last development close"
+JDW.GB,88.04,Stocks,UK,"published: 0.10% per side, at last development close"
+KNOS.GB,319.6,Stocks,UK,"published: 0.10% per side, at last development close"
+MONY.GB,37.9,Stocks,UK,"published: 0.10% per side, at last development close"
+MKS.GB,24.03,Stocks,UK,"published: 0.10% per side, at last development close"
+MCG.GB,34.42,Stocks,UK,"published: 0.10% per side, at last development close"
+QLT.GB,20.240000000000002,Stocks,UK,"published: 0.10% per side, at last development close"
+LMP.GB,35.32,Stocks,UK,"published: 0.10% per side, at last development close"
+ROR.GB,59.800000000000004,Stocks,UK,"published: 0.10% per side, at last development close"
+SCT.GB,252.79999999999998,Stocks,UK,"published: 0.10% per side, at last development close"
+GAW.GB,1473.0,Stocks,UK,"published: 0.10% per side, at last development close"
+SMWH.GB,282.6,Stocks,UK,"published: 0.10% per side, at last development close"
+HWDN.GB,117.68,Stocks,UK,"published: 0.10% per side, at last development close"
+TATE.GB,146.16,Stocks,UK,"published: 0.10% per side, at last development close"
+TCAP.GB,34.7,Stocks,UK,"published: 0.10% per side, at last development close"
+RCP.GB,439.0,Stocks,UK,"published: 0.10% per side, at last development close"
+TPK.GB,184.23999999999998,Stocks,UK,"published: 0.10% per side, at last development close"
+PETS.GB,52.76,Stocks,UK,"published: 0.10% per side, at last development close"
+SAFE.GB,182.8,Stocks,UK,"published: 0.10% per side, at last development close"
+UTG.GB,185.10000000000002,Stocks,UK,"published: 0.10% per side, at last development close"
+VCT.GB,355.6,Stocks,UK,"published: 0.10% per side, at last development close"
+VTY.GB,124.0,Stocks,UK,"published: 0.10% per side, at last development close"
+SYNC.GB,34.68,Stocks,UK,"published: 0.10% per side, at last development close"
+IGG.GB,164.1,Stocks,UK,"published: 0.10% per side, at last development close"
+UKW.GB,29.900000000000002,Stocks,UK,"published: 0.10% per side, at last development close"
+SRP.GB,34.1,Stocks,UK,"published: 0.10% per side, at last development close"
+WIZZ.GB,446.2,Stocks,UK,"published: 0.10% per side, at last development close"
+SVS.GB,188.8,Stocks,UK,"published: 0.10% per side, at last development close"
+DRX.GB,121.09999999999998,Stocks,UK,"published: 0.10% per side, at last development close"
+FCIT.GB,46.0,Stocks,UK,"published: 0.10% per side, at last development close"
+BOY.GB,117.4,Stocks,UK,"published: 0.10% per side, at last development close"
+PLUS.GB,380.6,Stocks,UK,"published: 0.10% per side, at last development close"
+DOM.GB,57.4,Stocks,UK,"published: 0.10% per side, at last development close"
+MSLH.GB,58.16,Stocks,UK,"published: 0.10% per side, at last development close"
+FGP.GB,2052.0,Stocks,UK,"published: 0.10% per side, at last development close"
+KGF.GB,,Stocks,UK,not set: no development price
+JET2.GB,,Stocks,UK,not set: no development price
+ABDN.GB,,Stocks,UK,not set: no development price
+AML.GB,,Stocks,UK,not set: no development price
+BAG.GB,,Stocks,UK,not set: no development price
+AAF.GB,,Stocks,UK,not set: no development price
+BME.GB,,Stocks,UK,not set: no development price
+HLAGd.DE,,Stocks,Germany,not set: no development price
+FOXA.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+FOX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MMM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AOS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AES.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AMC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AME.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+APA.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ASML.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+T.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ABBV.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ABT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ACN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ADBE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AMD.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AAP.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AFL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+A.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+APD.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ABNB.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AKAM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ALK.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ALB.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AA.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ARE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BABA.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ALGN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ALLE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+LNT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ALL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+GOOGL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+GOOG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MO.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AMZN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AMCR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AEE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AAL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AEP.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AXP.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AIG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AMT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AWK.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AMP.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AMGN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+APH.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ADI.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AON.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AAPL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AMAT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+APTV.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ADM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ANET.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AJG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AIZ.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ATO.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AUPH.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ACB.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AZO.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ADSK.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ADP.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AVY.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CAR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BIDU.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BKR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BALL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BAC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BAX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BDX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BRK.B.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BBY.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BYND.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BIO.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BNTX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BIIB.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BB.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BLK.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BKNG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BWA.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BXP.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BSX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BCTX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BMY.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AVGO.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BF-B.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BMBL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CHRW.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CBRE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CDW.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CF.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CME.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CMS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CSX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CVS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CDNS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CPB.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CGC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+COF.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CAH.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+KMX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CCL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CARR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CAT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CNC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CNP.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SCHW.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CHTR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CVX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CHWY.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CMG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CB.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CHD.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CI.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CINF.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CTAS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CSCO.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+C.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CFG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CTSH.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+COIN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CMCSA.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CAG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+COP.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ED.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+STZ.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CPRT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+GLW.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CTVA.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+COST.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CROX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CRON.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CCI.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CMI.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DHI.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DTE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DXC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DVA.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DHR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DRI.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DAL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+XRAY.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DVN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DXCM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DEO.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+FANG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DLR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DOCU.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DLTR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+D.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DPZ.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DASH.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DOV.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DOW.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DBX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DUK.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+EOG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+EMN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ETN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+EBAY.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ECL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+EIX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+EW.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+LLY.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+EMR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ENPH.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ETR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+EFX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+EQIX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ESS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+EL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ETSY.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+EVRG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ES.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+EXC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+EXPE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+EXPD.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+EXR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+XOM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+FFIV.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+FMC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+FAST.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+FDX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+FRT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+FIS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+FITB.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+FE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+FLS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+F.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+FTNT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+FTV.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BEN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+FCX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+GME.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+GRMN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+IT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+GD.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+GE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+GIS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+GM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+GPC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+GILD.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+GTLB.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+GPN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+GL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+GPRO.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+GS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+HCA.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+HPQ.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+HAL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+HIG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+HAS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+HSIC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+HPE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+HLT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+HON.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+HRL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+HST.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+HWM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+HUM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+HBAN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+HII.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+IBM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+IDXX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+IEX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+IPGP.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+IQV.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ITW.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ILMN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+INCY.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+IFF.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+INTC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ICE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+INTU.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ISRG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+IVZ.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+QQQ.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+IRM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+JBHT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SJM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+JPM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+JKHY.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+J.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+JEF.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+JNJ.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+JCI.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+KLAC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+KEY.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+KEYS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+KMB.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+KIM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+KMI.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+KHC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+KR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+LHX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+LKQ.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+LH.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+LRCX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+LW.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+LVS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+LDOS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+LEN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+LNC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+LIN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+LYV.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+LMT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+L.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+LOGI.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+LOW.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+LCID.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+LULU.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+LUMN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+LYFT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+LYB.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MTB.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MGM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MSCI.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MPC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MKTX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MAR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+VAC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MLM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MAS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MA.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MAT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MKC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MCD.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MCK.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MDT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MELI.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MRK.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MET.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+META.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MTD.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MSTR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MCHP.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MU.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MSFT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MAA.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MRNA.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MHK.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TAP.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MDLZ.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MNST.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MCO.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MORN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MSI.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NKE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NIO.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NOV.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NRG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NVDA.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NVR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NNOX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NDAQ.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NTAP.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NFLX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NWL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NEM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NWSA.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NWS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NEE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NI.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NOK.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NSC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NTRS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NOC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NCLH.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NVAX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NUE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ORLY.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+OKE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+OXY.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+OKTA.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ODFL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+OMC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ORCL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+OTIS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PCAR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PNC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PPG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PPL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PKG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PLTR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PANW.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PH.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PYPL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PAYX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PAYC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PTON.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PNR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PEP.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PRGO.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PFE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PSX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PNW.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PINS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+POOL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PFG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PGR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PLD.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PRU.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PEG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+QCOM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+RIVN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+HOOD.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+RBLX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+RKLB.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ROKU.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+RYAAY.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SLB.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SHOP.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SNAP.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SNOW.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SBUX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+STNE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+LRN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TMUS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TDOC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TSLA.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TXN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BA.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CLX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+KO.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+COO.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+HSY.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+HD.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MOS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DIS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TMO.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TLRY.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TTE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TRIP.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+USB.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+UNG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+UBER.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PATH.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+UAA.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+UA.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+UNP.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+UNH.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+UPS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+USO.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+UPST.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+VZ.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+VRTX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SPCE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+V.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+GWW.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+WMT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+WB.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+WFC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+WIX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+XPEV.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+XRX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+YELP.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+YUM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ZTS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ZM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CRM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SMCI.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+RDDT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+GYG.AU,,Stocks,Australia,not set: no development price
+AOV.AU,11.312,Stocks,Australia,"published: 0.07% per side, at last development close"
+GAP.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SGH.AU,29.316000000000003,Stocks,Australia,"published: 0.07% per side, at last development close"
+LLY.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+AVGO.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+MA.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+COST.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+ASML.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+HD.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+MRK.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+ABBV.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+CRM.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+ADBE.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+WFC.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+ACN.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+QCOM.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+CSCO.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+ABT.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+TXN.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+PM.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+AXP.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+MS.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+GS.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+UNP.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+HON.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+UBER.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+T.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+LOW.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+BKNG.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+BLK.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+LMT.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+ETN.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+SCHW.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+BSX.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+CB.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+DE.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+ABNB.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+ICE.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+SBUX.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+CL.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+MCO.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+GD.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+SHOP.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+CVS.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+FDX.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+CME.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+MAR.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+NOC.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+MSI.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+PYPL.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+PLTR.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+MMM.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+HLT.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+MET.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+LHX.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+SNOW.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+MSCI.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+HSY.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+CMI.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+GIS.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+YUM.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+LULU.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+EFX.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+BIDU.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+CBRE.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+DAL.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+EBAY.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+CCL.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+BBY.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+HOOD.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+ZM.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+OKTA.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+DPZ.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+AMCR.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+BIRK.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+GME.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+WIX.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+NIO.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+HAS.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+LYFT.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+XYZ.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+XYZ.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+DNL.AU,5.585999999999999,Stocks,Australia,"published: 0.07% per side, at last development close"
+GTM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NOW.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SPGI.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SYK.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+RTX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TJX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+REGN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+KKR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SNPS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+WM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+WDAY.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SHW.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CRWD.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SO.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TGT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+APO.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TDG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DELL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ROP.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MRVL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SPG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+WELL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TRV.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PSA.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ROST.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TFC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+VLO.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+COR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SRE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+URI.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+IBKR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+O.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TTD.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+KDP.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DDOG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CEG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PCG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+WMB.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SYY.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+GEHC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+KVUE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+VRSK.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MPWR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+VMC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ON.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MDB.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NET.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CSGP.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+XEL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ROK.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+FICO.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+HUBS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PWR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+VICI.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+XYL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+RCL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DD.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+WST.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TTWO.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ZBH.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ULTA.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+RJF.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+WEC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TROW.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+WY.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+VRT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+WAB.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BRO.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MOH.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BLDR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SBAC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DECK.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+STT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TRGP.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PHM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PTC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+WRB.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DKNG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TDY.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+LUV.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AXON.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+INVH.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+STLD.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ROL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CBOE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+VRSN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+HUBB.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+WAT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TSN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ERIE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TYL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SIRI.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+WMG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+EPAM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+JBL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+VTR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+WDC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+FDS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+RF.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+FSLR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SWKS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TXT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+VST.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AVTR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SYF.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+LII.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+VTRS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+GDDY.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TER.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+EQT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NDSN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TRMB.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CELH.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+WSM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ZBRA.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SNA.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DKS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DGX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+UAL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SWK.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PODD.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+U.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+UDR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+Z.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+RVTY.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CRL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+IP.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TOST.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ACM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+WYNN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AFRM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TPL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+RL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+REG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TECH.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+UHS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TPR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CPT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MTCH.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+LSCC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ELF.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CZR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+FHN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+EXE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NYT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+LEVI.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+GNRC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TKO.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+WH.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+W.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MARA.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+M.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+HOG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PTEN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+HGV.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+WU.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AEO.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SHAK.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+URBN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+GT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+RIOT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SHOO.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+KSS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DOC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+COUR.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BANC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PZZA.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PD.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DNUT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SNEX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ACGL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CPAY.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ELV.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+GEN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+GEV.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NXPI.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+RSG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SOLV.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+STE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+STX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SW.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TEL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TSCO.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+VLTO.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+WTW.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+1288.HK,,Stocks,Hong Kong,not set: rate for this market not established
+1088.HK,,Stocks,Hong Kong,not set: rate for this market not established
+0300.HK,,Stocks,Hong Kong,not set: rate for this market not established
+1658.HK,,Stocks,Hong Kong,not set: rate for this market not established
+3328.HK,,Stocks,Hong Kong,not set: rate for this market not established
+2899.HK,,Stocks,Hong Kong,not set: rate for this market not established
+9633.HK,,Stocks,Hong Kong,not set: rate for this market not established
+9961.HK,,Stocks,Hong Kong,not set: rate for this market not established
+1339.HK,,Stocks,Hong Kong,not set: rate for this market not established
+1024.HK,,Stocks,Hong Kong,not set: rate for this market not established
+6690.HK,,Stocks,Hong Kong,not set: rate for this market not established
+9888.HK,,Stocks,Hong Kong,not set: rate for this market not established
+1919.HK,,Stocks,Hong Kong,not set: rate for this market not established
+2333.HK,,Stocks,Hong Kong,not set: rate for this market not established
+9992.HK,,Stocks,Hong Kong,not set: rate for this market not established
+9868.HK,,Stocks,Hong Kong,not set: rate for this market not established
+6862.HK,,Stocks,Hong Kong,not set: rate for this market not established
+0168.HK,,Stocks,Hong Kong,not set: rate for this market not established
+1347.HK,,Stocks,Hong Kong,not set: rate for this market not established
+9626.HK,,Stocks,Hong Kong,not set: rate for this market not established
+9896.HK,,Stocks,Hong Kong,not set: rate for this market not established
+1357.HK,,Stocks,Hong Kong,not set: rate for this market not established
+9898.HK,,Stocks,Hong Kong,not set: rate for this market not established
+2097.HK,,Stocks,Hong Kong,not set: rate for this market not established
+RBRK.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+TSM.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+GRAB.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CRCL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+EOANd.DE,1.822,Stocks,Germany,"published: 0.10% per side, at last development close"
+HENd.DE,12.85,Stocks,Germany,"published: 0.10% per side, at last development close"
+DHERd.DE,8.17,Stocks,Germany,"published: 0.10% per side, at last development close"
+MUV2d.DE,59.96,Stocks,Germany,"published: 0.10% per side, at last development close"
+RRTLd.DE,7.920000000000001,Stocks,Germany,"published: 0.10% per side, at last development close"
+UN0d.DE,17.76,Stocks,Germany,"published: 0.10% per side, at last development close"
+L1G.AU,2.478,Stocks,Australia,"published: 0.07% per side, at last development close"
+FISV.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+MRSH.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CRWV.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CORZ.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+IREN.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+HUT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+GLXY.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CVNA.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CLSK.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SOFI.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+UWMC.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+DUOL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+PAAS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+HL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+CDE.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AG.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+AGI.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+LMND.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+NVO.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SPOT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ROP.CH,,Stocks,Switzerland,not set: rate for this market not established
+SDLF.GB,117.79999999999998,Stocks,UK,"published: 0.10% per side, at last development close"
+SPCX.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SPCX.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+CRH.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+IONQ.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+QBTS.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+SKHY.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BMWd.DE,16.44,Stocks,Germany,"published: 0.10% per side, at last development close"
+KEEL.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+VSXY.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BNY.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BNY.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+ENRd.DE,,Stocks,Germany,not set: no development price
+PLBY.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+0625.HK,,Stocks,Hong Kong,not set: rate for this market not established
+ANT.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+ANT.US-24,4.0,Stocks,USA,published: 0.02 USD per share per side
+VMRK.US,4.0,Stocks,USA,published: 0.02 USD per share per side
+BJY.AU,,Stocks,Australia,not set: no development price
+SPY.US,4.0,ETFs,SPY.US,published: 0.02 USD per share per side
+AAXJ.US,4.0,ETFs,AAXJ.US,published: 0.02 USD per share per side
+ACWI.US,4.0,ETFs,ACWI.US,published: 0.02 USD per share per side
+ARKF.US,4.0,ETFs,ARKF.US,published: 0.02 USD per share per side
+ARKK.US,4.0,ETFs,ARKK.US,published: 0.02 USD per share per side
+ARKW.US,4.0,ETFs,ARKW.US,published: 0.02 USD per share per side
+ARKX.US,4.0,ETFs,ARKX.US,published: 0.02 USD per share per side
+BRF.US,4.0,ETFs,BRF.US,published: 0.02 USD per share per side
+BUZZ.US,4.0,ETFs,BUZZ.US,published: 0.02 USD per share per side
+CIBR.US,4.0,ETFs,CIBR.US,published: 0.02 USD per share per side
+COPX.US,4.0,ETFs,COPX.US,published: 0.02 USD per share per side
+DBA.US,4.0,ETFs,DBA.US,published: 0.02 USD per share per side
+DIA.US,4.0,ETFs,DIA.US,published: 0.02 USD per share per side
+DVY.US,4.0,ETFs,DVY.US,published: 0.02 USD per share per side
+ECH.US,4.0,ETFs,ECH.US,published: 0.02 USD per share per side
+EFA.US,4.0,ETFs,EFA.US,published: 0.02 USD per share per side
+EIDO.US,4.0,ETFs,EIDO.US,published: 0.02 USD per share per side
+ENZL.US,4.0,ETFs,ENZL.US,published: 0.02 USD per share per side
+EPHE.US,4.0,ETFs,EPHE.US,published: 0.02 USD per share per side
+EPP.US,4.0,ETFs,EPP.US,published: 0.02 USD per share per side
+EPU.US,4.0,ETFs,EPU.US,published: 0.02 USD per share per side
+EWA.US,4.0,ETFs,EWA.US,published: 0.02 USD per share per side
+EWC.US,4.0,ETFs,EWC.US,published: 0.02 USD per share per side
+EWD.US,4.0,ETFs,EWD.US,published: 0.02 USD per share per side
+EWG.US,4.0,ETFs,EWG.US,published: 0.02 USD per share per side
+EWH.US,4.0,ETFs,EWH.US,published: 0.02 USD per share per side
+EWM.US,4.0,ETFs,EWM.US,published: 0.02 USD per share per side
+EWP.US,4.0,ETFs,EWP.US,published: 0.02 USD per share per side
+EWQ.US,4.0,ETFs,EWQ.US,published: 0.02 USD per share per side
+EWS.US,4.0,ETFs,EWS.US,published: 0.02 USD per share per side
+EWT.US,4.0,ETFs,EWT.US,published: 0.02 USD per share per side
+EWU.US,4.0,ETFs,EWU.US,published: 0.02 USD per share per side
+EWW.US,4.0,ETFs,EWW.US,published: 0.02 USD per share per side
+EWX.US,4.0,ETFs,EWX.US,published: 0.02 USD per share per side
+EWY.US,4.0,ETFs,EWY.US,published: 0.02 USD per share per side
+EWZ.US,4.0,ETFs,EWZ.US,published: 0.02 USD per share per side
+EXI.US,4.0,ETFs,EXI.US,published: 0.02 USD per share per side
+EZA.US,4.0,ETFs,EZA.US,published: 0.02 USD per share per side
+FAN.US,4.0,ETFs,FAN.US,published: 0.02 USD per share per side
+FXI.US,4.0,ETFs,FXI.US,published: 0.02 USD per share per side
+GDX.US,4.0,ETFs,GDX.US,published: 0.02 USD per share per side
+GDXJ.US,4.0,ETFs,GDXJ.US,published: 0.02 USD per share per side
+ICLN.US,4.0,ETFs,ICLN.US,published: 0.02 USD per share per side
+IEF.US,4.0,ETFs,IEF.US,published: 0.02 USD per share per side
+IEV.US,4.0,ETFs,IEV.US,published: 0.02 USD per share per side
+IGE.US,4.0,ETFs,IGE.US,published: 0.02 USD per share per side
+IGF.US,4.0,ETFs,IGF.US,published: 0.02 USD per share per side
+ILF.US,4.0,ETFs,ILF.US,published: 0.02 USD per share per side
+INDY.US,4.0,ETFs,INDY.US,published: 0.02 USD per share per side
+IUSG.US,4.0,ETFs,IUSG.US,published: 0.02 USD per share per side
+IWM.US,4.0,ETFs,IWM.US,published: 0.02 USD per share per side
+IWV.US,4.0,ETFs,IWV.US,published: 0.02 USD per share per side
+IXC.US,4.0,ETFs,IXC.US,published: 0.02 USD per share per side
+IXG.US,4.0,ETFs,IXG.US,published: 0.02 USD per share per side
+IXP.US,4.0,ETFs,IXP.US,published: 0.02 USD per share per side
+IYR.US,4.0,ETFs,IYR.US,published: 0.02 USD per share per side
+KBE.US,4.0,ETFs,KBE.US,published: 0.02 USD per share per side
+KRBN.US,4.0,ETFs,KRBN.US,published: 0.02 USD per share per side
+KRE.US,4.0,ETFs,KRE.US,published: 0.02 USD per share per side
+LIT.US,4.0,ETFs,LIT.US,published: 0.02 USD per share per side
+MCHI.US,4.0,ETFs,MCHI.US,published: 0.02 USD per share per side
+MDY.US,4.0,ETFs,MDY.US,published: 0.02 USD per share per side
+MOO.US,4.0,ETFs,MOO.US,published: 0.02 USD per share per side
+NERD.US,4.0,ETFs,NERD.US,published: 0.02 USD per share per side
+NORW.US,4.0,ETFs,NORW.US,published: 0.02 USD per share per side
+PFF.US,4.0,ETFs,PFF.US,published: 0.02 USD per share per side
+PRNT.US,4.0,ETFs,PRNT.US,published: 0.02 USD per share per side
+QAT.US,4.0,ETFs,QAT.US,published: 0.02 USD per share per side
+SDY.US,4.0,ETFs,SDY.US,published: 0.02 USD per share per side
+SGOL.US,4.0,ETFs,SGOL.US,published: 0.02 USD per share per side
+SHV.US,4.0,ETFs,SHV.US,published: 0.02 USD per share per side
+SHY.US,4.0,ETFs,SHY.US,published: 0.02 USD per share per side
+SIL.US,4.0,ETFs,SIL.US,published: 0.02 USD per share per side
+SKYY.US,4.0,ETFs,SKYY.US,published: 0.02 USD per share per side
+SMIN.US,4.0,ETFs,SMIN.US,published: 0.02 USD per share per side
+SOXX.US,4.0,ETFs,SOXX.US,published: 0.02 USD per share per side
+SVXY.US,4.0,ETFs,SVXY.US,published: 0.02 USD per share per side
+THD.US,4.0,ETFs,THD.US,published: 0.02 USD per share per side
+TLT.US,4.0,ETFs,TLT.US,published: 0.02 USD per share per side
+URA.US,4.0,ETFs,URA.US,published: 0.02 USD per share per side
+VIXY.US,4.0,ETFs,VIXY.US,published: 0.02 USD per share per side
+VNM.US,4.0,ETFs,VNM.US,published: 0.02 USD per share per side
+VONG.US,4.0,ETFs,VONG.US,published: 0.02 USD per share per side
+WOOD.US,4.0,ETFs,WOOD.US,published: 0.02 USD per share per side
+XBI.US,4.0,ETFs,XBI.US,published: 0.02 USD per share per side
+XHB.US,4.0,ETFs,XHB.US,published: 0.02 USD per share per side
+XLE.US,4.0,ETFs,XLE.US,published: 0.02 USD per share per side
+XLI.US,4.0,ETFs,XLI.US,published: 0.02 USD per share per side
+XME.US,4.0,ETFs,XME.US,published: 0.02 USD per share per side
+XOP.US,4.0,ETFs,XOP.US,published: 0.02 USD per share per side
+XPH.US,4.0,ETFs,XPH.US,published: 0.02 USD per share per side
+XRT.US,4.0,ETFs,XRT.US,published: 0.02 USD per share per side
+VDC.US,4.0,ETFs,VDC.US,published: 0.02 USD per share per side
+ARKG.US,4.0,ETFs,ARKG.US,published: 0.02 USD per share per side
+EEM.US,4.0,ETFs,EEM.US,published: 0.02 USD per share per side
+GER40-F,0.0,Forwards,Indices,published: spread-only market
+HK50-F,0.0,Forwards,Indices,published: spread-only market
+JPN225-F,0.0,Forwards,Indices,published: spread-only market
+UK100-F,0.0,Forwards,Indices,published: spread-only market
+US30-F,0.0,Forwards,Indices,published: spread-only market
+NAS100-F,0.0,Forwards,Indices,published: spread-only market
+US500-F,0.0,Forwards,Indices,published: spread-only market
+Crude-F,0.0,Forwards,Commodities,published: spread-only market
+Brent-F,0.0,Forwards,Commodities,published: spread-only market
+XAUUSD-F,0.0,Forwards,Commodities,published: spread-only market
+XAGUSD-F,0.0,Forwards,Commodities,published: spread-only market
+USDX-F,0.0,Forwards,Indices,published: spread-only market
+EUSTX50-F,0.0,Forwards,Indices,published: spread-only market
+FRA40-F,0.0,Forwards,Indices,published: spread-only market
+SWI20-F,0.0,Forwards,Indices,published: spread-only market
+EUBobl-F,0.0,Forwards,Bonds,published: spread-only market
+EUBund-F,0.0,Forwards,Bonds,published: spread-only market
+UKGILT-F,0.0,Forwards,Bonds,published: spread-only market
+USTN10YR-F,0.0,Forwards,Bonds,published: spread-only market
+USTN2YR-F,0.0,Forwards,Bonds,published: spread-only market
+USTN5YR-F,0.0,Forwards,Bonds,published: spread-only market
+US_Tbond-F,0.0,Forwards,Bonds,published: spread-only market
+GOLD-PERP,,Perp CFDs,Metals,not set
+WTOIL-PERP,0.0,Perp CFDs,Energies,published: spread-only market
+BRENTOIL-PERP,0.0,Perp CFDs,Energies,published: spread-only market
+SPCX.US-PERP,4.0,Perp CFDs,Stocks,published: 0.02 USD per share per side
+SILVER-PERP,,Perp CFDs,Metals,not set
+US500-PERP,0.0,Perp CFDs,Indices,published: spread-only market
+NAS100-PERP,0.0,Perp CFDs,Indices,published: spread-only market
+MSTR.US-PERP,40.0,Perp CFDs,Stocks,published: 0.02 USD per share per side
+GOOGL.US-PERP,4.0,Perp CFDs,Stocks,published: 0.02 USD per share per side
+TSLA.US-PERP,4.0,Perp CFDs,Stocks,published: 0.02 USD per share per side
+NVDA.US-PERP,4.0,Perp CFDs,Stocks,published: 0.02 USD per share per side
+AMD.US-PERP,4.0,Perp CFDs,Stocks,published: 0.02 USD per share per side
+SKHYNIX.KR-PERP,4.0,Perp CFDs,Stocks,published: 0.02 USD per share per side
+SMSN.KR-PERP,4.0,Perp CFDs,Stocks,published: 0.02 USD per share per side
+MU.US-PERP,4.0,Perp CFDs,Stocks,published: 0.02 USD per share per side
+DRAM.US-PERP,40.0,Perp CFDs,Stocks,published: 0.02 USD per share per side
+SNDK.US-PERP,4.0,Perp CFDs,Stocks,published: 0.02 USD per share per side
+KR200-PERP,0.0,Perp CFDs,Indices,published: spread-only market
+CXMT.CN-PERP,400.0,Perp CFDs,Stocks,published: 0.02 USD per share per side
+UNITREE.CN-PERP,40.0,Perp CFDs,Stocks,published: 0.02 USD per share per side
+SHEIN.HK-PERP,400.0,Perp CFDs,Stocks,published: 0.02 USD per share per side
+ANT.US-PERP,4.0,Perp CFDs,Stocks,published: 0.02 USD per share per side
+JIO.IN-PERP,40.0,Perp CFDs,Stocks,published: 0.02 USD per share per side

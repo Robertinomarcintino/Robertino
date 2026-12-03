@@ -300,3 +300,116 @@ Search summary only (VIX section above). From reasoning (inference, unsourced): 
 - No independent grid/martingale outcome statistics.
 - No verbatim large-MT5-broker clauses on latency arbitrage (only Fusion/Fortrade definitions via summary).
 - No post-2008 FX carry Sharpe figure; ESMA 2024-26 loss percentages not found.
+
+---
+
+# Second pass, part 2 (full-text re-read; supersedes the access statement and any conflicting entries above)
+
+## Access and read status
+WebFetch now resolves arxiv.org, www.nber.org, ideas.repec.org, www.cxoadvisory.com and www.mql5.com. NBER PDFs came back as raw binary; I converted them with pdftotext and read the text. Read status per source is marked FULL TEXT, ABSTRACT or SEARCH SUMMARY. Still blocked: wrap.warwick.ac.uk (Foucault/Kozhan/Tham stays a SEARCH SUMMARY), papers.ssrn.com not tried, broker and regulator sites not tried (search summaries only). About 20 tool calls used in this part.
+
+## Corrections to earlier entries
+1. GGR figures were mislabelled. NBER w7032 (FULL TEXT) is the 1999 working-paper version: data 1962-1997 (408 monthly observations, 2/1963-12/1997), "average annualized excess return of about 12 percent for top-pairs portfolios". The "about 11% for 1962-2002" figure I attached to w7032 belongs to the 2006 Review of Financial Studies version, which I did not read (search summary only). Both are gross of the costs discussed below.
+2. First pass said the crude-oil HMM paper (arXiv 2309.00875) reported profits "after conservative costs" in "Brent, WTI, Shanghai". ABSTRACT and FULL TEXT show this is misleading: the abstract says strategies involving Shanghai crude futures stay profitable under conservative costs and that strategies involving only Brent, WTI and Dubai do not yield profitable opportunities; in the full text the Brent-WTI pair did not show cointegration in the training sample and was not tested as a standalone strategy. For CFD purposes the Brent-WTI spread is therefore a negative result in that paper. The positive results need the Shanghai contract, which a retail MT5 CFD account cannot trade.
+3. The Fenn et al. data source: my summary-level notes did not name it. FULL TEXT: second-by-second executable prices supplied by HSBC, for EUR/USD, USD/CHF, EUR/CHF, EUR/JPY, USD/JPY.
+4. The Ito et al. paper (NBER w18541) is FULL TEXT; first pass attribution held.
+5. Gradojevic et al. "80-100 per day, 100-500 ms" and the Binance triangular figure remain unverified (not re-read); keep as unattributed.
+
+## 1. Pairs trading, exact rules and results (priority 1)
+
+### Gatev, Goetzmann, Rouwenhorst, NBER w7032 (FULL TEXT, 1999 version)
+- Pair formation: 12-month formation period, then 6-month trading period (the authors say both were "chosen arbitrarily"). Stocks with any no-trade day in the formation period are screened out. Pairs matched by minimizing the sum of squared deviations between normalized (cumulative total-return) price series; also sector-restricted variants.
+- Trading: top 5 and top 20 pairs, plus pairs 101-120 and all pairs. Open a long-short position when prices diverge by more than two historical standard deviations (estimated in the formation period); unwind at the next crossing of the prices; if no crossing before the end of the trading period, close at the last day. Trading starts the day after formation ends. Each pair uses one dollar long and one dollar short.
+- Results, 1963-1997, mean 6-month excess return on committed capital, no waiting: top 5 5.98%, top 20 6.01%, pairs 101-120 4.51%, all 4.10% (t-statistics 9-12). Waiting one day after the signal before trading: top 5 3.68%, top 20 3.96%, 101-120 3.54%, all 2.88%. Wait-one-day annualized geometric mean excess return: top 20 8.02%, top 5 7.43%, with annual Sharpe ratio 2.13 (top 20) and 1.52 (top 5), against an equity premium Sharpe of 0.41.
+- Costs: authors infer a lower bound for transaction costs from the one-day wait drop: 5.98% to 3.99% per month-equivalent, about 200 basis points, over 2.4 round trips per pair, which they translate to about 83 bp per pair per round trip (about 42 bp effective spread). After bid-ask bounce and costs they describe returns as "reduced -- but still positive and significant". Note this is a crude cost proxy, not explicit commissions, and is for US stocks 1962-1997.
+- Loss frequency: 6-month periods with negative excess return in 9% of cases for the top 20 (16% for top 5).
+- Nothing in this paper covers CFDs, indices, commodities or FX.
+
+### Do and Faff 2010, Financial Analysts Journal (ABSTRACT-level via IDEAS page)
+- Sample July 1962 to June 2009. Top-20 pairs: about 0.86% per month (1962-88), 0.37% (1989-2002), 0.24% (2003-09). Worsening arbitrage risks (fundamental, noise-trader, synchronization) explain up to 70% of the decline; hedge-fund competition explains less than the literature suggests. Strong performance in the 2000-02 bear market and 2007-09 crisis. Adding industry homogeneity and reversal-frequency criteria raises profits by about 22 bp a month for bank stocks. Confirms the first-pass figures; exact thresholds not in the abstract.
+
+### Fil, "Gold Standard Pairs Trading Rules: Are They Valid?" arXiv 2010.01157 (ABSTRACT)
+- US equities 1990-2020: common distance and cointegration methods fail to outperform the market benchmark even with hyperparameter tuning; they perform very strongly in bear markets; profitability has dropped significantly in recent periods. No thresholds or cost figures in the abstract.
+
+### CXO Advisory (FULL TEXT of one post, a summary of an academic paper by LeCompte, 22 Aug 2016)
+- Jan 2001 to Jun 2016: best-5 and best-20 ETF-pair portfolios averaged 0.11% and 0.08% gross monthly returns versus 0.26% and 0.19% for stock pairs; the author concludes ETF pairs trading is likely unprofitable. Gross figures; secondary summary.
+
+### Non-equity tests found
+- Crude oil, arXiv 2309.00875 (FULL TEXT of HTML up to results): full sample 26 Mar 2018-30 Jun 2023; training to 30 Jun 2022; out-of-sample test 1 Jul 2022-30 Jun 2023 (261 daily observations, a single year, so statistically thin). Rules: several variants open when the spread leaves a band (baseline bandwidth alpha 0.20) or a model forecast interval; exit when the spread first crosses zero. Assumed half bid-ask costs in bps: Brent 5.80, WTI 20.24, Shanghai 53.71, Dubai 1.52. Three-contract Brent-Shanghai-WTI, annualized return and Sharpe by variant: PV -0.91% (Sharpe -0.0025); ProbI 10.43% (0.83); PredI 15.18% (1.18, 12 trades); RI -2.44%; PI 2.30%. Brent-Shanghai pair, PredI 36.21%, Sharpe 1.77. Brent-WTI alone did not cointegrate in training. Authors' results, one year out of sample, futures not CFDs.
+- Crypto, arXiv 2405.15461 (FULL TEXT of HTML): pairs are the same coin (ETH) priced in different fiat currencies (USD:CAD, USD:GBP, CAD:GBP), screened by correlation and Engle-Granger on rolling weekly windows; Kraken data at 1, 5 and 60 minutes; windows bull Jan 2021-Jan 2022, bear Jan 2022-Jan 2023, full cycle 15 Jan 2021-1 Oct 2022. Z-scored log-spread, open and close thresholds grid-searched (1-min 11/9, 5-min 9/7, 60-min 7/6 standard deviations). Fee 0.1% flat. Full-cycle annualized: 14.87% (1-min), 15.49% (5-min), 5.00% (60-min) with cost versus 40.03%, 44.98%, 18.96% without; buy-and-hold 12.91% with cost; bear-market 5-min 4.99% with cost vs 18.20% without. Average holding 4.5 to 16.1 hours; about 12,000-14,000 trades for the 1-5 min variants. Costs remove more than half of gross return; the strategy is exchange-quoted ETH in several fiat currencies, which is not a CFD structure. Authors' optimized result, in-sample optimization of thresholds.
+- Crypto copula pairs, arXiv 2305.06961 (ABSTRACT): claims to beat buy-and-hold; no figures seen.
+- Search summaries only: arXiv 1811.09312 intraday OU pairs on stocks uses 0.0015 round-trip cost and loses heavily without a minimum expected-profit threshold; arXiv 2010.01157 and 2505.05332 summaries as above/for cost assumptions; Springer 30 ETF pairs 2000-2024 and Pandini 2026 preprint remain search summaries (hosts not fetched in this pass).
+- Not found with figures despite targeted searches: cross-index spreads (US indices against each other, DAX vs Euro Stoxx), gold-silver and platinum-gold on futures/CFD with costs, FX crosses (EURGBP, AUDNZD, EURCHF) as spreads. For these no tested result exists in what I could read; blog claims stay claims.
+
+### Financing on two CFD legs (inference, unsourced)
+Both legs pay spread plus commission at entry and exit and swap on notional per night; the GGR cost proxy of about 83 bp per round trip is in the same order as a round-trip spread-plus-commission on many CFDs, so an edge of a few tens of bp per trade is erased. The crypto paper shows costs of 0.1% per order removing over half of gross return at high turnover. The ratio of holding period to swap depends on today's swap table, unavailable historically.
+
+## 2. Triangular arbitrage and latency, now from read sources (priority 4)
+
+### Fenn, Howison, McDonald, Williams, Johnson, arXiv 0812.0913 (FULL TEXT)
+- Data: HSBC second-by-second executable prices, EUR/USD, USD/CHF, EUR/CHF, EUR/JPY, USD/JPY; main period 2-27 Oct 2005 (all weekdays), compared with 27-31 Oct 2003 and 1-5 Oct 2004 (the text also lists comparison weeks 1-5 Nov 2004 and 17-21 Oct 2005 in its Table 4 section; I did not resolve the discrepancy).
+- Frequency (Table 2, 2005 period): opportunities with any positive rate product above 0 bp: JPY 17,314 and CHF 10,018 over the period; above 1 bp: 1,930 and 649; above 2 bp: 220 and 119; above 5 bp: 7 and 15.
+- Size: 94% of opportunities are less than 1 bp for both JPY and CHF; 1 bp equals 100 USD on a 1 million USD trade; available volume at the arbitrage price can be limited (the paper's example is 10 million EUR on the first leg).
+- Duration: 95% last 5 seconds or less and 60% 1 second or less; mean duration about 2-3 seconds overall (Table 2: JPY 3.3 s, CHF 2.1 s at 0 bp threshold).
+- Trend: opportunities decreased from 2003 to 2004 to 2005 (Table 4); more opportunities during liquid hours but with shorter durations.
+- Simulation conclusion (verbatim in substance): given competition, trading costs and the cost of maintaining a technological advantage, a trader would need to beat others to an "unfeasibly large proportion" of opportunities. Earlier studies reporting opportunities lasting minutes (Aiba et al., Kollias and Metaxas) used indicative data, which the authors say is invalid for this purpose.
+- This confirms the first-pass summary-based claims, and gives figures.
+
+### Ito, Yamada, Takayasu, Takayasu, NBER w18541 (FULL TEXT of abstract and intro)
+- EBS firm tick quotes, 12-year samples (1999-2010). Triangular opportunities are far more frequent than negative-spread opportunities; occur when markets are active and volatile; number "dramatically declined"; probability of disappearing within one second was below 50% in 1999 and about 90% by 2009; expected profits exceeded transaction costs in the sample; attributed to the Primary Customer system (weaker banks using stronger banks' credit lines) and direct connection of algorithms to EBS.
+- Implication: even on the best interbank venue, by 2009 about 90% of opportunities disappear within one second; a retail VPS to a CFD broker is orders of magnitude slower and sees only a derived quote.
+
+### Foucault, Kozhan, Tham (SEARCH SUMMARY only; WRAP host blocked)
+As in section A of the earlier second pass. Not read.
+
+Verdict update: triangular, latency, cross-broker arbitrage: NOT FEASIBLE, now supported by two read primary sources for the triangular case; the latency verdict also rests on broker-clause evidence from summaries.
+
+## 3. Carry (priority 3)
+- Brunnermeier, Nagel, Pedersen, NBER w14473 (FULL TEXT of abstract): carry traders face crash risk; exchange-rate movements between high- and low-interest-rate currencies are negatively skewed because of sudden unwinding when risk appetite and funding liquidity fall; funding-liquidity measures predict exchange-rate moves; carry-trade losses reduce future crash risk but raise the price of crash risk. The text I searched did not state Sharpe ratios; it shows the Oct 1998 USD/JPY crash as an example. Sample period details not extracted.
+- Post-2008 (ABSTRACT, IDEAS page of a 2022 J. Int. Financial Markets, Institutions and Money paper): carry performance declined after the global financial crisis, mainly because downside risk disappeared from the post-crisis carry portfolio, not because of under-diversification, factor-exposure changes or lower crash risk; no figures on the page.
+- Search summaries (not read): Jurek's 20% loss in 2008 and Sharpe 0.57 full sample, hedged 4.42% excess return at 5.05% volatility; G10 carry returns fell after 2008 with compressed short-rate differentials while emerging-market carry stayed high (cited from NBER w32900 via a search summary).
+- CXO Advisory: a post "Currency Carry Trade Over the Long Run" exists at https://www.cxoadvisory.com/currency-trading/currency-carry-trade-over-the-long-run/ but I did not open it; no carry-decay figures read.
+- Verdict unchanged: plain carry is feasible with limits; net of broker swap markup it is lower than academic figures (inference).
+
+## 4. Grid / martingale robots (priority 5)
+- MQL5 article 22677 "GridSurvivor" (FULL TEXT; author's backtests, EURUSD H1, 2020-2025, 1,000 USD deposit, 1:100, "1 minute OHLC" modelling, one run per configuration, no out-of-sample, no spread/commission/slippage stated): classic grid up to 10 levels, no filter: wiped out after 8 months (profit factor 1.15, 142 trades); with RSI-divergence filter: wiped out after 14 months (PF 1.28); grid capped at 4 levels without risk manager: survived 22 months, 67% drawdown, PF 0.98, Sharpe -0.15; GridSurvivor (RSI filter, 4 levels, risk manager): 60 months, 8.2% max drawdown, PF 1.42, Sharpe 1.18, 67 trades. The article is a product-style design article with an internal inconsistency on risk-manager triggers; the 3-6-month-then-wipe-out statistic is cited without data. Tested but weak (single run, optimization risk, modelling quality).
+- MQL5 article 21833 (FULL TEXT): theory (loss after 10 adverse moves 1,024 units for martingale vs 55 for a grid, "arithmetic, not a backtest"); the only numeric test is a depth sweep posted in the comments on XAUUSD M1 real ticks, 3 Feb-19 Mar 2026 (about six weeks), 10,000 USD: depth 5 hit the 25% kill switch (net -1,223 pips, equity drawdown 32.4%) while neighbours with depth 4 or 6 earned +2,521 and +2,504 pips; published depth 8: +3,041 pips, PF 2.20, DD 4.13%. Author says the published figure is "one draw from a distribution I never characterised". Six weeks, one instrument: not evidence of long-run outcome.
+- No independent long-run outcome dataset (e.g. verified signal statistics) found. Statement: none exists in what I read.
+- Verdict: grids/martingale/zone-recovery are not market-neutral; they sell convexity (small frequent gains, rare large losses), with no read evidence of a positive expectation; excluded as a method for this notes set; bars can test them but survivorship of EA-vendor results is a serious concern.
+
+## 5. Volatility/options-neutral (priority 3 of coordinator list; unchanged)
+No new primary source read. Still reasoning: needs options/variance contracts; CFD account can only take directional index/VIX CFD positions with roll adjustments. VIX roll-down result is a University of Minnesota thesis via search summary.
+
+## 6. Broker wording (priority 6)
+No new reads (broker sites not attempted). Earlier search-summary entries stand: Fusion Markets and Fortrade agreements define "Abusive Trading" to include pip-hunting, scalping, arbitrage and exploiting minor price inaccuracies; OANDA says no negative balance protection; OANDA swap-free terms list "carry trades" as abuse.
+
+## Updated verdict matrix (evidence level: F = full text read, A = abstract read, S = search summary only)
+| Method | Verdict | Evidence level | Bar-testable? |
+|---|---|---|---|
+| Triangular FX arbitrage | Not feasible: 95% of opportunities last 5 s or less, 94% under 1 bp (2005 HSBC data); by 2009 about 90% vanish within 1 s on EBS | F (Fenn; Ito abstract/intro) | No |
+| Latency / slow-feed | Not feasible, prohibited by clauses; Foucault et al. mechanism | S (clauses, Foucault), ombudsman S | No |
+| Cross-broker, CFD vs future/ETF | Not feasible; reasoning plus clauses | S | No |
+| Hedged swap / swap-free abuse | Not feasible, prohibited | S | No |
+| Plain FX carry | Feasible with limits; crash risk; post-2008 decline in performance | A (BNP abstract; 2022 paper abstract), S (Jurek) | D1, no historic swaps |
+| Dividend exploitation | Not feasible | S | No |
+| Equity pairs (GGR rule) | 1962-97 gross about 12% a year, about 8% annualized with one-day wait; costs about 83 bp per round trip; decline in later periods | F (GGR 1999), A (Do and Faff; Fil) | n/a (not CFD set) |
+| Spread trading of indices, metals, energy, FX crosses on CFDs | Feasible with limits, low prior; no CFD after-cost result found; Brent-WTI pair not cointegrated in the one tested sample; ETF pairs unprofitable 2001-2016 (gross) | F (arXiv 2309.00875 partly), F (CXO post) | Yes: H1/H4/D1, both legs' costs |
+| Crypto pairs | Costs removed more than half of gross return at 0.1% per order; structure not CFD | F (arXiv 2405.15461) | Partly |
+| Futures-CFD roll carry | Roll basis passed to holder via cash adjustment; size unknown | S | Partly |
+| VIX CFD | Directional only; spike risk | S | Partly |
+| Vol/options-neutral | Not feasible with CFDs | reasoning | No |
+| Crypto funding/basis | Not feasible | S | No |
+| News straddle | Not feasible | S | No |
+| Weekend/gap | Feasible with limits (directional) | S | Yes |
+| Prop/broker hedging | Prohibited | S | No |
+| Grid/martingale | Excluded: not neutral; single-run author backtests show wipe-outs for unprotected grids | F (MQL5 22677, 21833) | Yes but not neutral |
+
+## Updated gaps list
+- Not read in full: Foucault/Kozhan/Tham (WRAP host blocked; CEPR URL not tried); the 2006 RFS GGR version; Do and Faff full text (only abstract-level); Gradojevic et al.; Jurek, Menkhoff et al. and the 2022 JIMF carry paper numbers; Springer ETF-pairs paper; Pandini 2026 preprint; arXiv 2309.00875 holding periods and the remaining result tables.
+- Brunnermeier et al.: Sharpe ratios and sample period not extracted.
+- Still no after-cost, CFD-relevant evidence for: US-index vs US-index, DAX vs Euro Stoxx, gold-silver, platinum-gold, FX crosses (EURGBP, AUDNZD, EURCHF), crack/crush analogues. Targeted arXiv/CXO searches did not find them.
+- No broker-specific roll-adjustment sizes or markups; no historic swap data.
+- No verbatim IC Markets/Pepperstone latency clause.
+- CXO carry-decay post not opened; no CXO summary of pairs trading beyond one ETF-pairs post.
+- No independent long-run grid/martingale outcome statistics.
+- Fenn et al. internal inconsistency on comparison weeks (2004 dates) unresolved.

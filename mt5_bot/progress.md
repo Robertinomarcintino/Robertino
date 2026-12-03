@@ -10,7 +10,7 @@ Updated: 2026-12-03 · Plan: v1.3 frozen 2026-12-03 (sha256 a5e008a8…)
 0 Setup                            ████████████████████ 100%
 1 Data and cost map                ████████████████████ 100%
 2 Test bench                       █████████████████░░░  85%
-3 Market behaviour study           █████████████████░░░  85%
+3 Market behaviour study           ██████████████████░░  88%
 4 Strategy development             ░░░░░░░░░░░░░░░░░░░░   0%
 5 Screening                        ░░░░░░░░░░░░░░░░░░░░   0%
 6 Proof                            ░░░░░░░░░░░░░░░░░░░░   0%
@@ -24,16 +24,16 @@ Updated: 2026-12-03 · Plan: v1.3 frozen 2026-12-03 (sha256 a5e008a8…)
 | 0 Setup | done: plan v1.0 frozen, Mac owner guide, MQL5 export script, data repository |
 | 1 Data and cost map | done: export accepted, inventory, cost map, holding-cost sheet; forex commission confirmed by measurement (7 USD per lot round trip) |
 | 2 Test bench | simulator reproduces the Strategy Tester bench run position by position (final balance identical); remaining: a second bench for intrabar stops and targets |
-| 3 Market behaviour study | done on M15/H1/H4/D1 (N = 46,864; 2 rule survivors, both long US shares 2020-2021 and not better than random entries; no candidate): market states, 13 price-action setups, level census, 16 indicator and pattern families, combinations, mirror trades, position structures, stop audit, M15 library, opening-range breakout, fill-bar check; open: rerun of 3 cells with broken bars, gold/silver in the event simulator, options levels (needs API key), owner's earlier trade history |
+| 3 Market behaviour study | tests done on M15/H1/H4/D1 (N = 60,887; 2 rule survivors, both long US shares 2020-2021, not better than random entries and on share data with open issue I-025; no candidate): market states, 13 price-action setups, level census, 16 indicator and pattern families, combinations, mirror trades, position structures incl. structure pyramid and recovery hedge, stop audit, M15 library, opening-range breakout, time windows, context grades, confirmed exhaustion, five portfolio effects. Test rounds closed (D-054); knowledge round on setups, context, chart patterns, trade management and arbitrage: notes done, report being written; next: entries in a stated context. Open: I-024 (index price-level errors), I-025 (share splits), options levels (needs API key) |
 
 ## Testing so far
 
 | Item | Count |
 |---|---|
-| Variants tested (N) | 329 |
-| Strategy families touched | 16 |
-| Instrument groups tested | 19 |
-| Logged runs in registry | 329 |
+| Variants tested (N) | 356 |
+| Strategy families touched | 20 |
+| Instrument groups tested | 21 |
+| Logged runs in registry | 356 |
 
 ## Best result so far (development data, gate-passing only)
 

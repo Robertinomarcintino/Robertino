@@ -1,4 +1,4 @@
-# run P3-0060 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-03
+# run P3-0068 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-03
 variant_id,tf,cell,n_episodes,declined_min_volume_runs,share_first_fills_declined,selected,definition
 Q2-B1-g0.5-r1-D1:long:fx_major_minor,D1,long:fx_major_minor,1448,7828,0.843898,False,Q2-B1-g0.5
 Q2-B1-g1-r1-D1:long:fx_major_minor,D1,long:fx_major_minor,1423,7891,0.847219,False,Q2-B1-g1

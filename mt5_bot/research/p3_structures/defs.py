@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from . import strategies as S
 
-PARTS = {"Q1": ("H1",), "Q2": ("H1", "H4", "D1"), "Q3": ("H1",), "Q3c": ("H1",)}
+PARTS = {"Q1": ("H1",), "Q2": ("H1", "H4", "D1"), "Q3": ("H1",), "Q3c": ("H1",), "Q5": ("H1", "H4", "D1"), "Q7": ("H1",)}
 
 Q1_TEXT = {
     "TA": "trigger TA: the 09:00 server-time bar opens", "TB": "trigger TB: the 16:00 server-time bar opens",
@@ -19,6 +19,12 @@ Q1_RUN = {"R1": "runner R1: trail 2 A behind the highest close (lowest close for
 Q2_BASE = {"B1": "base B1 = I9 Turtle 20 (stop entry at the 20-bar high/low, trail 10 bars)",
            "B2": "base B2 = I10 Turtle 55 (stop entry at the 55-bar high/low, trail 20 bars)",
            "B3": "base B3 = S13 trend pullback, no filter (trail 10 bars)"}
+Q5_BASE = {"B3": "base B3 = S13 trend pullback (market entry at the next open, structural stop)",
+           "B4": "base B4 = break of structure in the direction of the higher-timeframe trend (entry at the next open, stop behind the latest known swing)",
+           "B1": "base B1 = I9 Turtle 20 (stop entry at the 20-bar high/low, stop behind the latest known swing)"}
+Q5_ADD_TEXT = {"safe": "adds at each later break of structure (at most 3), stop of all units first moved behind the latest known swing, add volume the largest not above the first unit's that keeps the whole position at or above zero at the stop",
+               "equal": "adds at each later break of structure (at most 3), stop of all units first moved behind the latest known swing, add volume equal to the first unit's (engine caps decide)",
+               "none": "no adds (reference)"}
 Q3_ORIG = {"O1": "origin O1 EMA200 of H1", "O2": "origin O2 week VWAP", "O3": "origin O3 5-day volume node",
            "O4": "origin O4 SMA20 of server days"}
 Q3_EXIT = {"X0a": "X0a no stop, X1 sizing", "X0b": "X0b = X0a with 5x units",
@@ -72,6 +78,24 @@ def definitions(part: str) -> list:
                                 "text": "Q3 corrected ladder stop (s3l) | %s | ladder %s = %s x Ad as limits below (above for shorts) the origin, recomputed every bar until the first fill | exit at the origin | %s | max 8 open episodes"
                                         % (Q3_ORIG[o], lad, "/".join(_fmt(k) for k in S.Q3_LADDERS[lad]), Q3_EXIT[ex]),
                                 "make": (lambda ua, o=o, l=lad, e=ex: S.Q3(ua, o, l, e))})
+    elif part == "Q5":
+        for base in S.Q5_BASES:
+            for be in (1, 0):
+                for ad in S.Q5_ADDS:
+                    out.append({"id": "Q5-%s-be%d-%s" % (base, be, ad), "structure": "Q5", "key": base,
+                                "rest": "BE %s, %s adds" % ("on" if be else "off", ad),
+                                "text": "Q5 structure pyramid (s3m) | %s | first unit 0.5%% risk | break-even step %s (stop to the first fill once a bar closes 1 R in profit) | trail behind each newly known swing - 0.25 A, no target, at most 256 bars | %s"
+                                        % (Q5_BASE[base], "on" if be else "off", Q5_ADD_TEXT[ad]),
+                                "make": (lambda ua, b=base, e=be, a=ad: S.Q5(ua, b, e, a))})
+    elif part == "Q7":
+        for trig in S.Q7_TRIGGERS:
+            for z in S.Q7_ZONES:
+                for L in S.Q7_LEGS:
+                    out.append({"id": "Q7-%s-z%s-L%d" % (trig, _fmt(z), L), "structure": "Q7", "key": trig,
+                                "rest": "z=%sA, up to %d legs" % (_fmt(z), L),
+                                "text": "Q7 recovery hedge (s3m) | trigger %s | zone z = %s A, target distance 2 z | legs 1, 2, 4, 8 units at E, E - z, E, E - z (stop orders), at most %d legs, after the last leg the opposite target level is the hard stop | unit sized so that the hard-stop loss is 0.5%% of equity | every leg closed when a target is reached | at most 256 bars"
+                                        % (trig, _fmt(z), L),
+                                "make": (lambda ua, t=trig, z=z, L=L: S.Q7(ua, t, z, L))})
     else:
         raise ValueError(part)
     assert len({d["id"] for d in out}) == len(out)

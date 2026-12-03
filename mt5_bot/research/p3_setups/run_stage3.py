@@ -28,7 +28,7 @@ from research.common import runlog  # noqa: E402
 from research.p3_atlas import common as C  # noqa: E402
 from research.p3_search2 import conv as V  # noqa: E402
 from research.p3_search2 import bbrerun as BB  # noqa: E402
-from research.p3_atlas import registry_rows  # noqa: E402
+from research.p3_atlas import registry_rows as summary_registry  # noqa: E402
 from research.p3_setups.sim import adapter, core, defs, figs, pipeline, randbench, stats  # noqa: E402
 
 REG_COLS = ["variant_id", "run_id", "date", "phase", "family", "rules_hash", "instrument_group", "timeframe",
@@ -268,7 +268,7 @@ def main(argv=None):
         assert reg["variant_id"].is_unique
         if a.bb:
             BB.append_stage_registry(reg_path, reg)
-            registry_rows.append([BB.summary_row("SETUPS-S3-BB:%s" % ctx.run_id, ctx.run_id, ctx.date, FAMILY,
+            summary_registry.append([BB.summary_row("SETUPS-S3-BB:%s" % ctx.run_id, ctx.run_id, ctx.date, FAMILY,
                                                  "S3 broken-bar rerun | " + defs.COMMON_TEXT, ctx.dh, len(reg), "/".join(tfs))])
         else:
             reg.to_csv(reg_path, index=False, lineterminator="\n", compression="gzip")

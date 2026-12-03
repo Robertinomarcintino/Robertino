@@ -1,2 +1,28 @@
-# run P3-0060 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-03
-
+# run P3-0068 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-03
+variant_id,cell,tf,reason,count
+Q2-B2-g0.5-r1-100k-D1:long:commodity,long:commodity,D1,skip_min_volume,14
+Q2-B2-g0.5-r1-100k-D1:long:commodity,long:commodity,D1,skip_min_volume_runs,8
+Q2-B2-g1-r1-100k-D1:long:commodity,long:commodity,D1,skip_min_volume,14
+Q2-B2-g1-r1-100k-D1:long:commodity,long:commodity,D1,skip_min_volume_runs,8
+Q2-B2-noadd0.125-r1-100k-D1:long:commodity,long:commodity,D1,skip_min_volume,12
+Q2-B2-noadd0.125-r1-100k-D1:long:commodity,long:commodity,D1,skip_min_volume_runs,7
+Q2-B1-g0.5-r1-100k-D1:recent:commodity,recent:commodity,D1,skip_min_volume,388
+Q2-B1-g0.5-r1-100k-D1:recent:commodity,recent:commodity,D1,skip_min_volume_runs,172
+Q2-B1-g0.5-r1-100k-D1:recent:commodity,recent:commodity,D1,add_skip_min_volume,87
+Q2-B1-g0.5-r1-100k-D1:recent:commodity,recent:commodity,D1,add_skip_min_volume_runs,7
+Q2-B1-g1-r1-100k-D1:recent:commodity,recent:commodity,D1,skip_min_volume,404
+Q2-B1-g1-r1-100k-D1:recent:commodity,recent:commodity,D1,skip_min_volume_runs,178
+Q2-B1-g1-r1-100k-D1:recent:commodity,recent:commodity,D1,add_skip_min_volume,77
+Q2-B1-g1-r1-100k-D1:recent:commodity,recent:commodity,D1,add_skip_min_volume_runs,7
+Q2-B1-noadd0.125-r1-100k-D1:recent:commodity,recent:commodity,D1,skip_min_volume,428
+Q2-B1-noadd0.125-r1-100k-D1:recent:commodity,recent:commodity,D1,skip_min_volume_runs,188
+Q2-B2-g0.5-r1-100k-D1:recent:commodity,recent:commodity,D1,skip_min_volume,279
+Q2-B2-g0.5-r1-100k-D1:recent:commodity,recent:commodity,D1,skip_min_volume_runs,116
+Q2-B2-g0.5-r1-100k-D1:recent:commodity,recent:commodity,D1,add_skip_min_volume,10
+Q2-B2-g0.5-r1-100k-D1:recent:commodity,recent:commodity,D1,add_skip_min_volume_runs,2
+Q2-B2-g1-r1-100k-D1:recent:commodity,recent:commodity,D1,skip_min_volume,281
+Q2-B2-g1-r1-100k-D1:recent:commodity,recent:commodity,D1,skip_min_volume_runs,117
+Q2-B2-g1-r1-100k-D1:recent:commodity,recent:commodity,D1,add_skip_min_volume,1
+Q2-B2-g1-r1-100k-D1:recent:commodity,recent:commodity,D1,add_skip_min_volume_runs,1
+Q2-B2-noadd0.125-r1-100k-D1:recent:commodity,recent:commodity,D1,skip_min_volume,268
+Q2-B2-noadd0.125-r1-100k-D1:recent:commodity,recent:commodity,D1,skip_min_volume_runs,111

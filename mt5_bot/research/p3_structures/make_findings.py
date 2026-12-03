@@ -70,7 +70,8 @@ def definition_id(variant_id, tf):
 
 
 TAGMAP = {"Q1": ("Q1", ""), "Q2": ("Q2", ""), "Q3": ("Q3", ""), "Q2_100k": ("Q2", "-100k"), "Q3_100k": ("Q3", "-100k"),
-          "Q2r": ("Q2", "-r1"), "Q2r_100k": ("Q2", "-r1-100k"), "Q3c": ("Q3c", ""), "Q3c_100k": ("Q3c", "-100k")}
+          "Q2r": ("Q2", "-r1"), "Q2r_100k": ("Q2", "-r1-100k"), "Q3c": ("Q3c", ""), "Q3c_100k": ("Q3c", "-100k"),
+          "Q5": ("Q5", ""), "Q5_100k": ("Q5", "-100k"), "Q7": ("Q7", ""), "Q7_100k": ("Q7", "-100k")}
 
 
 def section(tag, tables):
@@ -104,7 +105,7 @@ def section(tag, tables):
     out.append(md(cc, list(cc.columns), {"expected_passed_A_by_chance": f2, "expected_survivors_by_chance": lambda x: "%.4f" % x}))
     g = de.groupby(["tf", "filter"]).agg(tested=("variant_id", "size"), passed_A=("pass_A", "sum"), survivors=("survivor", "sum"),
                                           no_episode=("n_all", lambda s: int((s.fillna(0) == 0).sum()))).reset_index()
-    lab = {"Q1": "trigger", "Q2": "base", "Q3": "origin", "Q3c": "origin"}[part]
+    lab = {"Q1": "trigger", "Q2": "base", "Q3": "origin", "Q3c": "origin", "Q5": "base", "Q7": "trigger"}[part]
     g = g.rename(columns={"filter": lab})
     out.append("\nBy %s and timeframe:\n" % lab)
     out.append(md(g, list(g.columns), {}))
@@ -213,6 +214,10 @@ def section(tag, tables):
                                                                          {"episodes": i0, "share_worst_case_exit": f3, "largest_floating_loss_usd": f2, "largest_floating_loss_pct_of_balance": f2}))
         out.append("\nThe largest floating loss is the worst over the cells (each cell has its own account).\n")
         out.append("\n**X0a and X0b cannot become candidates under PLAN.md section 2** (no stop: the loss of an episode is not bounded at entry). They are reported for information only.\n")
+    if part in ("Q5", "Q7"):
+        st, _ = read(tables, "s3g_%s_structure.csv" % tag)
+        if st is not None:
+            out.append("\n" + structure_tables(part, st, gg, acc, order))
     # ------------------------------------------------------------------ skipped
     out.append("\n### Skipped and failed (every unit)\n")
     if fail is not None and len(fail):
@@ -227,6 +232,54 @@ def section(tag, tables):
         tot = skl.groupby("reason")["count"].sum().reset_index()
         out.append("\nDeclined fills by reason, summed over all definitions x cells (per declined bar; `_runs` = runs of consecutive bars):\n\n" + md(tot, list(tot.columns), {"count": i0}))
     return "\n".join(out) + "\n", run_id
+
+
+
+def structure_tables(part, st, gg, acc, order):
+    """Q5 / Q7 tables from ``s3g_<tag>_structure.csv`` (episode statistics pooled over the cells of a definition; rows tf = all) and the account table."""
+    out = []
+    allr = st[st["tf"] == "all"].copy()
+    allr["o"] = [order.index(x) if x in order else 99 for x in allr["definition"]]
+    allr = allr.sort_values("o")
+    parts = allr["definition"].str.split("-")
+    if part == "Q5":
+        allr["base"], allr["break_even"], allr["adds"] = parts.str[1], parts.str[2].map({"be1": "on", "be0": "off"}), parts.str[3]
+        out.append("### Q5: episodes, win rate, average win and loss, mean R in parts A and B (pooled over all cells and timeframes of a definition)\n")
+        c = ["base", "break_even", "adds", "episodes", "win_rate", "avg_win_r", "avg_loss_r", "mean_r", "episodes_A", "mean_r_A", "episodes_B", "mean_r_B"]
+        out.append(md(allr, c, {"episodes": i0, "episodes_A": i0, "episodes_B": i0, **{k: f3 for k in c if k not in ("base", "break_even", "adds", "episodes", "episodes_A", "episodes_B")}}))
+        out.append("\n### Q5: episodes with adds (pooled over all cells and timeframes)\n")
+        c = ["base", "break_even", "adds", "episodes_with_adds", "share_with_adds", "adds_total", "mean_r_with_adds", "mean_r_without_adds", "with_adds_lost",
+             "share_with_adds_lost", "lost_gap", "lost_time_limit", "lost_data_end", "lost_costs", "lost_unsafe_size", "lost_with_declined_add", "adds_declined_total"]
+        a2 = allr[allr["adds"] != "none"]
+        out.append(md(a2, c, {"episodes_with_adds": i0, "adds_total": i0, "with_adds_lost": i0, "lost_gap": i0, "lost_time_limit": i0, "lost_data_end": i0, "lost_costs": i0,
+                              "lost_unsafe_size": i0, "lost_with_declined_add": i0, "adds_declined_total": i0, "share_with_adds": f3, "mean_r_with_adds": f3,
+                              "mean_r_without_adds": f3, "share_with_adds_lost": f3}))
+        out.append("\nReasons of the lost episodes with adds (net result below zero), in this order: gap = a stop filled beyond its level; time limit = closed by the 256-bar limit; data end; costs = result before commission and financing at or above zero (spread is inside the fills); unsafe size = result before costs below zero without a gap (only with equal adds). `lost_with_declined_add` = lost episodes in which at least one add was declined (caps, minimum volume, margin, or no safe volume exists).\n")
+        # one pivot of mean R per base: no adds / equal / safe, BE on / off, parts A and B
+        pv = allr.pivot_table(index=["base", "break_even"], columns="adds", values=["mean_r_A", "mean_r_B", "episodes"], aggfunc="first")
+        pv.columns = ["%s_%s" % (a, b) for a, b in pv.columns]
+        pv = pv.reset_index()
+        c = ["base", "break_even"] + ["%s_%s" % (m, a) for m in ("mean_r_A", "mean_r_B") for a in ("none", "equal", "safe")]
+        out.append("\n### Q5: no adds against equal adds against safe adds (mean R per episode, parts A and B)\n")
+        out.append(md(pv, c, {k: f3 for k in c[2:]}))
+    else:
+        allr["trigger"], allr["zone_A"], allr["max_legs"] = parts.str[1], parts.str[2].str[1:], parts.str[3].str[1:]
+        out.append("### Q7: episodes, win rate, average win and loss, mean R in parts A and B (pooled over the three H1 cells)\n")
+        c = ["trigger", "zone_A", "max_legs", "episodes", "win_rate", "avg_win_r", "avg_loss_r", "mean_r", "episodes_A", "mean_r_A", "episodes_B", "mean_r_B"]
+        out.append(md(allr, c, {"episodes": i0, "episodes_A": i0, "episodes_B": i0, **{k: f3 for k in c if k not in ("trigger", "zone_A", "max_legs", "episodes", "episodes_A", "episodes_B")}}))
+        out.append("\n### Q7: how baskets ended (share of baskets) and costs against the result before costs\n")
+        c = ["trigger", "zone_A", "max_legs", "share_1_legs", "share_2_legs", "share_3_legs", "share_4_legs", "share_target", "share_hard_stop", "share_time", "share_data_end",
+             "share_legs_declined", "gross_before_spread_usd", "spread_usd", "financing_usd", "commission_usd", "spread_share_of_gross", "financing_share_of_gross"]
+        out.append(md(allr, c, {**{k: f3 for k in c[3:12]}, "gross_before_spread_usd": f2, "spread_usd": f2, "financing_usd": f2, "commission_usd": f2,
+                                "spread_share_of_gross": f3, "financing_share_of_gross": f3}))
+        out.append("\n`share_k_legs` = baskets with k legs filled (share of all baskets). `share_target` / `share_hard_stop` = baskets closed by a level with a result before commission and financing above zero / at or below zero; `share_time` = closed by the 256-bar limit. `gross_before_spread_usd` = sum over baskets of the result before commission, financing and spread; `spread_share_of_gross` and `financing_share_of_gross` are the paid amounts divided by it (empty when that sum is not positive; the USD amounts are always given).\n")
+        a = acc.copy()
+        a["definition"] = [definition_id(v, t) for v, t in zip(a["variant_id"], a["tf"])]
+        m = a.groupby("definition", sort=False).agg(episodes=("n_episodes", "sum"), margin_max_usd=("margin_max_usd", "max"), margin_max_pct_of_equity=("margin_max_pct_of_equity", "max"),
+                                                      split_closes=("split_closes", "sum"), legs_declined_margin=("legs_declined_margin", "sum")).reset_index()
+        out.append("\n### Q7: largest margin used (worst over the cells), split closes and legs declined by margin\n")
+        out.append(md(m, list(m.columns), {"episodes": i0, "margin_max_usd": f2, "margin_max_pct_of_equity": f2, "split_closes": i0, "legs_declined_margin": i0}))
+    return "".join(out) if isinstance(out, str) else "\n".join(out)
 
 
 # ------------------------------------------------------------------------------------------------ comparisons (programme v1.16 s3l)

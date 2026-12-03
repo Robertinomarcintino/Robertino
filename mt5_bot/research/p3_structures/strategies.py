@@ -550,3 +550,410 @@ class Q3(Base):
             st.consumed[k] = True
             return st.lots, st.S, (O if O == O else None)
         return cb
+
+
+# ============================================================================================================ Q5 (programme v1.17 s3m)
+Q5_BASES = ("B3", "B4", "B1")
+Q5_ADDS = ("safe", "equal", "none")
+MAX_ADDS_Q5 = 3
+MAX_BARS_Q5 = 256
+SWING_BUF = 0.25
+RISK_Q5 = 0.005
+CHANNEL_Q5 = 20
+
+DECISIONS_Q5Q7 = [
+    "Q5 swings and break of structure (BOS): swing high / low of 7 bars, known 3 bars later (s3c, `signals.swings`); the arrays used by the strategies are built so that element i is read only from bar i + 3 on. BOS = a close above the latest KNOWN swing high that has not been broken before; each swing can be broken once, a newer swing replaces the older one as 'latest' (also when it is lower). Short side = mirror image (a close below the latest known unbroken swing low).",
+    "Q5 trend filter for B4 is the s3c one (`trend_ok` of the signal module: close above the EMA20 of bars 24 times longer and that EMA rising; last completed higher bar only).",
+    "Q5 initial stop: B3 = S13 structural stop as Q2 (signal bar low - 0.5 A); B4 = latest known swing low - 0.25 A at the BOS bar; B1 = latest known swing low - 0.25 A at the close before the fill bar; all with floor 0.5 A measured from the actual fill, skipped when the stop is more than 4 A away (B3 and B4 measured from the bid open as stage 3, B1 stop entry from the fill price). A signal with no known swing is skipped and counted. First unit sized at 0.5% of equity at its stop (R = this risk); the engine's 0.5% / 4% caps apply.",
+    "Q5 break-even step: once a bar CLOSES at least 1 R in profit (R measured in price as the first unit's stop distance from the first fill, not in dollars of the whole position), the stop of all units moves to the first fill price if that is higher than the stop; it acts from the next bar and is tested once per episode.",
+    "Q5 trail: when a swing low becomes known (bar i-3 at the close of bar i) the stop of all units goes to that swing low - 0.25 A (A at the close of bar i) if that is higher than the stop; never loosened; no target; at most 256 bars from the first fill (bar of first fill = bar 1, closed at the close of bar 256). A BOS after the last fill (bar of the BOS >= bar of the last fill) adds one unit at the next open, at most 3 adds; at that bar close the stop of all units is FIRST moved to the latest known swing low - 0.25 A (if higher; queued before the add order, so the engine applies it before the add fills). An add is an entry: the spread-hour test applies, one declined add is not retried (the BOS is used up).",
+    "Q5 safe add: largest volume, not above the first unit's, such that the whole position closed at the new stop S gives at least zero before commission and financing, computed from the ACTUAL fill prices (asks) of all units and the actual fill price of the add (so the entry spreads are inside; stricter than 'before costs'): lots <= sum(lots_k (S - fill_k)) / (add fill - S), rounded down to the volume step; no add when that is below the minimum volume or when the add fills at or below S. Safe adds are not tested against the engine's 0.5% / 4% caps (the position cannot lose at S); they are tested against margin. Equal add: the first unit's volume, tested by the engine's caps with the risk of the add measured to the new stop, and by margin. Reasons for declined adds are counted per declined bar and per run (add_skip_*).",
+    "Q5 classification of episodes with adds that ended at a loss (net < 0), in this order: gap (a stop filled below its level, at the open), time (closed by the 256-bar limit), data end, costs (result before commission and financing >= 0, spread included in the fills), unsafe size (result before costs < 0 without a gap: only possible with equal adds or an add filled when the stop was already breached). The number of lost episodes in which at least one add was declined (by the caps, minimum volume, margin, or because it could not be made safe) is reported next to it as 'cap'.",
+    "Q7 recovery hedge: unit sized so that the hard-stop loss of the basket (price units: 4 z for L = 2, 11 z for L = 3, 20 z for L = 4 per unit, from the legs 1, 2, 4, 8 units with the target distance T = 2 z) is 0.5% of equity at the fill of leg 1, rounded down; E = actual fill price of leg 1 (the ask for a long); leg 1 has target E + T and stop E - z - T, leg 2 (2 units, stop order at E - z) has target E - z - T and stop E + T, leg 3 (4 units, stop order at E) target E + T and stop E - z - T, leg 4 (8 units, stop order at E - z) target E - z - T and stop E + T (the stop of a leg is the opposite target level, which is the hard stop of the basket once the last allowed leg is open). Short side = mirror image.",
+    "Q7 legs 2 to 4 are stop orders that are placed at the close of the bar in which the previous leg filled (a buy stop at E cannot be placed in advance while price sits at E) and fill by the engine's rules (a stop fills at the worse of its price and the open); the spread-hour test applies to leg 1 only; a leg declined by the margin check is counted, is not retried, and the basket keeps its levels (its worst case then stays below the planned one). All legs are closed when any of them reaches a target or stop: the legs have their levels as engine targets / stops, and when at a bar close fewer tickets are open than legs were filled the rest is closed at that bar's close (counted as 'split_close'; it happens when the ask touches a short leg's level before the bid touches a long leg's).",
+    "Q7 limit of 8 open baskets at once on the account (0.5% each = the 4% rule), one basket per instrument; a first leg that would be the ninth basket is declined and counted. Time: at most 256 bars from the first fill, then every leg is closed at the next open and pending legs are cancelled. R of an episode = net result / planned worst case (0.5% of equity at the fill of leg 1). The largest margin used is the largest of used margin (plus the margin of a leg at its fill) over bar closes and leg fills, in USD and as a share of equity at that moment.",
+    "Q7 end classification of a basket: by time (closed by the 256-bar limit), at the data end, otherwise by the sign of its result before commission and financing: target (> 0) or hard stop (<= 0). The number of legs filled is the number of tickets.",
+]
+
+
+def better(d, new, cur):
+    """True when ``new`` is a tighter stop than ``cur`` for side d (never loosen)."""
+    return cur is None or (d > 0 and new > cur) or (d < 0 and new < cur)
+
+
+class Q5(Base):
+    """base in B3 / B4 / B1; ``be`` break-even step on / off; ``adds`` in safe / equal / none."""
+
+    def __init__(self, ua, base, be, adds):
+        super().__init__(ua)
+        self.base, self.be, self.adds = base, bool(be), adds
+        self.st = {}
+
+    def state(self, sym):
+        s = self.st.get(sym)
+        if s is None:
+            s = self.st[sym] = SimpleNamespace(d=0, j0=-1, t0=0, units=[], stop=None, D1=0.0, ep1=0.0, lots1=0.0, n_adds=0, last_fill_j=-1,
+                                               be_done=False, buy=Slot(), sell=Slot(), sig=None, rec=None)
+        return s
+
+    def on_bar(self, ctx, sym, i):
+        u, st = self.ua[sym], self.state(sym)
+        pos = ctx.positions(sym)
+        if st.sig is not None:
+            if alive(st.sig):
+                return
+            st.sig = None
+        if st.d != 0:
+            if not pos:
+                self.end(ctx, st)
+            else:
+                pos = self.manage(ctx, u, st, pos, i)
+                if pos:
+                    return
+        if pos:
+            return
+        j = i + 1
+        if j >= u.n:
+            return
+        if self.base == "B1":
+            self.stop_entries(ctx, sym, u, st, i)
+        else:
+            self.signal_entry(ctx, sym, u, st, i)
+
+    def end(self, ctx, st):
+        for s in (st.buy, st.sell):
+            if alive(s.order):
+                ctx.cancel(s.order)
+            s.order, s.px = None, None
+        st.d, st.units, st.stop, st.rec, st.n_adds, st.be_done = 0, [], None, None, 0, False
+
+    # ---------------------------------------------------------------- flat: entries
+    def fill_first(self, ctx, sym, st, gid, d, px, D, t, j):
+        lots, why = self.sized(ctx, sym, D, RISK_Q5, t, gid)
+        if lots == 0.0:
+            self.bump("skip_" + why, sym, j)
+            return None
+        if not ctx.margin_ok(sym, [(d, lots, px)], t):
+            self.bump("skip_margin", sym, j)
+            return None
+        st.d, st.j0, st.t0, st.units, st.stop, st.D1, st.ep1, st.lots1 = d, j, t, [(lots, px)], px - d * D, D, px, lots
+        st.n_adds, st.last_fill_j, st.be_done = 0, j, False
+        st.rec = self.eps[(sym, t)] = {"j0": j, "planned_risk": lots * D * ctx.value_per_price_unit(sym, t), "equity0": ctx.equity_at(t),
+                                       "adds": 0, "adds_declined": 0, "stop_final": st.stop}
+        return lots, st.stop, None
+
+    def signal_entry(self, ctx, sym, u, st, i):
+        j = i + 1
+        if self.base == "B3":
+            row = u.s13().get(i)
+            if row is None:
+                return
+            side, S, Asig = row
+        else:
+            q = u.q5()
+            A = float(u.A[i])
+            if q["bos_up"][i] and q["trend_up"][i]:
+                side, sw = 1, float(q["SL"][i])
+            elif q["bos_dn"][i] and q["trend_dn"][i]:
+                side, sw = -1, float(q["SH"][i])
+            else:
+                return
+            if not (A > 0) or sw != sw:
+                self.skips["skip_no_swing_or_atr"] += 1
+                return
+            S, Asig = sw - side * SWING_BUF * A, A
+        if not u.ok[j]:
+            self.skips["spread_hour"] += 1
+            return
+        gid = self.group(ctx, sym)
+        vmin = ctx.spec(sym).volume_min
+
+        def cb(od, px, o, sp, t, jj):
+            if st.d != 0:
+                return None
+            d = od.d
+            if d * (o - S) > 4.0 * Asig:
+                self.skips["skip_stop_beyond_4A"] += 1
+                return None
+            return self.fill_first(ctx, sym, st, gid, d, px, max(d * (px - S), 0.5 * Asig), t, jj)
+
+        st.sig = (ctx.buy if side > 0 else ctx.sell)(sym, vmin, group_id=gid, cb=cb)
+
+    def stop_entries(self, ctx, sym, u, st, i):
+        j = i + 1
+        hh, ll, A = u.hh(CHANNEL_Q5)[i], u.ll(CHANNEL_Q5)[i], u.A[i]
+        gid = self.group(ctx, sym)
+        vmin = ctx.spec(sym).volume_min
+        if u.ok[j] and np.isfinite(hh) and np.isfinite(ll) and A > 0:
+            pb, ps = float(hh), float(ll)
+        else:
+            pb, ps = INF, -INF
+        cb = self.cb_stop_entry(ctx, sym, u, st, gid)
+        set_price(ctx, st.buy, pb, lambda c, p: c.buy_stop(sym, vmin, p, group_id=gid, cb=cb))
+        set_price(ctx, st.sell, ps, lambda c, p: c.sell_stop(sym, vmin, p, group_id=gid, cb=cb))
+
+    def cb_stop_entry(self, ctx, sym, u, st, gid):
+        def cb(od, px, o, sp, t, j):
+            if st.d != 0:
+                return None
+            d = od.d
+            Ap = float(u.A[j - 1])
+            q = u.q5()
+            sw = float(q["SL"][j - 1] if d > 0 else q["SH"][j - 1])
+            if not (Ap > 0) or sw != sw:
+                self.skips["skip_no_swing_or_atr"] += 1
+                return None
+            S = sw - d * SWING_BUF * Ap
+            if d * (px - S) > 4.0 * Ap:
+                self.skips["skip_stop_beyond_4A"] += 1
+                return None
+            return self.fill_first(ctx, sym, st, gid, d, px, max(d * (px - S), 0.5 * Ap), t, j)
+        return cb
+
+    # ---------------------------------------------------------------- open: break-even, trail, adds, time limit
+    def manage(self, ctx, u, st, pos, i):
+        d = st.d
+        for slot in (st.buy, st.sell):
+            if alive(slot.order):
+                ctx.cancel(slot.order)
+            slot.order, slot.px = None, None
+        if i - st.j0 + 1 >= MAX_BARS_Q5:
+            for p in pos:
+                ctx.close(p.ticket, at_close=True)
+            self.end(ctx, st)
+            return []
+        q = u.q5()
+        A, c = float(u.A[i]), float(u.c[i])
+        new = st.stop
+        if self.be and not st.be_done and d * (c - st.ep1) >= st.D1:
+            st.be_done = True
+            if better(d, st.ep1, new):
+                new = st.ep1
+        sw = float(q["newL"][i] if d > 0 else q["newH"][i])
+        if sw == sw and A > 0:
+            cand = sw - d * SWING_BUF * A
+            if better(d, cand, new):
+                new = cand
+        add = False
+        if self.adds != "none" and st.n_adds < MAX_ADDS_Q5 and i >= st.last_fill_j and (q["bos_up"][i] if d > 0 else q["bos_dn"][i]):
+            lat = float(q["SL"][i] if d > 0 else q["SH"][i])
+            if lat == lat and A > 0:
+                cand = lat - d * SWING_BUF * A
+                if better(d, cand, new):
+                    new = cand
+            add = True
+        if better(d, new, st.stop):
+            for p in pos:
+                ctx.modify(p.ticket, sl=new)
+            st.stop = new
+            st.rec["stop_final"] = new
+        if add:
+            j = i + 1
+            if j >= u.n or not u.ok[j]:
+                self.skips["add_skip_spread_hour"] += 1
+            else:
+                sym = u.name
+                st.sig = (ctx.buy if d > 0 else ctx.sell)(sym, ctx.spec(sym).volume_min, group_id=self.gid[sym], cb=self.cb_add(ctx, sym, st, self.gid[sym]))
+        return pos
+
+    def cb_add(self, ctx, sym, st, gid):
+        def cb(od, px, o, sp, t, j):
+            d = od.d
+            if st.d != d or not st.units or st.n_adds >= MAX_ADDS_Q5:
+                return None
+
+            def decline(reason):
+                self.bump(reason, sym, j)
+                st.rec["adds_declined"] += 1
+                return None
+            S = st.stop
+            a = d * (px - S)
+            if not a > 0:
+                return decline("add_skip_gap")
+            if self.adds == "safe":
+                P = sum(l * d * (S - ep) for l, ep in st.units)
+                lots = ctx.floor_lots(sym, min(st.lots1, P / a)) if P > 0 else 0.0
+                if lots == 0.0:
+                    return decline("add_skip_safe_none")
+            else:
+                frac = st.lots1 * a * ctx.value_per_price_unit(sym, t) / ctx.equity_at(t) * (1.0 + 1e-9)
+                lots, why = self.sized(ctx, sym, a, frac, t, gid)
+                if lots == 0.0:
+                    return decline("add_skip_" + why)
+                lots = min(lots, st.lots1)
+            if not ctx.margin_ok(sym, [(d, lots, px)], t):
+                return decline("add_skip_margin")
+            st.units.append((lots, px))
+            st.n_adds += 1
+            st.last_fill_j = j
+            st.rec["adds"] += 1
+            return lots, S, None
+        return cb
+
+
+# ============================================================================================================ Q7
+Q7_TRIGGERS = ("B3", "B4")
+Q7_ZONES = (1.0, 2.0)
+Q7_LEGS = (2, 3, 4)
+Q7_WORST = {2: 4.0, 3: 11.0, 4: 20.0}      # hard-stop loss of the basket in z per unit lot (derived in DECISIONS_Q5Q7)
+MAX_BARS_Q7 = 256
+CAP_BASKETS = 8
+RISK_Q7 = 0.005
+
+
+class Q7(Base):
+    """trigger in B3 / B4, zone z in A, leg limit L in 2 / 3 / 4."""
+
+    def __init__(self, ua, trigger, zone, legs):
+        super().__init__(ua)
+        self.trigger, self.zone, self.L = trigger, float(zone), int(legs)
+        self.st = {}
+        self.n_active = 0
+        self.margin_max = 0.0
+        self.margin_max_pct = 0.0
+
+    def state(self, sym):
+        s = self.st.get(sym)
+        if s is None:
+            s = self.st[sym] = SimpleNamespace(d=0, j0=-1, t0=0, E=0.0, z=0.0, U=0.0, Lo=0.0, ul=0.0, n_legs=0, pend=None, sig=None,
+                                               closing=False, no_more=False, rec=None, placed=0)
+        return s
+
+    def note_margin(self, ctx, sym, extra=None):
+        sim = ctx._sim
+        s = sim.by_name[sym]
+        t = ctx.now if extra is None else extra[3]
+        m = sim.used_margin(t)
+        if extra is not None:
+            d, lots, px, _ = extra
+            m += sim.margin_of(s, d, lots, px, t)
+        eq = sim.equity(t)
+        if m > self.margin_max:
+            self.margin_max = m
+            self.margin_max_pct = m / eq if eq > 0 else float("inf")
+
+    def on_bar(self, ctx, sym, i):
+        u, st = self.ua[sym], self.state(sym)
+        if self.n_active:
+            self.note_margin(ctx, sym)
+        pos = ctx.positions(sym)
+        if st.sig is not None:
+            if alive(st.sig):
+                return
+            st.sig = None
+        if st.d != 0:
+            if not pos:
+                self.end(ctx, st)
+            elif st.closing:
+                return
+            elif len(pos) < st.n_legs:
+                self.skips["split_close"] += 1
+                for p in pos:
+                    ctx.close(p.ticket, at_close=True)
+                self.end(ctx, st)
+            else:
+                if i - st.j0 + 1 >= MAX_BARS_Q7:
+                    st.closing = True
+                    if alive(st.pend):
+                        ctx.cancel(st.pend)
+                    for p in pos:
+                        ctx.close(p.ticket)
+                else:
+                    self.place_next(ctx, u, st, i)
+                return
+        if ctx.positions(sym):
+            return
+        j = i + 1
+        if j >= u.n:
+            return
+        self.trigger_entry(ctx, sym, u, st, i)
+
+    def end(self, ctx, st):
+        if alive(st.pend):
+            ctx.cancel(st.pend)
+        self.n_active -= 1
+        st.d, st.n_legs, st.pend, st.closing, st.no_more, st.rec, st.placed = 0, 0, None, False, False, None, 0
+
+    # ---------------------------------------------------------------- trigger and leg 1
+    def trigger_entry(self, ctx, sym, u, st, i):
+        j = i + 1
+        if self.trigger == "B3":
+            row = u.s13().get(i)
+            if row is None:
+                return
+            side = row[0]
+        else:
+            q = u.q5()
+            if q["bos_up"][i] and q["trend_up"][i]:
+                side = 1
+            elif q["bos_dn"][i] and q["trend_dn"][i]:
+                side = -1
+            else:
+                return
+        A = float(u.A[i])
+        if not (A > 0):
+            self.skips["no_atr"] += 1
+            return
+        if not u.ok[j]:
+            self.skips["spread_hour"] += 1
+            return
+        z = self.zone * A
+        gid = self.group(ctx, sym)
+        vmin = ctx.spec(sym).volume_min
+        W = Q7_WORST[self.L]
+
+        def cb(od, px, o, sp, t, jj):
+            if st.d != 0:
+                return None
+            if self.n_active >= CAP_BASKETS:
+                self.bump("skip_total_cap", sym, jj)
+                return None
+            d = od.d
+            vpp = ctx.value_per_price_unit(sym, t)
+            ul = ctx.floor_lots(sym, RISK_Q7 * ctx.equity_at(t) / (W * z * vpp))
+            if ul == 0.0:
+                self.bump("skip_min_volume", sym, jj)
+                return None
+            if ul * 2 ** (self.L - 1) > ctx.spec(sym).volume_max + 1e-9:
+                self.bump("skip_volume_max", sym, jj)
+                return None
+            if not ctx.margin_ok(sym, [(d, ul, px)], t):
+                self.bump("skip_margin", sym, jj)
+                return None
+            T = 2.0 * z
+            st.d, st.j0, st.t0, st.E, st.z, st.ul = d, jj, t, px, z, ul
+            st.U, st.Lo = px + d * T, px - d * (z + T)
+            st.n_legs, st.pend, st.closing, st.no_more, st.placed = 1, None, False, False, 1
+            self.n_active += 1
+            st.rec = self.eps[(sym, t)] = {"j0": jj, "planned_risk": ul * W * z * vpp, "equity0": ctx.equity_at(t), "legs_declined": 0,
+                                           "E": px, "z": z, "unit": ul, "U": st.U, "Lo": st.Lo}
+            self.note_margin(ctx, sym, (d, ul, px, t))
+            return ul, st.Lo, st.U
+        st.sig = (ctx.buy if side > 0 else ctx.sell)(sym, vmin, group_id=gid, cb=cb)
+
+    # ---------------------------------------------------------------- legs 2 .. L
+    def place_next(self, ctx, u, st, i):
+        if st.no_more or st.n_legs >= self.L or st.n_legs < 1 or alive(st.pend) or st.placed > st.n_legs:
+            return
+        k = st.n_legs + 1
+        sym = u.name
+        d0 = st.d
+        dirk = d0 if k % 2 == 1 else -d0
+        lots = round(st.ul * 2 ** (k - 1), 8)
+        price = st.E if k % 2 == 1 else st.E - d0 * st.z
+        tp, sl = (st.U, st.Lo) if k % 2 == 1 else (st.Lo, st.U)
+        gid = self.gid[sym]
+
+        def cb(od, px, o, sp, t, j):
+            if st.d == 0 or st.closing or st.n_legs != k - 1:
+                return None
+            if not ctx.margin_ok(sym, [(dirk, lots, px)], t):
+                self.bump("leg_declined_margin", sym, j)
+                st.no_more = True
+                st.rec["legs_declined"] += 1
+                return None
+            st.n_legs = k
+            self.note_margin(ctx, sym, (dirk, lots, px, t))
+            return lots, sl, tp
+        st.placed = k
+        st.pend = (ctx.buy_stop if dirk > 0 else ctx.sell_stop)(sym, lots, price, group_id=gid, cb=cb)

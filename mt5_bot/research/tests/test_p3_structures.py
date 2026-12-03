@@ -607,7 +607,10 @@ CASES = [("Q1-TA-R1", q1("TA", 1.0, "R1")), ("Q1-TB-R2", q1("TB", 0.5, "R2")), (
          ("Q2-B1-add", q2("B1", 0.5)), ("Q2-B2-noadd", q2("B2", None, 0.005)), ("Q2-B3-add", q2("B3", 1.0)),
          ("Q3-O1-X1", q3("O1", "La", "X1")), ("Q3-O2-X2", q3("O2", "Lb", "X2")), ("Q3-O3-X0a", q3("O3", "La", "X0a")),
          ("Q3-O4-X1", q3("O4", "Lb", "X1")),
-         ("Q3-O1-X1c", q3("O1", "La", "X1c")), ("Q3-O2-X2c", q3("O2", "Lb", "X2c"))]
+         ("Q3-O1-X1c", q3("O1", "La", "X1c")), ("Q3-O2-X2c", q3("O2", "Lb", "X2c")),
+         ("Q5-B4-be1-safe", lambda ua: ST.Q5(ua, "B4", 1, "safe")), ("Q5-B4-be0-equal", lambda ua: ST.Q5(ua, "B4", 0, "equal")),
+         ("Q5-B1-be1-equal", lambda ua: ST.Q5(ua, "B1", 1, "equal")), ("Q5-B4-be0-none", lambda ua: ST.Q5(ua, "B4", 0, "none")),
+         ("Q7-B4-z1-L4", lambda ua: ST.Q7(ua, "B4", 1.0, 4)), ("Q7-B4-z2-L3", lambda ua: ST.Q7(ua, "B4", 2.0, 3))]
 
 
 @pytest.mark.parametrize("name,fn", CASES)
@@ -710,6 +713,9 @@ class GuardedUA(AR.UA):
     def q3(self):
         return {k: GuardArray(v, self.cur, 1) for k, v in super().q3().items()}
 
+    def q5(self):
+        return {k: GuardArray(v, self.cur, 0) for k, v in super().q5().items()}
+
 
 class CursorSetter:
     def __init__(self, inner, cur):
@@ -742,11 +748,11 @@ def test_no_look_ahead_every_array_read_is_within_the_decision_bar(name, fn):
 # =================================================================================================== definitions, account view, registry
 def test_definition_counts_and_unique_ids():
     from research.p3_structures import defs
-    got = {p: defs.definitions(p) for p in ("Q1", "Q2", "Q3", "Q3c")}
-    assert {p: len(v) for p, v in got.items()} == {"Q1": 12, "Q2": 12, "Q3": 32, "Q3c": 16}
+    got = {p: defs.definitions(p) for p in ("Q1", "Q2", "Q3", "Q3c", "Q5", "Q7")}
+    assert {p: len(v) for p, v in got.items()} == {"Q1": 12, "Q2": 12, "Q3": 32, "Q3c": 16, "Q5": 18, "Q7": 12}
     ids = [d["id"] for v in got.values() for d in v]
-    assert len(set(ids)) == len(ids) == 72
-    assert defs.PARTS == {"Q1": ("H1",), "Q2": ("H1", "H4", "D1"), "Q3": ("H1",), "Q3c": ("H1",)}
+    assert len(set(ids)) == len(ids) == 102
+    assert defs.PARTS == {"Q1": ("H1",), "Q2": ("H1", "H4", "D1"), "Q3": ("H1",), "Q3c": ("H1",), "Q5": ("H1", "H4", "D1"), "Q7": ("H1",)}
     assert sorted({d["id"] for d in got["Q2"] if d["key"] == "B1"}) == ["Q2-B1-g0.5", "Q2-B1-g1", "Q2-B1-noadd0.125", "Q2-B1-noadd0.5"]
 
 

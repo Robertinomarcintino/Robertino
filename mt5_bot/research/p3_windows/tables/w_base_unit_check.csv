@@ -1,0 +1,5 @@
+# Run P3-0071 | data 8c1cdac9326c644a | 1999-01-04 .. 2018-12-31 (discovery; H1 and M15 long track to 2018-12-31; M15 bars after the M15 history rule) | cost model cm-mt5-0.1 | Q6 time windows (programme v1.17 s3m)
+base_table,base_run,tf,units_run,units_base,units_in_both,units_with_different_bars
+p3_setups/tables/s3_instruments.csv,P3-0028,H1,37,37,37,0
+p3_indicators/tables/i_instruments.csv,P3-0037,H1,37,37,37,0
+p3_m15/tables/lib_instruments.csv,P3-0052,M15,19,19,19,0

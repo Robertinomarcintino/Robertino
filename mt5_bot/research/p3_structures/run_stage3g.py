@@ -147,6 +147,9 @@ def cell_worker(task):
         if d["structure"] == "Q3":
             acc |= {"skipped_8_episode_cap_events": int(strat.skip_events), "skipped_8_episode_cap_runs": int(strat.skip_runs),
                     "rungs_declined_margin": int(strat.rung_decl_margin)}
+        if d["structure"] == "Q7":
+            acc |= {"margin_max_usd": float(strat.margin_max), "margin_max_pct_of_equity": float(100.0 * strat.margin_max_pct),
+                    "split_closes": int(strat.skips.get("split_close", 0)), "legs_declined_margin": int(strat.skips.get("leg_declined_margin", 0))}
         out["account"].append(acc)
         ept.insert(0, "variant_id", vid)
         ept.insert(1, "definition", d["id"])
@@ -182,6 +185,17 @@ def family_table(eps_files, boundary_of) -> pd.DataFrame:
                          "profit_factor": float(w.sum() / -l.sum()) if len(l) and len(w) else np.nan,
                          "share_both_stopped": float(e.loc[e["part"] == part, "both_stopped"].mean()) if len(r) else np.nan})
     return pd.DataFrame(rows)
+
+
+def structure_pool(eps_files, part) -> pd.DataFrame:
+    """Episode statistics of Q5 / Q7 per definition x timeframe and per definition over all cells (``evaluate.structure_table``)."""
+    pool = {}
+    for p in eps_files:
+        with open(p, "rb") as f:
+            for vid, e in pickle.load(f).items():
+                if len(e):
+                    pool.setdefault((e["definition"].iloc[0], vid.split(":")[0][-2:]), []).append(e)
+    return EV.structure_table(pool, part)
 
 
 def rules_text(part, did):
@@ -251,7 +265,7 @@ def append_summary_row(path, row):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--part", required=True, choices=("Q1", "Q2", "Q3", "Q3c"))
+    ap.add_argument("--part", required=True, choices=("Q1", "Q2", "Q3", "Q3c", "Q5", "Q7"))
     ap.add_argument("--out", default=None, help="output folder (default research/p3_structures; REQUIRED for smoke runs)")
     ap.add_argument("--runs-root", default=None)
     ap.add_argument("--limit", type=int, default=0, help="smoke: first N instruments per cell (pipeline check only)")
@@ -361,6 +375,8 @@ def main(argv=None):
         table(pd.DataFrame(cells_info), pre + "cells.csv")
         fam = family_table(files, None) if files else pd.DataFrame()
         table(fam, pre + "family.csv")
+        if part in ("Q5", "Q7") and files:
+            table(structure_pool(files, part), pre + "structure.csv")
         surv = wide[wide["survivor"]] if len(wide) else wide
         table(surv, pre + "survivors.csv")
         from research.p3_structures import figs

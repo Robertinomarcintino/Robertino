@@ -101,3 +101,52 @@ def compare(pub, new, cell_cols, key_cols, n_a, m_a, n_b, m_b, pass_col, surv_co
                 o["published_" + k], o["rerun_" + k] = d.get(k + "_pub"), d.get(k + "_new")
             chg.append(o)
     return pd.DataFrame(summ), pd.DataFrame(chg)
+
+
+# ------------------------------------------------------------------------------------------
+# small helpers shared by the three comparison scripts
+# ------------------------------------------------------------------------------------------
+import gzip  # noqa: E402
+import re  # noqa: E402
+
+
+def run_of(path):
+    """Run ID of a table, from its footer line ("# run P3-NNNN | data ... | cost model cm-mt5-0.1 | date")."""
+    with open(path, "rb") as f:
+        gz = f.read(2) == b"\x1f\x8b"
+    with (gzip.open(path, "rt", encoding="utf-8") if gz else open(path, "rt", encoding="utf-8")) as f:
+        m = re.match(r"# run (P3-\d+) ", f.readline())
+    return m.group(1)
+
+
+def footer_line(path):
+    with open(path, "rb") as f:
+        gz = f.read(2) == b"\x1f\x8b"
+    with (gzip.open(path, "rt", encoding="utf-8") if gz else open(path, "rt", encoding="utf-8")) as f:
+        return f.readline().strip()
+
+
+def fmt(x, nd=4):
+    if x is None or (isinstance(x, float) and not np.isfinite(x)):
+        return "n/a"
+    if isinstance(x, (bool, np.bool_)):
+        return "yes" if x else "no"
+    if isinstance(x, (int, np.integer)):
+        return "%d" % x
+    if isinstance(x, float):
+        return ("%d" % x) if x == int(x) and abs(x) >= 1 else ("%.*f" % (nd, x))
+    return str(x)
+
+
+def md_table(df, cols=None, nd=4) -> str:
+    cols = list(cols or df.columns)
+    out = ["| " + " | ".join(cols) + " |", "|" + "|".join("---" for _ in cols) + "|"]
+    for r in df[cols].itertuples(index=False):
+        out.append("| " + " | ".join(fmt(v, nd) for v in r) + " |")
+    return "\n".join(out)
+
+
+def write_csv_with_footer(df, path, foot):
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(foot.rstrip("\n") + "\n")
+        df.to_csv(f, index=False, lineterminator="\n", float_format="%.6g")

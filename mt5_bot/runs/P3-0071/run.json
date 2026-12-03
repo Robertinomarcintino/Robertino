@@ -1,0 +1,55 @@
+{
+  "run_id": "P3-0071",
+  "started_utc": "2026-12-03T20:26:56Z",
+  "script": "research/p3_windows/run_windows.py",
+  "arguments": [
+    "--nproc",
+    "2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "96fe38affeb417a015c858f24d4dd7b25218a345",
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_windows/tables/w_results.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_windows/tables/w_definitions.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_windows/tables/w_counts.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_windows/tables/w_counts_by_window.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_windows/tables/w_survivors.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_windows/tables/w_partA_passers_benchmark.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_windows/tables/w_cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_windows/tables/w_instruments.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_windows/tables/w_signal_funnel.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_windows/tables/w_anatomy.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_windows/tables/w_skipped_units.csv",
+    "/home/user/Robertino/mt5_bot/reports/registry_stage3m.csv.gz"
+  ],
+  "study": "S3m-windows",
+  "source": "real",
+  "broken_bar_rule": "D-046",
+  "finished_utc": "2026-12-03T20:32:37Z",
+  "notes": {
+    "wall_seconds": 341.0,
+    "phase1_s": 219.5,
+    "date_range": "1999-01-04 .. 2018-12-31 (discovery; H1 and M15 long track to 2018-12-31; M15 bars after the M15 history rule)",
+    "smoke": false,
+    "tf": [
+      "H1",
+      "M15"
+    ],
+    "n_definitions_x_cells": 3180,
+    "n_sets": 500,
+    "benchmark_seed": 20261207,
+    "n_partA_passers": 8,
+    "n_survivors": 0,
+    "n_unit_errors": 210,
+    "registry": "/home/user/Robertino/mt5_bot/reports/registry_stage3m.csv.gz",
+    "windows_utc": {
+      "W1": "13:00-17:59 UTC",
+      "W2": "07:00-09:59 UTC",
+      "W3": "00:00-05:59 UTC"
+    },
+    "window_reference": "signal bar open, UTC from server time (US summer time rule), decision W-1"
+  }
+}

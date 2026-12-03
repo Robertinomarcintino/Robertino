@@ -1,0 +1,28 @@
+{
+  "run_id": "P3-0069",
+  "started_utc": "2026-12-03T20:22:20Z",
+  "script": "research/p3_setups/run_stage3.py",
+  "arguments": [
+    "--tf",
+    "H4,D1",
+    "--cells",
+    "D1|long|fx_major_minor,D1|recent|share_us,H4|recent|share_us",
+    "--cell-order",
+    "research/p3_setups/tables/s3_cells.csv",
+    "--out",
+    "research/p3_setups/bb",
+    "--nproc",
+    "2",
+    "--bb"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "96fe38affeb417a015c858f24d4dd7b25218a345",
+  "status": "failed",
+  "outputs": [],
+  "finished_utc": "2026-12-03T20:23:07Z",
+  "notes": {
+    "reason": "AttributeError at the registry summary step: run_stage3.py local function registry_rows shadowed the imported summary-registry module attribute (bug of the earlier uncommitted --bb edit). Results tables not used. The 180 rows it appended to registry_stage3.csv.gz were removed; rerun under a new run ID after the fix."
+  }
+}

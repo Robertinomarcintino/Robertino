@@ -17,6 +17,7 @@ if str(MT5) not in sys.path:
 
 from research.p3_levels import levels as L  # noqa: E402
 from research.p3_setups import signals as SIG  # noqa: E402
+from research.p3_setups.signals import api as SIGAPI  # noqa: E402
 from sim.features import atr_wilder  # noqa: E402
 
 ORIGINS = ("O1", "O2", "O3", "O4")
@@ -97,6 +98,45 @@ class UA:
             out["Ad"] = L.prev_group(D["gid"], D["datr"], 1)
             return out
         return self.memo("q3", f)
+
+    # --- Q5 / Q7 (programme v1.17 s3m): swings, break of structure (BOS), higher-timeframe trend; all "at the close of bar i"
+    def q5(self):
+        """dict of arrays of length n, element i = what is known at the CLOSE of bar i:
+        ``SH`` / ``SL`` latest known swing high / low price (a swing at bar j is known at bar j+3: 7 bars, 3 each side, s3c), NaN before the first;
+        ``newH`` / ``newL`` the swing high / low that becomes known at bar i (the one of bar i-3), else NaN;
+        ``bos_up`` close above the latest known swing high that was not broken before (each swing breaks at most once; a newer swing replaces the older one);
+        ``bos_dn`` the mirror; ``trend_up`` / ``trend_dn`` the s3c higher-timeframe trend filter (last completed higher bar only).
+        The swing arrays of the signal module use bars up to j+3 for element j; here element j is read only from bar j+3 on."""
+        def f():
+            sh, sl, _ = SIG.swings(self.unit.frame)
+            n, c = self.n, np.asarray(self.c, np.float64)
+            SH, SL = np.full(n, np.nan), np.full(n, np.nan)
+            newH, newL = np.full(n, np.nan), np.full(n, np.nan)
+            up, dn = np.zeros(n, bool), np.zeros(n, bool)
+            curH = curL = float("nan")
+            usedH = usedL = True
+            shl, sll, cl = sh.tolist(), sl.tolist(), c.tolist()
+            for i in range(n):
+                j = i - 3
+                if j >= 0:
+                    v = shl[j]
+                    if v == v:
+                        curH, usedH = v, False
+                        newH[i] = v
+                    v = sll[j]
+                    if v == v:
+                        curL, usedL = v, False
+                        newL[i] = v
+                ci = cl[i]
+                if not usedH and ci > curH:
+                    up[i], usedH = True, True
+                if not usedL and ci < curL:
+                    dn[i], usedL = True, True
+                SH[i], SL[i] = curH, curL
+            x = SIGAPI._inputs_cached(self.unit.frame, self.tf)
+            return {"SH": SH, "SL": SL, "newH": newH, "newL": newL, "bos_up": up, "bos_dn": dn,
+                    "trend_up": np.asarray(x.trend_long, bool).copy(), "trend_dn": np.asarray(x.trend_short, bool).copy()}
+        return self.memo("q5", f)
 
 
 def lists(*arrs):

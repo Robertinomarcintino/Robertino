@@ -19,7 +19,7 @@
   "export_name": "mt5bot_export",
   "cost_model": "cm-mt5-0.1",
   "git_commit": "811ecaba60d653036d59c9e9506dbbc234c89d8d",
-  "status": "ok",
+  "status": "superseded",
   "outputs": [
     "/home/user/Robertino/mt5_bot/research/p3_structures/tables/s3g_Q2r_100k_selection.csv",
     "/home/user/Robertino/mt5_bot/research/p3_structures/tables/s3g_Q2r_100k_results.csv.gz",
@@ -48,5 +48,6 @@
     "n_survivors": 0,
     "nproc": 1,
     "registry_detail": "/home/user/Robertino/mt5_bot/reports/registry_stage3g.csv.gz"
-  }
+  },
+  "superseded_note": "2026-12-03: defective run, not counted, no number from it is quoted. This was the 100,000 USD step of the Q2 rerun (P3-0059). Its selection table found 10 definitions x cells with at least 90% of first fills declined for minimum volume, but it ran 0 of them: run_stage3g.main stripped the rerun suffix '-r1' a second time from the selected definition ids ('Q2-B1-g0.5' became 'Q2-B1-g0'), so no id matched and the worker silently ran nothing (summary row with 0 definitions, no registry rows). Fixed (run_stage3g.only_from_selection, test test_account_size_variant_of_a_rerun_keeps_the_definition_ids_without_the_rerun_suffix) and the step is rerun as a new logged run. The summary row STRUCTURES-S3G:P3-0060 (0 definitions) was removed from registry.csv. P3-0059 (the 10,000 USD rerun, 72 definitions) is a different run and stays."
 }

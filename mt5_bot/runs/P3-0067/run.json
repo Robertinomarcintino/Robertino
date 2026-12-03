@@ -15,6 +15,23 @@
   "export_name": "mt5bot_export",
   "cost_model": "cm-mt5-0.1",
   "git_commit": "eabf07c60711fa5872436c0ae00f82ec54e5f4ed",
-  "status": "running",
-  "outputs": []
+  "status": "ok_with_skips",
+  "outputs": [
+    "research/p3_search2/bb/tables/m4_yardsticks.csv",
+    "research/p3_search2/bb/tables/m4_parts.csv",
+    "research/p3_search2/bb/tables/m4_cells.csv",
+    "research/p3_search2/bb/tables/m4_cell_list_check.csv",
+    "research/p3_search2/bb/tables/m4_skipped_units.csv"
+  ],
+  "study": "S2-M4",
+  "finished_utc": "2026-12-03T20:22:15Z",
+  "notes": {
+    "wall_seconds": 122.8,
+    "n_unit_errors": 14,
+    "date_range": "1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31)",
+    "mechanism": "M4",
+    "seed": 20261203,
+    "n_sets": 1000,
+    "n_definitions": 12
+  }
 }

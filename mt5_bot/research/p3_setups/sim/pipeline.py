@@ -64,6 +64,7 @@ def toy_cells(tfs, per_cell: int = 5) -> list:
 # phase 1: one instrument
 # ------------------------------------------------------------------------------------------
 def inst_worker(task: dict) -> dict:
+    core.warmup()
     tf, track, group, row = task["tf"], task["track"], task["group"], task["row"]
     src = adapter.get(task["source"])
     d = cell_dir(task["raw"], tf, track, group)

@@ -111,7 +111,7 @@ def _swing_known(h, l, half):
 def swing_known(high, low, half: int = SWING_HALF):
     """(swh_known, swl_known): arrays over bars; entry k = price of the swing high / low that becomes KNOWN at the close of
     bar k (centre bar k - half; highest high / lowest low of the 2 half + 1 bars, ties count), NaN where none."""
-    return _swing_known(np.ascontiguousarray(high, np.float64), np.ascontiguousarray(low, np.float64), int(half))
+    return _swing_known(writable(high, np.float64), writable(low, np.float64), int(half))
 
 
 # ------------------------------------------------------------------------------------------
@@ -344,8 +344,16 @@ class RawResult:
     tgt_px: np.ndarray
 
 
+def writable(a, dtype=None):
+    """C-contiguous, writeable array (read-only views would make numba compile a second specialisation of the kernel)."""
+    return np.require(np.asarray(a) if dtype is None else np.asarray(a, dtype=dtype), requirements=("C", "W"))
+
+
 def run_arrays(o, h, l, c, sp, ok, swh, swl, sig: dict, exit: ExitSpec, floor_a=FLOOR_A, skip_a=SKIP_A) -> RawResult:
     """Kernel call on prepared arrays. sig: dict of numpy arrays (see SIGNAL_COLUMNS; etype 0 market / 1 limit)."""
+    o, h, l, c, sp, swh, swl = (writable(a, np.float64) for a in (o, h, l, c, sp, swh, swl))
+    ok = writable(ok, np.bool_)
+    sig = {k: writable(v) for k, v in sig.items()}
     m = len(sig["i_sig"])
     st = np.zeros(m, np.int8)
     ie = np.full(m, -1, np.int64)
@@ -361,6 +369,23 @@ def run_arrays(o, h, l, c, sp, ok, swh, swl, sig: dict, exit: ExitSpec, floor_a=
           bool(exit.trail_swing), int(exit.max_bars), bool(exit.natural), float(floor_a), float(skip_a),
           TRAIL_OFFSET_A, st, ie, ix, fill, stop0, dist, xpx, rs, fl, wr, tgt)
     return RawResult(st, ie, ix, fill, stop0, dist, xpx, rs, fl, wr, tgt)
+
+
+_WARM = [False]
+
+
+def warmup():
+    """Load / compile the kernel once per process (so that timings of real calls exclude it)."""
+    if _WARM[0]:
+        return
+    n = 8
+    z = np.full(n, 100.0)
+    sig = {"i_sig": np.array([0], np.int64), "side": np.array([1], np.int64), "etype": np.array([0], np.int64),
+           "entry_price": np.array([np.nan]), "stop_price": np.array([98.0]), "expire_bars": np.array([np.nan]),
+           "cancel_level": np.array([np.nan]), "cancel_side": np.array([0], np.int64), "natural_target": np.array([np.nan]),
+           "A": np.array([1.0])}
+    run_arrays(z, z, z, z, np.zeros(n), np.ones(n, np.bool_), np.full(n, np.nan), np.full(n, np.nan), sig, EXITS["E1"])
+    _WARM[0] = True
 
 
 def signal_arrays(signals: pd.DataFrame) -> dict:
@@ -453,7 +478,3 @@ def apply_filter(signals: pd.DataFrame, filt: str, tf: str) -> pd.DataFrame:
 
 def filters_for(tf: str) -> tuple:
     return FILTERS if tf == "H1" else FILTERS[:2]
-
-
-def exits_for(setup_signals: pd.DataFrame | None = None, has_natural: bool = False) -> tuple:
-    return ("E1", "E2", "E3", "EN") if has_natural else ("E1", "E2", "E3")

@@ -345,6 +345,34 @@ def test_cross_check_a_equals_outcomes_library_and_stage2_tradesim(name, exit_sp
     assert (tr["stop_dist_A"].round(9) == 2.0).all() and not tr["floor_applied"].any()
 
 
+def test_cross_check_a_on_real_bars_equals_outcomes_library():
+    """Same check on discovery H1 bars of EURUSD with the real D-035 spread array and published commission."""
+    from research.p3_atlas import common as C
+    from research.p3_search2 import conv as V
+    from sim.outcomes import ExitRule, simulate_outcomes
+    g = C.universe_table()
+    row = g[g["symbol"] == "EURUSD"].iloc[0].to_dict()
+    st, _ = C.cost_tables()
+    try:
+        u = V.prep_unit(row, "H1", st)
+    except Exception as e:                           # pragma: no cover
+        pytest.skip("no real data: %s" % e)
+    lo = int(np.searchsorted(u.t, 1325376000))
+    sl_ = slice(lo, lo + 30000)
+    b = u.frame.iloc[sl_].reset_index(drop=True)
+    sp, A = u.sp[sl_], u.A[sl_]
+    sg = _mk_market_signals(b, A, sp, 2500, seed=9)
+    sg = sg[np.isfinite(sg["A"])]
+    o, h, l, c = (b[k].to_numpy() for k in ("open", "high", "low", "close"))
+    for ex, kw in ((K.time_only(8), dict(time_bars=8)), (K.time_only(32), dict(time_bars=32)), (K.EXITS["E1"], dict(time_bars=64, target_r=2.0))):
+        tr = K.simulate(b, sg, ex, sp, u.comm)
+        os_ = simulate_outcomes(o, h, l, c, A, sp, ExitRule(2.0, **kw), u.comm)
+        i = tr["i_sig"].to_numpy()
+        ref = np.where(tr["side"].to_numpy() > 0, os_.long.r[i], os_.short.r[i])
+        fin = np.isfinite(ref)
+        assert fin.sum() > 300 and np.max(np.abs(tr["r_net"].to_numpy()[fin] - ref[fin])) < 1e-9
+
+
 # ------------------------------------------------------------------------------------------ swings
 def test_swing_known_matches_rolling_extremes_and_signal_module_when_present():
     b = toy.synthetic_bars(3000, seed=2)
@@ -402,7 +430,9 @@ class Mirror:
     rule are done here in on_bar, i.e. at bar closes, as an EA would."""
 
     def __init__(self, sg, ex, o, h, l, c, sp, ok, swh, swl):
-        self.rows = {int(r.i_sig): r for r in sg.itertuples(index=False)}
+        self.rows = {}
+        for r in sg.itertuples(index=False):          # several signals may share a bar: the first that passes the checks is taken
+            self.rows.setdefault(int(r.i_sig), []).append(r)
         self.ex, self.o, self.h, self.l, self.c, self.sp, self.ok, self.swh, self.swl = ex, o, h, l, c, sp, ok, swh, swl
         self.pend, self.pend_i, self.pend_row, self.state, self.cur_A = None, -1, None, {}, np.nan
 
@@ -438,27 +468,33 @@ class Mirror:
                 if exp or beyond:
                     ctx.cancel(self.pend)
                     self.pend = None
-        r = self.rows.get(i)
-        if r is None or ctx.positions(symbol) or self.pend is not None or i + 1 >= len(self.o):
+        cands = self.rows.get(i)
+        if not cands or ctx.positions(symbol) or self.pend is not None or i + 1 >= len(self.o):
             return
+        for r in cands:
+            if self._try(ctx, symbol, i, r):
+                return
+
+    def _try(self, ctx, symbol, i, r):
         d, a, S = int(r.side), r.A, r.stop_price
         if r.entry_type == "market":
             j = i + 1
             if not self.ok[j]:
-                return
+                return False
             fill = self.o[j] + self.sp[j] if d > 0 else self.o[j]
             if d * (self.o[j] - S) > 4.0 * a:
-                return
+                return False
         else:
             fill = r.entry_price
             if d * (fill - S) > 4.0 * a:
-                return
+                return False
         D = max(d * (fill - S), 0.5 * a)
         sl = fill - d * D
+        ex = self.ex
         if ex.natural:
             tp = r.natural_target
             if not np.isfinite(tp) or d * (tp - fill) <= 0:
-                return
+                return False
         else:
             tp = None if ex.target_r is None else fill + d * ex.target_r * D
         self.cur_A = a
@@ -467,6 +503,7 @@ class Mirror:
         else:
             self.pend = (ctx.buy_limit if d > 0 else ctx.sell_limit)(symbol, 1.0, fill, sl=sl, tp=tp)
             self.pend_i, self.pend_row = i, r
+        return True
 
 
 def _event_run(b, sp, sg, ex, ok):
@@ -778,3 +815,53 @@ def test_real_signal_module_matches_the_fixed_interface_when_present():
         assert cols <= set(df.columns), (s, cols - set(df.columns))
         assert (np.diff(df["i_sig"].to_numpy()) >= 0).all()
         K.signal_arrays(df)
+
+
+@pytest.mark.skipif(not EVENT_OK, reason="event simulator not importable")
+def test_cross_check_b_with_the_real_signal_library_on_real_bars():
+    """Mechanical check only (no result is read): trades that the real signal tables produce on EURUSD H1 discovery bars are
+    simulated by stage 3 and by the event simulator and must agree on entry, exit, prices and R, for every applicable setup
+    and exit (market and limit entries, cancel levels, natural targets where defined)."""
+    from research.p3_atlas import common as C
+    from research.p3_search2 import conv as V
+    from research.p3_setups.sim import adapter
+    if not adapter.real_available():
+        pytest.skip("research.p3_setups.signals not available yet")
+    S = adapter.real()
+    g = C.universe_table()
+    row = g[g["symbol"] == "EURUSD"].iloc[0].to_dict()
+    st, _ = C.cost_tables()
+    u = V.prep_unit(row, "H1", st)
+    lo = int(np.searchsorted(u.t, 1325376000))
+    sl_ = slice(lo, lo + 14000)
+    b = u.frame.iloc[sl_].reset_index(drop=True)
+    sp = u.sp[sl_] + 0.0001
+    n_cmp, n_setups, n_limit = 0, 0, 0
+    for setup in S.SETUPS:
+        if not S.applicable(setup, "H1", "fx_major_minor"):
+            continue
+        sg = S.build(b, "H1", setup)
+        if not len(sg):
+            continue
+        n_setups += 1
+        exits = ["E1", "E2", "E3"] + (["EN"] if setup in ("S7", "S10") else [])
+        for exn in exits:
+            ex = K.EXITS[exn]
+            ok = u.ok[sl_] if (sg["entry_type"] == "market").all() else np.ones(len(b), bool)
+            sgx, _ = _drop_limit_gap_through(b, sp, sg.reset_index(drop=True), ex, ok)
+            mine = K.simulate(b, sgx, ex, sp, 0.0, ok=ok)
+            if not len(mine):
+                continue
+            ev = _event_run(b, sp, sgx, ex, ok)
+            tag = (setup, exn)
+            assert len(mine) == len(ev), tag
+            m = mine.sort_values("i_entry").reset_index(drop=True)
+            assert (m["i_entry"].to_numpy() == ev["i_entry"].to_numpy()).all(), tag
+            assert (m["i_exit"].to_numpy() == ev["i_exit"].to_numpy()).all(), tag
+            assert np.max(np.abs(m["entry_px"].to_numpy() - ev["entry_price"].to_numpy())) < 1e-9, tag
+            assert np.max(np.abs(m["exit_px"].to_numpy() - ev["exit_price"].to_numpy())) < 1e-9, tag
+            assert np.max(np.abs(m["r_gross"].to_numpy() - ev["r_ev"].to_numpy())) < 1e-6, tag
+            n_cmp += len(m)
+            n_limit += int((m["entry_type"] == "limit").sum())
+    assert n_setups >= 8 and n_cmp >= 1000 and n_limit > 100
+    print("CROSS-CHECK-B real signals: setups", n_setups, "trades compared", n_cmp, "of which limit entries", n_limit)

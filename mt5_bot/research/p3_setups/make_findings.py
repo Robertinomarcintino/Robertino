@@ -123,7 +123,7 @@ def build(out: Path) -> str:
     else:
         L.append("%d definition(s) survived. A survivor is not a candidate: it must still be re-run in the event simulator with financing, "
                  "and its reasons and the yardstick comparison are still to be written.\n" % len(surv))
-        sb = surv.merge(bench[["variant_id", "pct_mean_A", "pct_t_A", "pct_mean_B", "pct_t_B", "rand_mean_p95_A", "rand_mean_p95_B"]], on="variant_id", how="left") \
+        sb = surv.merge(bench[["variant_id", "n_sets", "pct_mean_A", "pct_t_A", "pct_mean_B", "pct_t_B", "rand_mean_p95_A", "rand_mean_p95_B"]], on="variant_id", how="left") \
             if len(bench) else surv
         sb = sb.sort_values("t_weekly_B", ascending=False)
         if len(sb) > MAX_DETAIL:
@@ -139,8 +139,8 @@ def build(out: Path) -> str:
                 r.n_B, f3(r.mean_r_B), pc(r.win_rate_B), f2(r.pf_B), f2(r.t_weekly_B), pc(r.share_inst_pos_B), r.n_inst_B,
                 f3(r.mean_r_long_B), f3(r.mean_r_short_B)))
             if hasattr(r, "pct_mean_A"):
-                L.append("- Against 500 random-entry sets with the same exit and stop distances: percentile of mean R %s (A) / %s (B), of weekly t %s (A) / %s (B)." % (
-                    f2(r.pct_mean_A), f2(r.pct_mean_B), f2(r.pct_t_A), f2(r.pct_t_B)))
+                L.append("- Against %d random-entry sets with the same exit and stop distances: percentile of mean R %s (A) / %s (B), of weekly t %s (A) / %s (B)." % (
+                    r.n_sets, f2(r.pct_mean_A), f2(r.pct_mean_B), f2(r.pct_t_A), f2(r.pct_t_B)))
             L.append("")
     # ---- partA passers
     L.append("### Part-A passers and what happened in part B\n")
@@ -163,7 +163,7 @@ def build(out: Path) -> str:
             nf.append("No survivor on %s (%d definitions x cells tested, %d passed part A)." % (tf, len(d), int(d["pass_A"].sum())))
     pos = wide[(wide["mean_r_A"] > 0) & (wide["mean_r_B"] > 0)]
     nf.append("%d of %d definitions x cells have a positive mean R in both parts; %d of those have a weekly t of at least 2 in both parts "
-              "and %d a weekly t of at least 3 in part A and 2 in part B regardless of the trade-count and instrument-share conditions." % (
+              "and %d have a weekly t of at least 3 in part A and 2 in part B whatever their trade count and share of instruments." % (
                   len(pos), len(wide), int(((pos["t_weekly_A"] >= 2) & (pos["t_weekly_B"] >= 2)).sum()),
                   int(((pos["t_weekly_A"] >= 3) & (pos["t_weekly_B"] >= 2)).sum())))
     nt = wide[wide["n_all"].fillna(0) == 0]

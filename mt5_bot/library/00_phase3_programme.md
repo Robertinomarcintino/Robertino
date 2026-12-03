@@ -1,6 +1,6 @@
 # Phase 3 programme — strategies derived from market behaviour
 
-**Status: v1.7 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 added §3a (search stage 1) and §2a (atlas batch 2), written when both were started and before any of their results was read. v1.3 (owner instruction O-013) adds study A9 (§2b: holding over breaks, risk against reward; spread as a share of risk) and rewrites execution rules 3 and 7 in §5; no candidate exists and no A8 or stage-1 result had been read. v1.4 (run log D-034) corrects the history-start rule and the inner split of §3a after the gaps study found daily and 4-hour bars inside some hourly files; search stage 1 and study A9 had made only scratch smoke runs and no result of either had been read. v1.5 adds §3b (search stage 2), written after stage 1 (run P3-0020) and the follow-up description P3-0022 were read and before any stage-2 run. v1.6 (owner instruction O-014) adds §3c, the price-action setup library (stage 3), written before any stage-3 run. v1.7 (owner instruction O-015) adds §3d (level census, fixed) and §3e (work list of the further parts of stage 3, whose exact definitions are added here before each part runs). Nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
+**Status: v1.8 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 added §3a (search stage 1) and §2a (atlas batch 2), written when both were started and before any of their results was read. v1.3 (owner instruction O-013) adds study A9 (§2b: holding over breaks, risk against reward; spread as a share of risk) and rewrites execution rules 3 and 7 in §5; no candidate exists and no A8 or stage-1 result had been read. v1.4 (run log D-034) corrects the history-start rule and the inner split of §3a after the gaps study found daily and 4-hour bars inside some hourly files; search stage 1 and study A9 had made only scratch smoke runs and no result of either had been read. v1.5 adds §3b (search stage 2), written after stage 1 (run P3-0020) and the follow-up description P3-0022 were read and before any stage-2 run. v1.6 (owner instruction O-014) adds §3c, the price-action setup library (stage 3), written before any stage-3 run. v1.7 (owner instruction O-015) adds §3d (level census, fixed) and §3e (work list of the further parts of stage 3, whose exact definitions are added here before each part runs). v1.8 (owner instruction O-016) adds the zone and volume part to §3d, written before any census result was read, and the data source for options levels in §3e. Nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
 that planned to test 21 known strategy families (owner instruction O-008). Instrument groups are
 fixed in `reports/universe_groups.csv` from the phase-1 inventory and cost map: a group is the
 track plus the market class (`fx_major_minor`, `fx_cross`, `fx_exotic`, `index`, `commodity`,
@@ -307,6 +307,22 @@ Reported against the arbitrary lines, by level type, cell and timeframe (H1, H4,
 higher-timeframe trend and against it, and for the first and second half of each instrument's
 history; the difference to the arbitrary lines with a block-bootstrap interval by week (labelled).
 
+**Zones and volume (census part 2, owner instruction O-016; a separate logged run).** Price
+rarely turns exactly on a line, so each level is also treated as a zone.
+- *Zone width.* The test event with a zone half-width w of 0.1, 0.25 and 0.5 A: previous close
+  more than w + 0.15 A above the level, low within the zone (≤ level + w). Bounce = price reaches
+  the upper zone edge + 1 A before the lower zone edge − 1 A; otherwise as above, against the
+  same arbitrary lines.
+- *Overshoot.* For tests that end as a bounce within 48 bars (main definition): how far price
+  went through the level before turning, in A: share with no penetration, median, 75th, 90th and
+  95th percentile, per level type and for the arbitrary lines. This says how wide a zone must be
+  to contain most turns.
+- *Volume and rejection at the test.* Tests split by the tick volume of the test bar against the
+  mean of the 20 bars before (below 1, 1 to 2, 2 or more) and by whether the test bar closes in
+  the third of its range away from the level. Both are known only at the close of the test bar,
+  so outcomes for these splits run from the open of the next bar; tests already decided inside
+  the test bar are reported separately. Compared with arbitrary lines under the same split.
+
 ### 3e. Further parts of stage 3 (work list; exact definitions are written here before each runs)
 
 1. **Level trades.** For level types that beat the arbitrary lines: rebound, break, and
@@ -325,8 +341,11 @@ history; the difference to the arbitrary lines with a block-bootstrap interval b
    well as profit, because it has no risk per trade. Counted.
 4. **Combinations.** Agreement of several setups and levels at the same place and time; a model
    that scores each setup signal from its context. Counted.
-5. **Options levels** (put wall, call wall, gamma flip): only if the owner supplies a dated
-   history of those levels; a strategy also needs them delivered to the bot every day.
+5. **Options levels** (put wall, call wall, gamma flip; behaviour in positive and negative
+   gamma): from the Unusual Whales API with the owner's key (stored through the secure credential
+   form, never in chat or in the repository). First the census of §3d on those levels as zones,
+   on whatever dated history the API provides; then trades. The production bot would reload the
+   levels before each session.
 6. **Lower timeframes.** Parts 1–4 on M15 (and M5) for forex, indices and metals after upload.
 
 ## 4. Reporting

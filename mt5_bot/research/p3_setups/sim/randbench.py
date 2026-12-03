@@ -20,7 +20,7 @@ import numba as nb
 from research.p3_search import mining as M
 from research.p3_search2 import conv as V
 
-from .core import RS_NONE, TRAIL_OFFSET_A, _core, ExitSpec  # noqa: F401
+from .core import RS_NONE, TRAIL_OFFSET_A, _core, ExitSpec, writable  # noqa: F401
 
 N_SETS = 500
 OVERSAMPLE = 4
@@ -145,8 +145,8 @@ def run_benchmark(units: list, real: list, dist_a, tgt_a, boundary: int, exit_sp
     W = int(max(w.max() for w in w_all)) - w0 + 1
     SA, SB = np.zeros((n_sets, W)), np.zeros((n_sets, W))
     NA, NB = np.zeros((n_sets, W), np.int32), np.zeros((n_sets, W), np.int32)
-    dpool = np.ascontiguousarray(np.asarray(dist_a, np.float64))
-    tpool = np.ascontiguousarray(np.asarray(tgt_a, np.float64)) if exit_spec.natural else np.zeros_like(dpool)
+    dpool = writable(dist_a, np.float64)
+    tpool = writable(tgt_a, np.float64) if exit_spec.natural else np.zeros_like(dpool)
     if len(dpool) == 0:
         raise ValueError("no realised stop distances to resample")
     for ii, (u, rl) in enumerate(zip(units, real)):
@@ -157,9 +157,9 @@ def run_benchmark(units: list, real: list, dist_a, tgt_a, boundary: int, exit_sp
         bar_week = np.ascontiguousarray(M.week_index(t) - w0, np.int64)
         bar_part = np.ascontiguousarray((t >= boundary).astype(np.int64))
         seed = int((int(seed_key[0]) * 1000003 + int(seed_key[1]) * 10007 + ii * 101 + SEED) % (2 ** 31 - 1))
-        _bench_inst(np.ascontiguousarray(u["o"]), np.ascontiguousarray(u["h"]), np.ascontiguousarray(u["l"]),
-                    np.ascontiguousarray(u["c"]), np.ascontiguousarray(u["sp"]), np.ascontiguousarray(u["ok"], np.bool_),
-                    np.ascontiguousarray(u["swh"]), np.ascontiguousarray(u["swl"]), np.ascontiguousarray(u["A"]),
+        _bench_inst(writable(u["o"], np.float64), writable(u["h"], np.float64), writable(u["l"], np.float64),
+                    writable(u["c"], np.float64), writable(u["sp"], np.float64), writable(u["ok"], np.bool_),
+                    writable(u["swh"], np.float64), writable(u["swl"], np.float64), writable(u["A"], np.float64),
                     bar_week, bar_part, pA, pB, int(rl["nlA"]), int(rl["nsA"]), int(rl["nlB"]), int(rl["nsB"]), dpool, tpool,
                     np.nan if exit_spec.target_r is None else float(exit_spec.target_r),
                     np.nan if exit_spec.be_r is None else float(exit_spec.be_r), bool(exit_spec.trail_swing),

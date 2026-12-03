@@ -152,3 +152,100 @@ Not researched in this pass.
 
 ### Gaps
 - Evidence for disposition effect (Odean 1998 and others), and effectiveness of hard stops, max holding time for losers, daily/weekly loss limits, max positions per market: not searched. Only link: the Taiwan study notes losers keep trading at similar rates as winners (cited above), which is about persistence, not disposition.
+
+# SECOND PASS (gap-closing)
+
+Access report: the coordinator said dspace.mit.edu, www.cxoadvisory.com, papers.ssrn.com, ideas.repec.org, arxiv.org were fetchable. In this session they still failed with getaddrinfo ENOTFOUND (also www.fmg.ac.uk). Only www.mql5.com fetched. So Kaminski-Lo, Han/Zhou/Zhu, White/Sullivan et al., Potters-Bouchaud and Bailey/Lopez de Prado remain search-summary only (S). Marking: F = page text fetched (summarised by a model), S = search summary. Tested = figures from a described run; claim = no figures. Many tests below are single-author MQL5 blog posts (not peer reviewed, some with commercial interest); treat as tests-with-caveats, not literature.
+
+Corrections to first pass: none of the first-pass figures was contradicted by new full text. Confirmed by a second fetch: the MQL5 Turtle article gives N/2 as the add step in text and code, and its unit-size text formula omits the 2N factor that its code includes. It reports no performance figures (only images; EURUSD D1, 2018-2024, 4 max units, costs not stated, no pyramiding on/off comparison).
+
+## SP1. Pyramiding
+
+### Takeaway
+No peer-reviewed or large-sample pyramiding on/off test found. The one systematic test found (a blog, entries with little or no edge) shows pyramiding lowering win rate and raising drawdown. Livermore/Darvas/Minervini/Raschke rules exist only in secondary form, and Raschke's differ between sources.
+
+### Cited Findings
+- TESTED (blog, F): 172 MT5 backtests, Dukascopy M1 bid 2013 to July 2026 resampled; gold, USDJPY, S&P 500, Nasdaq 100, DAX on daily bars; stochastic-crossover entries; costs: gold 0.62 bp round trip, USDJPY 1.5 pips, indices 0.65 to 2.05 points, swap charged, no slippage; 20-day time stop. Pyramiding = add one unit per 1 ATR(20) in favour, up to 4 units. Median win rate fell from 37% to 30% and drawdown rose (no figure given). Averaging down (add per 1 ATR against) raised median worst trade from 1,089 bp to 1,234 bp. Martingale (double after loss, cap 16x) raised max drawdown about 4.1x (8,880 bp to about 36,700 bp) and worst trade 5.2x. Profit factor/expectancy per scheme not reported. Caveats: single author, one look-ahead bug found and fixed, daily bars cut at midnight UTC not broker close, no slippage, entries had little or no edge so sizing only reshapes distribution; averaging/martingale not run in Strategy Tester. — [MQL5 blog 779359](https://www.mql5.com/en/blogs/post/779359)
+- CLAIM (S): pyramiding works only in trend-following and loses in ranges where adds fill near swing tops; add cap and spacing should be fixed before entry; shrinking-size adds (e.g. 1R/0.5R/0.25R) keep the risk profile, equal-size adds amount to leverage. — [LuxAlgo](https://www.luxalgo.com/library/concept/pyramiding.md); [Traders Second Brain](https://traderssecondbrain.com/guides/pyramiding-strategy); [TitanFX](https://research.titanfx.com/column/pyramid-trading)
+- Turtle add step: N/2 per add confirmed by the MQL5 article text and code (F) and by TradingView script descriptions (S: "adds units every 0.5N, up to 4"). The "one additional N" wording appears in one other section of the MQL5 article and in some search summaries. Best available reading: N/2. Still a secondary source; the original rules document was not read. — [MQL5](https://www.mql5.com/en/articles/23448); [TradingView](https://www.tradingview.com/script/Zwdj5FDq-Turtle-Trading-System-Not-Financial-Advise)
+- Turtle unit size: (equity x 1%) / N_dollars in text; the code divides by N_dollars x 2.0, so that 2N stop risks 1% per unit; N_dollars = (N / tick_size) x tick_value x 1 lot. (F) — [MQL5](https://www.mql5.com/en/articles/23448). Note: Faith's original defines a unit by 1% of equity per N (dollar volatility), with the stop at 2N meaning 2% risk per unit. That is from my background knowledge, NOT verified here; the two formulas differ by a factor of 2 and must be resolved from the original document before coding.
+- Minervini (S, claims): sources say he size-up when winning and looks for add-ons, adds smaller than prior, stop moved up on the whole position, blended break-even stop. Exact add triggers not found; "sell half at 20-25%" rules are not confirmed as his. — [TraderFeed](https://traderfeed.blogspot.com/2025/06/best-trading-practice-rule-based-sizing.html); [ChartMill](https://www.chartmill.com/documentation/trading-and-investing/methodologies/524-Sell-Rules-for-Growth-Stocks-When-to-Get-Out)
+- Livermore (S, claims): from "How to Trade in Stocks" (1940), continuation pivotal point = add/initiate; no position until the pivot is penetrated; no published win rate or sample. — [Right Trader](https://therighttrader.com/learn/trading-strategies/livermore-pivotal-points); [LuxAlgo](https://www.luxalgo.com/library/concept/livermore-pivotal-point.md)
+- Darvas (S, claims): stop just below the box bottom (one source: a quarter point below the lowest price of the box; a TradingView script: bottom minus 0.5%); on a breakout he buys/adds and moves the stop to the ceiling of the breached box. — [Fool forum summary](https://discussion.fool.com/t/trading-darvas-boxes/119667); [TradingView](https://cn.tradingview.com/script/SeHcB4CF-Nicolas-Darvas-Box-Breakout-Jayadev-Rana/)
+- Raschke "Holy Grail" (S, sources disagree): ADX(14) above 30 and pullback to 20 EMA; entry stop beyond the prior bar's extreme; stop at the pullback extreme (anchors vary: pullback bar extreme, new swing, prior 20-day low); trail below 20 EMA or at swing, or fixed R multiple. One source calls the ADX 30 threshold a research choice, not Raschke's. No single authoritative ruleset. — [Right Trader](https://therighttrader.com/learn/trading-strategies/holy-grail-setup); [MQL5 article 24280](https://www.mql5.com/en/articles/24280)
+
+### Inferences
+- With add-step N/2 and a shared stop at 2N below the latest entry, the stack's stop tightens relative to early units; any test must pin the step, the stop and the risk per unit.
+- The only quantitative test indicates a cost (lower hit rate, deeper drawdown) when adds are applied to weak-edge entries. Whether adds help on an entry with a proven trend edge is untested in my sources.
+
+### Gaps
+- No test of adding after a new swing high with the stop under the last swing. No research on average entry price drift. Turtle original rules, Faith book, Livermore/Darvas/Minervini primary texts not read.
+
+## SP2. Stops
+
+### Takeaway
+Theory gives the exact condition for stops to help (serial dependence). Empirical support is for stock momentum (gross of costs). No measurement of how often stopped-out trades then move the intended way was found. Break-even and trailing-stop evidence is vendor- or blog-level and mixed.
+
+### Cited Findings
+- Kaminski-Lo (S only, full text not fetched): under a random walk, a simple stop-loss always lowers expected return; stops can add value when returns show momentum or regime switching. Exact propositions and empirical tables not retrieved. — [IDEAS](https://ideas.repec.org/a/eee/finmar/v18y2014icp234-254.html)
+- Han/Zhou/Zhu: first-pass figures stand (S only, versions differ: Sharpe 0.369 vs 0.165 in an early draft; 1.93% vs 0.99% monthly in the later version via CXO); costs not included. — [CXO](https://www.cxoadvisory.com/technical-trading/stop-losses-to-avoid-stock-momentum-crashes/)
+- TESTED (blog, F): XAUUSD M15 128-bar Donchian breakout, 2010-01 to 2026-07, 36,409 simulated trades, session UTC 10:00-13:45, initial stop 0.50 ATR, trailing arms at 0.50 ATR profit and gives back 0.25 ATR; costs $0.247 + 0.0653 x ATR per round turn. Baseline: win rate 58.9%, profit factor 1.563, +0.3181 R/trade. In-sample half +0.4519 R, out-of-sample half +0.1935 R; four of the last nine years flat or negative. Caveats: 278 cells run vs 173 pre-declared, deflated Sharpe/PBO/walk-forward not run, backtest cost 18.6% of stop vs live spread 5.71%, live sample only 15 trades. — [MQL5 blog 774899](https://www.mql5.com/en/blogs/post/774899)
+- CLAIM/vendor (S): a break-even stop armed at 1R improved a 490-trade E-mini sample by 11.78R and cut drawdown 38.05% (paired-entry design); the same source says break-even stops convert some winners to scratches. Unverified. — [Tradeify](https://tradeify.co/education/break-even-stops)
+- Trailing vs fixed (S): no head-to-head chandelier test with figures found. A Research Square paper reports a fixed 100-point stop/trail can end positions before the trend develops (one parameter set only, author cautions against generalising). Vendor claims that adaptive chandelier reduces stop-outs are unverified. — [Research Square](https://www.researchsquare.com/article/rs-11251524); [Setup4alpha](https://setup4alpha.substack.com/p/trailing-stop-vs-fixed-stop-tested)
+- Stop-out then continuation: no study of frequency found; only broker education and one anecdote. — [DEV post](https://dev.to/marketmastersai/stop-losses-kill-algo-winners-evidence-from-live-trades-4eh)
+
+### Inferences
+- The gold test's decay between halves and the multiple-testing count illustrate the risk of tuning stop/trail parameters; it is a negative example for any parameter set chosen on the full history.
+
+### Gaps
+- Kaminski-Lo propositions and tables, time stops, wide vs tight stop studies, whipsaw frequency: not obtained.
+
+## SP3. Exits and the concentration of profit
+
+### Takeaway
+In the one detailed test found, a take-profit target reduced expectancy at every level tried, and profit was entirely from a small share of trades. This is one instrument, one author.
+
+### Cited Findings
+- TESTED (blog, F; same gold test as above): adding a take-profit (no trailing): 2R target win rate 45.1%, PF 0.906, -0.0735 R/trade; 4R win rate 30.5%, PF 1.100, +0.0989 R; 12R win rate 16.2%, PF 1.304, +0.3629 R; none win rate 14.7%, PF 1.447, +0.5433 R. With the trailing stop kept, 4 to 8 ATR targets never fired. Top 5% of trades (1,821) produced +12,025 R = 103.8% of total profit (+11,580 R); the other 95% averaged -0.0129 R; top 1% = 36.4%, top 10% = 150.3%. — [MQL5 blog 774899](https://www.mql5.com/en/blogs/post/774899)
+- CLAIM (S, blog): about 80% of trend-system profit from 20% of trades. Not sourced to data. — [search summary only; see TradingView/other pages returned](https://www.tradingview.com/chart/BTCUSD/rULsHm7z-One-Winning-Trade-Can-Distort-a-Strategy/)
+- THEORY (S): Potters-Bouchaud model: average gain per trade is exactly zero and win fraction falls as volatility rises, so win rate alone says little. — [arXiv physics/0508104](https://arxiv.org/abs/physics/0508104)
+- Fixed R vs partial profit-taking: no figures found. Win-rate/payoff statements for trend following (20% to 40% wins, payoff 2 to 10) are educational-site claims; a program table (monthly data 2006-2011) gives average win/loss 1.14 to 1.61 and monthly breakeven win percentages 38% to 47%. — [QuantifiedStrategies](https://www.quantifiedstrategies.com/?p=1175294)
+
+### Inferences
+- The result matches the arithmetic that targets cap the right tail of a skewed distribution; it does not show that targets are bad on a different (e.g. mean-reverting) entry.
+
+### Gaps
+- No trade-distribution data from published CTA programs; no study of scaling out.
+
+## SP4. Combination and testing discipline
+
+### Takeaway
+Filters added to a thin-edge system mostly cut trades without adding edge; the one filter that helped (session) came after viewing results, which is the overfitting risk. No evidence found for Hurst or efficiency-ratio regime switching.
+
+### Cited Findings
+- TESTED (blog, F): MACD histogram entries on Nasdaq-100 CFD H1, AvaTrade broker data, Apr 2021 to Apr 2026 (29,646 bars), SL 2.5 ATR, TP 3.0 ATR, 48-bar time exit, no costs in baseline (author estimates about 0.05R per trade, which would make the raw strategy marginally losing). Raw: 2,213 trades, win 46.5%, +0.017R, PF 1.03, MaxDD -28.8R. +regime (ADX and ATR percentiles): 1,634 trades, +0.013R, MaxDD -33.4R (worse). +HTF EMA200 alignment: 794 trades, +0.007R. +session (14:00-20:00): 195 trades, win 50.3%, +0.100R, PF 1.20, DD -9.7R. The regime filter removed the best regime (VOLATILE, +0.042R). No out-of-sample or robustness test; author sells a related indicator. — [MQL5 article 22290](https://www.mql5.com/en/articles/22290)
+- Multi-timeframe: a stated pitfall is look-ahead via using a developing higher-timeframe bar; recommended practice: use only the last closed bar, log vetoed signals. The article gives no performance figures. — [MQL5 blog 781797](https://www.mql5.com/en/blogs/post/781797). A QuantifiedStrategies post reports a higher-timeframe filter helped one XLP strategy (S, figures not retrieved). — [Substack](https://quantifiedstrategies.substack.com/p/multi-timeframe-analysis-and-strategy)
+- Regime indicators: only TradingView indicator descriptions (thresholds such as Hurst above 0.60 / below 0.45, ADX below 25 weak / above 40 strong); no performance results. Claims only. — [TradingView](https://www.tradingview.com/script/6NtratED/)
+- Ensembles (S, preprints): Valeyre argues a single EMA suffices and baskets of indicators risk cherry-picking; a 2025 preprint finds many lookback horizons are redundant, 2013-2025 Sharpe 0.86 (persistence-based allocation) vs 0.79 (equal weight) vs 0.72 (optimized). Not peer reviewed. — [arXiv 2504.10914](https://arxiv.org/html/2504.10914v7); [arXiv 2510.23150](https://arxiv.org/pdf/2510.23150)
+- White's reality check / Sullivan-Timmermann-White (J. Finance 1999): applies White's bootstrap to Brock-Lakonishok-LeBaron's 26 rules extended to a larger universe on about 100 years of DJIA, plus a 1987-1996 out-of-sample replication. The search did not return the findings on whether rules beat the data-snooping-adjusted benchmark; stated only that unadjusted tests are invalid under snooping. — [EconPapers](https://econpapers.repec.org/RePEc:bla:jfinan:v:54:y:1999:i:5:p:1647-1691)
+- Deflated Sharpe ratio (S, secondary): expected maximum Sharpe from N unskilled trials is approx. sd of trial Sharpes x [(1-g) Z^-1(1-1/N) + g Z^-1(1-1/(N e))], g = Euler-Mascheroni 0.5772; DSR = probabilistic Sharpe ratio evaluated at that hurdle, with skewness/kurtosis and T-1 scaling. Under pure noise with 252 daily returns: expected best Sharpe about 0.8 at 100 trials, about 1.0 at 1,000 (practitioner page). Sources disagree on the variance term; check the original. — [Wikipedia](https://en.wikipedia.org/wiki/Deflated_Sharpe_ratio); [Marti](https://gmarti.gitlab.io/qfin/2018/05/30/deflated-sharpe-ratio.html)
+
+### Inferences
+- A filter that cuts 26% to 80% of trades without raising expectancy only shrinks N; a filter chosen after seeing which one worked (session) counts as a new variant toward N.
+
+### Gaps
+- No independent multi-market study of regime switching; no breadth or efficiency-ratio evidence; White's reality check results not obtained.
+
+## SP5. Profitable traders, regulators, disposition, Kelly
+
+### Cited Findings
+- ASIC REP 828 (Jan 2026, FY24): 68% of retail CFD clients lost money (media release), 133,674 clients lost, net losses above AUD 458m including AUD 73m fees; 85% lost on options CFDs. (S) — [ASIC REP 828](https://download.asic.gov.au/media/tq0he35c/rep828-published-20-january-2026.pdf); [ASIC release](https://asic.gov.au/about-asic/news-centre/find-a-media-release/2026-releases/26-004mr-asic-secures-nearly-40-million-in-refunds-to-investors-and-drives-change-after-cfd-sector-falls-short/)
+- FCA (S): 82% of clients in a sample of accounts lost money (consultation); 76% lost over July 2015 to June 2016; broker-disclosure compilation (not official) mean 69.9%, median 71.0%, range 51% to 82%. — [FCA](https://www.fca.org.uk/news/press-releases/fca-proposes-stricter-rules-contract-difference-products); [Pound Sterling Live](https://www.poundsterlinglive.com/news/23132-even-at-major-uk-brokers-most-cfd-accounts-lost-money-report-finds)
+- Disposition effect: Odean (1998), 10,000 brokerage accounts, investors realised gains at a higher rate than losses except in December; not explained by rebalancing or transaction costs; winners sold later outperformed losers held (NBER follow-up). Taiwan 2006 study: about twice as likely to sell winners as losers. (S) — [Odean](https://faculty.haas.berkeley.edu/odean/papers/disposition/disposition.html); [NBER w12397](https://www.nber.org/papers/w12397.pdf)
+- Mechanical remedies (hard stops, max holding time for losers, loss limits): no evidence found; claims only in practitioner material.
+- Kelly (S): per a secondary summary of Thorp, full Kelly gives about 50% chance of a 50% drawdown, half Kelly about 12.5%, with growth reduced about 25%; assumes GBM and known parameters; Boyd et al. propose explicit drawdown-probability constraints. — [MacLean/Thorp/Ziemba chapter](https://www.maths.ed.ac.uk/mckinnon/blackouts/StochOptFinanceAndEnergySpringer/Chap1_KellyZiemba.pdf); [Stanford Boyd](https://web.stanford.edu/~boyd/papers/pdf/kelly.pdf)
+
+### Gaps (updated, remaining after second pass)
+- Primary texts (Turtle rules, Faith, Livermore, Darvas, Minervini, Raschke) not read; Faith's unit-size definition unverified.
+- Kaminski-Lo propositions, Han/Zhou/Zhu full text, White/SPA results, Bailey/Lopez de Prado paper: full text not obtained (hosts unreachable).
+- No test of swing-structure adds, time stops, scaling out, stop-then-reversal frequency, correlated-exposure caps, Hurst/ER/breadth regimes, CTA trade-level distributions or market counts, mechanical loss-limit evidence.

@@ -172,3 +172,77 @@ Only one source in this pass discussed costs against a CFD-type rule (the ORB in
 
 ## 9. Not covered in this pass (for the lead)
 Not searched at all: Donchian/Turtle modern performance, volatility-contraction breakouts, Crabel, VIX conditioning, volatility-regime trend versus mean reversion, extreme-range-day effects, gap fades, index rebalancing, earnings-announcement gaps in shares, NFP/CPI day behaviour, dark pools, 0DTE flow tests, day-of-week/turn-of-month figures, gold fix patterns, McLean-Pontiff specifics, data-vendor prices. Hosts that failed to resolve and would have to be allowed for full-text reading: alexandria.unisg.ch, libertystreeteconomics.newyorkfed.org, skidmore.edu (and likely other university/SSRN hosts, since the earlier survey found the same).
+
+---
+
+# Second pass
+
+Date: 2026-12-03. **Full-text verification failed.** The coordinator said arxiv.org, nber.org, ideas.repec.org, papers.ssrn.com, newyorkfed.org, libertystreeteconomics.newyorkfed.org, alexandria.unisg.ch and cxoadvisory.com were open. In this session every one of them (and www3.nd.edu) failed DNS resolution ("getaddrinfo ENOTFOUND", 10 attempts, one per host). Those hosts have to be allowed in the session network settings; I did not retry. Only mql5.com worked (first pass). Consequences:
+- **No first-pass figure could be verified against full text, and none was found contradicted.** Every first-pass figure keeps its label "search summary" (or "full text" for the mql5 blog only). Nothing was corrected.
+- New entries below are all **search summary** unless stated; search-result pages were not opened. Source quality is flagged per entry.
+
+## A. Items from the first-pass priority list (still unverified)
+
+| Item | Status after second pass |
+|---|---|
+| Overnight drift, NY Fed SR 917 and 2026 follow-up (2021-25 flat) | Not verified. Search summary only. A new search result (gap-fade query) also lists SR 917 and says it finds US equity returns "large and positive during European opening hours" (consistent with first pass). Follow-up still unseen. |
+| Pre-FOMC drift and updates | Not verified. Kurov et al. and NY Fed 2018 conflict on the post-2011 sample (unresolved). |
+| Gao-Han-Li-Zhou; multi-market replication | Not verified. www3.nd.edu blocked. Attribution of the 16-market result still uncertain. |
+| SPY noise-area strategy; stocks-in-play ORB (costs) | Not verified. Cost assumptions of both papers still unknown. Only the mql5 blog states costs (first pass). New in a gap-fade search result: a QuantConnect forum post titled as an opening range breakout on Nasdaq-100 futures, pre-registered and replicated with real orders, that "failed out of sample" (title only; content not read) [P]: https://www.quantconnect.com/forum/discussion/21814/opening-range-breakout-on-nasdaq-100-futures-pre-registered-replicated-with-real-orders-failed-out-of-sample/. The same results mention Sharpe -0.31 out of sample and a vendor data issue in the opening-bar volume in 2025 (summary only). |
+| Breedon-Ranaldo | Search summary (SNB WP 2011-04, QMUL 2012 version): currencies tend to weaken in home trading hours; participants net buy foreign currency in own hours; single market maker data Jan 2005 to May 2007 corroborates; for EUR/USD a simple profitable strategy is reported, and a separate summary says only EUR/USD was net profitable after bid-ask spreads. Follow-up Krohn-Mueller-Whelan (2018 draft) summary: positive average returns from being long foreign currencies arise almost entirely in US main trading hours; a thesis finds USD appreciated in US hours against most G10 currencies, yen the exception. Sources: https://www.snb.ch/en/mmr/papers/id/working_paper_2011_04, https://www.qmul.ac.uk/sef/research/workingpapers/2012/items/694.html, https://acfr.aut.ac.nz/__data/assets/pdf_file/0007/190753/Krohn_Mueller_Whelan_Jun2018_FXPremiaAroundTheClock.pdf, https://cxoadvisory.com/currency-trading/daily-currency-exchange-pattern (summaries). Size in pips and costs not seen. Note: the only cost remark (only EUR/USD net positive after spread) suggests most pairs fail the spread test; this is a second-hand summary. |
+| Month-end fixing | Not verified; same summaries as first pass. |
+
+## B. Effects not searched in the first pass (all search summary)
+
+### B1. Donchian / Turtle channel breakouts
+- No quantified post-2000 performance found. Results were TradingView scripts, blogs and educational pages; one Substack backtest of the original 20-day breakout, 10-day exit, ATR stop on 40+ futures shows rules but the numbers were not visible; an educational page claims trend following degraded after 2000, attributes it to noise, cites no data [C/P]. A 2005 Cruset study on Donchian systems on futures portfolios exists (pre-dates the period) — https://roguequant.substack.com/p/i-backtested-the-legendary-turtle, https://c.mql5.com/forextsd/forum/63/trend_following_-_jose_cruset.pdf.
+- Costs: none seen. The survey (R50-R56) remains the credible record for technical rules: decay and cost sensitivity.
+
+### B2. Narrow-range (NR4/NR7, Crabel) and volatility-contraction breakouts
+- Rule: NR7 = day with the narrowest range of the last 7; trade a break of its high/low next day (term from Crabel's book, per a TradingView page). No independent systematic test found. A Quantified Strategies page shows a GLD price-compression equity curve 2006 to 2026 without figures visible [P]; one user chart note says breakouts against the SMA fade faster [anecdote]; a source warns that illiquid securities produce unrealistic backtests because of spread differences — https://quantifiedstrategies.substack.com/p/price-compression-trading-strategy, https://www.luxalgo.com/library/indicator/nr4-nr7-with-breakouts.md.
+- Verdict: claim only, no tested figures. Computable from D1/H1 range bars.
+
+### B3. VIX level, term structure, volatility regime
+- NBER w24575 (summary) [T]: volatility is mean-reverting, but regressions of VIX-futures returns on the VIX level show no excess returns; lagged-return slopes at daily, weekly, monthly horizons are indistinguishable from zero; time-series momentum looks suggestive at lookbacks under six months before risk adjustment and costs — https://www.nber.org/papers/w24575.pdf.
+- Johnson (working paper) [T, summary]: VIX alone has little power for S&P 500 returns; the VIX term structure predicts next-quarter S&P 500 returns, incrementally, for holding periods of one month to one year — https://www.bauer.uh.edu/departments/finance/documents/seminars/Johnson_020712.pdf. Predictive size not seen.
+- Risk.net (summary): VIX futures curve mean-reverts to contango (spot about 12%, long futures about 20%, 2006-2017); static short-volatility ETP strategies profitable long-term but Sharpe below 0.5; University of Minnesota thesis: roll-down is the largest source of negative VIX-futures returns — https://www.risk.net/journal-of-investment-strategies/5460971/statistics-of-vix-futures-and-their-applications-to-trading-volatility-exchange-traded-products.
+- Alpha Architect (practitioner, ETF proxy): momentum lookback changes with the VIX regime (slower in low volatility, faster when high); not a futures test — https://alphaarchitect.com/vix-trend-following-out-of-sample/.
+- Data: VIX and VIX futures are not in a bar feed except as a CFD (survey: from 2020 only); the term structure needs futures prices (CBOE data).
+- Costs: not discussed in these summaries beyond the NBER remark that momentum results are before costs.
+
+### B4. Gap fades and gap continuation
+- Grant-Wolf-Yu (2005) [T, as cited secondhand]: US stock index futures over 15 years show intraday reversals, stronger after large positive opens; authors could not conclude exploitable profits. Yuan (2015) reports reversals after large opening moves (secondhand via a Brunel paper). A 2023 MDPI study uses 5-minute data on DJIA, NASDAQ and DAX 2013-2023 on weekend gaps — https://bura.brunel.ac.uk/bitstream/2438/25828/5/FullText.pdf, https://mdpi.com/1911-8074/18/3/132. Search summary; results of the MDPI paper not seen.
+- Practitioner: ES fill rates by gap size (about 43% for 15 to 20 point gaps) from a NexusFi article, unverified; a dev.to claim that the gap-fade t-statistic has decayed has no data and is disregarded; "Fading the Gap" ES 2002-2004 gives points with no test [P] — https://nexusfi.com/a/strategies/gap-trading-futures, https://mypivots.com/gapfill.
+- Verdict: academic evidence points to reversal after large opening moves but profitability unresolved; the programme's own S10 session gap fill test already exists. Gap size and open time are computable from bars.
+
+### B5. Earnings gaps and post-earnings drift
+- Search summary: a recent event study of S&P 500 stocks finds fast announcement-day price discovery and drift faded since 2010 for large caps; earlier work finds smaller drift for large firms and longest persistence in the smallest NYSE stocks; UCLA brief: a 2022 paper argued drift vanished from non-microcap stocks by 2006, a later replication with data to 2024 finds drift exists but did not filter microcaps (so the dispute persists) — https://anderson-review.ucla.edu/is-post-earnings-announcement-drift-a-thing-again, https://repositorio.ucp.pt/bitstreams/c9033501-675d-4fda-a389-c1b18a4ffc6a/download. 2024 AEA paper on 357 S&P 500 firms 2010-2021: earnings-announcement risk premia — https://aeaweb.org/conference/2024/program/paper/5GGEki7i. No gap-continuation test with figures found.
+- Data: earnings dates and surprises are not in bars.
+
+### B6. Macro release days (NFP, CPI)
+- CXO Advisory summary [T, 2007 study]: 164 announcements, Feb 1994 to Sep 2007; change in non-farm employment explains about 2% of S&P 500 variation over the two days after; two-day average return 0.08%; conclusion: not enough to justify trading — https://cxoadvisory.com/economic-indicators/are-monthly-non-farm-employment-announcements-tradable-events. Cenesizoglu (2010): reaction differs by portfolio and cycle (summary). LSEG (practitioner): E-mini index reactions measured in a 5-minute window differ by index — https://lseg.com/en/insights/data-analytics/economic-surprises-how-they-impact-different-equity-indices. ETFdb (2015, practitioner): no consistent SPY pattern on release days.
+- No post-2015 peer-reviewed drift test found. CPI: nothing found. Needs a release calendar and consensus data (public calendars exist; consensus from data vendors).
+
+### B7. Day-of-week and turn-of-month
+- Han-Han-Tian, Finance Research Letters 2025 (abstract only, via search summary): the turn-of-month effect disappears in data after 2001 — https://ideas.repec.org/a/eee/finlet/v71y2025ics1544612324014909.html. Day-of-week effect described as diminishing in later periods (thesis-level sources) and a 2000-2019 thesis finds turn-of-month negative in that sample. Persistence reported for some BRICS markets (2018-era) — https://core.ac.uk/download/234039115.pdf. This agrees with the programme's own M2 result.
+- Costs: none discussed; for index CFDs a one-day effect of a few basis points is below typical round-trip cost (inference).
+
+### B8. Gold and the London fix
+- Copenhagen Business School master's thesis [P/thesis, search summary]: "hat-shaped" intraday pattern, gold drops around fix times in years of alleged manipulation; Sharpe ratios strong only before transaction costs — https://research.cbs.dk/en/studentProjects/gold-price-dynamics-around-the-clock/.
+- NYU working paper on silver: 10 to 12 bp downward bias around the fixing — https://www.stern.nyu.edu/sites/default/files/assets/documents/Any%20Silver%20Linings%20-%20WORKING%20PAPER%20-%2020140707%20-%20Merged.pdf (summary; attribution of the number to this paper uncertain).
+- Hauptfleisch-Putnins-Lucey (JFM 2016): price discovery shares between London and New York vary through the day and year (1997 to 2014). Awartani et al. 2024: gold takes more than five minutes to adjust to FOMC announcements.
+- Verdict: no peer-reviewed study confirms a tradable fix pattern. The old London fix (replaced 2015, per survey) means historical patterns may not apply.
+
+### B9. Dealer gamma, 0DTE, options walls
+- 0DTE volume vs volatility (summary): Utah paper, five-minute S&P data, one standard deviation more 0DTE volume goes with about 14% higher daily S&P volatility; NYU study (2012-2024) links short-dated options volume to higher 30-day volatility expectations, weaker at 7 days; Cboe (an interested party) finds no rise in intraday gap moves; a 2026 Princeton senior thesis finds the canonical gamma-hedging feedback adds no meaningful predictive power for intraday variance — https://www.stern.nyu.edu/sites/default/files/2026-06/Glucksman_SiddheshDalvi_HenryLaFond.pdf, https://www.cboe.com/insights/posts/volatility-insights-evaluating-the-market-impact-of-spx-0-dte-options, https://theses-dissertations.princeton.edu/entities/publication/61115cd1-cb09-4a8b-9230-ff488fc2a386. Results are mixed; mostly working papers and one thesis.
+- Data and vendors: unchanged from first pass. I did not find prices; any vendor name given earlier is from my own knowledge and unverified.
+
+### B10. Dark pools
+- Mixed (search summary): short-sale predictability weaker in dark pools than on exchanges (20-day underperformance 0.89% exchange vs 0.53% dark, one paper); large dark-pool volume share linked to lower subsequent returns in one study; a crossing-network study reports 8.6 bp over 30 minutes for a strategy long buyer-driven and short seller-driven trades; block trades in the dark show no harm to price discovery (Melbourne). Mostly working papers — https://www.sec.gov:443/divisions/riskfin/seminar/nimalendran090612.pdf, https://www.mit.edu/~zhuh/Zhu_darkpool_RFS.pdf.
+- Data: dark-pool prints come from FINRA ATS/TRF data (US only, delayed) or vendors; not usable for a CFD bar feed. Prices not checked.
+
+## C. Cost survival (item 3)
+Only two entries carry source cost figures: the ORB index replication (first pass: net about zero or negative; costs 6 to 12% of risk), and the gold-fix thesis (Sharpe positive only before costs). Breedon-Ranaldo: only EUR/USD net positive after bid-ask (secondhand). For every other effect, the summaries gave no cost discussion; I did not compute any. By the sources' own magnitudes, effects of a few basis points per event or 3 to 20 bp per window (turn-of-month, NFP two-day 0.08%, pre-FOMC 20 bp, silver fix 10 to 12 bp, 8.6 bp per 30 minutes in crossing network) are comparable to a retail index/FX CFD round-trip cost (inference; no cost figure was seen in the sources).
+
+## D. Updated "not covered" list
+Still not covered: any full-text verification (hosts blocked); NY Fed 2026 follow-up details; exact test definitions and cost assumptions in Gao et al., Baltussen et al., Zarattini et al. (both); Breedon-Ranaldo sizes in pips; Krohn-Mueller-Whelan fix windows and sizes; vendor prices for options and dark-pool data; CPI-day behaviour; index rebalancing; post-publication decay figures by effect (McLean-Pontiff specifics); crypto intraday momentum.

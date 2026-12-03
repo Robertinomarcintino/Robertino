@@ -188,3 +188,152 @@ Few serious tests exist; most are vendor/blog level. Negative or null: Judas swi
 
 ### Gaps
 - Not found: academic tests of market-profile/value-area strategies, BOS/CHoCH, Wyckoff on FX, Minervini template on indices/FX with figures, squeeze on FX. Not accessible: Grimes book tests, Dalton, Brooks primary text, Bulkowski tables, Oxford Strat full pages.
+
+---
+
+# Second pass (coordinator-requested gap closing)
+
+Access note: of the hosts announced as open, www.tradingview.com, www.alexandria.unisg.ch/alexandria.unisg.ch and econpapers.repec.org still failed to resolve in this session (luxalgo.com also blocked), so the Zarattini paper, TradingView day-type/ORB-statistics scripts and the Gao et al. JFE abstract are search-summary only. www.mql5.com fetched fine; all MQL5 items below marked FULL were read as page text (the fetch tool summarises). Most MQL5 authors sell EAs/tools; flagged [VENDOR] where the page says so. Source-read status: FULL = page fetched; SNIPPET = search summary only.
+
+## Corrections to first-pass notes
+- Section 4, Zarattini et al. ORB: first pass said "after transaction costs (as summarised)". A full-text replication (below) states that the earlier Zarattini-Aziz paper (SSRN 4416622) includes commission but no spread or slippage and has no out-of-sample period. I could not read the 2024 paper (SSRN 4729284) in full, so whether its 2.81 Sharpe includes realistic spread on non-US-stock instruments is unverified. Treat first-pass "net of costs" as applying to US equity commissions only.
+- Section 5 / 7: the first-pass line "London false-break reversal holds on 1 of 12 markets (AUD/JPY)" now has a companion snippet: Trader's Second Brain says the plain London breakout of the Asian range on GBP/USD loses money "everywhere we tried (11 markets)". Still SNIPPET, no sample/years. Another snippet attributes "London fakeouts in 40-50% of GBP/USD sessions" to a site naming no dataset: unusable. [CLAIM] — [Trader's Second Brain](https://traderssecondbrain.com/strategies/london-breakout-gbpusd-asian-range), [relicusroad](https://relicusroad-md-website.pages.dev/blog/london-breakout-strategy)
+- No first-pass figure was contradicted by a full text. The first-pass gold London-range breakout (PF 1.38, 715 trades) and Judas-swing (50%) figures stand; the new "49,000 variants" and "288 gold breakout variants" posts (below) give more context but do not overlap those tests.
+
+## P1. Early-session day type and opening types
+
+### Takeaway
+Opening types and day types have consistent verbal definitions but no source found gives tested predictive frequencies or exact bar thresholds; vendor tools scale thresholds to average daily range. The best measured evidence is indirect: first-candle direction and first-30-minute direction carry a small, real but cost-sized signal on indices.
+
+### Cited Findings
+- Open types (education/vendor summaries, no standard source; SNIPPET): open-drive = price leaves the open at once in one direction (called highest conviction); open-test-drive = probes one side, finds no business, then moves the other way (the failed probe gives a stop reference); open-rejection-reverse = initial move meets opposing activity and returns through the open (lower conviction); open-auction = rotation around the open with no early commitment. Sources disagree on separating test-drive from rejection-reverse; some vendor tools classify by time windows and thresholds scaled to average daily range. [DEFN, SNIPPET] — [LuxAlgo open types (search summary)](https://www.luxalgo.com/library/concept/open-types/), [NexusFi](https://nexusfi.com/a/concepts/open-type-classification), [ATAS](https://atas.net/blog/open-drive/), [Marketcalls](https://www.marketcalls.in/market-profile/market-profile-open-type-and-confidence.html)
+- Initial-balance break base rates (ES, Linnsoft forum, 1,441 days ending Oct 2017): IB high broken on 65.6% of days (break at any point in session); 35.4% for the narrower case "only IB high broken and close above midpoint", denominator all days. NQ: a TradingView script ships fixed offline statistics from 1,814 sessions of 1-min Nasdaq-100 data (Jun 2019 - Oct 2026) of which side breaks first and extension size (not independently verified). Another script classifies days as no break / single-sided / double break from your own history. No source gave "percentage of days whose range exceeds IB by k times". [TESTED, descriptive, forum/script, SNIPPET] — [Linnsoft 552](https://www.linnsoft.com/comment/552), [Linnsoft 542](https://www.linnsoft.com/comment/542), [NQ IB Odds](https://in.tradingview.com/script/SCdiy4ty-NQ-IB-Odds/), [IB Break Statistics](https://cn.tradingview.com/script/LEEIYKzk-IB-Break-Statistics/)
+- ORB Analyzer user guide (MQL5, vendor tool): "successful trend day" = price breaks the opening range on one side only, never breaks the opposite side, and at/after a TrendEndHour the last close is still outside the range in the breakout direction. Range-size buckets Small/Medium/Large with no numeric cutoffs; tendencies claimed: small ranges higher breakout probability, medium revert more, large trend-driven. Reports no hit rates or sample sizes. [DEFN + CLAIM, VENDOR, FULL] — [MQL5 blog 766746](https://www.mql5.com/en/blogs/post/766746)
+- Replication of the 5-minute-candle ORB (rule: trade the direction of the first 5-min candle, enter at open of the second, stop at the other side of the first candle, target 10R or session close) on NQ, SPX, Dow, DAX, FTSE CFDs, cash session only, Jan 2015 - Jun 2026, ~2,900 sessions each. Gross: NQ +0.131R (t 2.9), SPX +0.119R (t 2.4), DAX +0.116R (t 2.4), Dow +0.048R (t 1.1), FTSE +0.050R (t 1.1); hit rates 20-23%, 10R target hit 2.2-3.7%. With spread and slippage (NQ 2.5, SPX 0.8, Dow 4.0, DAX 2.5, FTSE 1.5 points; ~6-12% of risk) and a filter that risk >= 2x round-trip cost: net NQ +0.002R, SPX -0.081R, Dow -0.081R, DAX -0.038R, FTSE -0.079R; none distinguishable from zero net, four of five negative. Versus a random-direction bracket benchmark the rule adds +0.10 to +0.13R in NQ/DAX/FTSE (|t| >= 2): the first candle's direction carries a small signal worth about 0.1R, about the size of the cost. In 2015-2017 the rule is negative in every market; out-of-sample 2021-2026 best case +0.06R (NQ). The paper's own claim (24% hit rate, +0.13R, ~33%/yr on QQQ with 4x leverage) uses commission but no spread/slippage and no out-of-sample period. [TESTED, FULL] — [MQL5 blog 776235](https://www.mql5.com/en/blogs/post/776235)
+- Gao, Han, Li, Zhou (JFE 2018, vol 129, pp 394-414): S&P 500 ETF high-frequency data 1993-2013; return from previous close to the first half hour predicts the last half-hour return, predictive R-squared 1.6% (2.6% when combined with the 12th half-hour return); stronger with higher volatility and volume; same pattern in ten other ETFs. An earlier summary quotes a 1999-2012 sample (working-paper version). [TESTED, abstract-level via search summary, SNIPPET] — [WUSTL profile](https://profiles.wustl.edu/en/publications/market-intraday-momentum/), [Alpha Architect](https://alphaarchitect.com/2014/08/attention-prop-traders-the-first-half-hour-of-trading-predicts-the-last-half-hour/)
+- Another MQL5 summary (first 5-min candle colour has a small edge in 4 of 5 indices, still out of sample, "the edge is the size of the spread") is the same finding as the replication above; and a separate MQL5 post warns that a bar's recorded spread field is the low spread in the bar, not the spread paid when trending. [TESTED/CLAIM, SNIPPET] — [MQL5 search results](https://www.mql5.com/en/blogs/post/776235)
+- Practitioner claims only: first 30 minutes "sets the tone", re-entry to the opening range tends to go to its middle; a TradingView opening-range script says on many markets a large share of days break both sides of the range. No published figures. [CLAIM, SNIPPET]
+- MQL5 49,000-variant tournament (see P2): "intraday momentum negative out-of-sample on 8 of 9 markets; best opening-range breakout reached t 1.35" on M1/M5 across nine FTMO markets (432 rule versions, 2020-Oct 2026). [TESTED, VENDOR-adjacent, FULL] — [MQL5 blog 779464](https://www.mql5.com/en/blogs/post/779464)
+
+### Inferences
+- A mechanical early-day-type classifier would be built from IB width vs trailing average, extension beyond IB and first-candle/first-30-min direction; the only measured content found is that the first-candle/half-hour direction has a ~0.1R / ~1.6% R-squared effect, i.e. small relative to CFD costs. Open-type classes (drive vs test-drive vs rejection-reverse) have no tested value found and cannot be defined without arbitrary thresholds.
+- For forex 24h CFDs there is no true open; for index and US-share CFDs the relevant open is the cash open (MQL5 post: use exchange cash open, not the broker chart start) [CLAIM, SNIPPET] — [MQL5 blog 781439](https://www.mql5.com/en/blogs/post/781439).
+
+### Gaps
+- No measured probability of trend day conditional on IB width or on open type. No test of open-type classes.
+- Zarattini-Barbon-Aziz 2024 full text and the Gao et al. full text not read.
+
+## P2. Regime classification with evidence
+
+### Takeaway
+Everything found is weak: regime filters (ADX, ATR percentile, EMA200, momentum) added nothing or little in the full-text tests on index/gold; the strongest "context" effect found was time of day (session). Efficiency ratio and Hurst appear only as indicator descriptions or a null predictive test. Trend following on 27 CFD markets lost after swap.
+
+### Cited Findings
+- US_TECH100 H1, Apr 2021 - Apr 2026 (29,646 bars), AvaTrade feed. Regime classifier: VOLATILE if ATR% > 80th percentile of 500 bars; else TREND if ADX(14) > 25; else RANGE if ADX < 20 and ATR% < 20th percentile; else NORMAL. Entry MACD(12,26,9) histogram zero cross; stop 2.5 ATR, TP 3.0 ATR, 48-bar timeout. Raw expectancy by regime: TREND 1,199 trades 45.6% +0.005R; NORMAL 435, 47.4%, +0.036R; RANGE 78, 42.3%, -0.069R; VOLATILE 501, 48.5%, +0.042R. Incremental filters: raw 2,213 trades +0.017R PF 1.03; + regime 1,634 trades +0.013R PF 1.02 (drawdown worse); + regime + HTF EMA200 794 trades +0.007R; + session 14:00-20:00 195 trades +0.100R PF 1.20. Costs: baseline none; author estimates 2-3 points spread ~0.05R/trade, roughly 110R total, enough to erase the edge. Author: regime and HTF filters gave no measurable gain; session filter did the work; session window chosen a priori; no walk-forward. [TESTED, FULL] — [MQL5 article 22290](https://www.mql5.com/en/articles/22290)
+- Hurst on NQ M1, 133 sessions, Nov 2025 - May 2026: pooled post-open estimates R/S 0.582, aggregated variance 0.479, absolute moments 0.493, blend 0.511; rolling mean ~0.47-0.49; band 0.40-0.60 treated as no directional bias (thresholds 0.60/0.40 are one author's practical choice). Predictive grid (7 measurement bars x 4 forward windows): no significant relationship, best Mann-Whitney p = 0.094. Author recommends H as a filter not a classifier; R/S biased upward with short-memory (Lo 1991). No forex tests. [TESTED, null, FULL] — [MQL5 article 22553](https://www.mql5.com/en/articles/22553)
+- EuroStoxx 50 futures, 2002-2018 (~720 million trade records), R/S Hurst: monthly data highly persistent, daily random-walk-like, intraday anti-persistent; persistence varies over time; authors conclude intraday reversal strategies could earn abnormal profits (no cost-adjusted trading test described). [TESTED, SNIPPET] — [Brunel working paper](https://www.brunel.ac.uk/economics-finance-and-accounting/research/pdf/2215-Oct-GMC-High-Frequency-persistence.pdf)
+- Practitioner (E. Chan blog, SPY): intraday Hurst near 0.5, slightly mean-reverting; regime can switch. [CLAIM/descriptive, SNIPPET] — [epchan blog](https://epchan.blogspot.com/2016/04/mean-reversion-momentum-and-volatility.html?m=1)
+- Kaufman efficiency ratio = net change over N bars / sum of absolute bar-to-bar changes (Kaufman 1995). Indicator vendors use thresholds such as 0.15 (script default) or <0.20 "choppy"; no out-of-sample test found; one vendor combines 0.40 x ADX + 0.35 x ER in a context score (no backtest). [DEFN, VENDOR, SNIPPET] — [TradingView KER gate](https://www.tradingview.com/script/2Ghnhfqg-Kaufman-Efficiency-Ratio-Gate-NovaLens/), [MQL5 product](https://www.mql5.com/en/market/product/180764)
+- Gold H1 EA regime gate: mom250 = close/close[250 daily bars] - 1; on at |mom250| >= 0.20, off below 0.15. Control 2024-Nov 2026: net $4,724.76, PF 3.54, DD 9.31%, 331 trades; both gates off: $4,653.40, PF 2.97, DD 10.91%, 378 trades. Control in 2020-2023: $503.75, PF 1.48, DD 38.21%, 177 trades. Differences in profit are tiny (about 1.5%); the gate mainly lowers trade count and drawdown. Vendor EA, tick-based, $600 deposit, settings chosen on the same windows. [TESTED, VENDOR, FULL] — [MQL5 blog 780470](https://www.mql5.com/en/blogs/post/780470)
+- Trend following on 27 CFD markets (10 indices, 12 FX pairs, gold, silver, copper, two oils; daily Dukascopy 2012-2026; channel breakouts 20/50/100/200, MA crosses 100/200/300, momentum 60/120/250): all 20 versions lost after costs (spread/slippage 0.008-0.05% per side; swap 1.5%/yr FX, 4%/yr indices/metals/oil on both long and short). Long-short -11.9% to -26.4%/yr; long-only -1.4% to -8.0%/yr; examples before costs: 50-day breakout L/S +1.7%, swap -14.4%; 200-day MA cross L/S +3.8%, swap -20.0%; 250-day momentum long-only +16.1%, swap -12.4%. No regime filter tested. Important for context: swap on long-held CFD positions can exceed gross edge. [TESTED, FULL] — [MQL5 blog 781543](https://www.mql5.com/en/blogs/post/781543)
+- Large-scale scan: ~49,000 MT5 backtests (Deriv server, 208 symbols, 543 series on M15/H1/D1, 13 families x 96 settings), plus 432 scalping rule versions on M1/M5 (nine FTMO markets), 50 Smart Money Concept tests (XAUUSD, EURUSD, GBPUSD and synthetic indices), breakout-fade tests (12 symbols, May 2025 - Oct 2026). Costs: larger of 1.5x live spread or bar spread, plus commission and broker swap; 60/40 in/out-of-sample split; pass = OOS t >= 2 and positive IS mean. Almost everything failed: every family lost on median OOS after costs; Smart Money Concepts: 21 of 50 beat random entry (25 expected by coin flip), highest t 1.04, none significant; martingale grids positive OOS in 39%; 598 settings significant in-sample, ~14 expected OOS by chance, 36 observed (26 were Deriv Drift Switch indices that failed on tick spreads); dip-buying t 3.44 OOS but negative in-sample; London fix fades, pairs trading, overnight index holds, crypto rules, trend portfolios failed. Sole survivor: XAUUSD buy 18:00 NY, sell 03:00 NY, Mon-Thu, Jan 2011 - Oct 2026, 2,489 trades +2.74 bp after swap (t 2.86), but in-sample 2011-mid 2020 +0.07 bp (t 0.06) and OOS +5.49 bp (t 3.57); flat 2012-2018; chosen from a scan of hours and weekdays with no formal multiple-testing correction. Spread also depends on regime (DSI30 average 0.038% when last 15 min moved < 0.5 sd vs 0.120% when > 2 sd). [TESTED, VENDOR-adjacent (author sells nothing in this post per summary; unconfirmed), FULL] — [MQL5 blog 779464](https://www.mql5.com/en/blogs/post/779464)
+- Time-series momentum in VIX futures: slopes on lagged returns indistinguishable from zero at daily/weekly/monthly horizons (NBER w24575); a 2026 preprint on equity index futures says TSMOM performance depends jointly on signal responsiveness and the volatility regime (details not read). [TESTED, SNIPPET] — [NBER w24575](https://www.nber.org/papers/w24575.pdf), [Preprints.org](https://www.preprints.org/manuscript/202603.1400)
+- ADX-25 filter negative/weak evidence from first pass remains the only direct ADX-threshold test (Korean blog, SNIPPET).
+
+### Inferences
+- Across the full-text tests, volatility-level regimes (ATR percentile), ADX and EMA200 filters did not lift expectancy beyond noise on indices, while hour-of-day did. The one consistent finding about "where mean reversion works" is intraday anti-persistence at short horizons (EuroStoxx Hurst paper, SNIPPET) versus near-random-walk on NQ M1.
+- Autocorrelation, efficiency ratio and range-compression as regime separators for FX/CFDs: untested in any source found.
+
+### Gaps
+- No source separates mean-reversion vs trend-continuation performance by ER/Hurst/autocorrelation/ATR-change regime with out-of-sample figures. Distance-from-long-MA as a mean-reversion state: not found (E.g. Connors RSI(2) with 200-day MA literature was not retrieved).
+- Efficiency ratio thresholds have no test.
+
+## P3. Multi-timeframe alignment
+
+### Takeaway
+Only one source with numbers tests a higher-timeframe (HTF) filter: EMA200 on a US_TECH100 H1 MACD system, where it cut trades by half and left expectancy at about break-even. Methodology pages stress using only closed HTF bars and comparing filtered vs unfiltered; none gives positive tested evidence on forex.
+
+### Cited Findings
+- US_TECH100: HTF filter (EMA200) added after regime filter: 1,634 to 794 trades, expectancy +0.013R to +0.007R, PF 1.02 to 1.01, drawdown -33.4R to -29.6R; after-cost figures not applied. [TESTED, FULL] — [MQL5 article 22290](https://www.mql5.com/en/articles/22290)
+- HTF veto design (MQL5, TrendLogic vendor, no data): example gate = last closed H4 Heikin-Ashi candle bullish and Parabolic SAR below price for longs, or close of last closed H4 bar vs EMA50; H1 entry; a closed-bar gate lags 0-3 hours (average 1.5 h) and can block the start of new moves; lookahead from joining on wrong timestamp can make filtered results "look excellent"; recommends logging vetoed signals. No instrument, period, costs or results given. [DEFN, VENDOR, FULL] — [MQL5 blog 781797](https://www.mql5.com/en/blogs/post/781797)
+- "Does Your FX Filter Earn Its Place?": no data; points out a filter can raise average R per executed trade while lowering the total, so report both, plus counterfactual R of rejected trades. Numeric example is hypothetical. [CLAIM, VENDOR, FULL] — [MQL5 blog 781644](https://www.mql5.com/en/blogs/post/781644)
+- Backtrex and LuxAlgo describe HTF filters as permission rules; the benefit is claimed mainly in trending markets and the trade is fewer signals; one tested example (XLP ETF long-term trend filter, Quantified Strategies) is not forex and not read. [CLAIM, SNIPPET] — [LuxAlgo](https://www.luxalgo.com/library/concept/higher-timeframe-trend-filter/), [Backtrex](https://backtrex.com/en/blog/multi-timeframe-backtesting-guide), [Quantified Strategies](https://quantifiedstrategies.substack.com/p/multi-timeframe-analysis-and-strategy)
+- Forum summary of the MACD article: session timing contributed far more than indicator refinements; regime and HTF add little alone. [SNIPPET] — [MQL5 forum 509454](https://www.mql5.com/en/forum/509454)
+
+### Inferences
+- If used, an HTF filter definition must specify the closed-bar rule and server-time D1/H4 boundaries; none of the tested definitions beyond EMA200/EMA50 comparisons exist in the sources.
+
+### Gaps
+- No after-cost test on forex or gold of "lower-timeframe setup only with HTF trend" with a no-filter baseline; the D1-H1-M15 chain is unevidenced.
+
+## P4. Volatility contraction/expansion (squeeze, NR4/NR7, inside bars)
+
+### Takeaway
+Still no credible forex/gold/index evidence for squeeze or NR7. One inside-bar blog test (no costs stated, charts only) and one control-based pattern test (inside-bar break neutral to slightly negative) exist.
+
+### Cited Findings
+- Candle-pattern test vs same-trade controls (EURUSD H1/M15/D1, GBPUSD M15, GOLD H1, US_30 H4, USDJPY D1, BTCUSD M30; last 5,000 bars each from tester history; spread included; stop beyond pattern extreme; 1R or 2R target; control = same direction/stop entered 3, 7, 13 bars later): inside-bar break 1R: 1,629 trades, -0.070R vs control -0.047R (diff -0.023R); 2R: 1,625 trades, -0.097R vs -0.046R (diff -0.052R). Engulfing 4,691 trades diff +0.003R (1R), -0.023R (2R); pin bar diff -0.026R/-0.000R; morning/evening star (about 410 trades) +0.031R/+0.070R, within chance; three-in-a-row negative; all z between -1.2 and +0.8. Support/resistance zones (5-bar swing pivots, 500-bar lookback, merged within 0.5 ATR, >= 2 swings): held 58.9% of 18,232 touches vs random lines shifted +/-3 ATR 57.9% of 8,635 (z = 1.5). Conclusion: neither beat chance as plain mechanical rules. [TESTED, FULL] — [MQL5 blog 782997](https://www.mql5.com/en/blogs/post/782997)
+- Inside-bar EA test (EURUSD, XAUUSD, SP500; H1 then M15; 2020-2026; costs not stated): main bar body about 80% of range (shadows <= 20% combined), signal bar about 50% of main-bar range, ATR filter about 0.6; entry on break of main bar in its direction; XAUUSD H1 baseline PF 1.43; EURUSD H1 "no reliable edge"; SP500 baseline negative; EURUSD M15 "stable" in backtest and forward test (no numbers). [TESTED, weak/vendor (EA code published), FULL] — [MQL5 blog 771362](https://www.mql5.com/en/blogs/post/771362)
+- 288 gold breakout variants on 18 years: only the teaser was visible; author advises testing pre-2017 because recent-start gold backtests mostly reflect gold's rise. [CLAIM, SNIPPET] — [MQL5 blog 777728](https://www.mql5.com/en/blogs/post/777728)
+- Squeeze (Bollinger inside Keltner; typical 20,2.0 BB and 20,1.5 ATR KC): only product listings found; one with an implausible equity curve; no independent out-of-sample result. [CLAIM, VENDOR, SNIPPET] — [MQL5 market](https://www.mql5.com/en/market/product/182901)
+- NR7 + ORB EA page: mechanics only, no results. Previous: Oxford Strat 42-futures NR7 test negative after costs (first pass). [SNIPPET]
+
+### Gaps
+- No test of NR4/NR7/squeeze on forex, indices or gold with costs and a control. Crabel book figures unavailable.
+
+## P5. Session structure with measured frequencies
+
+### Takeaway
+Measured: gold 18-year Asian-range tests ~50% reversal vs 54% continuation (first pass). New: spread rather than direction dominates intraday timing; a gold overnight (18:00-03:00 NY) long and an index cash-Monday long are the only timing results that survived one scan, both modest and mined. No index or forex-pair Asian-range sweep frequency with sample was found.
+
+### Cited Findings
+- London-range breakout and session claims: breakouts suit high-volume sessions (London, early NY), mean reversion suits Asia; no numbers, example EURUSD, spreads widen "several-fold" at rollover; broker offset GMT+2/+3. [CLAIM, FULL] — [MQL5 blog 774527](https://www.mql5.com/en/blogs/post/774527)
+- Gold timing rule from the 49,000-variant scan (above): buy 18:00 NY, sell 03:00 NY, Mon-Thu; by weekday Mon +3.02, Tue +5.58, Wed -1.07, Thu +3.46 bp; other 23 entry hours never matched; adding Sunday cut to +1.56 bp (t 1.68). Monday cash-session index long +7.7 bp (t 2.37, 389 Mondays) labelled "small edge, watch". [TESTED, FULL] — [MQL5 blog 779464](https://www.mql5.com/en/blogs/post/779464)
+- US_TECH100 MACD system: restricting to 14:00-20:00 (server time, set a priori) raised expectancy from about +0.007R to +0.100R but left 195 trades over five years. [TESTED, FULL] — [MQL5 article 22290](https://www.mql5.com/en/articles/22290)
+- First-pass academic seasonality results (RBA, NBER 12413, Krohn et al., arXiv 2411.16244) remain SNIPPET; none was opened in full this pass.
+
+### Gaps
+- No full-text study with sample of Asian-range sweep vs break frequencies on EURUSD/GBPUSD/indices; the "73%" study remains unlocated.
+
+## P6. Grading: outcomes by grade / confluence count
+
+### Takeaway
+No audited data. All outcome-by-grade figures are illustrative examples from journaling vendors. Treat as [CLAIM] and as a design pattern (log by grade, check A > B > C over >= 30-50 trades), not as evidence.
+
+### Cited Findings
+- Journal example table (education site, "illustrative"): A-grade 16 trades 63% win +1.4R; B-grade 21 trades 43% +0.4R; C-grade 13 trades 23% -0.5R. Confluence examples: 71% win with 3+ confluences vs 34% with one (52% overall); another 68% vs 41%. Definitions: A = every checklist criterion met; B = one or two minor conditions missing; C = marginal, entered anyway. Advice: at least 30 tagged trades per setup, ~50 trades to compare grades. [CLAIM, SNIPPET] — [Tradezella](https://www.tradezella.com/blog/what-to-write-in-trading-journal), [Complete Traders Edge](https://completetradersedge.com/trading-journal-the-complete-system-for-building-your-edge/), [Curved Trading](https://curvedtrading.com/articles/en/how/how-to-create-trading-journal)
+- Related test evidence on "more factors = better": the Smart Money Concepts tests (50 combos) did not beat random entry (21 of 50, none significant), and stacked filters on US_TECH100 raised expectancy only when the session filter was added while trades fell from 2,213 to 195. [TESTED, FULL] — [MQL5 blog 779464](https://www.mql5.com/en/blogs/post/779464), [MQL5 article 22290](https://www.mql5.com/en/articles/22290)
+- Proprietary-firm "playbook" criteria: not found (searches returned retail journaling/checklist material only).
+
+### Inferences
+- Stacking confluence filters shrinks sample size quickly (2,213 to 195 trades); a grade system must be evaluated per grade with trade counts and a no-grade baseline.
+
+### Gaps
+- No real outcome-by-grade dataset; no proprietary-firm playbook source.
+
+## P7. Wyckoff and market-profile tests; time-at-price / tick-volume profile
+
+### Takeaway
+No additional rigorous Wyckoff or profile tests found. One critical page says Wyckoff labels are flexible enough to rationalise any action (opinion). Profile construction on MT5 is documented but untested.
+
+### Cited Findings
+- Critical assessment: Wyckoff framework hard to falsify (failed Spring relabelled as Sign of Weakness); no documented systematic-fund use; page is anonymous, opinion only. A Scribd proposal to forward-test Wyckoff predictions: introduction only, no results. [CLAIM, SNIPPET] — [Evidence Finance page](https://evidencefinance.neocities.org/wyckoff)
+- Tick-volume profile construction on MT5 (MQL5 explainer): each bar's volume spread evenly across all price rows between its high and low; about 50-80 rows for one forex session as a starting point; value area = start at POC and add the larger neighbouring row until 70% (68% on some platforms) of volume; session boundaries depend on server time, avoid arbitrary windows like "last 500 bars"; tick volume = count of price changes, broker-specific so POCs differ across brokers; treat POC as a zone; on CFDs "real volume" may be the broker's own dealt volume. No backtest, win rate or sample size. [DEFN, FULL] — [MQL5 blog 774932](https://www.mql5.com/en/blogs/post/774932)
+- Self-reported: one TradingView script reports PF 1.59 on 144 Nasdaq-100 futures trades and 1.47 on CFD tick volume; unverified. [CLAIM, SNIPPET] — [TradingView](https://in.tradingview.com/script/jItacVTJ-BTM-Volume-Profile-Volatility/)
+- Mechanical spring/upthrust and 80%-rule results from the first pass still the only tests.
+
+### Inferences
+- A bar-range-spread profile (volume allocated across the bar's range) is [BARS]+[TICKVOL]; a time-at-price (TPO) count is [BARS] only. No test compares them to exchange profiles.
+
+### Gaps
+- No test of value-area/POC rules with tick volume or TPO on forex, gold or indices; no Wyckoff test other than the gold spring/UT result.
+
+## Updated overall Gaps list (replaces first-pass gap priorities)
+1. Unfilled: tested open-type and early day-type prediction; 80% rule on CFDs; IB-multiple extension frequencies.
+2. Unfilled: ER / Hurst / autocorrelation / ATR-change regimes separating trend vs mean-reversion payoffs with OOS and costs; distance-from-MA mean reversion.
+3. Unfilled: after-cost test of HTF alignment on FX/gold/indices vs unfiltered baseline (only the US_TECH100 EMA200 result, null).
+4. Unfilled: squeeze/NR4/NR7 tests with controls on FX/indices/gold.
+5. Unfilled: Asian-range sweep vs continuation frequencies on EURUSD/GBPUSD/indices with sample; "73%" study.
+6. Unfilled: outcomes by grade/confluence with real data; prop-firm playbook criteria.
+7. Unread (blocked): Zarattini et al. 2024 full text, Gao et al. full text, Oxford Strat pages, TradingView scripts, Grimes/Dalton/Brooks/Raschke primary texts.
+8. Cross-cutting lessons from the full texts: swap can exceed gross edge on multi-day CFD holds (27-market trend test); spread varies with volatility and time (49,000-variant scan); random-entry / random-direction / shifted-control baselines are the right comparator (several posts); time-of-day produced the only consistent filter effect in the tests read.

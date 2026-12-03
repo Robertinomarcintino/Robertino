@@ -203,3 +203,100 @@ Hedging between a prop account and a broker account, or between prop firms, is b
 ## Overall gaps for the report writer
 - Network policy blocked arXiv, NBER, IDEAS, and Freshdesk hosts: they would need to be allowed to read primary papers and broker pages.
 - Not researched: volatility/options methods, cross-index and commodity-spread results after costs, broker-specific rollover and weekend crypto handling, grid/martingale outcomes, verbatim large-MT5-broker prohibited-practices clauses.
+
+---
+
+# Second pass
+
+## Access status (important)
+The coordinator stated that arxiv.org, www.nber.org, ideas.repec.org, papers.ssrn.com, www.cxoadvisory.com and others were now open. In this session they are NOT: every WebFetch (arxiv.org, www.nber.org x3, ideas.repec.org, papers.ssrn.com, www.cxoadvisory.com) failed with getaddrinfo ENOTFOUND, the same as in the first pass. I stopped fetching after that. Consequently NO primary paper was read as full text or abstract in the second pass; every entry below is a SEARCH SUMMARY. The request to verify triangular-arbitrage figures from primary papers could not be met; those verdicts still rest on search summaries. If the hosts are allowed in the session's network settings, a third pass should fetch: arXiv 0812.0913, NBER w18541, Do and Faff (IDEAS), NBER w7032, NBER w14473, Foucault/Kozhan/Tham (Warwick WRAP 83159), arXiv 2212.06888, arXiv 2309.00875, Springer s41260-025-00416-0, and the Pandini 2026 preprint. About 14 tool calls were used in this pass (7 failed fetches, 9 searches grouped).
+
+## Corrections to first pass
+- No first-pass figure was contradicted by a full text (none read). Two first-pass attributions were weak and remain so: the Gradojevic/Erdemlioglu/Gencay "80-100 per day, 100-500 ms" figure was linked to NBER w26706 without confirmation, and the "Binance triangular, 4,879 opportunities per week" item was linked to arXiv 0812.0913 without confirmation. Treat both as unattributed claims relayed by a search tool. The Binance item in particular is probably not from the Fenn paper.
+- First pass section 6 (volatility/options) said "unresearched"; now partly covered below.
+
+## A. Latency-arbitrage literature (search summary only)
+- Foucault, Kozhan, Tham, "Toxic Arbitrage", Review of Financial Studies 30(4), 1053-1094 (2017): arbitrage opportunities arising from stale prices are "toxic" to liquidity providers; theory predicts more frequent toxic opportunities and faster arbitrageur reaction reduce liquidity; tested on high-frequency FX triangular arbitrage; in the CEPR working paper, a 1% rise in the probability that a toxic opportunity ends with an arbitrageur trade rather than a quote update is associated with roughly 4% wider bid-ask spreads — [EconPapers](https://econpapers.repec.org/RePEc:oup:rfinst:v:30:y:2017:i:4:p:1053-1094.), [Warwick WRAP](https://wrap.warwick.ac.uk/83159), [CEPR DP9925](https://repec.cepr.org/repec/cpr/ceprdp/DP9925.pdf). Status: search summary; the 4% figure is from the working-paper version and was not checked in the published paper.
+- Implication (inference): the mechanism works because arbitrageurs beat dealers' quote updates; a retail account on a VPS competes against the same dealers and also hits the broker's risk systems, so the "not feasible" verdict for triangular and latency arbitrage stands, now with a supporting mechanism but still unread primary text.
+- Legal: FXCM v. a client, English High Court 2017, FXCM argued trades were opened at a manifest-error price or were abusive under its terms, including "price latency abuse" — [National Archives caselaw](https://caselaw.nationalarchives.gov.uk/ewhc/qb/2017/2133) (search summary; outcome not seen).
+
+## B. Statistical arbitrage on a single CFD account (priority 1)
+Takeaway: after-cost evidence for CFD-tradable spreads is thin and mixed. No source gave exact entry/exit thresholds, holding periods and sub-period results that I could read. Nothing here is a tested result for a CFD account. All entries are search summaries.
+
+Cited findings
+- Equity pairs after costs: one study on stock portfolios reports that after transaction costs most portfolios earn near-zero excess returns — [Pandini 2026, "Stationary but not profitable"](https://mma.prnewswire.com/media/2965868/2026_00G__StationaryButNotProfitable_ACriticalLookatPairsTrading_DavidePandini.pdf?p=pdf) (summary; it is unclear whether that sentence is the paper's own result or a cited one).
+- The same 2026 preprint: trains 2007-2017, freezes models, tests 2018-2025 across ETFs, commodities and index spreads with explicit transaction costs; flags drift risk in commodity-linked pairs (e.g. OIH-USO) because storage and roll yield prevent stable equilibria; headline numbers not seen. Same URL.
+- ETF pairs: Springer article, 30 ETF pairs across asset classes, 2000-2024: cointegration holds only in short windows, limiting long-term profitability; needs adaptive selection and risk management — [Springer](https://link.springer.com/article/10.1057/s41260-025-00416-0).
+- Crude oil futures (Brent, WTI, Shanghai), hidden Markov model, out-of-sample: reported profitable after conservative transaction costs; three-contract trading can work when no single pair is cointegrated — [arXiv 2309.00875](https://arxiv.org/pdf/2309.00875). Claim from authors; numbers not read; futures not CFDs.
+- FX: little published research on FX pairs trading; an Erasmus bachelor thesis tests a cointegration strategy for currencies over 2010-2019 (results not seen) — [thesis](https://thesis.eur.nl/pub/53210/Final-A-Cointegration-Trading-Strategy-for-Currency-Exchange-Rates-Bachelor-paper-by-Jeroen-Goudvis.pdf). No published results found for EURGBP, AUDNZD or EURCHF as mean-reverting spreads; "cross pairs are range-bound" is a blog assertion — [FXNX blog](https://fxnx.com/en/blog/mean-reversion-forex-strategy-step-step-trading-guide).
+- ADR-pair study: some apparent profits came from home-currency moves rather than the spread (check P&L attribution) — via the same search summary, source not individually identified.
+- Gold-silver: see first pass (blog claims, uncosted).
+- Not found at all: US-index vs US-index spreads, DAX vs Euro Stoxx, platinum-gold, crack/crush-type spreads, crypto pairs after costs, and any CFD-specific stat-arb results.
+
+Financing on two CFD legs (inference, unsourced): both legs pay spread/commission on entry and exit and overnight swap on notional; a long/short pair earns the swap difference only if the broker credits the short side, which it usually does not at full rate. For a holding period of days, per-leg swap markup is a first-order cost. Exact figures must come from today's swap tables; history of swaps is unavailable.
+
+Verdict (unchanged, now explicit): pairs/spread trading = feasible with limits; testable on H1/H4/D1 bars with both legs' spreads, commission and swap; low prior. Equity-pair decline (Do and Faff, first pass) is the only multi-decade trend evidence found.
+
+Gaps: exact rules (formation window, z-score entry/exit thresholds) of GGR and Do/Faff not obtained in this pass; recall from memory is not logged here.
+
+## C. Carry and term-structure premia (priority 2)
+FX carry (search summaries):
+- Jurek: carry trade has crash exposure, a 20% loss in 2008 lowered the full-sample Sharpe ratio to 0.57; his crash-hedged portfolio earned 4.42% annualized excess return with 5.05% volatility — [Jurek, J. Financial Economics via Cochrane site](https://www.johnhcochrane.com/s/jurek_currency.pdf), [JFE 10.1086/658309](https://www.journals.uchicago.edu/doi/10.1086/658309) (the summary does not say which is which; hedge costs not seen).
+- Pre-2008 study: 1983 to early 2008, long high-yield/short low-yield portfolio earned 4.8% annualized log excess return, Sharpe 0.54 — source not individually identified in the summary; samples differ so figures are not comparable.
+- Menkhoff, Sarno, Schmeling, Schrimpf: improved construction raised Sharpe from 0.57 to 0.86 out-of-sample after transaction costs — [NBER w15523 / related](https://www.nber.org/system/files/working_papers/w15523/w15523.pdf) (URL attribution uncertain).
+- Daniel, Hodrick, Lu: dollar-neutral carry shows insignificant abnormal returns; the dollar-exposure component earns significant abnormal returns — via same summary.
+- No clean post-2008 Sharpe figure obtained.
+- Inference: a retail account receives swap = rate differential minus broker markup, so net carry is lower than the academic figures, which use forward rates at interbank costs.
+
+Futures-based CFD rollover (broker help pages, search summaries; broker sites unreadable):
+- Index/commodity CFDs track futures expiring monthly or quarterly; at roll the broker switches the price and posts a compensating adjustment: XTB describes it as a one-time swap credit or charge and says rollovers are free; Plus500: if the new contract is higher, buys get a negative adjustment and sells a positive one, and vice versa; Vantage labels it "Cash Adjustment - Rollover" and says clients who want no rollover must close first; Axi gives a worked SPI March-to-June example — [XTB](https://www.xtb.com/int/help-center/instruments/what-are-rollovers), [Plus500](https://www.plus500.com/FAQ/FinancialInstruments/WhatIsARolloverAdjustment), [Vantage](https://helpcenter.vantagemarkets.co.uk/hc/en-gb/articles/11933242735887-What-is-a-rollover-adjustment), [Axi](https://www.axi.com/uk/zendesk-faqs/cfds/how-do-cfd-rollovers-work).
+- So the roll basis (contango/backwardation) is passed through to the holder: a long CFD in contango pays it at the roll, a short receives it. This resolves the first-pass gap in direction, not in size; whether the broker adds a markup in the adjustment is not documented in what I found. Some brokers instead embed it in the swap; check the symbol's specification.
+- VIX: contango roll-down is the largest contributor to negative long VIX-futures returns (Univ. of Minnesota thesis) — [UMN conservancy](https://conservancy.umn.edu/items/f1a5d767-6138-4d38-8ec2-f052a12c8417); XIV rose roughly 1,950% 2012-2017 and fell from $115.55 to $4.22 on 5 Feb 2018 (secondary LinkedIn post, unverified). Short VIX CFD earns roll-down but carries uncapped spike risk and gap risk; long suffers bleed. Verdict: feasible with limits only as a directional risk-premium bet, not neutral; bars can show price but not the broker's roll adjustments.
+- Dividends: see first pass; no new information.
+
+## D. Volatility and options-neutral methods (priority 3)
+Search summary only (VIX section above). From reasoning (inference, unsourced): delta-hedged option selling, straddles, dispersion, variance swaps and volatility arbitrage need option or variance-swap contracts, which a retail MT5 CFD account does not offer. What a CFD can express: a directional position in a VIX futures-based CFD (with the roll adjustment above), and long/short index spreads, which are not volatility-neutral. Verdict: not feasible for true vol-neutral structures; vol-index CFD feasible with limits as directional only.
+
+## E. Grid / martingale / zone-recovery robots and prop-firm hedging (priority 5)
+- Aldo Taranto (MQL5 article): grids need far less capital growth than martingales, 55 versus 1,024 units after 10 adverse moves, and survival depends on finite, restartable cycles — [MQL5 21833](https://www.mql5.com/en/articles/21833) (search summary; author's theory, not an outcome dataset).
+- GridSurvivor article: many grid EAs look strong for 3-6 months before one bad stretch wipes the account — [MQL5 22677](https://www.mql5.com/en/articles/22677) (claim without figures).
+- Balance drawdown understates risk for grid/martingale EAs; examine equity drawdown — [MQL5 blog 772672](https://www.mql5.com/en/blogs/post/772672).
+- One blog: martingale grid EA with 13,208 orders in 23 months, lots rising from 0.01 above 0.4; result not confirmed — [MQL5 blog 781141](https://www.mql5.com/zh/blogs/post/781141).
+- No rigorous independent long-term outcome dataset (e.g. signal-service statistics) was found. Statement: documented outcome data of the quality needed does not exist in what I found. Several results are vendor posts.
+- Prop-firm hedging: see first pass; no new data. Verdict: not feasible/prohibited; grid/martingale: excluded as a "market-neutral" method (it is a directional, convex-risk structure).
+
+## F. Typical broker wording (priority 6; search summaries, broker sites not readable)
+- Fusion Markets Client Agreement (July 2026) and Fortrade Mauritius client agreement: "Abusive Trading" defined to include pip-hunting, scalping, arbitrage, manipulation and exploiting minor inaccuracies in any rate or price on the platform; Fusion also lists mismatched price feeds and robots — [Fusion client agreement PDF](https://fusionmarkets.com/eu/samples/_production_cysec/assets/Fusion_Client_Agreement_July_2026.pdf), [Fortrade](https://fortrade.com/fortrade-mauritius-client-agreement). Document type: client agreement. Quoted wording is from the search summary, not the PDF; confirm exact text.
+- Negative balance: Revolut, Pepperstone and Trading 212 documents reference negative balance protection; OANDA's agreement says it does not provide it — [Revolut CFD terms](https://www.revolut.com/en-IT/legal/cfd-terms/), [Pepperstone EU/Cyprus LRA T&C March 2026](https://eu-assets.contentstack.com/v3/assets/bltaec35894448c7261/blt5429c5bb7f37b472/Pepperstone%20EU%20Limited%20-%20Cyprus%20LRA%20Terms%20and%20Conditions%20-%20LRA%20-%20March%202026.pdf), [OANDA agreement](https://legal.oanda.com/oap/fxtrade_customer_agreement_oap/en). No clause tying abuse to negative-balance remedies was found.
+- Swap-free abuse: first pass (OANDA terms, IC Markets swap-free T&C unread).
+- Important implication: some CFD agreements classify even "scalping" and "arbitrage" as abusive; a method that is not itself prohibited could still breach a particular broker's definition. The user must read the actual client agreement before running any high-turnover or spread-exploiting method.
+- Still missing: verbatim text from IC Markets, Pepperstone, Exness, etc. on latency arbitrage.
+
+## Updated verdict matrix
+| Method | Verdict | Evidence level | Bar-testable? |
+|---|---|---|---|
+| Triangular FX arbitrage | Not feasible | Search summaries of Fenn, Ito et al., Foucault et al.; primary not read | No |
+| Latency / slow-feed | Not feasible, prohibited | Clauses plus ombudsman and FXCM court case; summaries | No |
+| Cross-broker / CFD vs future-ETF | Not feasible | Reasoning plus clauses | No |
+| Hedged swap arbitrage, swap-free abuse | Not feasible, prohibited | OANDA terms via summary | No |
+| Plain FX carry | Feasible with limits; swap net of markup, crash risk (2008 loss ~20% in Jurek) | Summaries | D1; no historical swaps |
+| Dividend exploitation | Not feasible | Broker pages | No |
+| Pairs/stat-arb on equities | Declined over time (Do and Faff) | Summaries | n/a (not CFD set) |
+| Spread trading of indices, metals, energy, FX crosses, crypto pairs | Feasible with limits, low prior; no CFD after-cost evidence found | Thin, summaries | Yes: H1/H4/D1 with both legs' costs |
+| Futures-CFD roll carry | Roll basis passed to holder via cash adjustment (broker help pages); size unknown | Summaries | Partly |
+| VIX-CFD short/long | Directional, feasible with limits; spike risk | Thesis summary | Partly |
+| Vol/options-neutral | Not feasible with CFDs | Reasoning | No |
+| Crypto funding/basis | Not feasible | Summaries | No |
+| News straddle | Not feasible | Summaries | No |
+| Weekend/gap trading | Feasible with limits (directional) | Summaries | Yes |
+| Prop/broker hedging | Prohibited | Help pages | No |
+| Grid/martingale "hedge" | Excluded; no independent outcome data | MQL5 articles/blogs | Yes but not neutral |
+
+## Updated gaps list
+- Primary papers still unread: all hosts blocked in this session despite the coordinator's note.
+- No exact rules/thresholds/sub-period results for GGR, Do and Faff, or any CFD-tradable spread.
+- No after-cost evidence for: US index pairs, DAX vs Euro Stoxx, Brent-WTI on CFDs, platinum-gold, crack/crush analogues, EURGBP/AUDNZD/EURCHF spreads, crypto pairs.
+- Roll-adjustment size and any broker markup unknown; no VIX-CFD-specific cost data.
+- No independent grid/martingale outcome statistics.
+- No verbatim large-MT5-broker clauses on latency arbitrage (only Fusion/Fortrade definitions via summary).
+- No post-2008 FX carry Sharpe figure; ESMA 2024-26 loss percentages not found.

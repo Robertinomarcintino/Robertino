@@ -1,4 +1,4 @@
-# run P3-0072 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-03
+# run P3-0075 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-03
 tf,track,group,symbol,error
 D1,long,fx_major_minor,AUDNZD,"not run on the event simulator: conversion: ValueError: conversion series for NZD starts 1994-02-01, after the first bar of AUDNZD (1994-01-03)"
 D1,long,index,HK50,not run on the event simulator: conversion: ValueError: USDHKD has track none: it has no discovery data (PLAN v1.2 section 4)

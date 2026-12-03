@@ -1,0 +1,29 @@
+{
+ "tf": "H4",
+ "track": "long",
+ "group": "index",
+ "part": 2,
+ "n_instruments": 10,
+ "instruments": [
+  "AUS200",
+  "EUSTX50",
+  "FRA40",
+  "GER40",
+  "HK50",
+  "JPN225",
+  "NAS100",
+  "UK100",
+  "US2000",
+  "US30"
+ ],
+ "skipped": [
+  {
+   "symbol": "US500",
+   "error": "NoHistory: no qualifying year for US500 on H4"
+  }
+ ],
+ "n_bars": 36462,
+ "t_min": 1420156800,
+ "t_max": 1546286400,
+ "seconds": 3.4
+}

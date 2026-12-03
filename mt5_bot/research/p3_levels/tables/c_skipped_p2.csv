@@ -1,4 +1,4 @@
-# run P3-0035 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 | cost model cm-mt5-0.1 | 2026-12-03 | descriptive level census part 2, no costs, not counted toward N | bootstrap: 500 week-block resamples (labelled), base seed 20261210
+# run P3-0036 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 | cost model cm-mt5-0.1 | 2026-12-03 | descriptive level census part 2, no costs, not counted toward N | bootstrap: 500 week-block resamples (labelled), base seed 20261210
 tf,track,group,symbol,error
 H1,long,index,US500,NoHistory: no qualifying year for US500 on H1
 H4,long,index,US500,NoHistory: no qualifying year for US500 on H4

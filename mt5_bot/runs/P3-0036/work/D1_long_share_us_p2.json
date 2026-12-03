@@ -1,0 +1,21 @@
+{
+ "tf": "D1",
+ "track": "long",
+ "group": "share_us",
+ "part": 2,
+ "n_instruments": 7,
+ "instruments": [
+  "AMC.US",
+  "BA.US",
+  "C.US",
+  "DIS.US",
+  "PFE.US",
+  "PG.US",
+  "PYPL.US"
+ ],
+ "skipped": [],
+ "n_bars": 21342,
+ "t_min": 631238400,
+ "t_max": 1546214400,
+ "seconds": 3.4
+}

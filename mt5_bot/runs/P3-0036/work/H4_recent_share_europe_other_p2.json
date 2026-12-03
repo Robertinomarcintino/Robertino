@@ -1,0 +1,21 @@
+{
+ "tf": "H4",
+ "track": "recent",
+ "group": "share_europe_other",
+ "part": 2,
+ "n_instruments": 7,
+ "instruments": [
+  "EDP.PT",
+  "GALP.PT",
+  "KNEBV.FI",
+  "NDA.FI",
+  "NESTE.FI",
+  "NOKIA.FI",
+  "SAMPO.FI"
+ ],
+ "skipped": [],
+ "n_bars": 17898,
+ "t_min": 1514851200,
+ "t_max": 1640966400,
+ "seconds": 3.0
+}

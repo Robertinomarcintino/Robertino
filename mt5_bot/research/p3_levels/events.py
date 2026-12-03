@@ -59,13 +59,13 @@ def _outcome(c, h, l, i, side, li, a, vec, edge):
         if side == 0:
             f_k = h[k] - li
             a_k = li - l[k]
-            bounce_hit = h[k] >= li + edge + MOVE_A * a
-            break_hit = l[k] <= li - edge - MOVE_A * a
+            bounce_hit = h[k] >= li + (edge + MOVE_A) * a
+            break_hit = l[k] <= li - (edge + MOVE_A) * a
         else:
             f_k = li - l[k]
             a_k = h[k] - li
-            bounce_hit = l[k] <= li - edge - MOVE_A * a
-            break_hit = h[k] >= li + edge + MOVE_A * a
+            bounce_hit = l[k] <= li - (edge + MOVE_A) * a
+            break_hit = h[k] >= li + (edge + MOVE_A) * a
         if res_k < 0:
             if break_hit:
                 res_k = k
@@ -178,8 +178,8 @@ P2_LEN = 7                       # [n, decided_bounce, decided_break, b12, k12, 
 
 
 def zone_events(c, h, l, Aprev, L, shift, w):
-    """Zone test with half-width w (far = w + 0.15 A, near = w, targets at the zone edge +- 1 A)."""
-    return event_records(c, h, l, Aprev, L, shift, w + ZONE_FAR_EXTRA, w, w)
+    """Zone test with half-width w in A (far = w + 0.15 A, near = w, targets at the zone edge +- 1 A, i.e. L +- (w + 1) A)."""
+    return event_records(c, h, l, Aprev, L, shift, w + ZONE_FAR_EXTRA, w, w)       # edge in A, scaled inside
 
 
 def census_series_zone(P, L, trend, wk, half, acc_w, acc_t, w):

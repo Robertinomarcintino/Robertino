@@ -517,3 +517,22 @@ def test_volume_ratio_is_causal():
     np.testing.assert_allclose(part, full[:150], equal_nan=True)
     assert full[20] == pytest.approx(v[20] / v[:20].mean())
     assert np.isnan(full[19])
+
+
+def test_zone_edge_is_in_units_of_A_not_price():
+    """Regression: the zone edge w was added in price units. Same geometry at a price scale of 1.1 / A = 0.0007 must give
+    the same outcomes as at 100 / A = 1; and the w = 0.1 zone event is the main event with targets at L +/- 1.1 A."""
+    for scale, base in ((1.0, 100.0), (0.0007, 1.1)):
+        n = 80
+        A = np.full(n, scale)
+        L = np.full(n, base)
+        for hi, lo, exp in ((1.05, 0.0, (0, 0)), (1.15, 0.0, (1, 0)), (1.15, -1.15, (0, 1)), (0.5, -1.05, (0, 0))):
+            c, h, l = build_case(101.0, 100.05, 100.4, 100.3, [(100.5 + hi - 1.05 + 0.55, 99.9, 100.2)])
+            def px(x): return base + (x - 100.0) * scale
+            c, h, l = px(c), px(h), px(l)
+            h[12], l[12] = base + hi * scale, base + (lo if lo != 0.0 else 0.2) * scale
+            if lo == 0.0:
+                l[12] = base + 0.2 * scale
+            idx, side, vec = E.zone_events(c, h, l, A, L, 0.0, 0.1)
+            v = vec[[k for k in range(len(idx)) if idx[k] == 11][0]]
+            assert (v[2], v[3]) == exp, (scale, hi, lo)

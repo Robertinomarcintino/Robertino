@@ -1,6 +1,6 @@
 # Phase 3 programme — strategies derived from market behaviour
 
-**Status: v1.8 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 added §3a (search stage 1) and §2a (atlas batch 2), written when both were started and before any of their results was read. v1.3 (owner instruction O-013) adds study A9 (§2b: holding over breaks, risk against reward; spread as a share of risk) and rewrites execution rules 3 and 7 in §5; no candidate exists and no A8 or stage-1 result had been read. v1.4 (run log D-034) corrects the history-start rule and the inner split of §3a after the gaps study found daily and 4-hour bars inside some hourly files; search stage 1 and study A9 had made only scratch smoke runs and no result of either had been read. v1.5 adds §3b (search stage 2), written after stage 1 (run P3-0020) and the follow-up description P3-0022 were read and before any stage-2 run. v1.6 (owner instruction O-014) adds §3c, the price-action setup library (stage 3), written before any stage-3 run. v1.7 (owner instruction O-015) adds §3d (level census, fixed) and §3e (work list of the further parts of stage 3, whose exact definitions are added here before each part runs). v1.8 (owner instruction O-016) adds the zone and volume part to §3d, written before any census result was read, and the data source for options levels in §3e. Nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
+**Status: v1.9 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 added §3a (search stage 1) and §2a (atlas batch 2), written when both were started and before any of their results was read. v1.3 (owner instruction O-013) adds study A9 (§2b: holding over breaks, risk against reward; spread as a share of risk) and rewrites execution rules 3 and 7 in §5; no candidate exists and no A8 or stage-1 result had been read. v1.4 (run log D-034) corrects the history-start rule and the inner split of §3a after the gaps study found daily and 4-hour bars inside some hourly files; search stage 1 and study A9 had made only scratch smoke runs and no result of either had been read. v1.5 adds §3b (search stage 2), written after stage 1 (run P3-0020) and the follow-up description P3-0022 were read and before any stage-2 run. v1.6 (owner instruction O-014) adds §3c, the price-action setup library (stage 3), written before any stage-3 run. v1.7 (owner instruction O-015) adds §3d (level census, fixed) and §3e (work list of the further parts of stage 3, whose exact definitions are added here before each part runs). v1.8 (owner instruction O-016) adds the zone and volume part to §3d, written before any census result was read, and the data source for options levels in §3e. v1.9 adds §3f (indicator and pattern families) and §3g (position structures), the exact definitions of items 2 and 3 of the §3e work list, written after the stage-3 run P3-0028 and its diagnostics P3-0033 were read and before any run of either part. Nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
 that planned to test 21 known strategy families (owner instruction O-008). Instrument groups are
 fixed in `reports/universe_groups.csv` from the phase-1 inventory and cost map: a group is the
 track plus the market class (`fx_major_minor`, `fx_cross`, `fx_exotic`, `index`, `commodity`,
@@ -347,6 +347,116 @@ rarely turns exactly on a line, so each level is also treated as a zone.
    on whatever dated history the API provides; then trades. The production bot would reload the
    levels before each session.
 6. **Lower timeframes.** Parts 1–4 on M15 (and M5) for forex, indices and metals after upload.
+
+### 3f. Indicator and pattern families: fixed definitions (item 2 of §3e; written before the run)
+
+**Common parts.** Everything of §3c applies unchanged: discovery data, cells and A/B boundaries of
+stage 1, A = ATR(20) at the signal bar, swings (7 bars, known 3 bars later), long side described and
+short the mirror image, one position or pending order per instrument and definition, structural stop
+with the 0.5 A floor and the 4 A cap, fill rules, costs, the filters (none; trend; on H1 also
+trend + session), the survivor rule and the random benchmark. Indicators: RSI with Wilder smoothing;
+MACD = EMA12 − EMA26 of closes, signal = EMA9 of it, histogram = MACD − signal; Bollinger bands =
+SMA20 ± 2 standard deviations of the last 20 closes. All values at the close of the signal bar.
+
+**New order type.** A *stop entry* (buy stop at price P) fills when the ask reaches P; if a bar
+opens beyond P it fills at that open. In the bar that fills it the protective stop counts if
+touched and the target does not.
+
+| # | Family | Mechanical reading (long) |
+|---|---|---|
+| I1 | RSI oversold turn | RSI(14) closes above 30 after at least one close below 30 in the previous 10 bars. Enter at the next open. Stop: lowest low of the last 10 bars − 0.25 A. |
+| I2 | RSI divergence | Two consecutive swing lows 5 to 40 bars apart; the second is lower in price by at least 0.1 A; RSI(14) at the second is at least 3 points higher than at the first; RSI at the first is below 35. Signal when the second swing is known. Enter at the next open. Stop: second swing low − 0.25 A. |
+| I3 | RSI(2) pullback in an up-trend | Close above SMA200 and RSI(2) below 10. Enter at the next open. Stop: bar low − 1 A. Extra exit: target at the SMA5 of the signal bar. |
+| I4 | MACD signal cross | MACD crosses above its signal line while both are below zero. Enter at the next open. Stop: lowest low of the last 10 bars − 0.25 A. |
+| I5 | MACD zero cross | MACD closes above zero after at least 10 closes below it. Enter at the next open. Stop: lowest low of the last 10 bars − 0.25 A. |
+| I6 | MACD divergence | As I2 with the MACD histogram in place of RSI: histogram negative at both swing lows and higher at the second (no 35 condition, no 3-point condition). |
+| I7 | Bollinger re-entry | A close below the lower band, then within 5 bars the first close back above the lower band. Enter at the next open. Stop: lowest low since the first close outside − 0.25 A. Extra exit: target at the SMA20 of the signal bar. |
+| I8 | Bollinger squeeze breakout | Band width ÷ SMA20 was the lowest of the last 120 bars at some bar among the previous 5, and the bar closes above the upper band. Enter at the next open. Stop: SMA20 − 0.25 A. |
+| I9 | Turtle 20 | While flat, a buy stop each bar at the highest high of the previous 20 bars. Stop: 2 A below the entry (A of the bar before the fill). Exit EC: the stop trails at the lowest low of the previous 10 bars whenever that is higher. No skip rule; adds belong to §3g. |
+| I10 | Turtle 55 | As I9 with the previous 55 bars; exit EC with the previous 20 bars. |
+| I11 | Engulfing | An up bar whose body covers the body of the previous down bar, body at least 0.75 A, and the lower of the two lows is the lowest low of 10 bars. Enter at the next open. Stop: that low − 0.25 A. |
+| I12 | Pin bar | Range at least 1 A, lower wick at least two thirds of the range, low is the lowest low of 10 bars. Enter at the next open. Stop: bar low − 0.25 A. |
+| I13 | Inside-bar break | A bar wholly inside the previous bar (the mother bar, range at least 1 A). For the next 3 bars: buy stop at the mother high and sell stop at the mother low; the first to fill cancels the other. Stop: the opposite end of the mother bar. |
+| I14 | Double bottom | Two consecutive swing lows 10 to 60 bars apart and within 0.25 A of each other; the highest high between them (the neckline) is at least 2 A above the lower one. First close above the neckline within 20 bars of the second swing low becoming known. Enter at the next open. Stop: lower of the two lows − 0.25 A. Extra exit: target at neckline + (neckline − lower low). |
+| I15 | Inverse head and shoulders | Three consecutive swing lows; the middle one is at least 0.5 A below both others; the outer two are within 1 A of each other; first to third at most 120 bars. Neckline = the higher of the two highest highs between them. First close above it within 20 bars of the third swing low becoming known. Enter at the next open. Stop: third swing low − 0.25 A. Extra exit: target at neckline + (neckline − middle low). |
+| I16 | Flag | A rise of at least 4 A from the lowest low to the highest high within 8 bars (the pole), then 4 to 15 bars whose range is at most 40% of the pole and whose lows stay above the pole's midpoint; first close above the high of those bars. Enter at the next open. Stop: lowest low of those bars − 0.25 A. |
+
+Opening-range breakout needs M15 bars and is defined when they arrive.
+
+**Exits.** E1, E2, E3 of §3c for I1–I8 and I11–I16. I3 and I7 also EN (their target, at most 32
+bars). I14 and I15 also EM (their measured-move target, at most 64 bars). I9 and I10: EC (their
+channel trail, at most 256 bars) and E3.
+
+**Judging.** As §3c, including the random benchmark with the definition's own stop distances and
+the re-run of any survivor in the event simulator with financing. Every definition × cell counts
+toward N.
+
+### 3g. Position structures: fixed definitions (item 3 of §3e; written before the run)
+
+**Why.** The owner trades with structures rather than single entries: a position on both sides
+where the loser is cut small and the winner runs, adding to winners, and scaling into stretched
+prices without a stop until price returns to its origin. A structure cannot create an edge from
+entries that have none before costs, but it changes win rate, average win and loss, drawdown and
+what the financing and the margin do, so it is tested as a whole.
+
+**Common parts.** Event simulator (`sim/event_sim.py`), the authority: one account of 10,000 USD
+per cell, hedging mode, leverage 1:30, real spread by hour, published commission, financing on
+every night held, margin check and stop-out at a 50% margin level. Discovery data, D-034 and D-035
+rules, stage-1 cells and A/B boundaries. A = ATR(20) of the timeframe at the previous bar's close;
+Ad = ATR(20) of server days at the previous completed day. An **episode** runs from the first
+fill until the instrument is flat (`PLAN.md` §2). R of an episode = its net result ÷ its planned
+risk at the first fill. Portfolio open risk at most 4% (`PLAN.md` §2): a new episode that would
+exceed it is skipped and counted.
+
+**Q1. Two-sided entry (H1 cells).** At a trigger a long and a short of equal size are opened at
+the open of the bar, each with a stop d from the trigger price and each risking 0.25% of equity
+there (episode 0.5%). When one leg is stopped the other is the runner. If the second leg is also
+stopped the episode ends with both losses.
+- Triggers: TA the open of the 09:00 server bar; TB the open of the 16:00 server bar; TC the open
+  of the bar after the high-low range of the last 12 bars is at most 1.5 A (not again while an
+  episode is open or within 12 bars of the last TC trigger).
+- d: 0.5 A and 1 A.
+- Runner: R1 the stop trails 2 A behind the highest close since the trigger (lowest for a short),
+  never moved against the position, at most 64 bars; R2 once the other leg is stopped the runner's
+  stop goes to its entry price and a target is set 4 d from the entry, at most 64 bars.
+- If neither leg is stopped within 24 bars both are closed at the next open.
+- 12 definitions per cell.
+
+**Q2. Adding to winners (H1, H4 and D1 cells).**
+- Base entries: B1 = I9 (Turtle 20), B2 = I10 (Turtle 55), B3 = S13 (trend pullback, no filter).
+- Adds: one more unit each time price has advanced g from the last fill (stop entry), g = 0.5 A
+  and 1 A, up to 4 units. At each add the stops of all units move to 2 A below the newest fill.
+- Exit: the channel trail of the base entry (previous 10 bars for B1 and B3, 20 for B2).
+- Size: every unit risks 0.125% of equity at its own stop when it is opened.
+- Compared with the same entry and exit without adds at 0.125% and at 0.5% risk.
+- 12 definitions per cell (3 bases × 2 steps, and 3 bases × 2 sizes without adds).
+
+**Q3. Scaling into stretched prices without a stop on each position (H1 cells).**
+- Origin O (value at the previous bar's close): O1 EMA200 of H1; O2 the week's VWAP (tick
+  volume); O3 the 5-day volume node of §3d; O4 SMA20 of server days.
+- Ladder below the origin for longs (above for shorts, mirror image): buy limits at O − k × Ad,
+  recomputed every bar, each rung filled at most once per episode. La: k = 1.5, 2.5, 3.5, 4.5.
+  Lb: k = 2, 3, 4, 5. Equal units.
+- Exit: everything is closed when price touches the origin (limit at O, recomputed every bar).
+- Worst-case exit: X1 a stop for the whole ladder 2 Ad beyond the last rung, fixed at the first
+  fill from that bar's origin and Ad; units sized so that the full ladder stopped there loses
+  0.5% of equity. X2 = X1 plus closing everything at the next open once the episode is 240 bars
+  old. X0a no worst-case exit at all (only the broker's margin stop-out), same unit size as X1.
+  X0b as X0a with units five times larger.
+- At most 8 episodes open at once on the account (the 4% rule); further first fills are skipped
+  and counted. One episode per instrument at a time.
+- 32 definitions per cell (4 origins × 2 ladders × 4 exits).
+- X0a and X0b have no defined worst case, so under `PLAN.md` §2 ("Hard stop") they are analysed
+  and reported but cannot become candidates; X1 and X2 can.
+
+**Judging.** Per definition and cell, on episodes: parts A and B, mean R, profit factor, win
+rate, reward-to-risk, t of weekly sums, share of instruments positive; on the account: net
+result, maximum drawdown of daily marked-to-market equity, longest time under water, worst
+episode in % of equity, stop-outs, financing paid, episodes skipped by the 4% rule and by margin.
+For Q3 also the share of episodes that end at the worst-case exit and the largest floating loss.
+Survivor rule as §3c on episodes (part A: mean R > 0, t ≥ 3, at least 200 episodes, 60 on D1,
+positive in at least 60% of instruments; part B: mean R > 0, t ≥ 2, at least 60 episodes, 30 on
+D1, 60%). Every definition × cell counts toward N.
 
 ## 4. Reporting
 

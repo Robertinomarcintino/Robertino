@@ -1,0 +1,24 @@
+{
+ "tf": "H1",
+ "track": "long",
+ "group": "fx_cross",
+ "part": 2,
+ "n_instruments": 10,
+ "instruments": [
+  "CADCHF",
+  "CADJPY",
+  "CHFJPY",
+  "EURCAD",
+  "EURCHF",
+  "EURGBP",
+  "EURJPY",
+  "GBPCAD",
+  "GBPCHF",
+  "GBPJPY"
+ ],
+ "skipped": [],
+ "n_bars": 1022629,
+ "t_min": 915440400,
+ "t_max": 1546297200,
+ "seconds": 23.4
+}

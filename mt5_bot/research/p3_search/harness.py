@@ -66,6 +66,37 @@ def first_good_year_h1(times, min_bars: int = F.SPARSE_MIN_BARS, min_hourly: flo
     return None
 
 
+# M15 history start: PROPOSAL of the data module (run-log DT-006), by analogy with D-034 (a). Constants are named so
+# that a decision of the lead changes them in one place. Applied by load_unit(..., "M15") unless m15_history_rule=False.
+M15_MIN_BARS = 4000
+M15_MIN_STEP_SHARE = 0.5
+M15_RULE_NAME = "m15-proposal-DT-006"
+
+
+def first_good_year_m15(times, min_bars: int = M15_MIN_BARS, min_step: float = M15_MIN_STEP_SHARE):
+    """First calendar year with >= min_bars bars AND at least `min_step` of the steps between consecutive bars of
+    that year exactly 900 s; None if there is none (same construction as first_good_year_h1)."""
+    t = np.asarray(times, dtype=np.int64)
+    if len(t) < 2:
+        return None
+    years = pd.to_datetime(t, unit="s").year.to_numpy()
+    for y in np.unique(years):
+        tt = t[years == y]
+        if len(tt) >= min_bars and len(tt) > 1 and (np.diff(tt) == 900).mean() >= min_step:
+            return int(y)
+    return None
+
+
+def resolve_file_name(name: str) -> str:
+    """A unit given as file name or as symbol -> the file name (universe_groups.csv); unknown names are returned
+    unchanged (the loader then raises as before)."""
+    g = C.universe_table()
+    if (g["file_name"] == name).any():
+        return name
+    m = g.loc[g["symbol"] == name, "file_name"]
+    return str(m.iloc[0]) if len(m) else name
+
+
 def first_good_year_d1(bars: pd.DataFrame, min_bars: int = 200, max_flat: float = 0.05):
     """D-034 (b): first calendar year with >= 200 D1 bars and fewer than 5% with high == low."""
     if len(bars) == 0:
@@ -80,11 +111,29 @@ def first_good_year_d1(bars: pd.DataFrame, min_bars: int = 200, max_flat: float 
     return None
 
 
-def load_unit(file_name: str, tf: str, repo=None, export=None) -> pd.DataFrame:
+def load_unit(file_name: str, tf: str, repo=None, export=None, m15_history_rule: bool = True) -> pd.DataFrame:
     """Discovery bars of one unit on ``tf`` with the D-034 history start (H1/H4: hourly-year rule on the H1
-    series; D1: rule on the D1 series). Raises NoHistory when no year qualifies."""
+    series; D1: rule on the D1 series). Raises NoHistory when no year qualifies.
+
+    tf == "M15": native M15 bars from ``local/bars/M15`` (file name or symbol), the unit's track discovery cut
+    (nothing after it leaves the loader, as for H1), and the M15 history start (``first_good_year_m15``, proposal
+    DT-006: first year with >= 4,000 bars of which at least half follow the previous bar by 900 s) unless
+    ``m15_history_rule=False``. ``df.attrs`` carries history_start_year and history_rule."""
     repo = repo or C.REPO
     export = export or C.EXPORT
+    if tf == "M15":
+        fn = resolve_file_name(file_name)
+        b = dl.load_bars(repo, export, "M15", fn, period="discovery")[PRICE_COLS]
+        if not m15_history_rule:
+            b = b.reset_index(drop=True)
+            b.attrs.update(history_start_year=None, history_rule="none")
+            return b
+        y0 = first_good_year_m15(b["time"].to_numpy())
+        if y0 is None:
+            raise NoHistory("no qualifying year for %s on M15" % fn)
+        b = b.loc[pd.to_datetime(b["time"].to_numpy(np.int64), unit="s").year.to_numpy() >= y0].reset_index(drop=True)
+        b.attrs.update(history_start_year=y0, history_rule=M15_RULE_NAME)
+        return b
     if tf == "D1":
         b = dl.load_bars(repo, export, "D1", file_name, period="discovery")[PRICE_COLS]
         y0 = first_good_year_d1(b)

@@ -298,6 +298,27 @@ def data_hash(repo, export_name):
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+def verify_against_manifest(repo, export_name, tf, file_name):
+    """(ok, size, sha256, manifest_size, manifest_sha256) of one uploaded bars file against manifest_sha256.tsv
+    (size and SHA-256 of the UNCOMPRESSED .bars). The manifest lists bulk files under 2_send_bulk and local files
+    (M15) under 3_keep_local. manifest values are None when the file is not listed."""
+    path = find_bars_file(repo, export_name, tf, file_name)
+    if path is None:
+        raise FileNotFoundError("no bars file for %s %s" % (file_name, tf))
+    folder = "3_keep_local" if path.parent.parent.parent.name == "local" else "2_send_bulk"
+    want = "%s/bars/%s/%s.bars" % (folder, tf, file_name)
+    man = export_root(repo, export_name) / "manifest_sha256.tsv"
+    exp = None
+    with open(man, "r", encoding="utf-8") as f:
+        for ln in f:
+            p = ln.rstrip("\r\n").split("\t")
+            if p and p[0] == want and len(p) >= 3:
+                exp = (int(p[1]), p[2])
+                break
+    size, sha = file_digest(path)
+    return (exp is not None and exp == (size, sha), size, sha, exp[0] if exp else None, exp[1] if exp else None)
+
+
 def date_range_text(inv, upto=None):
     """'first .. last' (dates) over the inventory's done units; `upto` caps the last date (epoch,
     exclusive), e.g. VALIDATION_FROM for development-only outputs."""

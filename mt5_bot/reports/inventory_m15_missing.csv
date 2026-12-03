@@ -1,0 +1,7 @@
+symbol,group,track,n_total,n_presealed,n_sealed,dest_folder
+HSTECH,index,none,16742,0,16742,3_keep_local
+US400,index,none,17548,0,17548,3_keep_local
+TWN,index,none,17693,0,17693,3_keep_local
+USCUSD,crypto,none,15750,0,15750,3_keep_local
+SILVER-PERP,duplicate_contract,none,15763,0,15763,3_keep_local
+KR200-PERP,duplicate_contract,none,12999,0,12999,3_keep_local

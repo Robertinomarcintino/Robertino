@@ -1,13 +1,13 @@
 # Phase 3 programme — strategies derived from market behaviour
 
-**Status: v1.12 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 added §3a (search stage 1) and §2a (atlas batch 2), written when both were started and before any of their results was read. v1.3 (owner instruction O-013) adds study A9 (§2b: holding over breaks, risk against reward; spread as a share of risk) and rewrites execution rules 3 and 7 in §5; no candidate exists and no A8 or stage-1 result had been read. v1.4 (run log D-034) corrects the history-start rule and the inner split of §3a after the gaps study found daily and 4-hour bars inside some hourly files; search stage 1 and study A9 had made only scratch smoke runs and no result of either had been read. v1.5 adds §3b (search stage 2), written after stage 1 (run P3-0020) and the follow-up description P3-0022 were read and before any stage-2 run. v1.6 (owner instruction O-014) adds §3c, the price-action setup library (stage 3), written before any stage-3 run. v1.7 (owner instruction O-015) adds §3d (level census, fixed) and §3e (work list of the further parts of stage 3, whose exact definitions are added here before each part runs). v1.8 (owner instruction O-016) adds the zone and volume part to §3d, written before any census result was read, and the data source for options levels in §3e. v1.9 adds §3f (indicator and pattern families) and §3g (position structures), the exact definitions of items 2 and 3 of the §3e work list, written after the stage-3 run P3-0028 and its diagnostics P3-0033 were read and before any run of either part. v1.10 adds §3h (combinations: agreement of setups and levels, and a context model), item 4 of the §3e work list, written after P3-0037 to P3-0039 and the level census were read and before any §3h run; no §3g result had been read. v1.11 adds two logged variants: the account-size variant of Q2 and Q3 in §3g (the module reported from scratch runs, without performance figures, that the minimum lot may block every first fill on forex at 10,000 USD; written before any Q2 or Q3 result was read) and H1b and H2b in §3h (agreement and context model without the standing-order families, written after run P3-0040 showed that the H1 count as specified is almost constant and that standing orders dominate the sample). v1.12 (owner instruction O-017: "you can just do the opposite") adds §3i, the mirror image of every setup, written after the runs up to P3-0043 were read and before any §3i run. Nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
+**Status: v1.13 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 added §3a (search stage 1) and §2a (atlas batch 2), written when both were started and before any of their results was read. v1.3 (owner instruction O-013) adds study A9 (§2b: holding over breaks, risk against reward; spread as a share of risk) and rewrites execution rules 3 and 7 in §5; no candidate exists and no A8 or stage-1 result had been read. v1.4 (run log D-034) corrects the history-start rule and the inner split of §3a after the gaps study found daily and 4-hour bars inside some hourly files; search stage 1 and study A9 had made only scratch smoke runs and no result of either had been read. v1.5 adds §3b (search stage 2), written after stage 1 (run P3-0020) and the follow-up description P3-0022 were read and before any stage-2 run. v1.6 (owner instruction O-014) adds §3c, the price-action setup library (stage 3), written before any stage-3 run. v1.7 (owner instruction O-015) adds §3d (level census, fixed) and §3e (work list of the further parts of stage 3, whose exact definitions are added here before each part runs). v1.8 (owner instruction O-016) adds the zone and volume part to §3d, written before any census result was read, and the data source for options levels in §3e. v1.9 adds §3f (indicator and pattern families) and §3g (position structures), the exact definitions of items 2 and 3 of the §3e work list, written after the stage-3 run P3-0028 and its diagnostics P3-0033 were read and before any run of either part. v1.10 adds §3h (combinations: agreement of setups and levels, and a context model), item 4 of the §3e work list, written after P3-0037 to P3-0039 and the level census were read and before any §3h run; no §3g result had been read. v1.11 adds two logged variants: the account-size variant of Q2 and Q3 in §3g (the module reported from scratch runs, without performance figures, that the minimum lot may block every first fill on forex at 10,000 USD; written before any Q2 or Q3 result was read) and H1b and H2b in §3h (agreement and context model without the standing-order families, written after run P3-0040 showed that the H1 count as specified is almost constant and that standing orders dominate the sample). v1.12 (owner instruction O-017: "you can just do the opposite") adds §3i, the mirror image of every setup, written after the runs up to P3-0043 were read and before any §3i run. Nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
 that planned to test 21 known strategy families (owner instruction O-008). Instrument groups are
 fixed in `reports/universe_groups.csv` from the phase-1 inventory and cost map: a group is the
 track plus the market class (`fx_major_minor`, `fx_cross`, `fx_exotic`, `index`, `commodity`,
 `crypto`, `etf_us`, `share_us`, `share_uk`, `share_de`, `share_au`, `share_hk`,
 `share_europe_other`). A group is tested on a timeframe only with at least 5 affordable
 instruments there. Forwards and perpetual CFDs repeat a cash market and are not counted as
-separate instruments.
+separate instruments. v1.13 (owner instruction O-018) adds §3j, the stop audit: what price did after a stop-out, and the same entries with wider stops or no stop; written before any of its results existed.
 
 All work in this programme uses **discovery data only**: up to 2018-12-31 on the long track and
 up to 2021-12-31 on the recent track (`PLAN.md` §4). The data loader enforces it per instrument.
@@ -555,6 +555,45 @@ then trades against the higher-timeframe trend); on H1 also the original's trend
 filter. One exit (the mirror of E1). Cells, A/B boundaries, survivor rule and random benchmark
 as §3c. Reported next to the original E1 definition, net and at zero cost, with win rate and
 average win and loss. Every definition × cell counts toward N.
+
+### 3j. Stop audit: stopped out and then right? (owner instruction O-018; written before the run)
+
+**Question.** The owner asks whether the trades were right about direction and lost only because
+the stops were set wrongly. That is testable: look at what price did after each stop-out, and
+run the same entries with wider stops and with no stop.
+
+**Base trades.** Every definition of §3i's list: S1–S13 (§3c) and I1–I16 (§3f) with exit E1
+(stop 1 R, target 2 R, at most 64 bars), filters none and trend, on H1 also trend + session.
+Same cells, A/B boundaries, costs and signal rules; the original stop floor (0.5 A) and cap
+(4 A) decide which signals exist, so every variant trades exactly the same entries.
+
+**Part 1: after the stop (descriptive, not counted).** For every base trade that ended at its
+stop, price is followed from the stop-out to the end of the trade's own 64-bar window:
+(a) share that then reached the original target ("stopped, then right");
+(b) for those, the deepest point against the trade before the target was reached, in units of
+the original stop distance (1.0 = the stop): shares within 1.25, 1.5, 2 and 3;
+(c) for all base trades: the largest move in favour and the largest move against within the 64
+bars, in R (medians and the 25th and 75th percentiles).
+The same three statistics are computed for random entries: same instrument, same direction,
+same stop distances in A, at moments drawn at random (20 sets, seed 20261218). A stopped random
+trade also reaches "its target" later some of the time; only the difference from random says the
+setups were right about direction. Reported per setup, timeframe and class, parts A and B, with
+95% intervals from the 20 sets.
+
+**Part 2: wider stops and no stop (counted).** Same entries; R is always measured on the
+variant's own risk, so a wider stop means a smaller position.
+
+| Variant | Stop distance | Target | Limit |
+|---|---|---|---|
+| P1.5, P2, P3 | 1.5, 2, 3 times the original | at the original target price (so 1.33 R, 1 R, 0.67 R) | 64 bars |
+| R2, R3 | 2, 3 times the original | 2 R of the wider stop (4, 6 times the original stop distance) | 64 bars |
+| N0 | none | at the original target price, else the close of bar 64 | 64 bars; R on the original stop distance |
+
+N0 has no hard stop: it is analysed and counted, but cannot become a candidate (`PLAN.md` §2).
+Fill rules as §3c (in the fill bar of a limit order the stop counts if touched; stop before
+target inside one bar). Reported next to the base E1 definition: win rate, average win and
+loss, mean R net and at zero cost, worst single trade in R (N0). Survivor rule and random
+benchmark for part-A passers as §3c. Every variant × definition × cell counts toward N.
 
 ## 4. Reporting
 

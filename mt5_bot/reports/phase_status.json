@@ -1,66 +1,66 @@
 {
-  "updated": "2026-12-03",
-  "plan_version": "v1.3 frozen 2026-12-03 (sha256 a5e008a8\u2026)",
-  "phases": [
-    {
-      "id": 0,
-      "name": "Setup",
-      "percent": 100,
-      "note": "done: plan v1.0 frozen, Mac owner guide, MQL5 export script, data repository"
-    },
-    {
-      "id": 1,
-      "name": "Data and cost map",
-      "percent": 100,
-      "note": "done: export accepted, inventory, cost map, holding-cost sheet; forex commission confirmed by measurement (7 USD per lot round trip)"
-    },
-    {
-      "id": 2,
-      "name": "Test bench",
-      "percent": 85,
-      "note": "simulator reproduces the Strategy Tester bench run position by position (final balance identical); remaining: a second bench for intrabar stops and targets"
-    },
-    {
-      "id": 3,
-      "name": "Market behaviour study",
-      "percent": 60,
-      "note": "stages 1 to 3 done (N = 30,494): market states and 13 price-action setups give no edge after costs; running: level census (how price reacts at moving averages, VWAP, prior highs and lows, round numbers, multi-touch zones); open: level trades, indicator and pattern families, position structures, options levels, M15 (work list extended on owner's instruction)"
-    },
-    {
-      "id": 4,
-      "name": "Strategy development",
-      "percent": 0,
-      "note": ""
-    },
-    {
-      "id": 5,
-      "name": "Screening",
-      "percent": 0,
-      "note": ""
-    },
-    {
-      "id": 6,
-      "name": "Proof",
-      "percent": 0,
-      "note": ""
-    },
-    {
-      "id": 7,
-      "name": "Red team",
-      "percent": 0,
-      "note": ""
-    },
-    {
-      "id": 8,
-      "name": "Production bot",
-      "percent": 0,
-      "note": ""
-    },
-    {
-      "id": 9,
-      "name": "Demo and VPS",
-      "percent": 0,
-      "note": ""
-    }
-  ]
+ "updated": "2026-12-03",
+ "plan_version": "v1.3 frozen 2026-12-03 (sha256 a5e008a8…)",
+ "phases": [
+  {
+   "id": 0,
+   "name": "Setup",
+   "percent": 100,
+   "note": "done: plan v1.0 frozen, Mac owner guide, MQL5 export script, data repository"
+  },
+  {
+   "id": 1,
+   "name": "Data and cost map",
+   "percent": 100,
+   "note": "done: export accepted, inventory, cost map, holding-cost sheet; forex commission confirmed by measurement (7 USD per lot round trip)"
+  },
+  {
+   "id": 2,
+   "name": "Test bench",
+   "percent": 85,
+   "note": "simulator reproduces the Strategy Tester bench run position by position (final balance identical); remaining: a second bench for intrabar stops and targets"
+  },
+  {
+   "id": 3,
+   "name": "Market behaviour study",
+   "percent": 75,
+   "note": "done on H1/H4/D1 (N = 36,643, 0 survivors): market states, 13 price-action setups, level census with zones and volume, 16 indicator and pattern families, combinations, mirror trades, two-sided entries, adding to winners, scaling in with and without stop; running: stop audit (what happened after stop-outs, wider stops), M15 data check; open: M15 setups and opening-range breakout, options levels (needs API key), owner's own trade history"
+  },
+  {
+   "id": 4,
+   "name": "Strategy development",
+   "percent": 0,
+   "note": ""
+  },
+  {
+   "id": 5,
+   "name": "Screening",
+   "percent": 0,
+   "note": ""
+  },
+  {
+   "id": 6,
+   "name": "Proof",
+   "percent": 0,
+   "note": ""
+  },
+  {
+   "id": 7,
+   "name": "Red team",
+   "percent": 0,
+   "note": ""
+  },
+  {
+   "id": 8,
+   "name": "Production bot",
+   "percent": 0,
+   "note": ""
+  },
+  {
+   "id": 9,
+   "name": "Demo and VPS",
+   "percent": 0,
+   "note": ""
+  }
+ ]
 }

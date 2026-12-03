@@ -249,3 +249,74 @@ Filters added to a thin-edge system mostly cut trades without adding edge; the o
 - Primary texts (Turtle rules, Faith, Livermore, Darvas, Minervini, Raschke) not read; Faith's unit-size definition unverified.
 - Kaminski-Lo propositions, Han/Zhou/Zhu full text, White/SPA results, Bailey/Lopez de Prado paper: full text not obtained (hosts unreachable).
 - No test of swing-structure adds, time stops, scaling out, stop-then-reversal frequency, correlated-exposure caps, Hurst/ER/breadth regimes, CTA trade-level distributions or market counts, mechanical loss-limit evidence.
+
+# THIRD PASS (full text)
+
+Access report: WebFetch now resolved www.cxoadvisory.com, ideas.repec.org, www.nber.org, arxiv.org, dspace.mit.edu record pages and www.mql5.com. The two MIT DSpace PDFs (Kaminski-Lo 2014 PDF and the Kaminski 2007 thesis PDF) returned HTTP 429 with Retry-After 900 seconds, so the exact propositions of Kaminski-Lo were NOT read. The arXiv Potters-Bouchaud PDF was read in full via pdftotext. papers.ssrn.com not tried (coordinator: 403). One TradingView Turtle script URL returned 404. Marking: F = page/PDF text read; S = search summary. CXO pages are secondary summaries of papers (read in full where marked F, but they are not the papers).
+
+## TP1. Kaminski-Lo and stop-loss studies
+
+### Takeaway
+Still no exact propositions. Available full-text summaries agree: under a random walk stops cut expected return; benefits require momentum/regime structure; the empirical gain was found for a stocks-to-bonds switch, not for single-instrument trading. Two further stop studies find stops do not raise returns (they may lower risk).
+
+### Cited Findings
+- Kaminski-Lo 2014 abstract (F, IDEAS page): analytical framework for how stop-loss rules (cut exposure after cumulative loss reaches a threshold) change expected return and volatility; empirical test uses DAILY INDEX FUTURES data on a buy-and-hold strategy; at longer sampling frequencies some stops can raise expected return while substantially lowering volatility. — [IDEAS](https://ideas.repec.org/a/eee/finmar/v18y2014icp234-254.html)
+- Kaminski thesis record (F, MIT DSpace page, advisor Lo, 2007): under the Random Walk Hypothesis simple 0/1 stops always reduce expected return; with momentum they can add value; empirical test applies the stop to US equity buy-and-hold with long-term government bonds as the stop-out asset, monthly data 1950-2004; certain rules added about 50 to 100 bp per month during stop-out periods; linked to regime switching with "flights-to-quality"; defines a "stopping utility premium". — [DSpace](https://dspace.mit.edu/handle/1721.1/40384)
+- CXO summary of the May 2008 draft (F): same 1950-2004 monthly stock/bond result, 0.5% to 1.0% per month beating buy-and-hold during stopped-out periods; figures exclude trading frictions. — [CXO](https://www.cxoadvisory.com/technical-trading/do-stop-losses-work/)
+- Note on versions: the 2008 draft (monthly stocks/bonds, 1950-2004) and the 2014 paper (daily index futures) differ in data. Do not mix their figures. The earlier first-pass note that Kaminski-Lo's empirical section was unread is still true for the 2014 tables.
+- Han/Zhou/Zhu, CXO summary of the September 2016 version (F): US stocks, deciles of 6-month past return, long top/short bottom decile skipping a month, one-month holding, Jan 1926 to Dec 2013. Stop is measured from portfolio-formation price at 10%, 15% or 20%; a breach triggers a next-day limit order at 1.5 x the threshold, else a close sale; proceeds earn T-bills. Equal-weighted, 15% stop vs conventional: monthly return 1.93% vs 0.99%; monthly SD 4.61% vs 6.01%; gross Sharpe 0.40 vs 0.17; three-factor alpha 2.01% vs 1.27%; worst month -17.4% vs -49.8%. 10% stop: Sharpe 0.50, worst month -15.4%; 20% stop: Sharpe 0.32, worst -16.79%. About 10% of longs and 11% of shorts liquidated per month; turnover 39% to 49% (winners) and 45% to 59% (losers). All gross of trading and shorting costs; authors acknowledge snooping risk (lookback, thresholds, 1.5x multiplier). — [CXO](https://www.cxoadvisory.com/technical-trading/stop-losses-to-avoid-stock-momentum-crashes/)
+- Correction to first pass: first-pass cited "10% stop: worst monthly loss -49.79% to -11.34%, Sharpe 0.369 vs 0.165" from an early draft via search summaries. The September 2016 full summary gives different numbers (10% stop: worst -15.4%, Sharpe 0.50). Use the later version; versions are not comparable. Neither version is net of costs.
+- Lei and Li (2008), "The Value of Stop Loss Strategies" (F via CXO): NYSE/AMEX stocks 1970-2005, random buy dates, holding 3/6/12 months, stops at 5/10/20 daily return SD, proceeds into S&P 500 or T-bills, fixed vs trailing stops. Full sample: fixed and trailing stops give returns statistically indistinguishable from buy-and-hold; fixed stops helped in some subperiods and for high-volatility stocks but power declined over time; trailing stops reduced return SD over the full sample; fixed stops reduced risk only in the 1970s and 1990s. Simulations (independent, autocorrelated, trend-following returns): neither stop changed returns; trailing sometimes cut risk. Authors: stops do not enhance the level of returns, certain trailing stops reduce risk. No cost discussion. This is a negative finding for stops as return enhancers. — [CXO](https://www.cxoadvisory.com/technical-trading/using-trailing-stop-losses-to-reduce-risk/)
+- Detko, Ma, Morita (2008) (F via CXO): stops reduce volatility in all drifts; effect on expected return depends on drift (lower in an up drift, higher in a down drift); excluding frictions. — [CXO](https://www.cxoadvisory.com/technical-trading/do-stop-losses-work/)
+- Industry trend following (Zarattini-Antonacci, 2024), CXO summary, partly paywalled (F): long-only; entry on close above the upper band of a 20-day Keltner or Donchian channel; exit on close below the lower band of the 40-day Keltner/Donchian, stop never lowered; volatility sized from 14-day returns, leverage cap 200%; 48 industry portfolios July 1926 to March 2024: 18.5% gross annual vs 9.7% for the market; costs not in the visible text; hypothetical portfolios. — [CXO](https://www.cxoadvisory.com/technical-trading/industry-trend-following-over-the-long-run/)
+- Trailing stops in crypto (S, unreviewed arXiv): an ablation removing a dynamic trailing stop lowered Sharpe from 2.41 to 1.68 and deepened maximum drawdown from -12.7% to -22.4%; a custom adaptive stop; does not transfer directly. A 2026 trend-following working paper says trailing stops and entry buffers pull a system away from its underlying signal at faster spans. — [arXiv 2602.11708](https://arxiv.org/pdf/2602.11708); [arXiv 2607.19497](https://arxiv.org/pdf/2607.19497)
+- Whipsaw frequency, break-even stops, time stops: no study found again (S).
+
+### Inferences
+- Taken together, the stop literature does not support the claim that stops raise expected return on a random-walk-like series. The supportable use is tail-risk control, and the strongest effects are for momentum portfolios with crash risk.
+
+### Gaps
+- Exact Kaminski-Lo propositions (HTTP 429; retry after the 900 s wait or use a library copy).
+
+## TP2. Trade-outcome distributions
+
+### Takeaway
+Win rate is a measure of holding-period asymmetry, not reliability (Potters-Bouchaud). For a share of profit in the top few percent of trades, only the single-author gold test exists (103.8% of profit in the top 5%).
+
+### Cited Findings
+- Potters and Bouchaud, "Trend followers lose more often than they gain" (F, arXiv physics/0508104, full text via pdftotext): condition for profit f x G > (1-f) x L; with G ~ sigma sqrt(TG) and L ~ sigma sqrt(TL) for a driftless random walk, TG/TL is about ((1-f)/f)^2, so a 40% win rate implies winners are held about 2x as long as losers, a trend-following signature. Toy model: price moves +1/-1, trade closed on first adverse step: win probability 1/4, average gain per winner 2, average loss 1, average gain exactly 0. Brownian model with an EMA trend indicator: average gain per trade is exactly zero (driftless, no costs), the profit-per-trade distribution is asymmetric and option-like, and win fraction f falls from 1/2 at small volatility (relative to the channel width Phi / (sigma sqrt(tau))) toward 0 at high volatility. Theoretical, assumes no jumps, no volatility changes, no costs. — [arXiv](https://arxiv.org/pdf/physics/0508104)
+- Top-trade concentration: no academic trade-level data found. Single-author gold test only (see SP3). The "80/20" claim is an unsourced blog claim.
+
+### Inferences
+- A system that shows a low win rate by construction should not be judged by win rate; require the payoff distribution and tail dependence (profit with the best 1%/5% removed) in every backtest report.
+
+### Gaps
+- Published CTA trade-level distributions; typical market counts.
+
+## TP3. Deflated Sharpe ratio: formula and inputs
+
+### Takeaway
+Formula from secondary sources only; the Bailey/Lopez de Prado paper (SSRN) was not retrievable.
+
+### Cited Findings
+- DSR is a probabilistic Sharpe ratio evaluated at the expected maximum Sharpe over N unskilled trials; inputs: observed Sharpe, sample length T, skewness, kurtosis, variance of the trial Sharpe ratios, and the number of INDEPENDENT trials N. The expected maximum is approximately sqrt(V[SR]) x [(1-g) Phi^-1(1-1/N) + g Phi^-1(1-1/(N e))], g = 0.5772, Phi^-1 the inverse normal CDF (S, reproduced by the search assistant from the standard derivation, flagged as not verified in the paper). Determining the number of independent trials is hard; one paper uses the effective number of independent trials. A pairs-trading preprint reports DSR 0.423 after 901 candidate policies (not distinguishable from chance). — [arXiv search results](https://arxiv.org/html/2608.23808); [Bailey/Lopez de Prado SSRN abstract](https://papers.ssrn.com/abstract=2460551)
+- A 2026 arXiv paper "Post Selection Estimation of Sharpe Ratios" (Pav) addresses bias from selecting the best of many Sharpe ratios; PDF unreadable (compressed), abstract not read. — [arXiv 2606.01650](https://arxiv.org/pdf/2606.01650)
+
+### Gaps
+- Original paper's formulas not verified; White's reality check results not read.
+
+## TP4. Turtle unit size and add step (best reachable source)
+
+### Cited Findings
+- Add step: sources (S) consistently give 0.5N per add, each add one unit; the MQL5 article text and code also say N/2. The "one additional N" wording is an outlier. — [Right Trader](https://therighttrader.com/learn/trading-strategies/turtle-trading); [MQL5](https://www.mql5.com/en/articles/23448)
+- Unit size (S): one unit = 1% of equity divided by (N x dollar value per point), i.e. a 1N move against equals 1% of equity, and the 2N stop therefore risks about 2% per unit (stated explicitly: "a full 2N stop loss = 2% portfolio risk per trade"). Example: $1,000 / $2.50 = 400 shares on $100,000. — [One Trade Journal](https://onetradejournal.com/strategies/turtle-trading-strategy); [Alchemy Markets](https://alchemymarkets.com/education/strategies/turtle-trading-guide/)
+- Resolution: this CONTRADICTS the MQL5 EA code, which divides by N_dollars x 2 (risking 1% across the 2N stop). Two sources (the same S family) support the Faith-style definition 1% per N (2% per unit at the 2N stop); the MQL5 EA is an adaptation. Also, caps are 4 units per market (most sources) but one source cites 5. Original rules document and Faith's book still not read, so treat as probable, not verified.
+- Stops: whole-position stop at 2N below the latest add (S, consistent with MQL5). 
+
+### Inferences
+- For this project's 0.5% risk per idea, the Turtle 2%-per-unit convention is 4x too large; unit risk must be redefined, and the choice (risk per unit vs per stack) is a design parameter, not a Turtle fact.
+
+### Gaps (updated, remaining after third pass)
+- Kaminski-Lo propositions and Bailey/Lopez de Prado formula derivation (rate-limited / SSRN not retrievable).
+- Primary Turtle, Faith, Livermore, Darvas, Minervini, Raschke texts.
+- No tests on break-even stops (only a vendor claim), time stops, scaling out, stop-then-reversal frequency, swing-structure adds, Hurst/ER/breadth regimes, correlated-exposure caps, CTA trade distributions.

@@ -144,7 +144,7 @@ def cell_worker(task):
         for name in set(SKIP_ACCOUNT.values()):
             acc[name] = agg.get(name, 0)
             acc[name + "_runs"] = agg.get(name + "_runs", 0)
-        if d["structure"] == "Q3":
+        if d["structure"] in ("Q3", "Q3c"):          # (until P3-0061 this read == "Q3": the Q3c runs P3-0056 / P3-0061 wrote no 8-episode-cap columns)
             acc |= {"skipped_8_episode_cap_events": int(strat.skip_events), "skipped_8_episode_cap_runs": int(strat.skip_runs),
                     "rungs_declined_margin": int(strat.rung_decl_margin)}
         if d["structure"] == "Q7":

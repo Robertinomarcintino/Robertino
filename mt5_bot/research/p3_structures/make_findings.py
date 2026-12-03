@@ -192,13 +192,16 @@ def section(tag, tables):
         out.append("\nMean R is episode-weighted over the cells. Mean R is measured in units of each variant's own first-unit risk, so the 0.5% no-add variant and the 0.125% variants are not directly comparable per R; compare net result and drawdown, which are in USD and percent of the account.\n")
     if part in ("Q3", "Q3c"):
         a3 = acc.copy()
+        for col in ("skipped_8_episode_cap_events", "skipped_8_episode_cap_runs", "rungs_declined_margin"):
+            if col not in a3.columns:
+                a3[col] = np.nan                      # P3-0056 / P3-0061 (Q3c) wrote no such column: shown empty, never as 0
         a3["worst"] = a3["share_worst_exit"].fillna(0) * a3["n_episodes"]
         s = a3.groupby("definition", sort=False).agg(episodes=("n_episodes", "sum"), worst=("worst", "sum"),
                                                       stopout_episodes=("n_stopout_episodes", "sum"),
                                                       largest_floating_loss_usd=("floor_min_usd", "min"),
                                                       largest_floating_loss_pct_of_balance=("floor_min_pct_of_balance", "min"),
-                                                      cap8_events=("skipped_8_episode_cap_events", "sum"), cap8_runs=("skipped_8_episode_cap_runs", "sum"),
-                                                      rungs_declined_margin=("rungs_declined_margin", "sum")).reset_index()
+                                                      cap8_events=("skipped_8_episode_cap_events", lambda x: x.sum(min_count=1)), cap8_runs=("skipped_8_episode_cap_runs", lambda x: x.sum(min_count=1)),
+                                                      rungs_declined_margin=("rungs_declined_margin", lambda x: x.sum(min_count=1))).reset_index()
         s["share_worst_case_exit"] = s["worst"] / s["episodes"].where(s["episodes"] > 0)
         out.append("\n### Q3: worst-case exits, largest floating loss, skipped first fills\n")
         cols = ["definition", "episodes", "share_worst_case_exit", "stopout_episodes", "largest_floating_loss_usd", "largest_floating_loss_pct_of_balance",
@@ -301,13 +304,18 @@ def _wmean(d, col, w):
     return float((d[col].fillna(0) * ww).sum() / ww.sum()) if ww.sum() > 0 else float("nan")
 
 
-def compare_q2(tables, pub_tag, new_tag, new_sfx, title):
+D046_CELLS = {("D1", "long:fx_major_minor"), ("D1", "recent:share_us"), ("H4", "recent:share_us")}
+COMMODITY_CELLS = {("D1", "long:commodity"), ("D1", "recent:commodity"), ("H4", "recent:commodity")}
+
+
+def compare_q2(tables, pub_tag, new_tag, new_sfx, title, only=D046_CELLS):
     pub, rp = _load(tables, pub_tag, "-100k" if pub_tag.endswith("100k") else "")
     new, rn = _load(tables, new_tag, new_sfx)
     if pub is None or new is None:
         return "## %s\n\nNot available.\n" % title
-    cells_old = set(zip(pub["tf"], pub["cell"]))
-    out = ["## %s\n" % title, "Published: run %s. Rerun: run %s. Only cells that existed in the published run are compared; cells or definitions that are new are in the rerun's own section above.\n" % (rp, rn)]
+    cells_old = set(zip(pub["tf"], pub["cell"])) & set(only)
+    out = ["## %s\n" % title, "Published: run %s. Rerun: run %s. Compared: the cells touched by the broken-bar rule D-046 (%s). The commodity cells, whose instrument lists changed because of the metals, are in their own section.\n" % (
+        rp, rn, "; ".join("%s %s" % c for c in sorted(only)))]
     new_old = new[[(t, c) in cells_old for t, c in zip(new["tf"], new["cell"])]]
     pub_c = pub[[(t, c) in set(zip(new_old["tf"], new_old["cell"])) for t, c in zip(pub["tf"], pub["cell"])]]
     rows = []
@@ -338,10 +346,40 @@ def compare_q2(tables, pub_tag, new_tag, new_sfx, title):
                                                                                ["definition", "tf", "cell", "pass_A_pub", "pass_A_new", "pass_B_pub", "pass_B_new", "survivor_pub", "survivor_new"], {}))
     else:
         out.append("\n### Definitions whose pass / fail status changed\n\nNone: of the %d definitions x cells compared, no pass A, pass B or survivor flag differs between the published run and the rerun.\n" % len(ch))
-    only_new = new[[(t, c) not in cells_old for t, c in zip(new["tf"], new["cell"])]]
-    if len(only_new):
-        out.append("\nCells that did not exist in the published run (not compared): %s; definitions x cells %d, passed A %d, survivors %d.\n" % (
-            ", ".join(sorted(set("%s %s" % (t, c) for t, c in zip(only_new["tf"], only_new["cell"])))), len(only_new), int(only_new["pass_A"].sum()), int(only_new["survivor"].sum())))
+    return "\n".join(out) + "\n"
+
+
+def commodity_section(tables):
+    """The three commodity cells of the Q2 rerun (metals now run: XAU, XAG, XPT, XPD quoted in USD and the metal crosses) against the same cells of P3-0045."""
+    pub, rp = _load(tables, "Q2", "")
+    new, rn = _load(tables, "Q2r", "-r1")
+    acc_new, _ = read(tables, "s3g_Q2r_account.csv")
+    skn, _ = read(tables, "s3g_Q2r_skipped_units.csv")
+    cl, _ = read(tables, "s3g_Q2r_cells.csv")
+    if pub is None or new is None:
+        return "## Metals and commodities in the event simulator\n\nNot available.\n"
+    out = ["## Q2 with the metals in the event simulator (new commodity cells), run %s against %s\n" % (rn, rp)]
+    out.append("Instruments quoted in USD with a metal base (XAUUSD, XAGUSD, XPTUSD, XPDUSD) need no conversion series, and the metal crosses (XAUEUR, XAUAUD, XAUCHF, XAUGBP, XAUJPY, XAGEUR, XAGAUD) need only the series of their quote currency; margin is taken from the instrument's own price (programme s3l; test `test_metal_quoted_in_usd_has_the_same_margin_and_result_as_a_currency_converted_at_its_own_price`). H4 `recent:commodity` did not run in P3-0045 (fewer than 5 instruments) and runs now.\n")
+    cc = cl[[(t, c) in COMMODITY_CELLS for t, c in zip(cl["tf"], cl["cell"])]][["tf", "cell", "n_instruments_run", "instruments"]]
+    out.append("Instruments now run in the commodity cells:\n\n" + md(cc, list(cc.columns), {"n_instruments_run": i0}))
+    rows = []
+    for tf, cell in sorted(COMMODITY_CELLS):
+        dn = new[(new["tf"] == tf) & (new["cell"] == cell)]
+        dp = pub[(pub["tf"] == tf) & (pub["cell"] == cell)]
+        rows.append({"tf": tf, "cell": cell, "tested_pub": len(dp), "tested_new": len(dn), "passed_A_pub": int(dp["pass_A"].sum()), "passed_A_new": int(dn["pass_A"].sum()),
+                     "survivors_pub": int(dp["survivor"].sum()), "survivors_new": int(dn["survivor"].sum()), "episodes_pub": i0(dp["n_all"].sum()), "episodes_new": i0(dn["n_all"].sum())})
+    t1 = pd.DataFrame(rows)
+    out.append("\n### Tested, passed A, survivors per commodity cell (published run against rerun)\n\n" + md(t1, list(t1.columns), {}))
+    nn = new[[(t, c) in COMMODITY_CELLS for t, c in zip(new["tf"], new["cell"])]]
+    fam = []
+    for dname, dn in nn.groupby("definition", sort=False):
+        fam.append({"definition": dname, "episodes": i0(dn["n_all"].sum()), "mean_r_A": f3(_wmean(dn, "mean_r_A", "n_A")), "episodes_A": i0(dn["n_A"].sum()),
+                    "mean_r_B": f3(_wmean(dn, "mean_r_B", "n_B")), "episodes_B": i0(dn["n_B"].sum()), "net_usd_sum": f2(dn["net_usd"].sum()), "max_dd_pct_worst": f2(dn["max_dd_pct"].max())})
+    t2 = pd.DataFrame(fam)
+    out.append("\n### Results of the rerun in the commodity cells, per definition (episode-weighted mean R, accounts summed over the three cells)\n\n" + md(t2, list(t2.columns), {}))
+    if skn is not None and len(skn):
+        sk = skn[~skn["error"].str.contains("D-034")]
+        out.append("\n### Instruments still left out of the rerun (excluding 24-hour share copies, D-034)\n\n" + md(sk, list(sk.columns), {}))
     return "\n".join(out) + "\n"
 
 
@@ -405,35 +443,51 @@ def compare_q3c(tables):
     return "\n".join(out) + "\n"
 
 
+RUN_DECISIONS_2 = [
+    "Programme v1.16 s3l, rerun of Q2 (P3-0059, 10,000 USD, suffix -r1) and its 100,000 USD step. The first 100,000 USD step (P3-0060) ran 0 of the 10 definitions the rule selected, because the rerun suffix was stripped from the ids twice; it is marked superseded (run.json), its summary row was removed from registry.csv (it had 0 definitions, no detail rows), the bug is fixed and tested and the step was run again as P3-0068 (10 definitions, rule v1.11 applied to the table of P3-0059). P3-0059 and P3-0068 are different runs (different accounts), neither duplicates the other.",
+    "Metals (I-021): instruments with a metal base (XAU, XAG, XPT, XPD) get their margin from the instrument's own price (`event_sim.METAL_BASES`); for USD-quoted ones no conversion series is needed. The metal crosses (XAUEUR, XAUAUD, XAUCHF, XAUGBP, XAUJPY, XAGEUR, XAGAUD) are included too (programme: 'the Q2 units skipped for no USD pair is defined are run as written'): their profit currency still needs its own series, and the margin in ounces is valued at the cross price converted with that series. This goes one step beyond the wording 'quoted in USD' and is recorded as such. HK50 still cannot run (no HKD series in discovery).",
+    "The rerun D-046 is on for every unit (asserted in `data.prepare_cell`: `df.attrs['broken_bar_rule'] == 'D-046'`, run aborts otherwise).",
+    "Reruns are compared with the published figures on the same definitions and cells; the definition ids of a rerun carry the suffix -r1 (a changed data rule is a new variant) and each rerun definition counts toward N again.",
+    "Q3 corrected ladder (X1c / X2c, P3-0056 at 10,000 USD, P3-0061 at 100,000 USD for the definitions with at least 90% of first fills declined for minimum volume): the whole ladder is frozen at the first fill, including the rungs that have not filled yet; the target still follows the origin each bar; planned risk unchanged (14 Ad per unit set).",
+]
+
+
+def build_followups(tables):
+    parts = ["# Follow-ups of programme section 3l (v1.16) and structure pyramid / recovery hedge (section 3m, v1.17)\n",
+             "## Numbered decisions, continued\n"]
+    dec = RUN_DECISIONS_2 + S.DECISIONS_Q5Q7
+    parts += ["%d. %s\n" % (35 + k, t) for k, t in enumerate(dec)]
+    runs = {}
+    for p in ("Q2r", "Q2r_100k", "Q3c", "Q3c_100k", "Q5", "Q5_100k", "Q7", "Q7_100k"):
+        s_, rid = section(p, tables)
+        parts.append(s_)
+        runs[p] = rid
+    parts.append(compare_q2(tables, "Q2", "Q2r", "-r1", "Q2 rerun (D-046 cells) against P3-0045"))
+    parts.append(compare_q2(tables, "Q2_100k", "Q2r_100k", "-r1-100k", "Q2 rerun, 100,000 USD variant, against P3-0048"))
+    parts.append(commodity_section(tables))
+    parts.append(compare_q3c(tables))
+    return "\n".join(parts), runs
+
+
+MARKER = "# Follow-ups of programme section 3l (v1.16)"
+
+
 def main(argv=None):
+    """Appends the follow-up sections to findings.md (everything before the marker line is kept as it is); re-running replaces the follow-ups only."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--tables", default=str(HERE / "tables"))
     ap.add_argument("--out", default=str(HERE / "findings.md"))
     a = ap.parse_args(argv)
-    tables = Path(a.tables)
-    parts, runs = [], {}
-    for p in ("Q1", "Q2", "Q3", "Q2_100k", "Q3_100k"):
-        s, rid = section(p, tables)
-        parts.append(s)
-        runs[p] = rid
-    parts.append("# Follow-ups of programme section 3l (v1.16)\n")
-    for p in ("Q2r", "Q2r_100k", "Q3c", "Q3c_100k"):
-        s, rid = section(p, tables)
-        parts.append(s)
-        runs[p] = rid
-    parts.append(compare_q2(tables, "Q2", "Q2r", "-r1", "Q2 rerun (metals and D-046 cells) against P3-0045"))
-    parts.append(compare_q2(tables, "Q2_100k", "Q2r_100k", "-r1-100k", "Q2 rerun, 100,000 USD variant, against P3-0048"))
-    parts.append(compare_q3c(tables))
-    head = ["# Stage 3g: position structures (programme v1.9 s3g) - findings\n",
-            "Runs: " + ", ".join("%s = %s" % (p, r or "not run") for p, r in runs.items()) + ". Every number below is copied from the tables of those runs (folder `tables/`). Plain reading: a structure is a way of holding positions (two-sided entry, adding to winners, scaling into stretched prices). Each definition runs on one account of 10,000 USD per cell with all the cell's instruments, hedging, leverage 1:30, financing, margin check and stop-out on.\n",
-            "A definition 'passes A' when it meets the stage-3 rule on the first part of the data and 'survives' when it also meets the weaker rule on the second part. Expected-by-chance figures say how many would pass if there were no edge at all.\n",
-            "## Numbered decisions\n"]
-    dec = S.DECISIONS + RUN_DECISIONS
-    head += ["%d. %s\n" % (k + 1, t) for k, t in enumerate(dec)]
-    text = "\n".join(head) + "\n" + "\n".join(parts)
-    Path(a.out).write_text(text, encoding="utf-8", newline="\n")
-    print("written", a.out)
-    return a.out
+    out = Path(a.out)
+    old = out.read_text(encoding="utf-8")
+    k = old.find(MARKER)
+    base = old[:k].rstrip("\n") + "\n\n" if k >= 0 else old.rstrip("\n") + "\n\n"
+    text, runs = build_followups(Path(a.tables))
+    head = "Runs of the follow-up sections: " + ", ".join("%s = %s" % (p, r or "not run") for p, r in runs.items()) + ".\n\n"
+    text = text.replace("\n## Numbered decisions, continued", "\n" + head + "## Numbered decisions, continued", 1)
+    out.write_text(base + text, encoding="utf-8", newline="\n")
+    print("written", out)
+    return str(out)
 
 
 if __name__ == "__main__":

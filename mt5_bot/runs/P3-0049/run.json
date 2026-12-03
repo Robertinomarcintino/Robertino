@@ -12,7 +12,7 @@
   "export_name": "mt5bot_export",
   "cost_model": "cm-mt5-0.1",
   "git_commit": "f72225e9c1159a0ace6acf5668500f81ad337237",
-  "status": "ok_with_skips",
+  "status": "superseded",
   "outputs": [
     "/home/user/Robertino/mt5_bot/research/p3_stopaudit/tables/results.csv.gz",
     "/home/user/Robertino/mt5_bot/research/p3_stopaudit/tables/definitions.csv.gz",
@@ -56,5 +56,6 @@
     "numba_cache_dir": "/tmp/numba_cache_stopaudit",
     "random_benchmark_of_partA_passers": "not run (postponed until the I-019 fix is confirmed)",
     "zero_cost": "simulated inside this run, not counted"
-  }
+  },
+  "superseded_note": "2026-12-03: superseded by the next stop-audit run. The run overlapped the change of the data loader (broken-bar rule D-046, harness.py modified 19:27:30 UTC, run started 19:26:55 UTC): the H1 cache was written before it, H4 and D1 after it, so the run mixes both loader states. Its numbers are not to be quoted. Its registry rows (registry_stage3j.csv.gz and the summary row STOPAUDIT-S3J:P3-0049 in registry.csv) were removed so that N is not counted twice."
 }

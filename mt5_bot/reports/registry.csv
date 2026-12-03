@@ -325,4 +325,4 @@ STRUCTURES-S3G:P3-0045,P3-0045,2026-12-03,3,s3g_structures,2500d0dd6f370828fcb0d
 MIRROR-S3I:P3-0047,P3-0047,2026-12-03,3,s3i_mirror,94c7bc7bdf1065568d2f2592dc5f4111aae9149d8e910b9be73d5a4f6ce92805,all,H1;H4;D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,1555,,,,,,,,
 STRUCTURES-S3G:P3-0046,P3-0046,2026-12-03,3,s3g_structures,cb3a1283ed669c36a11f856daef97f67b68fadfd37a0f5904c1d7716934fd356,all,H1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,96,,,,,,,,
 STRUCTURES-S3G:P3-0048,P3-0048,2026-12-03,3,s3g_structures,2500d0dd6f370828fcb0d057faad79e8f30b3655b390754da130f827132a3c2d,all,H1;H4;D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,28,,,,,,,,
-STOPAUDIT-S3J:P3-0049,P3-0049,2026-12-03,3,s3j_stopaudit,2b10b9bc6b4fb1e4312c8fbb3c32c3d3638fbbfa935c2f07a554992be6a63c3f,all,H1;H4;D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,9330,,,,,,,,
+STOPAUDIT-S3J:P3-0050,P3-0050,2026-12-03,3,s3j_stopaudit,2b10b9bc6b4fb1e4312c8fbb3c32c3d3638fbbfa935c2f07a554992be6a63c3f,all,H1;H4;D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,9330,,,,,,,,

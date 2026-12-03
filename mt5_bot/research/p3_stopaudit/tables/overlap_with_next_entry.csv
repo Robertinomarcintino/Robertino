@@ -1,4 +1,4 @@
-# run P3-0049 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-03
+# run P3-0050 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-03
 tf,cell,variant,n_base_trades,n_overlap_next_entry
 H1,long:fx_cross,E1,1074490,0
 H1,long:fx_cross,P1.5,1074490,203750
@@ -84,13 +84,13 @@ H4,recent:share_europe_other,P3,16038,5679
 H4,recent:share_europe_other,R2,16038,6988
 H4,recent:share_europe_other,R3,16038,9364
 H4,recent:share_europe_other,N0,16038,7482
-H4,recent:share_us,E1,137724,0
-H4,recent:share_us,P1.5,137724,24980
-H4,recent:share_us,P2,137724,38096
-H4,recent:share_us,P3,137724,50964
-H4,recent:share_us,R2,137724,62539
-H4,recent:share_us,R3,137724,82621
-H4,recent:share_us,N0,137724,64081
+H4,recent:share_us,E1,137327,0
+H4,recent:share_us,P1.5,137327,24917
+H4,recent:share_us,P2,137327,37998
+H4,recent:share_us,P3,137327,50834
+H4,recent:share_us,R2,137327,62375
+H4,recent:share_us,R3,137327,82411
+H4,recent:share_us,N0,137327,63896
 D1,long:commodity,E1,17330,0
 D1,long:commodity,P1.5,17330,2965
 D1,long:commodity,P2,17330,4522
@@ -119,13 +119,13 @@ D1,long:fx_exotic,P3,37213,14002
 D1,long:fx_exotic,R2,37213,16702
 D1,long:fx_exotic,R3,37213,22303
 D1,long:fx_exotic,N0,37213,17552
-D1,long:fx_major_minor,E1,90756,0
-D1,long:fx_major_minor,P1.5,90756,16045
-D1,long:fx_major_minor,P2,90756,24334
-D1,long:fx_major_minor,P3,90756,32614
-D1,long:fx_major_minor,R2,90756,41343
-D1,long:fx_major_minor,R3,90756,55041
-D1,long:fx_major_minor,N0,90756,41438
+D1,long:fx_major_minor,E1,90662,0
+D1,long:fx_major_minor,P1.5,90662,16037
+D1,long:fx_major_minor,P2,90662,24315
+D1,long:fx_major_minor,P3,90662,32580
+D1,long:fx_major_minor,R2,90662,41311
+D1,long:fx_major_minor,R3,90662,54991
+D1,long:fx_major_minor,N0,90662,41407
 D1,long:index,E1,29735,0
 D1,long:index,P1.5,29735,5034
 D1,long:index,P2,29735,7773
@@ -189,10 +189,10 @@ D1,recent:share_uk,P3,3856,1355
 D1,recent:share_uk,R2,3856,1665
 D1,recent:share_uk,R3,3856,2088
 D1,recent:share_uk,N0,3856,1576
-D1,recent:share_us,E1,48535,0
-D1,recent:share_us,P1.5,48535,8089
-D1,recent:share_us,P2,48535,12292
-D1,recent:share_us,P3,48535,16358
-D1,recent:share_us,R2,48535,19615
-D1,recent:share_us,R3,48535,25714
-D1,recent:share_us,N0,48535,20014
+D1,recent:share_us,E1,48372,0
+D1,recent:share_us,P1.5,48372,8062
+D1,recent:share_us,P2,48372,12249
+D1,recent:share_us,P3,48372,16301
+D1,recent:share_us,R2,48372,19561
+D1,recent:share_us,R3,48372,25639
+D1,recent:share_us,N0,48372,19942

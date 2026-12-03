@@ -10,7 +10,7 @@ Updated: 2026-12-03 · Plan: v1.3 frozen 2026-12-03 (sha256 a5e008a8…)
 0 Setup                            ████████████████████ 100%
 1 Data and cost map                ████████████████████ 100%
 2 Test bench                       █████████████████░░░  85%
-3 Market behaviour study           ███████████████░░░░░  75%
+3 Market behaviour study           ████████████████░░░░  80%
 4 Strategy development             ░░░░░░░░░░░░░░░░░░░░   0%
 5 Screening                        ░░░░░░░░░░░░░░░░░░░░   0%
 6 Proof                            ░░░░░░░░░░░░░░░░░░░░   0%
@@ -24,16 +24,16 @@ Updated: 2026-12-03 · Plan: v1.3 frozen 2026-12-03 (sha256 a5e008a8…)
 | 0 Setup | done: plan v1.0 frozen, Mac owner guide, MQL5 export script, data repository |
 | 1 Data and cost map | done: export accepted, inventory, cost map, holding-cost sheet; forex commission confirmed by measurement (7 USD per lot round trip) |
 | 2 Test bench | simulator reproduces the Strategy Tester bench run position by position (final balance identical); remaining: a second bench for intrabar stops and targets |
-| 3 Market behaviour study | done on H1/H4/D1 (N = 36,643, 0 survivors): market states, 13 price-action setups, level census with zones and volume, 16 indicator and pattern families, combinations, mirror trades, two-sided entries, adding to winners, scaling in with and without stop; running: stop audit (what happened after stop-outs, wider stops), M15 data check; open: M15 setups and opening-range breakout, options levels (needs API key), owner's own trade history |
+| 3 Market behaviour study | done on H1/H4/D1 (N = 45,973; 2 rule survivors, both long US shares 2020-2021 and not better than random entries; no candidate): market states, 13 price-action setups, level census, 16 indicator and pattern families, combinations, mirror trades, position structures, stop audit; running: M15 library, opening-range breakout, fill-bar check; open: rerun of 3 cells with broken bars, options levels (needs API key), owner's earlier trade history |
 
 ## Testing so far
 
 | Item | Count |
 |---|---|
-| Variants tested (N) | 326 |
-| Strategy families touched | 13 |
+| Variants tested (N) | 327 |
+| Strategy families touched | 14 |
 | Instrument groups tested | 19 |
-| Logged runs in registry | 326 |
+| Logged runs in registry | 327 |
 
 ## Best result so far (development data, gate-passing only)
 

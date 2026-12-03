@@ -178,7 +178,9 @@ def inst_worker(task: dict) -> dict:
     np.savez(d / (name + ".base.npz"), overlap=overlap, ntr=ntr, **b)
     return {"errors": errors, "info": {"tf": tf, "track": track, "group": group, "symbol": row["symbol"], "inst_idx": task["inst_idx"],
                                        "n_bars": int(len(u.t)), "t_first": int(u.t[0]), "t_last": int(u.t[-1]), "n_entry_fail_bars": int(u.n_fail),
-                                       "comm_known": bool(u.known_comm), "n_base_trades": int(ntr.sum()), "e1_mismatch": int(mism), "sim_seconds": sim_s},
+                                       "comm_known": bool(u.known_comm), "n_base_trades": int(ntr.sum()), "e1_mismatch": int(mism), "sim_seconds": sim_s,
+                                       "broken_bar_rule": str(u.frame.attrs.get("broken_bar_rule")), "broken_bars": int(u.frame.attrs.get("broken_bars", 0) or 0),
+                                       "broken_bars_lost": int(u.frame.attrs.get("broken_bars_lost", 0) or 0)},
             "name": name}
 
 
@@ -382,3 +384,81 @@ def level_rows(a: dict, cells: list, cell_defs: list, s: int) -> list:
         out.append(g)
     res = pd.concat(out, ignore_index=True)
     return res.to_dict("records")
+
+
+# ------------------------------------------------------------------------------------------
+# details of part-A passers (net and zero cost, per instrument, per year) and the random benchmark
+# ------------------------------------------------------------------------------------------
+def _load_inst(dir_, names, suffix):
+    parts = {k: [] for k in TRADE_KEYS + ("inst",)}
+    for ii, nm in enumerate(names):
+        with np.load(dir_ / (nm + suffix)) as z:
+            for k in TRADE_KEYS:
+                parts[k].append(z[k])
+            parts["inst"].append(np.full(len(z["d"]), ii, np.int32))
+    out = {k: (np.concatenate(v) if v else np.zeros(0)) for k, v in parts.items()}
+    order = np.argsort(out["d"], kind="stable")
+    return {k: v[order] for k, v in out.items()}
+
+
+def _sub(a, k):
+    lo, hi = np.searchsorted(a["d"], [k, k + 1])
+    return {kk: v[lo:hi] for kk, v in a.items()}
+
+
+def detail_worker(task: dict) -> dict:
+    """Per part-A passer of a cell: per part (A, B) trades, win rate, average win / loss, mean R net and at zero cost; per instrument and per calendar year the
+    number of trades and sums of R (net and zero cost)."""
+    d = cell_dir(task["raw"], task["tf"], task["track"], task["group"])
+    bnd = int(task["boundary"])
+    an, az = _load_inst(d, task["names"], ".trades.npz"), _load_inst(d, task["names"], ".z.npz")
+    stat_rows, inst_rows, year_rows = [], [], []
+    for it in task["items"]:
+        k = it["def_id"]
+        x, z = _sub(an, k), _sub(az, k)
+        for part, fx, fz in (("A", x["t_entry"] < bnd, z["t_entry"] < bnd), ("B", x["t_entry"] >= bnd, z["t_entry"] >= bnd)):
+            r, rz = x["r"][fx].astype(np.float64), z["r"][fz].astype(np.float64)
+            w, ls = r[r > 0], r[r < 0]
+            stat_rows.append({"variant_id": it["variant_id"], "part": part, "n": int(len(r)), "win_rate": float((r > 0).mean()) if len(r) else np.nan,
+                              "avg_win": float(w.mean()) if len(w) else np.nan, "avg_loss": float(ls.mean()) if len(ls) else np.nan,
+                              "mean_r_net": float(r.mean()) if len(r) else np.nan, "n_zero": int(len(rz)), "mean_r_zero": float(rz.mean()) if len(rz) else np.nan,
+                              "win_rate_zero": float((rz > 0).mean()) if len(rz) else np.nan})
+        if it.get("survivor"):
+            yr = pd.to_datetime(x["t_entry"], unit="s").year.to_numpy()
+            yz = pd.to_datetime(z["t_entry"], unit="s").year.to_numpy()
+            for ii, nm in enumerate(task["names"]):
+                for part, fx in (("A", x["t_entry"] < bnd), ("B", x["t_entry"] >= bnd)):
+                    m = (x["inst"] == ii) & fx
+                    inst_rows.append({"variant_id": it["variant_id"], "instrument": nm.split("_", 1)[1], "part": part, "n": int(m.sum()), "sum_r_net": float(x["r"][m].sum())})
+            for y in sorted(set(yr.tolist())):
+                m, mz = yr == y, yz == y
+                year_rows.append({"variant_id": it["variant_id"], "year": int(y), "part": "A" if (x["t_entry"][m] < bnd).all() else ("B" if (x["t_entry"][m] >= bnd).all() else "A+B"),
+                                  "n": int(m.sum()), "sum_r_net": float(x["r"][m].sum()), "n_zero": int(mz.sum()), "sum_r_zero": float(z["r"][mz].sum())})
+    return {"stats": stat_rows, "inst": inst_rows, "year": year_rows}
+
+
+def bench_worker(task: dict) -> dict:
+    """Section 3c random benchmark of part-A passers: market entries at random bars, side mix of the real trades, the definition's own realised stop and target
+    distances in A (drawn together), at most 64 bars, same costs; exit = natural target with the variant's own stop (K.EXITS['EM']). 500 sets."""
+    from research.p3_indicators import randbench
+    tf, track, group = task["tf"], task["track"], task["group"]
+    cr = CellRaw(task["raw"], tf, track, group, task["names"])
+    units = cr.units()
+    allt = cr.trades_all()
+    bnd = int(task["boundary"])
+    rows = []
+    for p in task["passers"]:
+        k = p["def_id"]
+        a = def_arrays(allt, k)
+        real = []
+        for ii in range(len(units)):
+            m = a["inst"] == ii
+            tA = a["t_entry"][m] < bnd
+            sd = a["side"][m]
+            real.append({"nlA": int(((sd > 0) & tA).sum()), "nsA": int(((sd < 0) & tA).sum()), "nlB": int(((sd > 0) & ~tA).sum()), "nsB": int(((sd < 0) & ~tA).sum())})
+        rb = randbench.run_benchmark(units, real, a["stop_a"], a["tgt_a"], bnd, K.EXITS["EM"], ec_k=None, n_sets=task["n_sets"], seed_key=(task["cell_id"], k))
+        row = randbench.percentile_row(p["obs"], rb)
+        row["variant_id"] = p["variant_id"]
+        row["seed"] = int(randbench.SEED)
+        rows.append(row)
+    return {"rows": rows}

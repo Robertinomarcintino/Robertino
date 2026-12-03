@@ -1,15 +1,15 @@
-# run P3-0049 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-03 | POST-RUN DIAGNOSTIC (complete 64-bar windows only), not counted
+# run P3-0050 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-03 | POST-RUN DIAGNOSTIC (complete 64-bar windows only), not counted
 variant_id,tf,cell,setup,filter,exit,n_A,mean_r_A,t_weekly_A,share_inst_pos_A,n_B,mean_r_B,t_weekly_B,share_inst_pos_B,pass_B,survivor
 S8-trend_session-N0-H1-long:fx_cross,H1,long:fx_cross,S8,trend_session,N0,314,0.555108,3.31086,0.9,249,-0.54961,-1.80517,0.1,False,False
 I1-none-N0-H4-long:fx_cross,H4,long:fx_cross,I1,none,N0,5555,0.229939,3.17057,0.9,3319,0.0764636,0.819593,0.7,False,False
 I4-none-P3-H4-recent:share_europe_other,H4,recent:share_europe_other,I4,none,P3,208,0.14029,3.35222,1,275,-0.0259104,-0.46642,0.285714,False,False
 I4-none-N0-H4-recent:share_europe_other,H4,recent:share_europe_other,I4,none,N0,208,0.495872,3.48829,1,275,-0.156546,-0.691219,0.285714,False,False
-S6-trend-P3-H4-recent:share_us,H4,recent:share_us,S6,trend,P3,929,0.0956283,3.06824,0.60274,589,-0.0117812,-0.256591,0.524476,False,False
-S6-trend-R3-H4-recent:share_us,H4,recent:share_us,S6,trend,R3,929,0.16506,3.46678,0.616438,589,-0.0330101,-0.542387,0.468531,False,False
-S6-trend-N0-H4-recent:share_us,H4,recent:share_us,S6,trend,N0,929,0.434814,3.44363,0.739726,589,-0.0747194,-0.477203,0.587413,False,False
-S13-none-N0-H4-recent:share_us,H4,recent:share_us,S13,none,N0,533,0.451415,3.66868,0.711268,281,-0.118835,-0.561033,0.540323,False,False
-S13-trend-N0-H4-recent:share_us,H4,recent:share_us,S13,trend,N0,533,0.451415,3.66868,0.711268,281,-0.118835,-0.561033,0.540323,False,False
-I12-trend-N0-H4-recent:share_us,H4,recent:share_us,I12,trend,N0,426,0.5388,3.00591,0.76378,273,0.192653,0.616683,0.655172,False,False
+S6-trend-P3-H4-recent:share_us,H4,recent:share_us,S6,trend,P3,926,0.0956038,3.04947,0.6,589,-0.0117812,-0.256591,0.524476,False,False
+S6-trend-R3-H4-recent:share_us,H4,recent:share_us,S6,trend,R3,926,0.163938,3.4447,0.613793,589,-0.0330101,-0.542387,0.468531,False,False
+S6-trend-N0-H4-recent:share_us,H4,recent:share_us,S6,trend,N0,926,0.42982,3.39906,0.737931,589,-0.0747194,-0.477203,0.587413,False,False
+S13-none-N0-H4-recent:share_us,H4,recent:share_us,S13,none,N0,532,0.448612,3.61233,0.70922,281,-0.118835,-0.561033,0.540323,False,False
+S13-trend-N0-H4-recent:share_us,H4,recent:share_us,S13,trend,N0,532,0.448612,3.61233,0.70922,281,-0.118835,-0.561033,0.540323,False,False
+I12-trend-N0-H4-recent:share_us,H4,recent:share_us,I12,trend,N0,425,0.540748,3.01153,0.769841,273,0.192653,0.616683,0.655172,False,False
 S3-trend-N0-D1-long:commodity,D1,long:commodity,S3,trend,N0,88,0.904378,3.16195,0.888889,72,-0.231274,-0.503386,0.4,False,False
 S11-trend-N0-D1-long:commodity,D1,long:commodity,S11,trend,N0,244,0.543183,3.11703,0.666667,224,-0.583487,-2.33903,0.3,False,False
 I1-trend-R3-D1-long:commodity,D1,long:commodity,I1,trend,R3,62,0.55677,3.24175,1,62,-0.146643,-1.04252,0.4,False,False
@@ -26,6 +26,6 @@ I3-none-R2-D1-long:share_us,D1,long:share_us,I3,none,R2,468,0.214212,3.00181,0.8
 I3-trend-R2-D1-long:share_us,D1,long:share_us,I3,trend,R2,350,0.304276,3.72481,0.8,281,0.199897,2.24065,0.714286,True,True
 I3-trend-R3-D1-long:share_us,D1,long:share_us,I3,trend,R3,350,0.259376,3.53225,0.8,281,0.127497,1.58705,0.571429,False,False
 I10-trend-R3-D1-long:share_us,D1,long:share_us,I10,trend,R3,177,0.23487,3.29772,1,170,0.182646,2.00493,0.428571,False,False
-I3-none-P3-D1-recent:share_us,D1,recent:share_us,I3,none,P3,931,0.185393,3.03551,0.770492,349,0.153919,1.74445,0.641667,False,False
-I3-none-R3-D1-recent:share_us,D1,recent:share_us,I3,none,R3,931,0.400018,3.28432,0.795082,349,0.333119,2.47772,0.558333,False,False
-I3-none-N0-D1-recent:share_us,D1,recent:share_us,I3,none,N0,931,0.726901,3.03687,0.770492,349,0.922639,4.13542,0.758333,True,True
+I3-none-P3-D1-recent:share_us,D1,recent:share_us,I3,none,P3,926,0.191456,3.11181,0.77686,347,0.151005,1.71046,0.638655,False,False
+I3-none-R3-D1-recent:share_us,D1,recent:share_us,I3,none,R3,926,0.420345,3.40111,0.801653,347,0.340845,2.50485,0.563025,False,False
+I3-none-N0-D1-recent:share_us,D1,recent:share_us,I3,none,N0,926,0.722746,3.01159,0.768595,347,0.916554,4.07928,0.756303,True,True

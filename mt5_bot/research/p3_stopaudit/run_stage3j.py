@@ -4,8 +4,8 @@
     python research/p3_stopaudit/run_stage3j.py --tf H1,H4,D1 [--limit N] [--out DIR] [--runs-root DIR] [--nproc N]
 
 Part 1 (descriptive, not counted): after the stop-out and the largest favourable / adverse moves, base trades against random entries (20 sets).
-Part 2 (counted): variants P1.5, P2, P3, R2, R3, N0 on exactly the base entries; net and zero cost. The random benchmark of part-A passers is NOT run
-here (the owner of the run asked to wait for the numba-cache check, run-log I-019): the passers are listed in tables/partA_passers.csv.
+Part 2 (counted): variants P1.5, P2, P3, R2, R3, N0 on exactly the base entries; net and zero cost. The section 3c random benchmark (500 sets) is run for the
+part-A passers (not N0: no stop). Loader state: D-046 broken-bar rule on, asserted for every unit.
 Smoke runs (--limit) REQUIRE --out and write everything below it (no registry row); nothing of a smoke run may be read or acted on."""
 import os
 
@@ -154,6 +154,7 @@ def main(argv=None):
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--nproc", type=int, default=2)
     ap.add_argument("--n-sets", type=int, default=pipeline.N_SETS_P1)
+    ap.add_argument("--n-bench-sets", type=int, default=500)
     ap.add_argument("--registry", default=None)
     ap.add_argument("--no-registry", action="store_true")
     a = ap.parse_args(argv)
@@ -170,6 +171,7 @@ def main(argv=None):
     dh = dl.data_hash(C.REPO, C.EXPORT)
     ctx = Ctx(a, dh)
     ctx.run["source"] = "real"
+    ctx.run["broken_bar_rule"] = "D-046"
     raw = ctx.run.dir / "raw"
     raw.mkdir(exist_ok=True)
     cells = []
@@ -210,6 +212,8 @@ def main(argv=None):
         kept.append((ci, c))
     ctx.date_range = "%s .. %s (discovery; long track to 2018-12-31, recent track to 2021-12-31)" % (
         dl.epoch_text(int(info_df["t_first"].min()), True), dl.epoch_text(int(info_df["t_last"].max()), True)) if len(info_df) else "no data"
+    if len(info_df):
+        assert set(info_df["broken_bar_rule"]) == {"D-046"}, "broken-bar rule not on for every unit: %s" % sorted(set(info_df["broken_bar_rule"]))
     print("phase 1 done: %d instruments, %.0fs, E1 mismatches (variant kernel vs base) = %d" % (len(info_df), t_phase1, int(info_df["e1_mismatch"].sum())), flush=True)
     # ---------------------------------------------------------------- phase 2: statistics per definition (setup x filter x variant)
     tasks2 = [{"tf": c["tf"], "track": c["track"], "group": c["group"], "raw": str(raw), "names": names[ci], "defs": c["defs"]} for ci, c in kept]
@@ -264,17 +268,51 @@ def main(argv=None):
         p1info.append({"set": r["set"], "n_trades": r["n_trades"], "n_random_slots_without_eligible_bar": r["n_invalid"]})
     part1 = part1_table(p1rows, a.n_sets) if p1rows else pd.DataFrame()
     print("part 1 done: %d sets, %.0fs" % (len(p1info), time.time() - t3), flush=True)
-    # ---------------------------------------------------------------- part-A passers (listed only, benchmark postponed)
+    # ---------------------------------------------------------------- part-A passers: details and section 3c random benchmark
     passers = var_wide[var_wide["pass_A"]]
+    surv = var_wide[var_wide["survivor"]]
+    t4 = time.time()
+    tasks_d, tasks_b = [], []
+    for cid, (ci, c, tk, inf) in enumerate(ok_cells):
+        cell = "%s:%s" % (c["track"], c["group"])
+        p = passers[(passers["tf"] == c["tf"]) & (passers["cell"] == cell)]
+        didx = {x: k for k, x in enumerate(c["defs"])}
+        items = [{"def_id": didx[(q.setup, q.filter, q.exit)], "exit": q.exit, "variant_id": q.variant_id, "survivor": bool(q.survivor),
+                  "obs": {"mean_A": q.mean_r_A, "t_A": q.t_weekly_A, "mean_B": q.mean_r_B, "t_B": q.t_weekly_B}} for q in p.itertuples(index=False)]
+        if items:
+            tasks_d.append({"tf": c["tf"], "track": c["track"], "group": c["group"], "raw": str(raw), "names": names[ci], "boundary": inf["boundary_epoch"], "items": items})
+        bi = [x for x in items if x["exit"] != "N0"]          # N0 has no stop: not representable in the benchmark kernel, cannot become a candidate
+        for q in range(0, len(bi), 4):
+            tasks_b.append({"tf": c["tf"], "track": c["track"], "group": c["group"], "raw": str(raw), "names": names[ci], "boundary": inf["boundary_epoch"], "cell_id": cid,
+                            "passers": [{"def_id": x["def_id"], "variant_id": x["variant_id"], "obs": x["obs"]} for x in bi[q:q + 4]], "n_sets": a.n_bench_sets})
+    det = [x for x in C.pool_map(pipeline.detail_worker, tasks_d, nproc=a.nproc) if "error" not in x]
+    pstats = pd.DataFrame([y for x in det for y in x["stats"]])
+    pinst = pd.DataFrame([y for x in det for y in x["inst"]])
+    pyear = pd.DataFrame([y for x in det for y in x["year"]])
+    res_b = C.pool_map(pipeline.bench_worker, tasks_b, nproc=a.nproc) if tasks_b else []
+    brows = []
+    for tk, r_ in zip(tasks_b, res_b):
+        if "error" in r_:
+            errors.append({"tf": tk["tf"], "track": tk["track"], "group": tk["group"], "symbol": "(benchmark)", "error": r_["error"]})
+            continue
+        brows += r_["rows"]
+    bench = pd.DataFrame(brows)
+    print("part-A passer details and benchmark done: %d passers, %d benchmarked, %.0fs" % (len(passers), len(bench), time.time() - t4), flush=True)
     keep = ["variant_id", "tf", "cell", "setup", "filter", "exit", "n_A", "mean_r_A", "t_weekly_A", "share_inst_pos_A", "n_B", "mean_r_B", "t_weekly_B",
             "share_inst_pos_B", "mean_r_long_A", "mean_r_short_A", "pass_B", "survivor"]
-    surv = var_wide[var_wide["survivor"]]
+    pb = passers[keep].merge(bench, on="variant_id", how="left") if len(bench) else passers[keep]
+    # cells touched by the D-046 rule: at least one instrument lost bars
+    touched = info_df[info_df["broken_bars_lost"] > 0][["tf", "track", "group", "symbol", "broken_bars", "broken_bars_lost"]]
     # ---------------------------------------------------------------- tables
     ctx.table(results, "results.csv.gz")
     ctx.table(wide, "definitions.csv.gz")
     ctx.table(counts, "counts.csv")
     ctx.table(surv[keep], "survivors.csv")
-    ctx.table(passers[keep], "partA_passers.csv")
+    ctx.table(pb, "partA_passers_benchmark.csv")
+    ctx.table(pstats, "partA_passers_details.csv")
+    ctx.table(pinst, "survivor_by_instrument.csv")
+    ctx.table(pyear, "survivor_by_year.csv")
+    ctx.table(touched, "d046_touched_units.csv")
     ctx.table(compare, "compare_variants.csv.gz")
     ctx.table(pd.DataFrame(overlap), "overlap_with_next_entry.csv")
     ctx.table(part1, "part1_levels.csv.gz")
@@ -296,7 +334,7 @@ def main(argv=None):
              "source": "real", "smoke": smoke, "tf": tfs, "n_variant_definitions_x_cells": int(len(var_wide)), "n_part1_random_sets": a.n_sets,
              "part1_seed": pipeline.SEED_P1, "n_partA_passers": int(len(passers)), "n_survivors": int(len(surv)), "kernel_seconds": round(sim_s, 2),
              "registry": str(reg_path) if reg_path else None, "numba_cache_dir": os.environ.get("NUMBA_CACHE_DIR"),
-             "random_benchmark_of_partA_passers": "not run (postponed until the I-019 fix is confirmed)", "zero_cost": "simulated inside this run, not counted"}
+             "random_benchmark_of_partA_passers": "run, 500 sets, not for N0", "broken_bar_rule": "D-046", "zero_cost": "simulated inside this run, not counted"}
     runlog.finish_run(ctx.run, ctx.outputs, "ok" if not errors else "ok_with_skips", notes=notes)
     if not smoke and not a.no_registry and not a.registry:
         append_summary_row(SUMMARY_REGISTRY, ctx.run_id, ctx.date, dh, len(reg), reg)       # the single summary row, last, one write

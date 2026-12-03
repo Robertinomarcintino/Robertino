@@ -1,3 +1,4 @@
-# run P3-0049 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-03
+# run P3-0050 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-03
 variant_id,tf,cell,setup,filter,exit,n_A,mean_r_A,t_weekly_A,share_inst_pos_A,n_B,mean_r_B,t_weekly_B,share_inst_pos_B,mean_r_long_A,mean_r_short_A,pass_B,survivor
-I3-none-N0-D1-recent:share_us,D1,recent:share_us,I3,none,N0,931,0.726901,3.03687,0.770492,590,1.35501,7.12001,0.90099,1.20873,-2.76103,True,True
+I3-none-P3-D1-recent:share_us,D1,recent:share_us,I3,none,P3,926,0.191456,3.11181,0.77686,681,0.129165,2.04299,0.603687,0.278337,-0.43362,True,True
+I3-none-N0-D1-recent:share_us,D1,recent:share_us,I3,none,N0,926,0.722746,3.01159,0.768595,588,1.35289,7.06252,0.900498,1.20696,-2.76103,True,True

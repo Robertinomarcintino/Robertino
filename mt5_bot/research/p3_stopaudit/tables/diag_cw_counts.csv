@@ -1,4 +1,4 @@
-# run P3-0049 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-03 | POST-RUN DIAGNOSTIC (complete 64-bar windows only), not counted
+# run P3-0050 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-03 | POST-RUN DIAGNOSTIC (complete 64-bar windows only), not counted
 scope,tested,passed_A,survivors,expected_passed_A_by_chance,expected_survivors_by_chance
 all variants,9330,29,2,12.5955,0.289697
 variant=P1.5,1555,0,0,2.09925,0.0482827

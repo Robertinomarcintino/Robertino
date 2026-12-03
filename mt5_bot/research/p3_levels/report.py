@@ -269,7 +269,7 @@ NOT_SHOWN = """## What is NOT shown
 - Bars cannot show the order of moves inside a bar: on H1, H4 and D1 a bar that reaches both +1 A and -1 A is counted as a break by rule, and the real order is unknown. The share of such bars grows with the timeframe.
 - The 1 A threshold, the 12 and 48 bar windows, the 0.25 A / 0.1 A test bands and the 1.37 A shift are one fixed choice each; other choices were not tried.
 - Where price meets a real level (an average, a prior-day extreme) it is usually in a different state from where it meets a line 1.37 A away (a line 1.37 A from the level is reached after a bigger move). A difference to the arbitrary lines therefore mixes the level itself with the state of the market when it is tested; it does not isolate the level.
-- Superseded runs (not used for any number here): P3-0030 and P3-0031 (scope ids of group and asset-class scopes collided in the table; same numbers), P3-0034 (analysis bug in the half-split of part 2). The numbers come from P3-0032 (part 1) and P3-0035 (part 2).
+- Superseded runs (not used for any number here): P3-0030 and P3-0031 (scope ids of group and asset-class scopes collided in the table; same numbers), P3-0034 (analysis bug in the half-split of part 2). P3-0035 (part 2: the zone edge w was added in price units instead of A, so every zone-width number was wrong; volume, rejection and overshoot were unaffected but are rerun too). The numbers come from P3-0032 (part 1) and P3-0036 (part 2).
 - Levels are held fixed after the test bar (moving averages and VWAP move afterwards).
 - Arbitrary lines at +/-1.37 A are other lines on the chart, not "no level": prices near them are not free of other levels. The comparison says whether a level behaves differently from a line a bit further up or down, not from nothing.
 - Overlapping tests (nearby events of the same instrument, and the same price event seen by several level types) are not independent; the week-block bootstrap treats whole weeks as units, so it respects the overlap within a week and the dependence across instruments in a week, but not longer-range dependence.
@@ -353,7 +353,7 @@ def part2(mt, mt1):
              (mt["run_id"], mt["data_hash"][:16], mt["date_range"], mt["n_cells"], mt["n_instruments"], mt["seed"], mt1["run_id"]))
     L.append("**How to read.** *Zone half-width w*: a test needs the previous close more than w + 0.15 A beyond the level and the bar's "
              "extreme inside the zone; bounce = reaching the zone edge + 1 A on the side price came from before the far zone edge - 1 A; "
-             "a bar that does both counts as a break. *Overshoot*: for main-definition tests that end as a bounce within 48 bars, the "
+             "a bar that does both counts as a break. In one sentence: the w = 0.1 zone uses exactly the main event, but its targets are L +/- 1.1 A instead of L +/- 1 A, so its shares differ from part 1 (e.g. EURUSD H1 EMA9 0.636 against 0.613 for the same 13,882 events); the zone excess is a different, wider-target measure and need not equal the part-1 excess. *Overshoot*: for main-definition tests that end as a bounce within 48 bars, the "
              "deepest penetration through the level (A) before the bounce target was reached. *w90* = smallest tested half-width "
              "(0.1, 0.25, 0.5 A) that is at least the 90th percentile of the overshoot at the real levels ('>0.5' if none). "
              "*Volume / rejection*: test bar tick volume over the mean of the 20 bars before (below 1, 1 to 2, 2 or more) and "

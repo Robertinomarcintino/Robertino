@@ -10,6 +10,28 @@
   "export_name": "mt5bot_export",
   "cost_model": "cm-mt5-0.1",
   "git_commit": "6bdd69275b2461c0bd4f6761ba956c48ae992e1e",
-  "status": "running",
-  "outputs": []
+  "status": "ok",
+  "outputs": [
+    "z_zone_width.csv.gz",
+    "z_overshoot.csv.gz",
+    "z_volume_rejection.csv.gz",
+    "c_cells_p2.csv"
+  ],
+  "finished_utc": "2026-12-03T17:16:49Z",
+  "notes": {
+    "run_id": "P3-0036",
+    "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+    "date_range": "1987-01-01 .. 2021-12-31",
+    "footer": "run P3-0036 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 | cost model cm-mt5-0.1 | 2026-12-03",
+    "header": "run P3-0036 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 | cost model cm-mt5-0.1 | 2026-12-03 | descriptive level census part 2, no costs, not counted toward N | bootstrap: 500 week-block resamples (labelled), base seed 20261210",
+    "part": 2,
+    "seed": 20261210,
+    "seconds_compute": 84.5,
+    "seconds_analysis": 163.3,
+    "seconds_total": 248.0,
+    "n_cells": 28,
+    "n_instruments": 732,
+    "n_bars": 4267006,
+    "n_scopes": 62
+  }
 }

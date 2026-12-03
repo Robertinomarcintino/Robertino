@@ -1,6 +1,6 @@
 # Phase 3 programme — strategies derived from market behaviour
 
-**Status: v1.5 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 added §3a (search stage 1) and §2a (atlas batch 2), written when both were started and before any of their results was read. v1.3 (owner instruction O-013) adds study A9 (§2b: holding over breaks, risk against reward; spread as a share of risk) and rewrites execution rules 3 and 7 in §5; no candidate exists and no A8 or stage-1 result had been read. v1.4 (run log D-034) corrects the history-start rule and the inner split of §3a after the gaps study found daily and 4-hour bars inside some hourly files; search stage 1 and study A9 had made only scratch smoke runs and no result of either had been read. v1.5 adds §3b (search stage 2), written after stage 1 (run P3-0020) and the follow-up description P3-0022 were read and before any stage-2 run. Nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
+**Status: v1.6 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 added §3a (search stage 1) and §2a (atlas batch 2), written when both were started and before any of their results was read. v1.3 (owner instruction O-013) adds study A9 (§2b: holding over breaks, risk against reward; spread as a share of risk) and rewrites execution rules 3 and 7 in §5; no candidate exists and no A8 or stage-1 result had been read. v1.4 (run log D-034) corrects the history-start rule and the inner split of §3a after the gaps study found daily and 4-hour bars inside some hourly files; search stage 1 and study A9 had made only scratch smoke runs and no result of either had been read. v1.5 adds §3b (search stage 2), written after stage 1 (run P3-0020) and the follow-up description P3-0022 were read and before any stage-2 run. v1.6 (owner instruction O-014) adds §3c, the price-action setup library (stage 3), written before any stage-3 run. Nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
 that planned to test 21 known strategy families (owner instruction O-008). Instrument groups are
 fixed in `reports/universe_groups.csv` from the phase-1 inventory and cost map: a group is the
 track plus the market class (`fx_major_minor`, `fx_cross`, `fx_exotic`, `index`, `commodity`,
@@ -217,6 +217,62 @@ D-034 and D-035 conventions, as the reference line for stage 2. 4 definitions pe
 `reports/registry.csv` by the lead). Nothing here is a candidate; what holds in both parts, beats
 the random benchmark and the yardsticks goes on to the event simulator with financing, then to
 exits and position building, then to the freeze.
+
+### 3c. Search stage 3: price-action setups (owner instruction O-014; written before the run)
+
+**Why.** Stages 1 and 2 tested market *states* ("when the market looks like X, enter at the next
+bar, stop 2 A, three fixed exits"). They did not test *setups*: sequences of events with an entry
+at a level, a stop behind the structure and a target. The owner asked for exactly those: EMA
+break and retest, fair value gaps, order blocks, liquidity sweeps, VWAP, exhaustion, gap fills,
+support and resistance, trend following, and combinations. Each is given one mechanical reading
+below (discretionary versions cannot be tested); every reading × filter × exit × cell counts
+toward N.
+
+**Common parts.** Discovery data, D-034 and D-035 rules, stage-1 cells and A/B boundaries.
+A = ATR(20) at the signal bar. A *swing* high/low is the highest high / lowest low of 7 bars
+(3 each side), known 3 bars later. Long side described; short is the mirror image. One position
+or pending order per instrument and definition at a time. Structural stop with a floor of 0.5 A
+(a closer stop is moved out to 0.5 A); a signal whose stop is more than 4 A away is skipped.
+Limit orders fill when the ask (long) or bid (short) reaches the price; in the bar that fills a
+limit order the stop counts if touched and the target does not; later, stop before target when
+both are touched in one bar. Costs: spread by hour and published commission; no financing in
+screening.
+
+| # | Setup | Mechanical reading (long) |
+|---|---|---|
+| S1 | EMA break and retest | Close crosses above EMA50 by at least 0.25 A after at least 8 of the previous 10 closes were below it. Within the next 12 bars a bar dips to the EMA (low ≤ EMA + 0.1 A) and closes above it, with no close more than 0.25 A below the EMA in between. Enter at the next open. Stop: lowest low since the break − 0.25 A. |
+| S2 | Fair value gap | Bar i: low[i] > high[i−2] by at least 0.3 A and bar i−1 has an up body of at least 1 A. Limit buy at low[i] (top of the gap) for 24 bars; cancelled by a close below high[i−2]. Stop: high[i−2] − 0.25 A. |
+| S3 | Order block | First close above the latest swing high, with a rise of at least 2 A from the lowest low of the last 5 bars. The block is the last down-close bar among the 5 bars before. Limit buy at the block's high for 48 bars; cancelled by a close below its low. Stop: block low − 0.25 A. |
+| S4 | Liquidity sweep (swing) | A bar trades below the latest swing low that is at least 10 bars old and unbroken, and closes back above it. Enter at the next open. Stop: that bar's low − 0.25 A. |
+| S5 | Liquidity sweep (previous day) | As S4 with the previous server day's low (previous week's low on D1). |
+| S6 | Sweep then fair value gap | After an S4 or S5 sweep, a bullish gap as in S2 (body at least 0.75 A) forms within 8 bars. Limit buy at the top of the gap for 24 bars. Stop: the sweep's low − 0.25 A. |
+| S7 | VWAP reversion (H1) | VWAP from the first bar of the server day, weighted by tick volume (real volume does not exist for these markets). From the 6th bar of the day: close below VWAP − 2 standard deviations, with that distance at least 0.5 A. Enter at the next open. Stop: bar low − 1 A. Extra exit: target at the VWAP. |
+| S8 | VWAP trend pullback (H1) | Every close of the day so far (at least 6 bars) above VWAP; first bar that touches VWAP and closes above it. Enter at the next open. Stop: bar low − 0.5 A. |
+| S9 | Exhaustion | A bar with range ≥ 2 A and tick volume ≥ twice its 20-bar mean makes a 20-bar low after a fall of at least 3 A in 10 bars, and closes in its upper half. Enter at the next open. Stop: bar low − 0.25 A. |
+| S10 | Session gap fill (H1; indices, funds, shares, commodities) | After a break of more than 6 hours, the open of the second bar is at least 1 A below the last close before the break. Enter there. Stop 1.5 A. Extra exit: target at that last close (the fill). The forex version was stage 2's M1. |
+| S11 | Support bounce | A level = at least 3 swing points of the last 250 bars within 0.25 A of their mean, nearest below price. A bar dips to it (low between level − 0.5 A and level + 0.1 A) and closes above it in its upper half. Enter at the next open. Stop: the lower of level − 0.75 A and bar low − 0.25 A. |
+| S12 | Resistance break and retest | First close more than 0.5 A above such a level after at least 10 closes below it; within 12 bars a bar dips to the level (low ≤ level + 0.1 A) and closes above it. Enter at the next open. Stop: retest low − 0.25 A. |
+| S13 | Trend pullback | EMA20 above EMA50 and the higher-timeframe trend up (below); after at least 5 bars with lows above EMA20, a bar touches EMA20 and closes above it and above its open. Enter at the next open. Stop: bar low − 0.5 A. |
+
+**Filters (the combinations).** None; **trend**: only in the direction of the higher-timeframe
+trend (close above the EMA20 of bars 24 times longer, and that EMA rising); on H1 also
+**trend + session**: entry between 09:00 and 18:59 server time. S6 is itself a combination.
+
+**Exits.** E1: target 2 R, at most 64 bars. E2: target 3 R, stop to the entry price once a bar
+closes 1 R in profit, at most 64 bars. E3: no target; the stop trails 0.25 A behind each new
+swing low; at most 256 bars. S7 and S10 also get their natural target (at most 32 bars).
+
+**Judging.** Per definition and cell, on trades: parts A and B, mean R, profit factor, win rate,
+t of weekly sums, share of instruments positive, long and short separately. Survivor rule:
+part A mean R > 0, t ≥ 3, at least 200 trades (60 on D1), positive in at least 60% of
+instruments; part B mean R > 0, t ≥ 2, at least 60 trades (30 on D1), 60% of instruments. Every
+part-A passer is compared with 500 sets of random entries that use the definition's own stop
+distances and exit. The count expected by chance is reported. A survivor is re-run in the event
+simulator with financing before anything else.
+
+**Lower timeframes.** The same library is run on M15 (and M5 if useful) for forex, indices and
+metals once the owner uploads those bars, with H1 as the trend timeframe; that run is logged as
+its own part of stage 3 before it starts.
 
 ## 4. Reporting
 

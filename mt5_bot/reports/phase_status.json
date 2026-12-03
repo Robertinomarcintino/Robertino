@@ -23,8 +23,8 @@
     {
       "id": 3,
       "name": "Market behaviour study",
-      "percent": 100,
-      "note": "done (N = 28,649): no-go on the tested space; no condition, combination or mechanism holds in both parts of the development data and beats random entries; waiting for the owner's decision"
+      "percent": 75,
+      "note": "stages 1 and 2 done (N = 28,649): market states give no edge; running: stage 3, price-action setups (EMA retest, fair value gaps, order blocks, liquidity sweeps, VWAP, exhaustion, gap fills, support and resistance, trend pullbacks, combinations)"
     },
     {
       "id": 4,

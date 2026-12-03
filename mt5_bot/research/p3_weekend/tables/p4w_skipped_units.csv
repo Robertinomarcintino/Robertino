@@ -1,0 +1,2 @@
+# run P3-0015 | data 8c1cdac9326c644a | A from last 250 discovery bars (to 2018-12-31 long / 2021-12-31 recent); spread from last 40 d of ticks (10 d shares) | cost model cm-mt5-0.1 | 2026-12-03
+tf,track,group,symbol,error

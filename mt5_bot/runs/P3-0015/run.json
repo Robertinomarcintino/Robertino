@@ -1,0 +1,32 @@
+{
+  "run_id": "P3-0015",
+  "started_utc": "2026-12-03T15:01:42Z",
+  "script": "research/p3_weekend/a9_part4_spread.py",
+  "arguments": [
+    "1234"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "30d441590bcef544a75a533066e1838217c80987",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_weekend/tables/p4_group_summary.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_weekend/tables/p4_group_by_hour.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_weekend/tables/p4_named_by_hour.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_weekend/tables/p4_instrument_summary.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_weekend/tables/p4_symbols_without_ticks.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_weekend/tables/p4w_skipped_units.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_weekend/tables/dropped_24_symbols.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_weekend/figures/p4_eurusd_cost_in_R_by_hour.png"
+  ],
+  "study": "P4W",
+  "finished_utc": "2026-12-03T15:01:53Z",
+  "notes": {
+    "wall_seconds": 11.0,
+    "n_unit_errors": 0,
+    "date_range": "A from last 250 discovery bars (to 2018-12-31 long / 2021-12-31 recent); spread from last 40 d of ticks (10 d shares)",
+    "n_instruments": 781,
+    "n_without_ticks": 0
+  }
+}

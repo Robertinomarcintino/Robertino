@@ -1,0 +1,28 @@
+{
+  "run_id": "P3-0013",
+  "started_utc": "2026-12-03T15:00:55Z",
+  "script": "research/p3_weekend/a9_part2_cost.py",
+  "arguments": [
+    "1234"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "30d441590bcef544a75a533066e1838217c80987",
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_weekend/tables/p2_cost_by_group.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_weekend/tables/p2_cost_named.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_weekend/tables/p2_cost_instrument.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_weekend/tables/p2w_skipped_units.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_weekend/tables/dropped_24_symbols.csv"
+  ],
+  "study": "P2W",
+  "finished_utc": "2026-12-03T15:01:01Z",
+  "notes": {
+    "wall_seconds": 6.2,
+    "n_unit_errors": 15,
+    "date_range": "1999-01-04 .. 2021-12-31 (discovery)",
+    "n_instruments": 766
+  }
+}

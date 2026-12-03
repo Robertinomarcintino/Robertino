@@ -1,0 +1,8 @@
+# run P3-0014 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-03
+symbol,tf,n_bars,n_compared,max_abs_dr,max_abs_dbars,nan_pattern_equal
+EURUSD,H1,124024,247498,0,0,True
+GBPUSD,H1,123939,247328,0,0,True
+USDJPY,H1,123928,247306,0,0,True
+AUDUSD,H1,123911,247272,0,0,True
+XAUUSD,H4,4453,8356,0,0,True
+GER40,H1,2177,3804,0,0,True

@@ -1,0 +1,5 @@
+# run P3-0014 | data 8c1cdac9326c644a | pending | cost model cm-mt5-0.1 | 2026-12-03
+tf,track,group,instruments_used,instruments_listed
+H4,long,commodity,4,7
+H4,long,crypto,1,5
+H4,recent,crypto,3,5

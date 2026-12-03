@@ -38,6 +38,27 @@ def build_inst(row, tf):
     return u, inst, known
 
 
+def hold_crosscheck(symbol, tf):
+    """Own HOLD (skip_unok=False, so every bar) against the outcome library's CH3 on the same arrays: R and bars held."""
+    from sim.outcomes import STANDARD_EXITS, simulate_outcomes
+    g = W.filtered_universe()
+    row = g[g["symbol"] == symbol].iloc[0].to_dict()
+    u, inst, _ = build_inst(row, tf)
+    full = S.hold_full(inst, skip_unok=False)
+    ref = simulate_outcomes(u["open"].to_numpy(), u["high"].to_numpy(), u["low"].to_numpy(), u["close"].to_numpy(),
+                            inst.A, inst.sp, STANDARD_EXITS["CH3"], inst.comm, None, inst.t, symbol)
+    out = {"symbol": symbol, "tf": tf, "n_bars": inst.n, "n_compared": 0, "max_abs_dr": 0.0, "max_abs_dbars": 0.0,
+           "nan_pattern_equal": True}
+    for dv, oc in ((1, ref.long), (-1, ref.short)):
+        r, bh = full[dv]
+        out["nan_pattern_equal"] &= bool((np.isnan(r) == np.isnan(oc.r)).all())
+        m = np.isfinite(r) & np.isfinite(oc.r)
+        out["n_compared"] += int(m.sum())
+        out["max_abs_dr"] = max(out["max_abs_dr"], float(np.abs(r[m] - oc.r[m]).max()))
+        out["max_abs_dbars"] = max(out["max_abs_dbars"], float(np.abs(bh[m] - oc.bars_held[m]).max()))
+    return out
+
+
 class Acc:
     """Sums over signals for S sets (set 0 = Y1, 1.. = random) x V variants."""
 
@@ -301,6 +322,9 @@ def run(ctx: W.WCtx, tasks=None, nproc=2, write_reg=True):
     ctx.table(y1df, "p3_cells_y1.csv")
     ctx.table(rnd, "p3_cells_random.csv")
     ctx.table(pd.DataFrame([x for r in res for x in r["inst"]]), "p3_instruments.csv")
+    xc = [hold_crosscheck(sy, tf) for sy, tf in (("EURUSD", "H1"), ("GBPUSD", "H1"), ("USDJPY", "H1"), ("AUDUSD", "H1"),
+                                                 ("XAUUSD", "H4"), ("GER40", "H1"))]
+    ctx.table(pd.DataFrame(xc), "p3_hold_crosscheck.csv")
     C.write_errors(ctx)
     ctx.table(W.dropped_24_table(), "dropped_24_symbols.csv")
     if write_reg:

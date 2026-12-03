@@ -1,0 +1,13 @@
+# run P3-0014 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-03
+tf,track,group,symbol,error
+H1,long,index,US500,ExcludedUnit: US500 H1: no calendar year with >= 1000 bars and >= half hourly steps (D-034 a)
+H4,long,index,US500,ExcludedUnit: US500 H1: no calendar year with >= 1000 bars and >= half hourly steps (D-034 a)
+H4,long,commodity,Copper,ExcludedUnit: Copper H1: no calendar year with >= 1000 bars and >= half hourly steps (D-034 a)
+H4,long,commodity,Soybeans,ExcludedUnit: Soybeans H1: no calendar year with >= 1000 bars and >= half hourly steps (D-034 a)
+H4,long,commodity,Wheat,ExcludedUnit: Wheat H1: no calendar year with >= 1000 bars and >= half hourly steps (D-034 a)
+H4,long,crypto,BTCAUD,ExcludedUnit: BTCAUD H1: no calendar year with >= 1000 bars and >= half hourly steps (D-034 a)
+H4,long,crypto,BTCEUR,ExcludedUnit: BTCEUR H1: no calendar year with >= 1000 bars and >= half hourly steps (D-034 a)
+H4,long,crypto,ETHEUR,ExcludedUnit: ETHEUR H1: no calendar year with >= 1000 bars and >= half hourly steps (D-034 a)
+H4,long,crypto,ETHGBP,ExcludedUnit: ETHGBP H1: no calendar year with >= 1000 bars and >= half hourly steps (D-034 a)
+H4,recent,crypto,ETCUSD,ExcludedUnit: ETCUSD H1: no calendar year with >= 1000 bars and >= half hourly steps (D-034 a)
+H4,recent,crypto,ETHAUD,ExcludedUnit: ETHAUD H1: no calendar year with >= 1000 bars and >= half hourly steps (D-034 a)

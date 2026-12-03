@@ -24,16 +24,16 @@ Updated: 2026-12-03 · Plan: v1.3 frozen 2026-12-03 (sha256 a5e008a8…)
 | 0 Setup | done: plan v1.0 frozen, Mac owner guide, MQL5 export script, data repository |
 | 1 Data and cost map | done: export accepted, inventory, cost map, holding-cost sheet; forex commission confirmed by measurement (7 USD per lot round trip) |
 | 2 Test bench | simulator reproduces the Strategy Tester bench run position by position (final balance identical); remaining: a second bench for intrabar stops and targets |
-| 3 Market behaviour study | tests done on M15/H1/H4/D1 (N = 62,745; 2 rule survivors, both long US shares 2020-2021, not better than random entries, to be rerun on cleaned share data; no candidate): market states, 13 price-action setups, 16 indicator and pattern families, combinations, mirror trades, position structures incl. pyramid and recovery hedge, stop audit, M15 library, opening-range breakout, time windows, context grades, confirmed exhaustion, five portfolio effects, named pairs, location map 1 (nothing qualified). Read: knowledge report; the owner's eight TradingView indicators and his CZ-3.4 strategy. Data loader now cuts unadjusted share splits and price-level errors. Pairs only at extreme stretch: 120 tested, 0 passed (the gap closes more often, too few trades, financing takes the rest). Gap map and gap rules: 1,728 tested, 0 survivors; one pattern (buying large gaps down) under check for a data artefact. Running: the owner's CZ-3.4 strategy as written; gap follow-up. Next: CZ-3.4 exactly as written, location map 2 from the indicators' honest parts. Open: reruns on cleaned data, options levels (needs API key) |
+| 3 Market behaviour study | tests done on M15/H1/H4/D1 (N = 62,898; 3 rule survivors, none a candidate: two long US shares 2020-2021 not better than random entries, one gap entry at the opening bid that a later entry does not confirm): market states, 13 price-action setups, 16 indicator and pattern families, combinations, mirror trades, position structures incl. pyramid and recovery hedge, stop audit, M15 library, opening-range breakout, time windows, context grades, confirmed exhaustion, five portfolio effects, named pairs, location map 1 (nothing qualified). Read: knowledge report; the owner's eight TradingView indicators and his CZ-3.4 strategy. Data loader now cuts unadjusted share splits and price-level errors. Pairs only at extreme stretch: 120 tested, 0 passed (the gap closes more often, too few trades, financing takes the rest). Gap map and gap rules on daily bars: 1,881 tested; the one positive pattern (buying large gaps down) disappears with an entry four hours later, so it is the opening spread in the data. Running: the owner's CZ-3.4 strategy as written; session gaps on 15-minute bars incl. natural gas; then location map 2. Next: CZ-3.4 exactly as written, location map 2 from the indicators' honest parts. Open: reruns on cleaned data, options levels (needs API key) |
 
 ## Testing so far
 
 | Item | Count |
 |---|---|
-| Variants tested (N) | 362 |
-| Strategy families touched | 23 |
+| Variants tested (N) | 363 |
+| Strategy families touched | 24 |
 | Instrument groups tested | 21 |
-| Logged runs in registry | 362 |
+| Logged runs in registry | 363 |
 
 ## Best result so far (development data, gate-passing only)
 

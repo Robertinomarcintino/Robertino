@@ -83,6 +83,7 @@ def cell_worker(task):
     cap = float(os.environ.get("P3G_MEM_GB", "5")) * 2 ** 30
     resource.setrlimit(resource.RLIMIT_AS, (int(cap), resource.getrlimit(resource.RLIMIT_AS)[1]))
     cell, part, limit, raw = task["cell"], task["part"], task["limit"], Path(task["raw"])
+    start, suffix, only = float(task.get("start", 10_000.0)), task.get("suffix", ""), task.get("only")
     cu = D.prepare_cell(cell, limit=limit)
     out = {"cell": cell_name(cell), "tf": cell["tf"], "skipped": list(cu.skipped), "boundary": cu.boundary, "rows": [], "account": [],
            "skips": [], "failed": [], "n_units": len(cu.units), "symbols": [u.symbol for u in cu.units]}
@@ -92,10 +93,13 @@ def cell_worker(task):
     out["t_first"] = int(min(u.t[0] for u in cu.units))
     out["t_last"] = int(max(u.t[-1] for u in cu.units))
     ua = {u.symbol: AR.UA(u, cell["tf"]) for u in cu.units}
-    cfg = es.SimConfig(leverage=30.0, close_open_at_end=True)
+    cfg = es.SimConfig(leverage=30.0, close_open_at_end=True, start_balance=start)
     eps_all = {}
     for d in DF.definitions(part):
+        if only is not None and d["id"] not in only:
+            continue
         t1 = time.time()
+        d = d | {"id": d["id"] + suffix}
         vid = "%s-%s:%s" % (d["id"], cell["tf"], cell_name(cell))
         try:
             strat = d["make"](ua)
@@ -115,7 +119,7 @@ def cell_worker(task):
                 "setup": d["structure"], "filter": d["key"], "exit": d["rest"]}
         for r in stats.definition_rows(a, cu.boundary):
             out["rows"].append(base | r)
-        acc = EV.account_view(res)
+        acc = EV.account_view(res, start)
         n = len(ept)
         acc |= {"variant_id": vid, "tf": cell["tf"], "cell": cell_name(cell), "setup": d["structure"], "filter": d["key"], "exit": d["rest"],
                 "n_episodes": n, "worst_episode_pct": float(100.0 * (ept["net"] / ept["equity0"]).min()) if n else np.nan,
@@ -181,9 +185,10 @@ def family_table(eps_files, boundary_of) -> pd.DataFrame:
 
 
 def rules_text(part, did):
+    suffix = "-100k" if did.endswith("-100k") else ""
     for d in DF.definitions(part):
-        if d["id"] == did:
-            return d["text"]
+        if d["id"] + suffix == did:
+            return d["text"] + (" | ACCOUNT 100,000 USD (not a candidate for a 10,000 USD account)" if suffix else "")
     raise KeyError(did)
 
 
@@ -202,6 +207,21 @@ def registry_rows(part, run_id, date, dh, wide, acc):
                      "reward_risk": "", "max_dd_pct": f(ac["max_dd_pct"]) if ac is not None else "", "ann_return_pct": "",
                      "profitable_months_pct": "", "score": "", "passes_gates": ""})
     return pd.DataFrame(rows, columns=REG_COLS)
+
+
+def select_100k(part, tables) -> pd.DataFrame:
+    """Every definition x cell of the 10,000 USD run of ``part`` with its share of first fills declined for minimum volume:
+    declined runs / (declined runs + episodes started); selected when the share is at least 0.9 (programme v1.11)."""
+    acc = pd.read_csv(Path(tables) / ("s3g_%s_account.csv" % part), comment="#")
+    sk = pd.read_csv(Path(tables) / ("s3g_%s_skips_by_reason.csv" % part), comment="#")
+    runs = sk[sk["reason"] == "skip_min_volume_runs"].groupby("variant_id")["count"].sum()
+    out = acc[["variant_id", "tf", "cell", "n_episodes"]].copy()
+    out["declined_min_volume_runs"] = out["variant_id"].map(runs).fillna(0).astype(int)
+    tot = out["declined_min_volume_runs"] + out["n_episodes"]
+    out["share_first_fills_declined"] = out["declined_min_volume_runs"] / tot.where(tot > 0)
+    out["selected"] = (out["share_first_fills_declined"] >= 0.9)
+    out["definition"] = [v.split("-%s:" % t, 1)[0] for v, t in zip(out["variant_id"], out["tf"])]
+    return out
 
 
 def append_summary_row(path, row):
@@ -227,6 +247,7 @@ def main(argv=None):
     ap.add_argument("--registry", default=None)
     ap.add_argument("--summary-registry", default=None)
     ap.add_argument("--no-registry", action="store_true")
+    ap.add_argument("--account-100k-from", default=None, help="tables folder of the 10,000 USD run of this part: runs every definition x cell with >= 90%% of its first fills declined for minimum volume again on a 100,000 USD account (suffix -100k)")
     a = ap.parse_args(argv)
     smoke = bool(a.limit)
     if smoke and not a.out:
@@ -234,6 +255,11 @@ def main(argv=None):
     if a.nproc > 2:
         ap.error("at most 2 processes")
     part = a.part
+    big = a.account_100k_from
+    if big and part == "Q1":
+        ap.error("the account-size variant exists for Q2 and Q3 only")
+    start, suffix = (100_000.0, "-100k") if big else (10_000.0, "")
+    tag = part + ("_100k" if big else "")
     out = Path(a.out) if a.out else HERE
     tables, figures = out / "tables", out / "figures"
     tables.mkdir(parents=True, exist_ok=True)
@@ -242,7 +268,7 @@ def main(argv=None):
     runs_root = a.runs_root or (str(out / "runs") if smoke else None)
     run = runlog.new_run("P3", script="research/p3_structures/run_stage3g.py", args=sys.argv[1:], data_hash=dh, export_name=C.EXPORT,
                          runs_root=runs_root)
-    run["study"] = "S3G-structures-" + part
+    run["study"] = "S3G-structures-" + tag
     t0 = time.time()
     run_id = run.run_id
     raw = run.dir / "raw"
@@ -253,7 +279,15 @@ def main(argv=None):
     try:
         cells = D.stage1_cells(DF.PARTS[part])
         cells.sort(key=lambda c: (GROUP_ORDER.get(c["group"], 9), c["tf"], c["track"], c["group"]))
-        tasks = [{"cell": c, "part": part, "limit": a.limit, "raw": str(raw)} for c in cells]
+        selection = None
+        only = {}
+        if big:
+            selection = select_100k(part, Path(big))
+            for r in selection[selection["selected"]].itertuples(index=False):
+                only.setdefault((r.tf, r.cell), set()).add(r.definition)
+            cells = [c for c in cells if (c["tf"], cell_name(c)) in only]
+        tasks = [{"cell": c, "part": part, "limit": a.limit, "raw": str(raw), "start": start, "suffix": suffix,
+                  "only": only.get((c["tf"], cell_name(c)))} for c in cells]
         weight = {"H1": 30, "H4": 6, "D1": 1}
         order = sorted(range(len(tasks)), key=lambda k: -weight[tasks[k]["cell"]["tf"]] * len(tasks[k]["cell"]["rows"]))
         res = [None] * len(tasks)
@@ -293,7 +327,9 @@ def main(argv=None):
         wide = stats.wide_table(results) if len(results) else pd.DataFrame()
         counts = stats.counts_table(wide) if len(wide) else pd.DataFrame()
         acc = pd.DataFrame(accs)
-        pre = "s3g_%s_" % part
+        pre = "s3g_%s_" % tag
+        if selection is not None:
+            table(selection, pre + "selection.csv")
         table(results, pre + "results.csv.gz")
         table(wide.merge(acc.drop(columns=["tf", "cell", "setup", "filter", "exit"]), on="variant_id", how="left") if len(wide) else wide, pre + "definitions.csv.gz")
         table(counts, pre + "counts.csv")
@@ -307,7 +343,7 @@ def main(argv=None):
         surv = wide[wide["survivor"]] if len(wide) else wide
         table(surv, pre + "survivors.csv")
         from research.p3_structures import figs
-        outputs += figs.make(part, wide, acc, figures, footer)
+        outputs += figs.make(tag, wide, acc, figures, footer)
         reg = registry_rows(part, run_id, date, dh, wide, acc) if len(wide) else pd.DataFrame(columns=REG_COLS)
         reg_path = None
         if not a.no_registry:
@@ -328,7 +364,7 @@ def main(argv=None):
         status = "ok" if not failed else "ok_with_failed_definitions"
         runlog.finish_run(run, outputs, status, notes=notes)
         if not a.no_registry:                                       # the summary row goes in at the very end, in one write
-            text = "S3G %s | %d definitions x cells | run %s" % (part, len(wide), run_id)
+            text = "S3G %s | %d definitions x cells | run %s" % (tag, len(wide), run_id)
             row = {c: "" for c in REG_COLS} | {"variant_id": "STRUCTURES-S3G:%s" % run_id, "run_id": run_id, "date": date, "phase": "3",
                                                 "family": FAMILY, "rules_hash": hashlib.sha256("|".join(d["text"] for d in DF.definitions(part)).encode()).hexdigest(),
                                                 "instrument_group": "all", "timeframe": ";".join(DF.PARTS[part]), "direction": "both",

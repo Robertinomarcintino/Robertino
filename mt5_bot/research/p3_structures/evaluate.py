@@ -41,15 +41,15 @@ def episode_table(strat, res, boundary: int) -> tuple:
     return pd.DataFrame(rows, columns=cols), missing
 
 
-def account_view(res) -> dict:
+def account_view(res, start: float = START) -> dict:
     """Net result, max drawdown and longest time under water of the daily marked-to-market equity, financing, stop-outs."""
     eq = res.equity
-    out = {"net_usd": float(res.balance - START), "n_episodes_engine": int(len(res.episodes)),
+    out = {"net_usd": float(res.balance - start), "n_episodes_engine": int(len(res.episodes)),
            "stop_outs": int(res.counters["stop_outs"]), "financing_paid_usd": float(res.costs["swap_cost"]),
            "spread_cost_usd": float(res.costs["spread"]), "commission_usd": float(res.costs["commission"])}
     if not len(eq):
         return out | {"max_dd_pct": np.nan, "longest_underwater_days": np.nan, "n_days": 0}
-    v = np.concatenate([[START], eq.to_numpy(float)])
+    v = np.concatenate([[start], eq.to_numpy(float)])
     days = eq.index.to_numpy().astype("datetime64[D]").astype(np.int64)
     t = np.concatenate([[days[0] - 1], days]).astype(np.int64)
     peak = np.maximum.accumulate(v)

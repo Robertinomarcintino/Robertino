@@ -29,6 +29,9 @@ RUN_DECISIONS = [
     "Net result, maximum drawdown and time under water come from the daily marked-to-market equity of the account (start 10,000 USD, dated the day before the first snapshot); time under water = calendar days from a peak to the day equity is back at or above it (or to the last day).",
     "The numba cache of the shared research folder was seen returning wrong values of `levels._node` when several processes wrote to it (twin-series test failing only in the full suite, fixed by a private cache directory); all runs of this stage use a private cache directory (NUMBA_CACHE_DIR=/tmp/p3_structures_numba). Level arrays of other agents' runs made with the shared cache are not checked here.",
     "At most 2 worker processes; one worker handles one cell (all definitions of the part, one account each). Cells are processed biggest first; the fixed fallback order if a cell could not finish (forex majors/minors, indices, crosses, then the rest) was not needed unless the failed table says otherwise.",
+    "Origin O3 (5-day volume node) is computed with the plain-python body of `levels._nodes_by_day` (`.py_func`), which gives identical values to the compiled one on real bars. Reason: the compiled `levels._node` returned wrong, run-dependent values in a process that had earlier run the stage-3 random-benchmark tests (`test_p3_setups_sim.py`: the random-benchmark and runner-end-to-end tests), which made the twin-series no-look-ahead test of Q3-O3-X0a fail in the full suite. It was not a look-ahead of the origin (the test passes alone, with a fresh cache and, after this change, in the full suite); the cause of the compiled function's state (suspected memory corruption by a numba kernel of the benchmark) was not found and should be looked at by whoever owns `p3_setups/sim/randbench.py` and `levels.py`.",
+    "Memory: definitions of a cell run one after the other, everything of a definition is released before the next, each worker's address space is capped (4 GB) so that a runaway definition would be listed as failed instead of being killed. Peak resident memory per definition is in the account table (`peak_rss_gb`). The out-of-memory kill of run P3-0042 could not be reproduced (all 32 Q3 definitions on each H1 cell, alone, peaked at about 1.2 GB); P3-0042 is marked failed and never quoted.",
+    "Account-size variant (programme v1.11, Q2 and Q3): the share of first fills declined for minimum volume of a definition x cell in the 10,000 USD run = declined runs of consecutive bars (`skip_min_volume_runs`) / (declined runs + episodes started). Definitions x cells with a share of at least 0.9 are run again on 100,000 USD, all else equal, named with the suffix `-100k`, counted toward N, with their own registry rows. R per episode does not depend on the account size. A `-100k` survivor is not a candidate for a 10,000 USD account. The share for every definition x cell is in the `selection` table.",
     "No random-order benchmark and no vault or test data are used in this stage; part A passers are reported with their statistics only.",
 ]
 
@@ -66,27 +69,32 @@ def definition_id(variant_id, tf):
     return variant_id.split("-%s:" % tf, 1)[0]
 
 
-def section(part, tables):
-    de, foot = read(tables, "s3g_%s_definitions.csv.gz" % part)
+def section(tag, tables):
+    part = tag.split("_")[0]
+    big = tag.endswith("_100k")
+    sfx = "-100k" if big else ""
+    de, foot = read(tables, "s3g_%s_definitions.csv.gz" % tag)
     if de is None:
-        return "## %s\n\nNot run yet.\n" % part, None
-    fam, _ = read(tables, "s3g_%s_family.csv" % part)
-    cnt, _ = read(tables, "s3g_%s_counts.csv" % part)
-    acc, _ = read(tables, "s3g_%s_account.csv" % part)
-    skl, _ = read(tables, "s3g_%s_skips_by_reason.csv" % part)
-    sku, _ = read(tables, "s3g_%s_skipped_units.csv" % part)
-    fail, _ = read(tables, "s3g_%s_failed_definitions.csv" % part)
-    cells, _ = read(tables, "s3g_%s_cells.csv" % part)
+        return "## %s\n\nNot run%s.\n" % (tag, " (no definition x cell reached the 90% rule, or not run yet)" if big else " yet"), None
+    fam, _ = read(tables, "s3g_%s_family.csv" % tag)
+    cnt, _ = read(tables, "s3g_%s_counts.csv" % tag)
+    acc, _ = read(tables, "s3g_%s_account.csv" % tag)
+    skl, _ = read(tables, "s3g_%s_skips_by_reason.csv" % tag)
+    sku, _ = read(tables, "s3g_%s_skipped_units.csv" % tag)
+    fail, _ = read(tables, "s3g_%s_failed_definitions.csv" % tag)
+    cells, _ = read(tables, "s3g_%s_cells.csv" % tag)
     run_id = re.match(r"run (\S+)", foot).group(1)
     de["definition"] = [definition_id(v, t) for v, t in zip(de["variant_id"], de["tf"])]
-    out = ["## %s: run %s\n" % (part, run_id), "Run footer: `%s`\n" % foot]
-    texts = {d["id"]: d["text"] for d in DF.definitions(part)}
+    out = ["## %s: run %s\n" % (tag, run_id), "Run footer: `%s`\n" % foot]
+    if big:
+        out.append("**ACCOUNT OF 100,000 USD.** These are the definitions of %s that were run again in the cells where at least 90%% of the first fills were declined for minimum volume on the 10,000 USD account (programme v1.11). A `-100k` survivor is NOT a candidate for a 10,000 USD account (PLAN.md section 2). Each of them counts toward N.\n" % part)
+    texts = {d["id"] + sfx: d["text"] for d in DF.definitions(part)}
     # ------------------------------------------------------------------ counts
     allrow = cnt[cnt["scope"] == "all"].iloc[0]
     out.append("### Tested, passed A, survivors, expected by chance\n")
     out.append("%d definitions x cells tested (%d definitions on %d cells); passed part A: %d; survivors (A and B): %d. By chance alone "
                "we would expect %.2f passing A and %.4f surviving. Definitions x cells with no episode at all: %d.\n" % (
-                   allrow["tested"], len(texts), de["cell"].nunique() * de["tf"].nunique() if False else len(cells), allrow["passed_A"],
+                   allrow["tested"], de["definition"].nunique(), len(cells), allrow["passed_A"],
                    allrow["survivors"], allrow["expected_passed_A_by_chance"], allrow["expected_survivors_by_chance"], allrow["defs_with_no_trade"]))
     cc = cnt[cnt["scope"].str.startswith("tf=") & ~cnt["scope"].str.contains("setup")][["scope", "tested", "passed_A", "survivors",
                                                                                           "expected_passed_A_by_chance", "expected_survivors_by_chance", "defs_with_no_trade"]]
@@ -118,7 +126,7 @@ def section(part, tables):
     w = fam.pivot(index="definition", columns="part")
     w.columns = ["%s_%s" % (a, b) for a, b in w.columns]
     w = w.reset_index()
-    order = [d["id"] for d in DF.definitions(part)]
+    order = [d["id"] + sfx for d in DF.definitions(part)]
     w["o"] = [order.index(x) if x in order else 99 for x in w["definition"]]
     w = w.sort_values("o")
     cols = ["definition", "episodes_A", "win_rate_A", "avg_win_r_A", "avg_loss_r_A", "mean_r_A", "profit_factor_A",
@@ -147,6 +155,11 @@ def section(part, tables):
     out.append("\n`skipped_*_runs` = runs of consecutive declined bars on one instrument (episodes that could not start or add); event counts per bar are in the account table. `data_end` = episodes still open at the end of the data, closed at the last close and flagged.\n")
     # ------------------------------------------------------------------ structure specific
     if part == "Q1":
+        fx = de[de["cell"].str.contains("fx")]
+        fa = acc[acc["cell"].str.contains("fx")]
+        out.append("\n**Reading note.** In the forex cells equity fell so far in part A that most later first fills were declined for minimum volume, so part B rests on few episodes. From the tables: over the %d forex definitions x cells the median number of episodes is %s in part A and %s in part B; the median final equity of those accounts is %s USD (start 10,000, lowest %s) and the median number of fills declined for minimum volume is %s (runs of consecutive bars: %s). Read part B of the forex cells with that in mind.\n" % (
+            len(fx), i0(fx["n_A"].median()), i0(fx["n_B"].median()), i0(fa["final_equity"].median()), i0(fa["final_equity"].min()),
+            i0(fx["skipped_min_volume"].median()), i0(fx["skipped_min_volume_runs"].median())))
         a2 = acc.copy()
         a2["both"] = a2["share_both_stopped"].fillna(0) * a2["n_episodes"]
         a2["bothl"] = a2["share_both_loss"].fillna(0) * a2["n_episodes"]
@@ -188,6 +201,13 @@ def section(part, tables):
                 "cap8_runs", "rungs_declined_margin"]
         out.append(md(s, cols, {"episodes": i0, "share_worst_case_exit": f3, "stopout_episodes": i0, "largest_floating_loss_usd": f2,
                                 "largest_floating_loss_pct_of_balance": f2, "cap8_runs": i0, "rungs_declined_margin": i0}))
+        s["exit"] = s["definition"].str.split("-").str[3]
+        s["worst_n"] = s["share_worst_case_exit"].fillna(0) * s["episodes"]
+        sx = s.groupby("exit").agg(episodes=("episodes", "sum"), worst_n=("worst_n", "sum"), largest_floating_loss_usd=("largest_floating_loss_usd", "min"),
+                                   largest_floating_loss_pct_of_balance=("largest_floating_loss_pct_of_balance", "min")).reset_index()
+        sx["share_worst_case_exit"] = sx["worst_n"] / sx["episodes"].where(sx["episodes"] > 0)
+        out.append("\nBy exit rule (all origins and ladders pooled):\n\n" + md(sx, ["exit", "episodes", "share_worst_case_exit", "largest_floating_loss_usd", "largest_floating_loss_pct_of_balance"],
+                                                                         {"episodes": i0, "share_worst_case_exit": f3, "largest_floating_loss_usd": f2, "largest_floating_loss_pct_of_balance": f2}))
         out.append("\nThe largest floating loss is the worst over the cells (each cell has its own account).\n")
         out.append("\n**X0a and X0b cannot become candidates under PLAN.md section 2** (no stop: the loss of an episode is not bounded at entry). They are reported for information only.\n")
     # ------------------------------------------------------------------ skipped
@@ -213,7 +233,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     tables = Path(a.tables)
     parts, runs = [], {}
-    for p in ("Q1", "Q2", "Q3"):
+    for p in ("Q1", "Q2", "Q3", "Q2_100k", "Q3_100k"):
         s, rid = section(p, tables)
         parts.append(s)
         runs[p] = rid

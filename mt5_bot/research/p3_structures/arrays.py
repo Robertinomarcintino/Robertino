@@ -87,7 +87,10 @@ class UA:
             out = {}
             out["O1"] = L.shift1(L.ema(P.c, 200))
             out["O2"] = np.asarray(L.family_vwap(P)["VWAP_week"][0], np.float64)
-            out["O3"] = np.asarray(L.family_nodes(P)["VN5d"][0], np.float64)
+            Dn = P.daily()          # volume node: the plain-python body of levels._nodes_by_day (identical values, checked on real bars); the compiled
+            # copy was seen returning wrong values in a process that had run other tests (see findings, decision 23)
+            n5 = L._nodes_by_day.py_func(P.tp, P.v, Dn["first"].astype(np.int64), Dn["datr"], L.NODE_BIN_ATR)[1]
+            out["O3"] = np.asarray(n5[Dn["gid"]], np.float64)
             H24 = P.htf(24)
             out["O4"] = H24.map(L.sma(H24.c, 20))
             D = P.daily()

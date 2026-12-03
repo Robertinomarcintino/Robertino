@@ -1,0 +1,19 @@
+{
+  "run_id": "P3-0046",
+  "started_utc": "2026-12-03T18:53:46Z",
+  "script": "research/p3_structures/run_stage3g.py",
+  "arguments": [
+    "--part",
+    "Q3",
+    "--nproc",
+    "2",
+    "--account-100k-from",
+    "research/p3_structures/tables"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "d7e3d6ef33ccd1930d32ae2b3967a141f26d82ac",
+  "status": "running",
+  "outputs": []
+}

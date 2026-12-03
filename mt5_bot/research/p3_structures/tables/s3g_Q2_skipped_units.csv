@@ -1,0 +1,34 @@
+# run P3-0045 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-03
+tf,track,group,symbol,error
+D1,long,fx_major_minor,AUDNZD,"not run on the event simulator: conversion: ValueError: conversion series for NZD starts 1994-02-01, after the first bar of AUDNZD (1994-01-03)"
+D1,long,index,HK50,not run on the event simulator: conversion: ValueError: USDHKD has track none: it has no discovery data (PLAN v1.2 section 4)
+H1,long,index,US500,NoHistory (D-034): no qualifying year for US500 on H1
+H1,long,index,HK50,not run on the event simulator: conversion: ValueError: USDHKD has track none: it has no discovery data (PLAN v1.2 section 4)
+H4,long,index,US500,NoHistory (D-034): no qualifying year for US500 on H4
+H4,long,index,HK50,not run on the event simulator: conversion: ValueError: USDHKD has track none: it has no discovery data (PLAN v1.2 section 4)
+D1,long,commodity,XAGEUR,not run on the event simulator: conversion: KeyError: 'no USD pair is defined for currency XAG'
+D1,long,commodity,XAUAUD,not run on the event simulator: conversion: KeyError: 'no USD pair is defined for currency XAU'
+D1,long,commodity,XAUEUR,not run on the event simulator: conversion: KeyError: 'no USD pair is defined for currency XAU'
+D1,long,share_us,PYPL.US-24,excluded (D-034): 24-hour copy of PYPL.US in the same cell
+D1,recent,commodity,XAGAUD,not run on the event simulator: conversion: KeyError: 'no USD pair is defined for currency XAG'
+D1,recent,commodity,XAUCHF,not run on the event simulator: conversion: KeyError: 'no USD pair is defined for currency XAU'
+D1,recent,commodity,XAUGBP,not run on the event simulator: conversion: KeyError: 'no USD pair is defined for currency XAU'
+D1,recent,commodity,XAUJPY,not run on the event simulator: conversion: KeyError: 'no USD pair is defined for currency XAU'
+D1,recent,share_us,ADBE.US-24,excluded (D-034): 24-hour copy of ADBE.US in the same cell
+D1,recent,share_us,BABA.US-24,excluded (D-034): 24-hour copy of BABA.US in the same cell
+D1,recent,share_us,BIDU.US-24,excluded (D-034): 24-hour copy of BIDU.US in the same cell
+D1,recent,share_us,GME.US-24,excluded (D-034): 24-hour copy of GME.US in the same cell
+D1,recent,share_us,GOOG.US-24,excluded (D-034): 24-hour copy of GOOG.US in the same cell
+D1,recent,share_us,INTC.US-24,excluded (D-034): 24-hour copy of INTC.US in the same cell
+D1,recent,share_us,JNJ.US-24,excluded (D-034): 24-hour copy of JNJ.US in the same cell
+D1,recent,share_us,KO.US-24,excluded (D-034): 24-hour copy of KO.US in the same cell
+D1,recent,share_us,MSFT.US-24,excluded (D-034): 24-hour copy of MSFT.US in the same cell
+D1,recent,share_us,UBER.US-24,excluded (D-034): 24-hour copy of UBER.US in the same cell
+D1,recent,share_us,UNH.US-24,excluded (D-034): 24-hour copy of UNH.US in the same cell
+H4,recent,commodity,XAUCHF,not run on the event simulator: conversion: KeyError: 'no USD pair is defined for currency XAU'
+H4,recent,commodity,XAUGBP,not run on the event simulator: conversion: KeyError: 'no USD pair is defined for currency XAU'
+H4,recent,commodity,XAUJPY,not run on the event simulator: conversion: KeyError: 'no USD pair is defined for currency XAU'
+H4,recent,commodity,(cell),fewer than 5 instruments left after the event-simulator checks; cell not run
+H4,recent,share_us,BABA.US-24,excluded (D-034): 24-hour copy of BABA.US in the same cell
+H4,recent,share_us,BIDU.US-24,excluded (D-034): 24-hour copy of BIDU.US in the same cell
+H4,recent,share_us,GME.US-24,excluded (D-034): 24-hour copy of GME.US in the same cell

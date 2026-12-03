@@ -1,6 +1,6 @@
 # Phase 3 programme — strategies derived from market behaviour
 
-**Status: v1.2 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 adds §3a (the fixed definitions of search stage 1) and §2a (the fixed definitions of atlas batch 2), written when both were started and before any of their results was read; nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
+**Status: v1.3 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 added §3a (search stage 1) and §2a (atlas batch 2), written when both were started and before any of their results was read. v1.3 (owner instruction O-013) adds study A9 (§2b: holding over breaks, risk against reward; spread as a share of risk) and rewrites execution rules 3 and 7 in §5; no candidate exists and no A8 or stage-1 result had been read. Nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
 that planned to test 21 known strategy families (owner instruction O-008). Instrument groups are
 fixed in `reports/universe_groups.csv` from the phase-1 inventory and cost map: a group is the
 track plus the market class (`fx_major_minor`, `fx_cross`, `fx_exotic`, `index`, `commodity`,
@@ -42,6 +42,7 @@ fixed number of bars; 0.5% risk per trade. Exits and position building are studi
 | A6 | Cost geometry | Cost as a share of typical movement by instrument and hour: the smallest move that is worth trading. |
 | A7 | Anatomy of losses | How far good trades go against you before working, versus trades that fail (adverse and favourable excursion maps). This sets a stop that cuts losers without killing winners. |
 | A8 | Gaps over breaks | How often and how far does each market jump over the daily break, the weekend and holidays, measured against a normal stop distance (in ATR)? How often would a stop have been jumped, and by how much? This sets the price check the bot applies before entering after a break, and whether positions should be held over weekends. Added 2026-12-03 (owner question O-012), before any phase-3 result was read. |
+| A9 | Holding over breaks: risk against reward | Is it worth keeping a position over the weekend (and overnight for shares), or does closing before the break and reopening after it pay for itself? How much of a trade's risk does a wide spread really cost on each timeframe, so that a strong setup is not skipped for a spread that is small against its stop? Added 2026-12-03 (owner instruction O-013), before any A8 result was read. |
 
 Each study produces tables, figures and a short `findings.md` with run IDs and the data hash.
 
@@ -63,6 +64,37 @@ Each study produces tables, figures and a short `findings.md` with run IDs and t
   bars; groups with at least 8 instruments): next-period return of the top third minus the bottom
   third by past return ÷ A, without costs. Median pairwise correlation inside each group by year.
   M5 and M15 lead-lag waits for those bars (not yet uploaded).
+
+### 2b. Study A9: fixed definitions
+
+Discovery data only, D-031 conventions, costs as the outcome library charges them. A weekend break
+is a step of more than 30 hours between consecutive bars; an overnight break is over 6 and up to
+30 hours (reported for share groups).
+
+1. **What a break does to an open position.** For every break, the gap in A (ATR(20) of the last
+   bar before it) signed by the position, for three kinds of position: long only (drift); with the
+   trend (direction = sign of the return over the previous 20 bars, and separately 100 bars); a
+   winning trend position (with the 100-bar trend and at least 2 A in profit against the price 32
+   bars earlier). Mean, spread of outcomes, 1st and 5th percentile, share worse than −1 A and −2 A,
+   by group, in both halves of discovery.
+2. **What avoiding the break costs.** One extra exit and entry: spread of the last hour before
+   the break, spread of the first hour after it, commission both ways, in A and in R for a 2 A stop.
+3. **Whole trades, three ways of handling weekends.** Entries: yardstick Y1 (break of the 55-bar
+   high or low) and random entries of the same count and direction mix (100 sets, seed logged);
+   exit CH3 (2 A stop, 3 A chandelier, at most 256 bars); H1 cells of the long track and all H4
+   cells. The entry list is the one produced by HOLD and is the same for all three:
+   **HOLD** (nothing special); **FLAT** (still open at the last bar before a weekend break: closed
+   at its close); **REENTER** (as FLAT, then reopened at the first bar after the break in the same
+   direction with a new 2 A stop and the remaining bars, unless that open is beyond the old stop;
+   R of the legs is added per signal). Reported per cell and variant: signals, share that met a
+   weekend, mean R per signal, profit factor, win rate, worst signal, 1st percentile, share of legs
+   worse than −1.2 R (stop jumped), and the paired difference to HOLD with a weekly t-statistic.
+   The Y1 rows count toward N (3 per cell, family `weekend_structure`); they are reference rules
+   and cannot become candidates.
+4. **Spread as a share of risk.** From the tick spread table (last 40 days of ticks; 10 for
+   shares): for each hour of the week the 25th, 50th, 75th, 90th and 99th percentile of the spread
+   as a share of a 2 A stop on H1, H4 and D1 (cost in R of entering at that moment), by group and
+   for EURUSD, XAUUSD, US500 and GER40 individually.
 
 ## 3. Discovery engine (counts toward N: every evaluated definition × instrument group)
 
@@ -139,9 +171,18 @@ Fixed 2026-12-03 from the phase-2 bench and owner question O-012, before any can
 2. At the reopen the bot re-checks the setup: if price has moved from the signal price by more than
    a set fraction of the planned stop distance, the entry is cancelled. The fraction is a declared
    parameter of the candidate, informed by study A8.
-3. No entry while the spread is above a declared multiple of its normal level for that hour; the
-   order waits up to a declared time limit, then is cancelled.
+3. A wide spread and a gap are different things and are judged separately. A gap is a move of
+   the price itself away from the signal price (rule 2). A wide spread is a temporary cost. The
+   bot measures the spread at that moment as a share of the planned risk (spread ÷ stop distance)
+   and against its own running record of the spread for that hour of the week, so a spread that is
+   usual for the hour and small against the stop does not block a strong setup. Above a declared
+   limit the order waits up to a declared time, then is cancelled. The limit and the waiting time
+   are parameters of each candidate, chosen from simulations of the three choices (enter now at
+   the wide spread, wait, skip) and informed by study A9; they are not fixed in advance.
 4. Position size is computed from the actual entry price and stop, so risk per trade stays as planned.
 5. Pending entry orders are cancelled before a session break and re-evaluated after it.
 6. The simulator applies the same rules and fills stops jumped by a gap at the first available
    price, so gap losses are part of every result.
+7. Holding over the weekend (keep, reduce or close before the break) is a declared choice of each
+   candidate, made from study A9 and tested in simulation on discovery data; gap losses and the
+   cost of closing and reopening are both part of the result.

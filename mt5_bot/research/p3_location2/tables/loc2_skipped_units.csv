@@ -1,0 +1,69 @@
+# run P3-0119 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-07-30 (part A only: before the cell boundary, 2013-01-01 for the long track, 2020-01-01 for the recent track; D-046) | cost model cm-mt5-0.1 | 2026-12-03
+tf,track,group,symbol,error
+H4,recent,share_us,BABA.US-24,excluded (D-034): 24-hour copy of BABA.US in the same cell
+H4,recent,share_us,BIDU.US-24,excluded (D-034): 24-hour copy of BIDU.US in the same cell
+H4,recent,share_us,GME.US-24,excluded (D-034): 24-hour copy of GME.US in the same cell
+D1,long,share_us,PYPL.US-24,excluded (D-034): 24-hour copy of PYPL.US in the same cell
+D1,recent,share_us,ADBE.US-24,excluded (D-034): 24-hour copy of ADBE.US in the same cell
+D1,recent,share_us,BABA.US-24,excluded (D-034): 24-hour copy of BABA.US in the same cell
+D1,recent,share_us,BIDU.US-24,excluded (D-034): 24-hour copy of BIDU.US in the same cell
+D1,recent,share_us,GME.US-24,excluded (D-034): 24-hour copy of GME.US in the same cell
+D1,recent,share_us,GOOG.US-24,excluded (D-034): 24-hour copy of GOOG.US in the same cell
+D1,recent,share_us,INTC.US-24,excluded (D-034): 24-hour copy of INTC.US in the same cell
+D1,recent,share_us,JNJ.US-24,excluded (D-034): 24-hour copy of JNJ.US in the same cell
+D1,recent,share_us,KO.US-24,excluded (D-034): 24-hour copy of KO.US in the same cell
+D1,recent,share_us,MSFT.US-24,excluded (D-034): 24-hour copy of MSFT.US in the same cell
+D1,recent,share_us,UBER.US-24,excluded (D-034): 24-hour copy of UBER.US in the same cell
+D1,recent,share_us,UNH.US-24,excluded (D-034): 24-hour copy of UNH.US in the same cell
+H1,long,index,US500,phase 0: NoHistory: no qualifying year for US500 on H1
+H4,long,commodity,Copper,phase 0: NoHistory: no qualifying year for Copper on H4
+H4,long,commodity,Soybeans,phase 0: NoHistory: no qualifying year for Soybeans on H4
+H4,long,commodity,Wheat,phase 0: NoHistory: no qualifying year for Wheat on H4
+H4,long,crypto,BTCAUD,phase 0: NoHistory: no qualifying year for BTCAUD on H4
+H4,long,crypto,BTCEUR,phase 0: NoHistory: no qualifying year for BTCEUR on H4
+H4,long,crypto,ETHEUR,phase 0: NoHistory: no qualifying year for ETHEUR on H4
+H4,long,crypto,ETHGBP,phase 0: NoHistory: no qualifying year for ETHGBP on H4
+H4,long,index,US500,phase 0: NoHistory: no qualifying year for US500 on H4
+H4,recent,crypto,ETCUSD,phase 0: NoHistory: no qualifying year for ETCUSD on H4
+H4,recent,crypto,ETHAUD,phase 0: NoHistory: no qualifying year for ETHAUD on H4
+H1,long,index,AUS200,fewer than 120 part-A bars
+H1,long,index,GER40,fewer than 120 part-A bars
+H1,long,index,US500,NoHistory: no qualifying year for US500 on H1
+H4,long,index,AUS200,fewer than 120 part-A bars
+H4,long,index,GER40,fewer than 120 part-A bars
+H4,long,index,US500,NoHistory: no qualifying year for US500 on H4
+H4,long,share_us,AMC.US,fewer than 120 part-A bars
+H4,long,share_us,C.US,fewer than 120 part-A bars
+H4,long,share_us,NKE.US-24,fewer than 120 part-A bars
+H4,long,share_us,PYPL.US,fewer than 120 part-A bars
+H4,recent,etf_us,SOXX.US,fewer than 120 part-A bars
+H4,recent,share_europe_other,NOKIA.FI,fewer than 120 part-A bars
+H4,recent,share_us,CSX.US,fewer than 120 part-A bars
+H4,recent,share_us,ISRG.US,fewer than 120 part-A bars
+H4,recent,share_us,MSTR.US,fewer than 120 part-A bars
+D1,long,fx_exotic,EURZAR,fewer than 120 part-A bars
+D1,long,fx_exotic,USDCNH,fewer than 120 part-A bars
+D1,long,index,EUSTX50,fewer than 120 part-A bars
+D1,long,index,SCI25,fewer than 120 part-A bars
+D1,long,index,US2000,fewer than 120 part-A bars
+D1,long,index,US500,fewer than 120 part-A bars
+D1,long,share_us,AMC.US,fewer than 120 part-A bars
+D1,long,share_us,PYPL.US,fewer than 120 part-A bars
+D1,recent,commodity,XAGAUD,fewer than 120 part-A bars
+D1,recent,commodity,XAUCHF,fewer than 120 part-A bars
+D1,recent,commodity,XAUGBP,fewer than 120 part-A bars
+D1,recent,crypto,ETHAUD,fewer than 120 part-A bars
+D1,recent,etf_us,FXI.US,fewer than 120 part-A bars
+D1,recent,etf_us,IUSG.US,fewer than 120 part-A bars
+D1,recent,etf_us,SIL.US,fewer than 120 part-A bars
+D1,recent,etf_us,SOXX.US,fewer than 120 part-A bars
+D1,recent,share_de,AFXd.DE,fewer than 120 part-A bars
+D1,recent,share_de,DUEd.DE,fewer than 120 part-A bars
+D1,recent,share_de,GXId.DE,fewer than 120 part-A bars
+D1,recent,share_de,RAAd.DE,fewer than 120 part-A bars
+D1,recent,share_de,SY1d.DE,fewer than 120 part-A bars
+D1,recent,share_de,UTDId.DE,fewer than 120 part-A bars
+D1,recent,share_us,CSX.US,fewer than 120 part-A bars
+D1,recent,share_us,HAS.US,fewer than 120 part-A bars
+D1,recent,share_us,ISRG.US,fewer than 120 part-A bars
+D1,recent,share_us,MSTR.US,fewer than 120 part-A bars

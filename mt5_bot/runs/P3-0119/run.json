@@ -10,6 +10,37 @@
   "export_name": "mt5bot_export",
   "cost_model": "cm-mt5-0.1",
   "git_commit": "eb9e8a8889298e79e41ff2bf443b6a6eb6be637c",
-  "status": "running",
-  "outputs": []
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_location2/tables/loc2_class_stats.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_location2/tables/loc2_top_single_timeframe.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_location2/tables/loc2_selection_qualifying.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_location2/tables/loc2_selection_looked_at.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_location2/tables/loc2_control_forward_move.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_location2/tables/loc2_cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_location2/tables/loc2_instruments.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_location2/tables/loc2_skipped_units.csv"
+  ],
+  "study": "S3v-location2",
+  "source": "real",
+  "finished_utc": "2026-12-03T23:52:25Z",
+  "notes": {
+    "wall_seconds": 56.5,
+    "date_range": "1987-01-01 .. 2021-07-30 (part A only: before the cell boundary, 2013-01-01 for the long track, 2020-01-01 for the recent track; D-046)",
+    "smoke": false,
+    "tfs": [
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "part": "A only",
+    "n_cells": 28,
+    "n_instruments": 693,
+    "n_trades_net": 274820,
+    "n_trades_zero": 273809,
+    "n_qualifying": 0,
+    "n_unit_errors": 67,
+    "registry": null,
+    "programme_file_sha256": "b211e54b092c86c2aaea895e179db796ed310a24cf220c08c68b3214e644dbb5"
+  }
 }

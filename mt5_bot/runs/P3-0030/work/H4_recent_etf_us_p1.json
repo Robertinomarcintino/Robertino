@@ -1,0 +1,24 @@
+{
+ "tf": "H4",
+ "track": "recent",
+ "group": "etf_us",
+ "part": 1,
+ "n_instruments": 10,
+ "instruments": [
+  "DIA.US",
+  "EEM.US",
+  "EFA.US",
+  "ILF.US",
+  "IUSG.US",
+  "IWM.US",
+  "MCHI.US",
+  "MDY.US",
+  "SOXX.US",
+  "SPY.US"
+ ],
+ "skipped": [],
+ "n_bars": 15876,
+ "t_min": 1546444800,
+ "t_max": 1640980800,
+ "seconds": 1.2
+}

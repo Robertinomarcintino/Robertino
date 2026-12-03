@@ -75,6 +75,9 @@ def inst_worker(task: dict) -> dict:
     else:
         st, _ = C.cost_tables()
         u = V.prep_unit(row, tf, st)
+    if task.get("zero_cost"):                     # diagnostic D1 only: spread = 0 and commission = 0, everything else as stage 3
+        u.sp = np.zeros_like(u.sp)
+        u.comm = 0.0
     swh, swl = core.swing_known(u.h, u.l)
     np.savez(d / (name + ".unit.npz"), t=u.t, o=u.o, h=u.h, l=u.l, c=u.c, A=u.A, sp=u.sp, ok=u.ok, swh=swh, swl=swl,
              comm=np.float64(u.comm), known_comm=np.bool_(u.known_comm))

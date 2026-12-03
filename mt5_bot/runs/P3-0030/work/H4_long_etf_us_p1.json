@@ -1,0 +1,20 @@
+{
+ "tf": "H4",
+ "track": "long",
+ "group": "etf_us",
+ "part": 1,
+ "n_instruments": 6,
+ "instruments": [
+  "EWU.US",
+  "KBE.US",
+  "KRE.US",
+  "XBI.US",
+  "XOP.US",
+  "XRT.US"
+ ],
+ "skipped": [],
+ "n_bars": 2502,
+ "t_min": 1514851200,
+ "t_max": 1546272000,
+ "seconds": 0.6
+}

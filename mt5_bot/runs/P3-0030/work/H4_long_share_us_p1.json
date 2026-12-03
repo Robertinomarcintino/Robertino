@@ -1,0 +1,19 @@
+{
+ "tf": "H4",
+ "track": "long",
+ "group": "share_us",
+ "part": 1,
+ "n_instruments": 5,
+ "instruments": [
+  "AMC.US",
+  "BA.US",
+  "C.US",
+  "NKE.US-24",
+  "PYPL.US"
+ ],
+ "skipped": [],
+ "n_bars": 10801,
+ "t_min": 1176854400,
+ "t_max": 1546272000,
+ "seconds": 1.0
+}

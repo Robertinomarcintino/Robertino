@@ -1,0 +1,21 @@
+{
+ "tf": "D1",
+ "track": "long",
+ "group": "etf_us",
+ "part": 1,
+ "n_instruments": 7,
+ "instruments": [
+  "EWU.US",
+  "KBE.US",
+  "KRE.US",
+  "XBI.US",
+  "XME.US",
+  "XOP.US",
+  "XRT.US"
+ ],
+ "skipped": [],
+ "n_bars": 23881,
+ "t_min": 883699200,
+ "t_max": 1546214400,
+ "seconds": 1.3
+}

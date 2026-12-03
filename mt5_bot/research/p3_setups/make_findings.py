@@ -211,6 +211,93 @@ def write(out: Path) -> Path:
     return p
 
 
+DIAG_SCOPES = [("H1", "forex"), ("H4", "forex"), ("D1", "shares")]
+DIAG_MARK = "## Why the setups lose (diagnostics, run "
+
+
+def _wavg(d, col, w):
+    w = d[w].fillna(0)
+    return float((d[col].fillna(0) * w).sum() / w.sum()) if w.sum() > 0 else float("nan")
+
+
+def diag_section(out: Path, run_id: str, source: str, n_sets: int, seed: int) -> str:
+    t = Path(out) / "tables"
+    d1 = pd.read_csv(t / "d1_costs_by_setup_tf.csv", comment="#")
+    d2 = pd.read_csv(t / "d2_timing_by_definition.csv", comment="#")
+    d3 = pd.read_csv(t / "d3_anatomy.csv", comment="#")
+    L = ["## Why the setups lose (diagnostics, run %s)" % run_id, "",
+         "Diagnostic run %s on the cached data of %s. It defines no variant, changes no rule and adds nothing to the registry or to N. "
+         "Scopes: H1 forex, H4 forex and D1 shares, all filters and exits of the %s definitions pooled by trade count (table 1, 3) or the filter-none "
+         "definitions of the nine named cells (table 2). Zero cost means spread 0 and commission 0 with the same signals, stops, floors, exits and "
+         "one-position rule; zero spread changes which limit orders fill and which stops are hit, so the trade set differs and the cost per trade is a "
+         "difference of two means over different trade sets. Details: `tables/d1_costs_by_definition.csv.gz`, `d1_costs_by_setup_tf.csv`, "
+         "`d2_timing_by_definition.csv`, `d2_timing_by_setup.csv`, `d3_anatomy.csv`." % (run_id, source, source), ""]
+    for tf, fam in DIAG_SCOPES:
+        sc = "%s %s" % (tf, fam)
+        L += ["### %s" % sc, ""]
+        d = d1[(d1["tf"] == tf) & (d1["group"] == "FAMILY") & (d1["family"] == fam) & (d1["part"] == "all")]
+        a = d1[(d1["tf"] == tf) & (d1["group"] == "FAMILY") & (d1["family"] == fam) & (d1["part"] == "A")].set_index("setup")
+        t1 = d[["setup", "n_net", "mean_r_zero_cost", "cost_r_per_trade", "mean_r_net"]].copy()
+        t1["mean_stop_A"] = t1["setup"].map(a["mean_stop_A_net"])
+        t1 = t1.rename(columns={"mean_r_zero_cost": "gross mean R", "cost_r_per_trade": "cost per trade (R)", "mean_r_net": "net mean R",
+                                "n_net": "net trades", "mean_stop_A": "mean stop (A, part A)"})
+        L += ["**Table 1: gross mean R, cost per trade in R, net mean R (all parts)**", "",
+              md(t1, fmt={"gross mean R": f3, "cost per trade (R)": f3, "net mean R": f3, "mean stop (A, part A)": f2}), ""]
+        if len(t1):
+            neg = int((t1["gross mean R"] < 0).sum())
+            L += ["At zero cost %d of %d setups still have a negative pooled mean R; the cost per trade ranges from %s to %s R. "
+                  "The net figures are the %s results." % (neg, len(t1), f3(t1["cost per trade (R)"].min()), f3(t1["cost per trade (R)"].max()), source), ""]
+        e = d2[(d2["tf"] == tf) & (d2["family"] == fam)]
+        if len(e):
+            g = e.groupby("setup").agg(defs=("variant_id", "size"), meanA=("mean_r_A", "mean"), randA=("rand_mean_mean_A", "mean"),
+                                       meanB=("mean_r_B", "mean"), randB=("rand_mean_mean_B", "mean"),
+                                       up=("above95_both", "sum"), dn=("below5_both", "sum")).reset_index()
+            g = g.rename(columns={"defs": "definitions", "meanA": "mean R A", "randA": "random mean A", "meanB": "mean R B", "randB": "random mean B",
+                                  "up": "above 95th both", "dn": "below 5th both"})
+            L += ["**Table 2: comparison with random entries using the same stops (%d random sets per definition, seed %d, net of costs)**" % (n_sets, seed), "",
+                  md(g, fmt={"mean R A": f3, "random mean A": f3, "mean R B": f3, "random mean B": f3}), ""]
+            L += ["Of %d definitions, %d lie above the random 95th percentile in both parts and %d below the 5th in both. "
+                  "Percentile cut-offs are strict (above 95, below 5)." % (g["definitions"].sum(), g["above 95th both"].sum(), g["below 5th both"].sum()), ""]
+        x = d3[(d3["tf"] == tf) & (d3["family"] == fam)]
+        dd = x[x["scope"] == "definitions, all cells"]
+        rd = x[x["scope"] == "random sets, D2 cells"]
+        dc = x[x["scope"] == "definitions, D2 cells"]
+        rows = []
+        for st in sorted(dd["setup"].unique()):
+            q = dd[dd["setup"] == st]
+            nw = q["n_trades"] * q["win_rate"]
+            nl = q["n_trades"] * (1 - q["win_rate"])
+            r = rd[rd["setup"] == st]
+            c = dc[dc["setup"] == st]
+            row = {"setup": st, "trades": int(q["n_trades"].sum()), "win rate": _wavg(q, "win_rate", "n_trades"),
+                   "mean R winners": float((q["mean_r_winners"].fillna(0) * nw).sum() / nw.sum()) if nw.sum() else float("nan"),
+                   "mean R losers": float((q["mean_r_losers"].fillna(0) * nl).sum() / nl.sum()) if nl.sum() else float("nan"),
+                   "0.5 A floor share": _wavg(q, "floor_share", "n_trades"),
+                   "win rate (D2 cells)": _wavg(c, "win_rate", "n_trades"), "random win rate": _wavg(r, "win_rate", "n_trades"),
+                   "stop share": _wavg(q, "share_stop", "n_trades"), "target share": _wavg(q, "share_target", "n_trades"),
+                   "time share": _wavg(q, "share_time", "n_trades")}
+            rows.append(row)
+        t3 = pd.DataFrame(rows)
+        if len(t3):
+            L += ["**Table 3: win rate and average win / loss (filter none, exits E1-E3, all cells of the scope; exit shares of the same trades)**", "",
+                  md(t3, fmt={k: (pc if ("rate" in k or "share" in k) else f3) for k in t3.columns if k not in ("setup", "trades")}), ""]
+            L += ["Win rate and average win and loss are in R per trade, net of costs; the random win rate is the pooled random sets of the D2 cells, "
+                  "compared with the definitions' win rate in the same cells.", ""]
+    L += ["These are descriptions of the %s results; no rule or parameter is changed by them." % source, ""]
+    return "\n".join(L)
+
+
+def append_diag(out: Path, run_id: str, source: str, n_sets: int, seed: int) -> Path:
+    out = Path(out)
+    p = out / "findings.md"
+    txt = p.read_text(encoding="utf-8")
+    i = txt.find(DIAG_MARK)
+    if i >= 0:
+        txt = txt[:i].rstrip("\n") + "\n"
+    p.write_text(txt.rstrip("\n") + "\n\n" + diag_section(out, run_id, source, n_sets, seed), encoding="utf-8")
+    return p
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(HERE))

@@ -1,0 +1,24 @@
+{
+ "tf": "H4",
+ "track": "recent",
+ "group": "share_au",
+ "part": 1,
+ "n_instruments": 10,
+ "instruments": [
+  "ALD.AU",
+  "ALL.AU",
+  "ASX.AU",
+  "COH.AU",
+  "FMG.AU",
+  "JHX.AU",
+  "LLC.AU",
+  "RHC.AU",
+  "RIO.AU",
+  "SHL.AU"
+ ],
+ "skipped": [],
+ "n_bars": 10354,
+ "t_min": 1577923200,
+ "t_max": 1640908800,
+ "seconds": 0.9
+}

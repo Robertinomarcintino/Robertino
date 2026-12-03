@@ -28,9 +28,23 @@ SEED = 20261207
 
 
 @nb.njit(cache=True)
+def _acc(agg, rr, rs, fl):
+    agg[0] += 1
+    if rr > 0:
+        agg[1] += 1
+        agg[2] += rr
+    elif rr < 0:
+        agg[3] += 1
+        agg[4] += rr
+    if fl:
+        agg[5] += 1
+    agg[5 + rs] += 1
+
+
+@nb.njit(cache=True)
 def _bench_inst(o, h, l, c, sp, ok, swh, swl, A, bar_week, bar_part, poolA, poolB, nlA, nsA, nlB, nsB, dpool, tpool,
                 tgt_r, be_r, trail_on, max_bars, use_ntgt, floor_a, skip_a, trail_off, comm,
-                n_sets, over, seed, SA, NA, SB, NB):
+                n_sets, over, seed, SA, NA, SB, NB, agg):
     np.random.seed(seed)
     nA = nlA + nsA
     nB = nlB + nsB
@@ -112,6 +126,7 @@ def _bench_inst(o, h, l, c, sp, ok, swh, swl, A, bar_week, bar_part, poolA, pool
             w = bar_week[i_ent[k]]
             SA[s, w] += rr
             NA[s, w] += 1
+            _acc(agg, rr, reason[k], floored[k])
         takeB = min(cb, nB)
         for q in range(takeB):
             r_ = q + np.random.randint(0, cb - q)
@@ -123,6 +138,7 @@ def _bench_inst(o, h, l, c, sp, ok, swh, swl, A, bar_week, bar_part, poolA, pool
             w = bar_week[i_ent[k]]
             SB[s, w] += rr
             NB[s, w] += 1
+            _acc(agg, rr, reason[k], floored[k])
 
 
 def eligible_pools(t, ok, A, boundary):
@@ -136,6 +152,7 @@ def eligible_pools(t, ok, A, boundary):
 
 def run_benchmark(units: list, real: list, dist_a, tgt_a, boundary: int, exit_spec: ExitSpec, n_sets: int = N_SETS,
                   seed_key=(0, 0), floor_a=0.5, skip_a=4.0, over: int = OVERSAMPLE) -> dict:
+    # out['agg'] (pooled over all sets, parts and instruments): n, wins, sum_win, n_loss, sum_loss, floor, then trades by exit reason code 1..6
     """units: dicts with t, o, h, l, c, A, sp, ok, swh, swl, comm (one per instrument, same order as ``real``);
     real: per instrument dict(nlA, nsA, nlB, nsB) = realised trade counts by part and side. dist_a / tgt_a: realised stop
     (and natural-target) distances in A, aligned. Returns per-set arrays mean_A, t_A, mean_B, t_B (length n_sets)."""
@@ -143,6 +160,7 @@ def run_benchmark(units: list, real: list, dist_a, tgt_a, boundary: int, exit_sp
     w_all = [M.week_index(t) for t in t_all]
     w0 = int(min(w.min() for w in w_all))
     W = int(max(w.max() for w in w_all)) - w0 + 1
+    agg = np.zeros(12)
     SA, SB = np.zeros((n_sets, W)), np.zeros((n_sets, W))
     NA, NB = np.zeros((n_sets, W), np.int32), np.zeros((n_sets, W), np.int32)
     dpool = writable(dist_a, np.float64)
@@ -164,8 +182,8 @@ def run_benchmark(units: list, real: list, dist_a, tgt_a, boundary: int, exit_sp
                     np.nan if exit_spec.target_r is None else float(exit_spec.target_r),
                     np.nan if exit_spec.be_r is None else float(exit_spec.be_r), bool(exit_spec.trail_swing),
                     int(exit_spec.max_bars), bool(exit_spec.natural), float(floor_a), float(skip_a), TRAIL_OFFSET_A,
-                    float(u["comm"]), int(n_sets), int(over), seed, SA, NA, SB, NB)
-    out = {}
+                    float(u["comm"]), int(n_sets), int(over), seed, SA, NA, SB, NB, agg)
+    out = {"agg": agg}
     for p, S, N in (("A", SA, NA), ("B", SB, NB)):
         tot = N.sum(axis=1)
         with np.errstate(all="ignore"):
@@ -184,6 +202,8 @@ def percentile_row(obs: dict, rb: dict) -> dict:
         row["pct_t_" + p] = V.pctile(t, obs["t_" + p])
         fm = m[np.isfinite(m)]
         ft = t[np.isfinite(t)]
+        row["rand_mean_mean_" + p] = float(np.mean(fm)) if len(fm) else np.nan
+        row["rand_mean_p05_" + p] = float(np.percentile(fm, 5)) if len(fm) else np.nan
         row["rand_mean_p50_" + p] = float(np.median(fm)) if len(fm) else np.nan
         row["rand_mean_p95_" + p] = float(np.percentile(fm, 95)) if len(fm) else np.nan
         row["rand_t_p50_" + p] = float(np.median(ft)) if len(ft) else np.nan

@@ -74,8 +74,7 @@ def boot_excess(WK, seed, stats=MAIN_STATS, R=BOOT_R):
     T = WK.shape[0]
     tot = WK.sum(axis=3)
     point = metrics(tot, stats)
-    active = np.nonzero(WK[..., 0].sum(axis=(0, 1, 2)) > 0)[0] if WK.shape[-1] == 12 else \
-        np.nonzero(WK[..., 0].sum(axis=(0, 1, 2)) > 0)[0]
+    active = np.nonzero(WK[..., 0].sum(axis=(0, 1, 2)) > 0)[0]
     res = {}
     if len(active) < 5:
         for k, (r, a, e) in point.items():
@@ -87,4 +86,62 @@ def boot_excess(WK, seed, stats=MAIN_STATS, R=BOOT_R):
     for k, (r, a, e) in point.items():
         lo, hi = interval(bm[k][2])
         res[k] = (r, a, e, lo, hi)
+    return res
+
+
+def boot_p2(WK, seed, stats=P2_STATS, R=BOOT_R):
+    """WK: (split, T, kind, side, week, 7). Excess (real - side-matched arbitrary) of the next-open bounce share
+    in each split, and the difference-of-differences against split 0 ('all'):
+    DiD_c = (real_c - real_0) - (arb_c - arb_0). Same week resamples for every split.
+    Returns {stat: dict(real, arb, excess, did, lo_ex, hi_ex, lo_did, hi_did)}, arrays (split, T)."""
+    tot = WK.sum(axis=4)                                  # (split, T, kind, side, 7)
+    out = {}
+    pm = metrics(tot, stats)
+    active = np.nonzero(WK[..., 0].sum(axis=(0, 1, 2, 3)) > 0)[0]
+    boot = None
+    if len(active) >= 5:
+        M = np.moveaxis(WK[..., active, :], 4, 0).reshape(len(active), -1)
+        S = week_bootstrap(M, seed, R).reshape((R,) + WK.shape[:4] + (WK.shape[-1],))
+        boot = metrics(S, stats)
+    for k, (r, a, e) in pm.items():
+        did = (r - r[:1]) - (a - a[:1])
+        d = dict(real=r, arb=a, excess=e, did=did)
+        if boot is not None:
+            br, ba, be = boot[k]
+            bd = (br - br[:, :1]) - (ba - ba[:, :1])
+            d["lo_ex"], d["hi_ex"] = interval(be)
+            d["lo_did"], d["hi_did"] = interval(bd)
+        else:
+            for z in ("lo_ex", "hi_ex", "lo_did", "hi_did"):
+                d[z] = np.full(e.shape, np.nan)
+        out[k] = d
+    return out
+
+
+def overshoot_percentiles(hist_real, hist_arb):
+    """hist_*: (side, 101) counts (bin 0 = no penetration, bin b = (b-1, b] hundredths of A). The arbitrary
+    histogram is re-weighted per side to the real side mix. Returns dict for real and arb:
+    n, share_none, median, p75, p90, p95 (in A, bin upper edge interpolated linearly)."""
+    def pct(h, q):
+        c = np.cumsum(h)
+        tot = c[-1]
+        if tot <= 0:
+            return np.nan
+        target = q * tot
+        b = int(np.searchsorted(c, target, side="left"))
+        if b == 0:
+            return 0.0
+        prev = c[b - 1]
+        frac = (target - prev) / h[b] if h[b] > 0 else 1.0
+        return ((b - 1) + frac) * 0.01
+    nr = hist_real.sum(-1)
+    na = hist_arb.sum(-1)
+    valid = (nr > 0) & (na > 0)
+    hr = (hist_real * valid[:, None]).sum(0)
+    ha = (hist_arb / np.where(na > 0, na, 1.0)[:, None] * (nr * valid)[:, None]).sum(0)
+    res = {}
+    for name, h in (("real", hr), ("arb", ha)):
+        tot = h.sum()
+        res[name] = dict(n=float(tot), share_none=float(h[0] / tot) if tot > 0 else np.nan,
+                         median=pct(h, 0.5), p75=pct(h, 0.75), p90=pct(h, 0.9), p95=pct(h, 0.95))
     return res

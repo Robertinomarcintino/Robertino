@@ -141,8 +141,97 @@ def apply_broken_bar_rule(b: pd.DataFrame, name: str = "unit", tf: str = "") -> 
     return out
 
 
+# ------------------------------------------------------------------------------------------
+# price-step rules D-056 / D-057 (programme v1.23 data note). Start date from the instrument's OWN D1 file only.
+# ------------------------------------------------------------------------------------------
+D057_ENABLED = False          # D-057 is implemented and tested but NOT switched on: it does not catch the FRA40 2009-03-17 bar (see DT-009 report).
+D056_GROUPS_PREFIX = "share_"
+D056_GROUPS = {"etf_us"}
+D057_GROUPS = {"fx_major_minor", "fx_cross", "fx_exotic", "index", "commodity"}
+D057_EXEMPT = {"VIX"}
+_STEP_CACHE = {}
+
+
+def loader_rules_version(d057=None) -> str:
+    """String a run records to say which loader rules it ran with."""
+    on = D057_ENABLED if d057 is None else bool(d057)
+    return "loader rules v3: D-034, D-035, M15, D-046, D-056" + (", D-057" if on else " (D-057 implemented, off)")
+
+
+def price_rule_of(file_name: str, d057=None):
+    """'D-056' (share and fund), 'D-057' (forex, index, commodity except VIX, only when enabled) or None."""
+    g = C.universe_table()
+    m = g.loc[g["file_name"] == file_name]
+    if not len(m):
+        return None
+    grp, sym = str(m["group"].iloc[0]), str(m["symbol"].iloc[0])
+    if grp.startswith(D056_GROUPS_PREFIX) or grp in D056_GROUPS:
+        return "D-056"
+    if (D057_ENABLED if d057 is None else d057) and grp in D057_GROUPS and sym not in D057_EXEMPT and file_name not in D057_EXEMPT:
+        return "D-057"
+    return None
+
+
+def price_step_info(file_name: str, repo=None, export=None, d057=None) -> dict:
+    """What the price-step rule finds on the instrument's own D1 file (discovery, D-034 and D-046 applied):
+    rule, flagged_bars, last_flagged_time (epoch of the D1 bar), last_flagged_day, flagged_days, d1_missing, d1_no_history."""
+    from research.common import price_rules as PR
+    repo = repo or C.REPO
+    export = export or C.EXPORT
+    rule = price_rule_of(file_name, d057)
+    info = {"rule": rule, "flagged_bars": 0, "last_flagged_time": None, "last_flagged_day": None, "flagged_days": [],
+            "d1_missing": False, "d1_no_history": False}
+    if rule is None:
+        return info
+    p = dl.find_bars_file(repo, export, "D1", file_name)
+    if p is None:
+        info["d1_missing"] = True
+        return info
+    st = p.stat()
+    key = (str(repo), export, file_name, rule, st.st_mtime_ns, st.st_size)
+    if key in _STEP_CACHE:
+        return dict(_STEP_CACHE[key])
+    try:
+        b = apply_broken_bar_rule(_load_unit_core(file_name, "D1", repo, export), file_name, "D1")
+    except NoHistory:
+        info["d1_no_history"] = True
+        _STEP_CACHE[key] = dict(info)
+        return info
+    o, c = b["open"].to_numpy(np.float64), b["close"].to_numpy(np.float64)
+    idx = PR.d056_bars(o, c) if rule == "D-056" else PR.d057_bars(o, c)
+    if len(idx):
+        tm = b["time"].to_numpy(np.int64)
+        info.update(flagged_bars=int(len(idx)), last_flagged_time=int(tm[idx[-1]]),
+                    last_flagged_day=str(pd.Timestamp(int(tm[idx[-1]]), unit="s").date()),
+                    flagged_days=[str(pd.Timestamp(int(x), unit="s").date()) for x in tm[idx]])
+    _STEP_CACHE[key] = dict(info)
+    return info
+
+
+def apply_price_step_rules(b: pd.DataFrame, file_name: str, tf: str, repo=None, export=None, d057=None) -> pd.DataFrame:
+    """History starts after the last flagged D1 bar, on every timeframe: bars with time < (flagged D1 bar time + 86,400 s) are dropped
+    (the D1 bar is the whole day; H4 buckets divide 86,400, so no bucket is split). Row slice only; nothing adjusted.
+    attrs['price_rule'] = dict(rule, flagged_bars, last_flagged_day, bars_dropped, tf, d1_missing, d1_no_history, rules_version)."""
+    info = price_step_info(file_name, repo, export, d057)
+    attrs = dict(b.attrs)
+    res = {"rule": info["rule"], "flagged_bars": info["flagged_bars"], "last_flagged_day": info["last_flagged_day"],
+           "bars_dropped": 0, "tf": tf, "d1_missing": info["d1_missing"], "d1_no_history": info["d1_no_history"],
+           "rules_version": loader_rules_version(d057)}
+    if info["last_flagged_time"] is not None:
+        cut = info["last_flagged_time"] + 86400
+        keep = b["time"].to_numpy(np.int64) >= cut
+        res["bars_dropped"] = int((~keep).sum())
+        if res["bars_dropped"]:
+            if not keep.any():
+                raise NoHistory("%s: no bar after the last price step of %s %s" % (info["rule"], file_name, tf))
+            b = b.loc[keep].reset_index(drop=True)
+            b.attrs.update(attrs)
+    b.attrs["price_rule"] = res
+    return b
+
+
 def load_unit(file_name: str, tf: str, repo=None, export=None, m15_history_rule: bool = True,
-              broken_bar_rule: bool = True) -> pd.DataFrame:
+              broken_bar_rule: bool = True, price_step_rules: bool = True, d057=None) -> pd.DataFrame:
     """Discovery bars of one unit on ``tf`` after the history-start rules (``_load_unit_core``), then the D-046
     broken-bar rule unless ``broken_bar_rule=False`` (then the frame is exactly the earlier one).
 
@@ -152,12 +241,21 @@ def load_unit(file_name: str, tf: str, repo=None, export=None, m15_history_rule:
     H1 bar with a price <= 0 therefore makes its whole H4 bucket broken (low <= 0), so the cut falls on the bucket
     holding the last broken H1 bar and every kept H4 bar consists of H1 bars after it: no broken H1 bar leaks into
     a kept H4 bar. D1 is not built from H1 (own file), so its cut is independent of H1's.
+
+    Then the price-step rules (``price_step_rules=True``, default): D-056 (share and fund instruments) and D-057 (forex, index, commodity
+    except VIX; only while ``D057_ENABLED`` or ``d057=True``). The cut date comes from the instrument's own D1 file; the history on every
+    timeframe starts after the flagged D1 day. ``df.attrs['price_rule']`` records what was done. ``price_step_rules=False`` gives the
+    frame of the earlier loader.
     """
     b = _load_unit_core(file_name, tf, repo, export, m15_history_rule)
     if not broken_bar_rule:
         b.attrs.update(broken_bar_rule="off")
+    else:
+        b = apply_broken_bar_rule(b, file_name, tf)
+    if not price_step_rules:
+        b.attrs["price_rule"] = {"rule": "off", "rules_version": None}
         return b
-    return apply_broken_bar_rule(b, file_name, tf)
+    return apply_price_step_rules(b, resolve_file_name(file_name), tf, repo, export, d057)
 
 
 def _load_unit_core(file_name: str, tf: str, repo=None, export=None, m15_history_rule: bool = True) -> pd.DataFrame:

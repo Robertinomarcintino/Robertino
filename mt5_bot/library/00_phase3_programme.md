@@ -1,13 +1,13 @@
 # Phase 3 programme — strategies derived from market behaviour
 
-**Status: v1.23 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 added §3a (search stage 1) and §2a (atlas batch 2), written when both were started and before any of their results was read. v1.3 (owner instruction O-013) adds study A9 (§2b: holding over breaks, risk against reward; spread as a share of risk) and rewrites execution rules 3 and 7 in §5; no candidate exists and no A8 or stage-1 result had been read. v1.4 (run log D-034) corrects the history-start rule and the inner split of §3a after the gaps study found daily and 4-hour bars inside some hourly files; search stage 1 and study A9 had made only scratch smoke runs and no result of either had been read. v1.5 adds §3b (search stage 2), written after stage 1 (run P3-0020) and the follow-up description P3-0022 were read and before any stage-2 run. v1.6 (owner instruction O-014) adds §3c, the price-action setup library (stage 3), written before any stage-3 run. v1.7 (owner instruction O-015) adds §3d (level census, fixed) and §3e (work list of the further parts of stage 3, whose exact definitions are added here before each part runs). v1.8 (owner instruction O-016) adds the zone and volume part to §3d, written before any census result was read, and the data source for options levels in §3e. v1.9 adds §3f (indicator and pattern families) and §3g (position structures), the exact definitions of items 2 and 3 of the §3e work list, written after the stage-3 run P3-0028 and its diagnostics P3-0033 were read and before any run of either part. v1.10 adds §3h (combinations: agreement of setups and levels, and a context model), item 4 of the §3e work list, written after P3-0037 to P3-0039 and the level census were read and before any §3h run; no §3g result had been read. v1.11 adds two logged variants: the account-size variant of Q2 and Q3 in §3g (the module reported from scratch runs, without performance figures, that the minimum lot may block every first fill on forex at 10,000 USD; written before any Q2 or Q3 result was read) and H1b and H2b in §3h (agreement and context model without the standing-order families, written after run P3-0040 showed that the H1 count as specified is almost constant and that standing orders dominate the sample). v1.12 (owner instruction O-017: "you can just do the opposite") adds §3i, the mirror image of every setup, written after the runs up to P3-0043 were read and before any §3i run. Nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
+**Status: v1.24 — FROZEN 2026-12-03.** v1.1 added the descriptive study A8 (gaps). v1.2 added §3a (search stage 1) and §2a (atlas batch 2), written when both were started and before any of their results was read. v1.3 (owner instruction O-013) adds study A9 (§2b: holding over breaks, risk against reward; spread as a share of risk) and rewrites execution rules 3 and 7 in §5; no candidate exists and no A8 or stage-1 result had been read. v1.4 (run log D-034) corrects the history-start rule and the inner split of §3a after the gaps study found daily and 4-hour bars inside some hourly files; search stage 1 and study A9 had made only scratch smoke runs and no result of either had been read. v1.5 adds §3b (search stage 2), written after stage 1 (run P3-0020) and the follow-up description P3-0022 were read and before any stage-2 run. v1.6 (owner instruction O-014) adds §3c, the price-action setup library (stage 3), written before any stage-3 run. v1.7 (owner instruction O-015) adds §3d (level census, fixed) and §3e (work list of the further parts of stage 3, whose exact definitions are added here before each part runs). v1.8 (owner instruction O-016) adds the zone and volume part to §3d, written before any census result was read, and the data source for options levels in §3e. v1.9 adds §3f (indicator and pattern families) and §3g (position structures), the exact definitions of items 2 and 3 of the §3e work list, written after the stage-3 run P3-0028 and its diagnostics P3-0033 were read and before any run of either part. v1.10 adds §3h (combinations: agreement of setups and levels, and a context model), item 4 of the §3e work list, written after P3-0037 to P3-0039 and the level census were read and before any §3h run; no §3g result had been read. v1.11 adds two logged variants: the account-size variant of Q2 and Q3 in §3g (the module reported from scratch runs, without performance figures, that the minimum lot may block every first fill on forex at 10,000 USD; written before any Q2 or Q3 result was read) and H1b and H2b in §3h (agreement and context model without the standing-order families, written after run P3-0040 showed that the H1 count as specified is almost constant and that standing orders dominate the sample). v1.12 (owner instruction O-017: "you can just do the opposite") adds §3i, the mirror image of every setup, written after the runs up to P3-0043 were read and before any §3i run. Nothing else changed from v1.0, which was frozen before the first phase-3 run. Replaces the earlier draft
 that planned to test 21 known strategy families (owner instruction O-008). Instrument groups are
 fixed in `reports/universe_groups.csv` from the phase-1 inventory and cost map: a group is the
 track plus the market class (`fx_major_minor`, `fx_cross`, `fx_exotic`, `index`, `commodity`,
 `crypto`, `etf_us`, `share_us`, `share_uk`, `share_de`, `share_au`, `share_hk`,
 `share_europe_other`). A group is tested on a timeframe only with at least 5 affordable
 instruments there. Forwards and perpetual CFDs repeat a cash market and are not counted as
-separate instruments. v1.13 (owner instruction O-018) adds §3j, the stop audit: what price did after a stop-out, and the same entries with wider stops or no stop; written before any of its results existed. v1.14 adds §3k, the M15 work (setup and indicator library on M15, opening-range breakout, fill-bar check), written after the M15 data was accepted (DT-006) and before any M15 result existed. v1.15 adds the broken-bar rule (run log D-046) to the harness conventions of §3a; it applies to every run started after it, and the cells it touches in earlier runs are rerun as new logged runs. v1.16 adds §3l: the reruns of the three cells touched by the broken-bar rule, the event-simulator units skipped for a missing metal conversion, and the corrected ladder stop X1c / X2c of Q3; written before any of their results existed. v1.17 (owner instruction O-020) adds §3m: the structure pyramid (adds after each break of structure with the stop of the whole position moved up first), time-window filters, and the zone-recovery hedge; written before any of their results existed. v1.18 (owner instruction O-022) adds §3n: the EMA cluster rejection setup S14 as the owner describes it and the context grades (A+, A, B, C) for five setups; written before any of their results existed. v1.19 adds §3o: five portfolio-level effects from the published literature (`library/01_literature_survey.md`), none of which the single-instrument tests above could see; written before any of their results existed. v1.20 adds clarifications to §3o (universes, pair positions, reverting jumps and roll gaps), decided before anything of §3o was built or run. v1.21 adds §3p (confirmed exhaustion with entry after the break and a target at the mean, owner instruction O-023), written before anything of it was built or run. v1.22 adds §3q (location map: where price sits, where it came from, where it is heading; owner instruction O-027) and §3r (named pairs; owner instruction O-028), both written before anything of them was built or run. v1.23 adds §3s (pairs only at extreme stretch) and §3t (gap map and gap rules), both from owner instruction O-032 and written before anything of them was built or run, and the two loader rules D-056 (unadjusted share price steps) and D-057 (reverting jumps, narrowed) in §3t's data note; the rules apply to every run started after the loader carries them, and cells of earlier runs that they touch are rerun as new logged runs.
+separate instruments. v1.13 (owner instruction O-018) adds §3j, the stop audit: what price did after a stop-out, and the same entries with wider stops or no stop; written before any of its results existed. v1.14 adds §3k, the M15 work (setup and indicator library on M15, opening-range breakout, fill-bar check), written after the M15 data was accepted (DT-006) and before any M15 result existed. v1.15 adds the broken-bar rule (run log D-046) to the harness conventions of §3a; it applies to every run started after it, and the cells it touches in earlier runs are rerun as new logged runs. v1.16 adds §3l: the reruns of the three cells touched by the broken-bar rule, the event-simulator units skipped for a missing metal conversion, and the corrected ladder stop X1c / X2c of Q3; written before any of their results existed. v1.17 (owner instruction O-020) adds §3m: the structure pyramid (adds after each break of structure with the stop of the whole position moved up first), time-window filters, and the zone-recovery hedge; written before any of their results existed. v1.18 (owner instruction O-022) adds §3n: the EMA cluster rejection setup S14 as the owner describes it and the context grades (A+, A, B, C) for five setups; written before any of their results existed. v1.19 adds §3o: five portfolio-level effects from the published literature (`library/01_literature_survey.md`), none of which the single-instrument tests above could see; written before any of their results existed. v1.20 adds clarifications to §3o (universes, pair positions, reverting jumps and roll gaps), decided before anything of §3o was built or run. v1.21 adds §3p (confirmed exhaustion with entry after the break and a target at the mean, owner instruction O-023), written before anything of it was built or run. v1.22 adds §3q (location map: where price sits, where it came from, where it is heading; owner instruction O-027) and §3r (named pairs; owner instruction O-028), both written before anything of them was built or run. v1.23 adds §3s (pairs only at extreme stretch) and §3t (gap map and gap rules), both from owner instruction O-032 and written before anything of them was built or run, and the two loader rules D-056 (unadjusted share price steps) and D-057 (reverting jumps, narrowed) in §3t's data note; the rules apply to every run started after the loader carries them, and cells of earlier runs that they touch are rerun as new logged runs. v1.24 adds §3u (the owner's strategy CZ-3.4 exactly as written, owner instruction O-033) and §3v (location map 2 with features taken from the owner's indicators, O-029 and O-031), both written before anything of them was built or run.
 
 All work in this programme uses **discovery data only**: up to 2018-12-31 on the long track and
 up to 2021-12-31 on the recent track (`PLAN.md` §4). The data loader enforces it per instrument.
@@ -1094,6 +1094,110 @@ stop distances. Results per run-in type and day of the week are reported, not co
   out is the gap from close[t] to open[t+1]. A move made inside the bars (a real crash or
   spike and its rebound) is no longer caught. The instrument's history starts after its last
   such bar on every timeframe. Nothing is repaired.
+
+### 3u. The owner's strategy CZ-3.4, exactly as written (owner instruction O-033; written before the run)
+
+**Why.** The owner supplied the source of his own strategy. Its rules are written out in
+`library/04_owner_strategy_cz34.md` (§1–§7 of that note are the specification). Its signals
+are free of look-ahead; what is unknown is whether it earns after real costs on data its about
+45 constants never saw, and how much of a TradingView backtest comes from the missing stop on
+the fill bar. Nothing is re-tuned: every constant is taken as it stands.
+
+**Build.** Event simulator (orders, adds, one common trailing stop, financing). Chart
+timeframes M15, H1, H4, D1 with the higher timeframe of the script (M15 → H4, H1 and H4 → D1,
+D1 → W1 from real D1 bars), higher-timeframe values from the previous completed bar only.
+Profile per instrument by the script's own name test, else by asset class (forex → forex,
+index → indices, crypto → crypto, XAU / XAG → gold and silver, crude, Brent, natural gas →
+energy, cocoa and coffee → softs, everything else the default row). Volume = tick volume.
+Long and short as written.
+
+**Stated differences from the script.**
+- Fill at the next bar's open with the cost model's spread, commission and financing. R is
+  measured as the script does (from the signal close to the first stop); the result in R is
+  the money result of the whole episode (unit 1 and its adds) divided by the planned risk of
+  unit 1.
+- Size: the script's risk percentages keep their ratios and are scaled so that A+ = 0.5% of
+  equity (plan limit): A 0.40%, B 0.30%, C 0.16%, each add 0.225%. A trade below the minimum
+  lot is declined and counted, not rounded up. Account 10,000 USD.
+- The cooldown, the chop lock, the zone list and every threshold are as written.
+
+**Definitions (counted, per cell and timeframe).**
+1. TV: as the TradingView backtest behaves, the stop becoming active only at the close of the
+   fill bar.
+2. LIVE: the stop active from the fill. All further definitions use LIVE.
+3. LIVE, no adds.
+4. LIVE, only A and A+ signals open a position (the other grades still restart the cooldown, as
+   in the script).
+5. LIVE, only A+.
+6. ENTRY: unit 1 only, the script's first stop, target 2 R, at most 64 bars, no trail (the
+   entry separated from the management).
+All harness cells of M15, H1, H4 and D1; share and fund cells only with loader rule D-056.
+Judged by the survivor rule of §3c on episodes, with the random benchmark using the same stop
+distances. Reported, not counted: results by grade, by trail stage at exit, by side, by
+profile; the share of TV episodes that LIVE stops on the fill bar and the difference in mean R
+between TV and LIVE; declined trades; cost split (spread, commission, financing).
+
+**Check of the build.** Before the run, the port's signals and stops are compared by hand-made
+bar series against the note's rules (one test per rule and stage). A comparison against
+TradingView's own run of the script on TradingView's data is a separate later check (different
+data feed; logged as an open issue, not a condition of this run).
+
+### 3v. Location map 2: features taken from the owner's indicators (owner instructions O-029, O-031; written before the run)
+
+**Why.** §3q's five features did not separate good entries from bad. The owner supplied eight
+indicators; `library/03_owner_indicators.md` records what each computes and when each output
+is known. This map uses only the parts that are known on closed bars, each recomputed bar by
+bar, and asks the same two questions as §3q: does the class change the result of a setup, and
+does price by itself move differently after it.
+
+**Method.** As §3q: descriptive, part A only, nothing counted; the same nine bases, cells,
+costs and tables; the same control (every bar, move over the next 32 bars in ATR, long and
+short reading); the same selection rule, fixed now (zero-cost mean R positive with weekly
+t ≥ 2 in at least 2 of the timeframes on which the feature exists, ≥ 300 trades each, positive
+in ≥ 60% of cells with ≥ 50 trades; at most five classes per base go to a counted test, which
+is written into the programme before it runs). Single classes only, no pairs. Features are
+stated for a long signal and mirrored for a short. A = ATR(14) of the signal timeframe.
+
+**Features.**
+- D, previous day (H1, H4; M15 where the base exists): close against the previous completed
+  day's range: BELOW its low, LOWER half, UPPER half, ABOVE its high. W, previous week (H1, H4,
+  D1): the same against the previous completed week.
+- AS, Asian range (H1 only; signals from 07:00 UTC to the end of that UTC day): range of the
+  bars 00:00–07:00 UTC: close BELOW, LOWER half, UPPER half, ABOVE; and AS-SWEEP: one of the
+  last 4 bars traded below the range low and the signal bar closes back inside.
+- VP, volume profile (all timeframes): tick volume of the previous 200 closed bars spread
+  evenly over each bar's range into 25 equal price rows between the window's high and low; POC
+  = middle of the row with the most volume. Class by (close − POC) / A: ≤ −2, −2 to −0.5,
+  −0.5 to 0.5, 0.5 to 2, > 2. LVN: the close lies in a row with less than 37% of the top row's
+  volume, or not.
+- WR, range position (all timeframes; the owner's settings): %R(21) smoothed EMA 7 and
+  %R(112) smoothed EMA 3: BOTH-LOW (both ≤ −80), FAST-LOW (only the fast), MID, FAST-HIGH (only
+  the fast ≥ −20), BOTH-HIGH.
+- EN, envelope (all timeframes): basis = RMA(100) of the close, band = 3 × ATR(100); regime up
+  after a close above basis + band, down after a close below basis − band; class WITH,
+  AGAINST, or NONE before the first regime; and position (close − basis) / band in five bands:
+  ≤ −1, −1 to −0.33, −0.33 to 0.33, 0.33 to 1, > 1.
+- CH, chandelier direction (all timeframes): ATR 22, multiplier 3, close-based: WITH or
+  AGAINST; and FRESH (flipped within the last 5 bars) or OLD.
+- ST, swing structure (all timeframes): swings of size 50 known 50 bars later and of size 5
+  known 5 bars later; state = direction of the last close through the latest unbroken swing:
+  WITH or AGAINST, for each size. PD, swing-anchored range (size 50): position of the close
+  between the running low and high since the last confirmed swings: ≤ 0.05, 0.05–0.475,
+  0.475–0.525, 0.525–0.95, > 0.95.
+- EQ, equal lows (all timeframes): two consecutive 3-bar swing lows within 0.1 × ATR(200) of
+  each other, known 3 bars after the second, not yet traded through: NEAR (the level lies
+  within 1 A below the close), SWEPT (traded through within the last 4 bars and the signal bar
+  closes back above it), or NONE.
+- TL, trendline (all timeframes): the line through the last two 20-bar swing lows, usable from
+  20 bars after the second: close ABOVE within 1 A, ABOVE further, BELOW (broken), or NONE.
+- FL, chop: ribbon flat (|EMA13 − EMA34| / A < 0.3) or not; and the owner's chop lock (20-bar
+  range below 2.5 A, or choppiness index(14) ≥ 61.5 with ADX(14) < 20) or not.
+
+Left out and why: order blocks and fair value gaps (tested in §3c; the indicator's
+higher-timeframe gap option reads the finished higher-timeframe bar on history), vote counts
+and vendor grades (repackaged tested components), anything drawn only on the last bar without
+a per-bar definition. Every feature gets twin-series tests that a change after the signal bar
+cannot change its class.
 
 ## 4. Reporting
 

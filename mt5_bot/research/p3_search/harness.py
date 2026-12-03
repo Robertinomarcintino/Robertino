@@ -156,7 +156,7 @@ _STEP_CACHE = {}
 def loader_rules_version(d057=None) -> str:
     """String a run records to say which loader rules it ran with."""
     on = D057_ENABLED if d057 is None else bool(d057)
-    return "loader rules v4: D-034, D-035, M15, D-046, D-056" + (", D-057, D-061" if on else " (D-057, D-061 off)")
+    return "loader rules v5: D-034, D-035, M15, D-046, D-056" + (", D-057, D-061" if on else " (D-057, D-061 off)")
 
 
 def _group_symbol(file_name: str):

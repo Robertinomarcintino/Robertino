@@ -1,4 +1,4 @@
-# D1 open equals previous close (run DT-011, data 8c1cdac9326c644a, discovery, loader loader rules v4: D-034, D-035, M15, D-046, D-056, D-057, D-061)
+# D1 open equals previous close (run DT-012, data 8c1cdac9326c644a, discovery, loader loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061)
 
 Share of D1 bars whose open is within one tick (point size) of the previous bar close; no usable gaps when share >= 20%.
 

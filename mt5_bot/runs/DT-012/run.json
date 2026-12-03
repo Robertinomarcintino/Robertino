@@ -1,0 +1,25 @@
+{
+  "run_id": "DT-012",
+  "started_utc": "2026-12-03T23:06:07Z",
+  "script": "research/p3_search/scan_d061_and_gaps.py",
+  "arguments": [],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": null,
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/reports/d061_candidates.csv",
+    "/home/user/Robertino/mt5_bot/reports/d061_by_timeframe.csv",
+    "/home/user/Robertino/mt5_bot/reports/d061_cells.csv",
+    "/home/user/Robertino/mt5_bot/reports/d1_open_equals_prev_close.csv",
+    "/home/user/Robertino/mt5_bot/reports/d1_open_equals_prev_close_summary.md"
+  ],
+  "rules_version": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "programme": "v1.26",
+  "finished_utc": "2026-12-03T23:06:28Z",
+  "notes": {
+    "wall_seconds": 21,
+    "date_range": "discovery (long to 2018-12-31, recent to 2021-12-31); nothing from 2025-12-01"
+  }
+}

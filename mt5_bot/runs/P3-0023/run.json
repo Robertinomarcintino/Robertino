@@ -1,0 +1,46 @@
+{
+  "run_id": "P3-0023",
+  "started_utc": "2026-12-03T15:57:23Z",
+  "script": "research/p3_search2/run_stage2.py",
+  "arguments": [
+    "--mech",
+    "M1,M2,M3,M4"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "41aeedb3510f2ef3873d3d31ef2d54ae35b8e368",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_search2/tables/m1_results.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_search2/tables/m1_signal_counts.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_search2/tables/m1_cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_search2/tables/m1_skipped_units.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_search2/tables/m1_cum_r_g0.5_T32.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_search2/figures/m1_mean_r_by_definition.png",
+    "/home/user/Robertino/mt5_bot/research/p3_search2/figures/m1_cum_r_g0.5_T32.png"
+  ],
+  "study": "S2-M1",
+  "finished_utc": "2026-12-03T15:57:28Z",
+  "notes": {
+    "wall_seconds": 5.1,
+    "n_unit_errors": 0,
+    "date_range": "1999-01-04 .. 2018-12-31 (discovery, long track)",
+    "mechanism": "M1",
+    "seed": 20261206,
+    "n_sets": 1000,
+    "n_definitions": 12,
+    "boundary": [
+      {
+        "group": "fx_cross",
+        "boundary_date": "2013-01-01",
+        "boundary_rule": "fixed"
+      },
+      {
+        "group": "fx_major_minor",
+        "boundary_date": "2013-01-01",
+        "boundary_rule": "fixed"
+      }
+    ]
+  }
+}

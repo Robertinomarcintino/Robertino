@@ -1,0 +1,29 @@
+{
+  "run_id": "P3-0025",
+  "started_utc": "2026-12-03T15:57:31Z",
+  "script": "research/p3_search2/run_stage2.py",
+  "arguments": [
+    "--mech",
+    "M1,M2,M3,M4"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "41aeedb3510f2ef3873d3d31ef2d54ae35b8e368",
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_search2/tables/m3_results.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_search2/tables/m3_cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_search2/tables/m3_skipped_units.csv"
+  ],
+  "study": "S2-M3",
+  "finished_utc": "2026-12-03T15:59:27Z",
+  "notes": {
+    "wall_seconds": 115.7,
+    "n_unit_errors": 28,
+    "date_range": "1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31)",
+    "mechanism": "M3",
+    "seed": 20261205,
+    "n_definitions": 8
+  }
+}

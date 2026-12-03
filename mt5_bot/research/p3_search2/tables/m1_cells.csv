@@ -1,0 +1,4 @@
+# run P3-0023 | data 8c1cdac9326c644a | 1999-01-04 .. 2018-12-31 (discovery, long track) | cost model cm-mt5-0.1 | 2026-12-03
+tf,track,group,n_instruments,boundary_epoch,boundary_rule,share_bars_before_fixed_date,n_entry_fail_bars,t_first,t_last,n_spread_only,boundary_date
+H1,long,fx_cross,10,1356998400,fixed,0.637218,34680,915440400,1546297200,0,2013-01-01
+H1,long,fx_major_minor,18,1356998400,fixed,0.6053,59529,915436800,1546297200,0,2013-01-01

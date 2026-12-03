@@ -1,0 +1,6 @@
+# run P3-0023 | data 8c1cdac9326c644a | 1999-01-04 .. 2018-12-31 (discovery, long track) | cost model cm-mt5-0.1 | 2026-12-03
+tf,track,group,g,n_breaks,n_signals,n_moved,n_dropped,n_traded
+H1,long,fx_cross,0.5,8705,4385,0,0,4385
+H1,long,fx_cross,1,8705,1938,0,0,1938
+H1,long,fx_major_minor,0.5,14416,7763,0,0,7763
+H1,long,fx_major_minor,1,14416,3710,0,0,3710

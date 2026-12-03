@@ -1,0 +1,36 @@
+{
+  "run_id": "P3-0024",
+  "started_utc": "2026-12-03T15:57:28Z",
+  "script": "research/p3_search2/run_stage2.py",
+  "arguments": [
+    "--mech",
+    "M1,M2,M3,M4"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "41aeedb3510f2ef3873d3d31ef2d54ae35b8e368",
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_search2/tables/m2_results.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_search2/tables/m2_by_year.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_search2/tables/m2_cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_search2/tables/m2_skipped_cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_search2/tables/m2_skipped_units.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_search2/tables/m2_cum_r.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_search2/figures/m2_mean_r_by_cell.png",
+    "/home/user/Robertino/mt5_bot/research/p3_search2/figures/m2_cum_r_long_share_us.png"
+  ],
+  "study": "S2-M2",
+  "finished_utc": "2026-12-03T15:57:31Z",
+  "notes": {
+    "wall_seconds": 3.7,
+    "n_unit_errors": 12,
+    "date_range": "1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31)",
+    "mechanism": "M2",
+    "seed": 20261207,
+    "n_sets": 1000,
+    "n_definitions": 20,
+    "cells_skipped_absent_from_stage1": []
+  }
+}

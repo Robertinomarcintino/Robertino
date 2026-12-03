@@ -128,10 +128,14 @@ def test_mirror_complements():
     s = synth(seed=8)
     la, sa = classes(s)
     both = lambda f: (la[f] >= 0) & (sa[f] >= 0)      # noqa: E731
-    for f, top in (("ST50", 1), ("ST5", 1), ("CHR", 1)):
+    for f, top in (("ST50", 1), ("ST5", 1)):
         m = both(f)
-        m[:1500] = False          # the chandelier starts long by default in both readings (until the first flip), so skip the start-up stretch
         assert m.sum() > 1000 and np.array_equal(la[f][m], top - sa[f][m]), f
+    # chandelier: starts long by default in both readings until the first flip (start-up skipped) and, as in the usual script, the up direction wins on the
+    # rare bar where the close is both above the short stop and below the long stop (so the mirror differs on a few bars)
+    m = both("CHR")
+    m[:1500] = False
+    assert m.sum() > 1000 and (la["CHR"][m] == 1 - sa["CHR"][m]).mean() > 0.99
     for f, top in (("D", 3), ("W", 3), ("AS", 3), ("ENP", 4), ("PD", 4)):
         m = both(f)
         assert m.sum() > 500
@@ -140,8 +144,11 @@ def test_mirror_complements():
     assert np.array_equal(la["ENR"][m], 1 - sa["ENR"][m])
     m = both("WR")
     assert (la["WR"][m] == 4 - sa["WR"][m]).mean() > 0.999
-    for f in F2.DIRECTION_BLIND:
+    for f in ("FLR", "FLC"):
         assert np.array_equal(la[f], sa[f]), f
+    m = both("CHF")
+    m[:1500] = False
+    assert (la["CHF"][m] == sa["CHF"][m]).mean() > 0.99          # same chandelier tie / start-up remark as CHR
 
 
 # ------------------------------------------------------------------------------------------ D, W
@@ -235,7 +242,7 @@ def test_vp_poc_and_lvn():
     c2 = c.copy()
     c2[220] = 110.0                          # between the clusters: lowest-volume rows
     poc2, lvn2 = F2.vp_codes(h, l, c2, v, A)
-    assert poc2[220] == 0 and lvn2[220] == 0     # (110 - POC ~ 100.4) / 1 > 2 is class 4
+    assert poc2[220] == 4 and lvn2[220] == 0     # (110 - POC 100.4) / 1 > 2 is class 4
     
 
 def test_vp_uses_previous_bars_only_and_outside_window_unavailable():
@@ -324,9 +331,8 @@ def test_st_break_direction():
     out = F2.st_codes(h, l, c, 2)
     # swing high 5 at bar 2 is known at bar 4; first close above 5 is bar 6 (5.75) -> WITH from bar 6
     assert (out[:6] == -1).all() and out[6] == 0
-    # swing low (bar 10: low 0, known at 12) then a close below it: bar 14 close -0.05 < 0? low of bar 10 is 0.0
-    assert out[13] == 0
-    assert out[14] == 1
+    # swing low 0.5 at bar 4 (low of bar 4, known at 6) is broken by the close of bar 10 (0.25), not by bar 9 (0.75)
+    assert out[9] == 0 and out[10] == 1 and out[14] == 1
 
 
 def test_st_swing_known_only_after_half_bars():
@@ -340,8 +346,9 @@ def test_st_swing_known_only_after_half_bars():
 
 def test_pd_classes():
     # swing low 0 at bar 2 (known at 4), swing high 10 at bar 5 (known at 7); range since bar 2 = 0..10
-    h = np.array([5, 4, 3, 4, 5, 10, 6, 5, 5, 5, 5, 5, 5], float)
-    l = np.array([5, 3, 0, 3, 4, 9, 5, 4, 4, 4, 4, 4, 4], float)
+    k = np.arange(6)
+    h = np.r_[[5, 4, 3, 4, 5, 10], 6 + 0.01 * k, 6.1 + 0.01 * k][:13].astype(float)      # later highs / lows rise slowly: no further swings
+    l = np.r_[[5, 3, 0, 3, 4, 9], 5 + 0.01 * k, 5.1 + 0.01 * k][:13].astype(float)
     c = np.array([5, 4, 3, 4, 5, 9.5, 6, 5.0, 0.3, 9.7, 5.2, 4.9, 5.1], float)
     out = F2.pd_codes(h, l, c, 2)
     assert (out[:7] == -1).all()

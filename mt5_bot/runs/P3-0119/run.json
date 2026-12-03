@@ -1,0 +1,15 @@
+{
+  "run_id": "P3-0119",
+  "started_utc": "2026-12-03T23:51:28Z",
+  "script": "research/p3_location2/run_location2.py",
+  "arguments": [
+    "--nproc",
+    "2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "eb9e8a8889298e79e41ff2bf443b6a6eb6be637c",
+  "status": "running",
+  "outputs": []
+}

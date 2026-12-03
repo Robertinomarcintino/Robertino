@@ -54,12 +54,30 @@ class BenchRefused(ValueError):
 # ---------------------------------------------------------------------------------------------
 # 1. replay of the EA rule
 # ---------------------------------------------------------------------------------------------
-def replay(bars_h1, entry_every_hours=40, hold_hours=30, first_time=None, last_time=None):
+def session_open(sessions, t, first_tick_offset_seconds=0):
+    """True if the moment t (+ offset) lies inside a trade session of its weekday. sessions = list of
+    (day_of_week, from_seconds, to_seconds), day 0 = Sunday, raw server-time axis; None = always open.
+    A session covers from <= second-of-day < to."""
+    if sessions is None:
+        return True
+    tt = int(t) + int(first_tick_offset_seconds)
+    dow = (tt // 86400 + 4) % 7
+    sec = tt % 86400
+    return any(int(d) == dow and int(f) <= sec < int(e) for d, f, e in sessions)
+
+
+def replay(bars_h1, entry_every_hours=40, hold_hours=30, first_time=None, last_time=None, sessions=None,
+           first_tick_offset_seconds=0, return_failures=False):
     """Intended trades from H1 bars, exactly as the EA rule defines them (bar open times only).
 
     Returns a list of dicts: entry_time, direction ('buy'|'sell'), exit_time (None = still open at the end),
     entry_bar_open, exit_bar_open (open price of those bars, bid), hours_held.
-    first_time / last_time (inclusive) restrict the bars the EA saw (run_info first_bar_time/last_bar_time)."""
+    first_time / last_time (inclusive) restrict the bars the EA saw (run_info first_bar_time/last_bar_time).
+    sessions: trade sessions of the symbol (see session_open). An order sent at a bar whose first tick (bar open +
+    first_tick_offset_seconds, assumed 0) is outside every session fails like in the EA ("Market closed"): a failed
+    entry is skipped (the bar is not retried), a failed close is retried on every following bar until it succeeds.
+    With return_failures=True the result is (trades, failures), failures = [{"time", "action"}] with action
+    'open_failed' or 'close_failed' as the EA logs them."""
     if entry_every_hours < 1 or hold_hours < 1:
         raise ValueError("entry_every_hours and hold_hours must be >= 1")
     t = np.asarray(bars_h1["time"], dtype=np.int64)
@@ -71,22 +89,31 @@ def replay(bars_h1, entry_every_hours=40, hold_hours=30, first_time=None, last_t
         keep &= t >= int(first_time)
     if last_time is not None:
         keep &= t <= int(last_time)
-    trades = []
+    trades, failures = [], []
     cur = None
     hold_s = int(hold_hours) * 3600
     for ti, oi in zip(t[keep].tolist(), o[keep].tolist()):
         h = ti // 3600
+        ok = session_open(sessions, ti, first_tick_offset_seconds)
+        close_failed = False
         if cur is not None and ti >= cur["entry_time"] + hold_s:
-            cur["exit_time"] = ti
-            cur["exit_bar_open"] = oi
-            cur["hours_held"] = (ti - cur["entry_time"]) / 3600.0
-            cur = None
-        if cur is None and h % entry_every_hours == 0:
+            if ok:
+                cur["exit_time"] = ti
+                cur["exit_bar_open"] = oi
+                cur["hours_held"] = (ti - cur["entry_time"]) / 3600.0
+                cur = None
+            else:
+                close_failed = True
+                failures.append({"time": ti, "action": "close_failed"})
+        if cur is None and not close_failed and h % entry_every_hours == 0:
+            if not ok:
+                failures.append({"time": ti, "action": "open_failed"})
+                continue
             side = "buy" if (h // entry_every_hours) % 2 == 0 else "sell"
             cur = {"entry_time": ti, "direction": side, "exit_time": None, "entry_bar_open": oi,
                    "exit_bar_open": None, "hours_held": None}
             trades.append(cur)
-    return trades
+    return (trades, failures) if return_failures else trades
 
 
 # ---------------------------------------------------------------------------------------------
@@ -211,13 +238,29 @@ def _round(x, n=6):
     return None if x is None or (isinstance(x, float) and not math.isfinite(x)) else round(float(x), n)
 
 
-def compare_actions(replay_trades, bench, symbol=None):
+def end_of_test_close(bench, p):
+    """True if the exit deal of position p is the tester's own close at the end of the test: no 'close' row in
+    bars.tsv for its bar, and the deal falls in or after the last bar the EA saw."""
+    x = p["exit"]
+    if x is None:
+        return False
+    lb = info_int(bench["info"], "last_bar_time")
+    if lb is None or int(x["time"]) < lb:
+        return False
+    b = bench["bars"]
+    bt = _bar_of(x["time"])
+    return not bool(((b["bar_open_time"] == bt) & (b["action"] == "close")).any())
+
+
+def compare_actions(replay_trades, bench, symbol=None, expected_failures=None):
     """(a) every action bar time equal, from bars.tsv and from the deals."""
     exp = []
     for tr in replay_trades:
         exp.append((int(tr["entry_time"]), "open_" + tr["direction"]))
         if tr["exit_time"] is not None:
             exp.append((int(tr["exit_time"]), "close"))
+    for f in expected_failures or []:
+        exp.append((int(f["time"]), f["action"]))
     b = bench["bars"]
     got = [(int(r.bar_open_time), r.action) for r in b.itertuples() if r.action in ACTIONS or r.action in FAIL_ACTIONS]
     ce, cg = Counter(exp), Counter(got)
@@ -230,6 +273,7 @@ def compare_actions(replay_trades, bench, symbol=None):
     out["order_equal"] = (sorted(exp, key=key) == sorted(got, key=key)) and not missing and not extra
     # from the deals
     pos = _positions(bench["deals"], symbol)
+    eot = []
     pm = []
     n = max(len(pos), len(replay_trades))
     for i in range(n):
@@ -246,7 +290,11 @@ def compare_actions(replay_trades, bench, symbol=None):
                                                          dl.epoch_text(tr["entry_time"])))
         if _dir_of_deal(p["entry"]) != tr["direction"]:
             probs.append("direction %s != replay %s" % (_dir_of_deal(p["entry"]), tr["direction"]))
-        if (p["exit"] is None) != (tr["exit_time"] is None):
+        if tr["exit_time"] is None and p["exit"] is not None and end_of_test_close(bench, p):
+            eot.append({"position_id": p["position_id"], "entry": dl.epoch_text(_bar_of(p["entry"]["time"])),
+                        "tester_close_time": dl.epoch_text(p["exit"]["time"]),
+                        "tester_close_price": float(p["exit"]["price"]), "comment": str(p["exit"]["comment"])})
+        elif (p["exit"] is None) != (tr["exit_time"] is None):
             probs.append("exit %s in bench, %s in replay" % ("absent" if p["exit"] is None else "present",
                                                               "absent" if tr["exit_time"] is None else "present"))
         elif p["exit"] is not None and _bar_of(p["exit"]["time"]) != tr["exit_time"]:
@@ -258,6 +306,8 @@ def compare_actions(replay_trades, bench, symbol=None):
     out["n_replay_trades"] = len(replay_trades)
     out["n_bench_positions"] = len(pos)
     out["position_mismatches"] = pm
+    out["closed_by_tester_at_end"] = eot
+    out["n_expected_failed"] = len(expected_failures or [])
     out["ok"] = bool(out["order_equal"] and not pm)
     return out
 
@@ -276,10 +326,14 @@ def compare_fills(bench, bars=None, symbol=None):
         if kind:
             rows[(int(r.bar_open_time), kind)] = r
     pos = _positions(bench["deals"], symbol)
-    deal_checks, mism = [], []
+    deal_checks, mism, skipped = [], [], []
     for p in pos:
+        eot_p = end_of_test_close(bench, p)
+        if eot_p:
+            skipped.append({"position_id": p["position_id"], "exit_time": dl.epoch_text(p["exit"]["time"]),
+                            "exit_price": float(p["exit"]["price"]), "comment": str(p["exit"]["comment"])})
         for kind, d in (("open", p["entry"]), ("close", p["exit"])):
-            if d is None:
+            if d is None or (kind == "close" and eot_p):
                 continue
             row = rows.get((_bar_of(d["time"]), kind))
             side = "ask" if int(d["type"]) == DEAL_BUY else "bid"
@@ -298,7 +352,8 @@ def compare_fills(bench, bars=None, symbol=None):
             if not rec["match"]:
                 mism.append(rec)
     out = {"point": point, "tolerance_points": 0.5, "n_deals_checked": len(deal_checks),
-           "n_deals_match": sum(1 for r in deal_checks if r["match"]), "deal_mismatches": mism}
+           "n_deals_match": sum(1 for r in deal_checks if r["match"]), "deal_mismatches": mism,
+           "excluded_end_of_test_closes": skipped}
     out["deal_share"] = _round(out["n_deals_match"] / len(deal_checks)) if deal_checks else None
     # bid at first tick vs exported bar open
     if bars is None:

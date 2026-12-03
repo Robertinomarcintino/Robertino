@@ -1,0 +1,12 @@
+{
+  "run_id": "P3-0020",
+  "started_utc": "2026-12-03T15:06:23Z",
+  "script": "research/p3_search/run_stage1.py",
+  "arguments": [],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "26ea3b47ad3b45d063828947343ca3f5e07ed9ff",
+  "status": "running",
+  "outputs": []
+}

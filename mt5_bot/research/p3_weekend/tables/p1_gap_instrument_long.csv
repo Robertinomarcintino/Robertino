@@ -1,4 +1,4 @@
-# run P3-0012 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-03
+# run P3-0016 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-03
 symbol,track,group,break_class,breaks_per_year,n_breaks,mean,sd,p01,p05,p50,p95,share_lt_m1,share_lt_m2
 SpotCrude,long,commodity,daily,199.842,598,0.0784957,0.300107,-1.00347,-0.237487,0.0492049,0.501311,0.0117057,0
 SpotCrude,long,commodity,overnight,6.68369,20,0.0976131,0.269045,-0.105404,-0.0236068,0.0388651,0.418037,0,0

@@ -1,0 +1,39 @@
+{
+  "run_id": "P3-0018",
+  "started_utc": "2026-12-03T15:02:52Z",
+  "script": "research/p3_weekend/a9_part3_trades.py",
+  "arguments": [
+    "1234"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "26ea3b47ad3b45d063828947343ca3f5e07ed9ff",
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_weekend/tables/p3_cells_dropped_below_5.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_weekend/tables/p3_cells_y1.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_weekend/tables/p3_cells_random.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_weekend/tables/p3_instruments.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_weekend/tables/p3_hold_crosscheck.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_weekend/tables/p3w_skipped_units.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_weekend/tables/dropped_24_symbols.csv",
+    "/home/user/Robertino/mt5_bot/reports/registry_weekend.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_weekend/figures/p3_variants_by_cell.png"
+  ],
+  "study": "P3W",
+  "finished_utc": "2026-12-03T15:03:33Z",
+  "notes": {
+    "wall_seconds": 40.9,
+    "n_unit_errors": 11,
+    "date_range": "1999-01-04 .. 2021-12-31 (discovery)",
+    "seed": 20261204,
+    "n_random_sets": 100,
+    "variants": [
+      "HOLD",
+      "FLAT",
+      "REENTER",
+      "REENTER_SKIPWIDE"
+    ]
+  }
+}

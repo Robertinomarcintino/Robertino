@@ -1,5 +1,5 @@
 part,script,run_id,data_hash,wall_seconds,unit_errors
-1,a9_part1_gaps.py,P3-0012,8c1cdac9326c644a,5.5,15
-2,a9_part2_cost.py,P3-0013,8c1cdac9326c644a,6.2,15
-3,a9_part3_trades.py,P3-0014,8c1cdac9326c644a,40.2,11
-4,a9_part4_spread.py,P3-0015,8c1cdac9326c644a,11.0,0
+1,a9_part1_gaps.py,P3-0016,8c1cdac9326c644a,5.2,15
+2,a9_part2_cost.py,P3-0017,8c1cdac9326c644a,6.2,15
+3,a9_part3_trades.py,P3-0018,8c1cdac9326c644a,40.9,11
+4,a9_part4_spread.py,P3-0019,8c1cdac9326c644a,10.3,0

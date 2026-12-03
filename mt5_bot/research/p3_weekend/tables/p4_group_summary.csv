@@ -1,4 +1,4 @@
-# run P3-0015 | data 8c1cdac9326c644a | A from last 250 discovery bars (to 2018-12-31 long / 2021-12-31 recent); spread from last 40 d of ticks (10 d shares) | cost model cm-mt5-0.1 | 2026-12-03
+# run P3-0019 | data 8c1cdac9326c644a | A from last 250 discovery bars (to 2018-12-31 long / 2021-12-31 recent); spread from last 40 d of ticks (10 d shares) | cost model cm-mt5-0.1 | 2026-12-03
 track,group,tf,n_instruments,median_A_over_median_spread_ratio,hourly_median_of_cost_R_p25,worst_hour_cost_R_p25,hourly_median_of_cost_R_p50,worst_hour_cost_R_p50,hourly_median_of_cost_R_p75,worst_hour_cost_R_p75,hourly_median_of_cost_R_p90,worst_hour_cost_R_p90,hourly_median_of_cost_R_p99,worst_hour_cost_R_p99,share_hours_p50_gt_0.1R,share_hours_p50_gt_0.25R,share_hours_p90_gt_0.1R,share_hours_p90_gt_0.25R
 long,commodity,H1,7,,0.105591,0.213822,0.110871,0.221741,0.11351,0.229661,0.11615,0.245499,0.129349,0.296415,1,0,1,0
 long,commodity,H4,7,,0.0596388,0.120768,0.0626207,0.125241,0.0641117,0.129714,0.0656026,0.13866,0.0730575,0.166562,0.391304,0,0.408696,0

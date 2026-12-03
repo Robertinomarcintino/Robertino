@@ -309,15 +309,15 @@ def run(ctx: W.WCtx, tasks=None, nproc=2, write_reg=True):
         else:
             ctx.errors += r["errors"]
             res.append(r)
+    res.sort(key=lambda r: (CELL_ORDER[r["cell"][0]], r["cell"][1], r["cell"][2]))
+    ctx.set_range(min(r["t_first"] for r in res if r["t_first"] is not None),
+                  max(r["t_last"] for r in res if r["t_last"] is not None))
     # D-034: the 5-instrument minimum is re-checked after exclusions; cells below it are dropped and listed
     dropped = [{"tf": r["cell"][0], "track": r["cell"][1], "group": r["cell"][2], "instruments_used": len(r["inst"]),
                 "instruments_listed": r["n_instr"]} for r in res if len(r["inst"]) < C.MIN_GROUP]
     res = [r for r in res if len(r["inst"]) >= C.MIN_GROUP]
     ctx.table(pd.DataFrame(dropped, columns=["tf", "track", "group", "instruments_used", "instruments_listed"]),
               "p3_cells_dropped_below_5.csv")
-    res.sort(key=lambda r: (CELL_ORDER[r["cell"][0]], r["cell"][1], r["cell"][2]))
-    ctx.set_range(min(r["t_first"] for r in res if r["t_first"] is not None),
-                  max(r["t_last"] for r in res if r["t_last"] is not None))
     y1df, rnd = summarise_cells(res)
     ctx.table(y1df, "p3_cells_y1.csv")
     ctx.table(rnd, "p3_cells_random.csv")

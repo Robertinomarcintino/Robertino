@@ -1,4 +1,4 @@
-# run P3-0012 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-03
+# run P3-0016 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-03
 symbol,group,break_class,kind,half,n_breaks,mean,sd,p01,p05,p50,p95,share_lt_m1,share_lt_m2
 XAUUSD,commodity,daily,long,all,586,-0.106378,0.254699,-0.731369,-0.536945,-0.0956678,0.260606,0.00511945,0
 XAUUSD,commodity,daily,long,first_half,280,-0.0760301,0.238524,-0.746611,-0.471857,-0.0704412,0.233094,0.00714286,0

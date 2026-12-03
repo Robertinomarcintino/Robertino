@@ -1,0 +1,30 @@
+{
+  "run_id": "P3-0016",
+  "started_utc": "2026-12-03T15:02:41Z",
+  "script": "research/p3_weekend/a9_part1_gaps.py",
+  "arguments": [
+    "1234"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "26ea3b47ad3b45d063828947343ca3f5e07ed9ff",
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_weekend/tables/p1_gap_by_group.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_weekend/tables/p1_gap_named.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_weekend/tables/p1_gap_instrument_long.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_weekend/tables/p1_instruments_used.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_weekend/tables/p1w_skipped_units.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_weekend/tables/dropped_24_symbols.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_weekend/figures/p1_gap_distribution_fx_index.png"
+  ],
+  "study": "P1W",
+  "finished_utc": "2026-12-03T15:02:46Z",
+  "notes": {
+    "wall_seconds": 5.2,
+    "n_unit_errors": 15,
+    "date_range": "1999-01-04 .. 2021-12-31 (discovery)",
+    "n_instruments": 766
+  }
+}

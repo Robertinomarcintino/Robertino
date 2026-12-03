@@ -1,4 +1,4 @@
-# run P3-0012 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-03
+# run P3-0016 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-03
 track,group,break_class,kind,half,n_instruments,n_breaks,mean,sd,p01,p05,p50,p95,share_lt_m1,share_lt_m2
 long,commodity,daily,long,all,7,4066,-0.00429834,0.418252,-1.25588,-0.661966,0,0.612261,0.0218888,0.00196754
 long,commodity,daily,long,first_half,7,1893,0.06877,0.362899,-0.843287,-0.427327,0.0621484,0.632052,0.00739567,0.00105652

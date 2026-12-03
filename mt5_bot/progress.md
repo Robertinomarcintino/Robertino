@@ -10,7 +10,7 @@ Updated: 2026-12-03 · Plan: v1.3 frozen 2026-12-03 (sha256 a5e008a8…)
 0 Setup                            ████████████████████ 100%
 1 Data and cost map                ████████████████████ 100%
 2 Test bench                       █████████████████░░░  85%
-3 Market behaviour study           ████████░░░░░░░░░░░░  40%
+3 Market behaviour study           ███████████░░░░░░░░░  55%
 4 Strategy development             ░░░░░░░░░░░░░░░░░░░░   0%
 5 Screening                        ░░░░░░░░░░░░░░░░░░░░   0%
 6 Proof                            ░░░░░░░░░░░░░░░░░░░░   0%
@@ -24,16 +24,16 @@ Updated: 2026-12-03 · Plan: v1.3 frozen 2026-12-03 (sha256 a5e008a8…)
 | 0 Setup | done: plan v1.0 frozen, Mac owner guide, MQL5 export script, data repository |
 | 1 Data and cost map | done: export accepted, inventory, cost map, holding-cost sheet; forex commission confirmed by measurement (7 USD per lot round trip) |
 | 2 Test bench | simulator reproduces the Strategy Tester bench run position by position (final balance identical); remaining: a second bench for intrabar stops and targets |
-| 3 Market behaviour study | atlas batch 1 and yardsticks done (N = 124): simple known rules do not beat random entries after costs; next: gaps, cross-market study and the discovery search |
+| 3 Market behaviour study | atlas batches 1 and 2 and the weekend study done (N = 163): known rules do not beat random entries after costs; holding through weekends costs less than closing and reopening; running: discovery search stage 1 |
 
 ## Testing so far
 
 | Item | Count |
 |---|---|
-| Variants tested (N) | 124 |
-| Strategy families touched | 1 |
+| Variants tested (N) | 163 |
+| Strategy families touched | 2 |
 | Instrument groups tested | 16 |
-| Logged runs in registry | 124 |
+| Logged runs in registry | 163 |
 
 ## Best result so far (development data, gate-passing only)
 

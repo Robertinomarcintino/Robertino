@@ -1,4 +1,4 @@
-# run P3-0014 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-03
+# run P3-0018 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-03
 tf,track,group,symbol,n_bars,entry_hour_ok_share,commission_known,y1_signals,y1_long,y1_short,y1_share_met_weekend,y1_mean_r_hold,y1_mean_r_flat,y1_mean_r_reenter,y1_mean_r_reenter_skipwide,reentry_attempts,reentry_skipped_beyond_stop,reentry_taken,skipwide_skipped_spread_hour,random_sets_short
 H1,long,fx_cross,CADCHF,69920,0.965718,True,1294,630,664,0.148377,-0.0913524,-0.0537571,-0.0925642,-0.0863735,19175,808,18367,2132,0
 H1,long,fx_cross,CADJPY,73240,0.965825,True,1382,681,701,0.159913,0.00888119,0.0169026,-0.00611514,-0.000465284,21434,1053,20381,2149,0

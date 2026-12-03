@@ -1,4 +1,4 @@
-# run P3-0012 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-03
+# run P3-0016 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-03
 symbol,track,group,n_bars,t_first,t_last,years,n_daily,n_overnight,n_weekend
 SpotCrude,long,commodity,16903,1451865600,1546297200,2.99236,598,20,153
 XAGEUR,long,commodity,16878,1451865600,1546297200,2.99236,587,15,153

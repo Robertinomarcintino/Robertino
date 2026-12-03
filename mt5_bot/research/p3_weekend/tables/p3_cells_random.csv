@@ -1,4 +1,4 @@
-# run P3-0014 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-03
+# run P3-0018 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-03
 tf,track,group,variant,n_sets,signals_per_set_mean,share_met_weekend,mean_r,mean_r_p05,mean_r_p95,y1_mean_r,y1_percentile_among_sets,profit_factor,win_rate,worst_signal_mean,worst_signal_min,share_legs_worse_m1p2,share_legs_worse_m1p2_p05,share_legs_worse_m1p2_p95,paired_mean_vs_hold,paired_mean_p05,paired_mean_p95,paired_t_weekly,paired_t_p05,paired_t_p95,y1_paired_mean_percentile_among_sets
 H1,long,fx_cross,HOLD,100,17503,0.182623,-0.0776103,-0.0945586,-0.0564359,-0.055419,97,0.860033,0.319527,-18.6116,-325.459,0.00786379,0.00691024,0.00892133,,,,,,,
 H1,long,fx_cross,FLAT,100,17503,0.182623,-0.0596648,-0.0742675,-0.0419653,-0.0331933,100,0.883245,0.346994,-4.33597,-6.06989,0.00518997,0.00428498,0.00600468,0.0179455,0.00893314,0.0274387,3.52572,1.67185,5.18602,83

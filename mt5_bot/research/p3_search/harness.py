@@ -111,7 +111,56 @@ def first_good_year_d1(bars: pd.DataFrame, min_bars: int = 200, max_flat: float 
     return None
 
 
-def load_unit(file_name: str, tf: str, repo=None, export=None, m15_history_rule: bool = True) -> pd.DataFrame:
+BROKEN_RULE_NAME = "D-046"
+
+
+def broken_bar_mask(b: pd.DataFrame) -> np.ndarray:
+    """D-046: True for a bar with any price (open, high, low, close) at or below zero or not finite."""
+    px = b[["open", "high", "low", "close"]].to_numpy(np.float64)
+    return ~np.all(np.isfinite(px) & (px > 0.0), axis=1)
+
+
+def apply_broken_bar_rule(b: pd.DataFrame, name: str = "unit", tf: str = "") -> pd.DataFrame:
+    """D-046: the history of the series starts after its LAST broken bar. Nothing is repaired or replaced; the bars
+    after the cut are returned unchanged (row slice only). attrs: broken_bars (count in the frame given),
+    broken_bar_cut (time of the last broken bar, None if there is none), broken_bar_rule, broken_bars_lost
+    (bars removed by the cut). Raises NoHistory when no bar is left."""
+    m = broken_bar_mask(b)
+    n = int(m.sum())
+    attrs = dict(b.attrs)
+    if n == 0:
+        b.attrs.update(broken_bars=0, broken_bar_cut=None, broken_bar_rule=BROKEN_RULE_NAME, broken_bars_lost=0)
+        return b
+    last = int(np.flatnonzero(m)[-1])
+    cut = int(b["time"].iloc[last])
+    out = b.iloc[last + 1:].reset_index(drop=True)
+    if len(out) == 0:
+        raise NoHistory("D-046: no bar after the last broken bar of %s %s" % (name, tf))
+    out.attrs.update(attrs)
+    out.attrs.update(broken_bars=n, broken_bar_cut=cut, broken_bar_rule=BROKEN_RULE_NAME, broken_bars_lost=last + 1)
+    return out
+
+
+def load_unit(file_name: str, tf: str, repo=None, export=None, m15_history_rule: bool = True,
+              broken_bar_rule: bool = True) -> pd.DataFrame:
+    """Discovery bars of one unit on ``tf`` after the history-start rules (``_load_unit_core``), then the D-046
+    broken-bar rule unless ``broken_bar_rule=False`` (then the frame is exactly the earlier one).
+
+    D-046 on the frame of the requested timeframe: a bar with a price at or below zero or non-finite is broken, and
+    the history starts after the last broken bar. H1 and D1 and M15 are their own native files. H4 is built from
+    the H1 bars (after the D-034 start) by ``resample_h4`` (bucket = time - time % 14400, high = max, low = min); an
+    H1 bar with a price <= 0 therefore makes its whole H4 bucket broken (low <= 0), so the cut falls on the bucket
+    holding the last broken H1 bar and every kept H4 bar consists of H1 bars after it: no broken H1 bar leaks into
+    a kept H4 bar. D1 is not built from H1 (own file), so its cut is independent of H1's.
+    """
+    b = _load_unit_core(file_name, tf, repo, export, m15_history_rule)
+    if not broken_bar_rule:
+        b.attrs.update(broken_bar_rule="off")
+        return b
+    return apply_broken_bar_rule(b, file_name, tf)
+
+
+def _load_unit_core(file_name: str, tf: str, repo=None, export=None, m15_history_rule: bool = True) -> pd.DataFrame:
     """Discovery bars of one unit on ``tf`` with the D-034 history start (H1/H4: hourly-year rule on the H1
     series; D1: rule on the D1 series). Raises NoHistory when no year qualifies.
 

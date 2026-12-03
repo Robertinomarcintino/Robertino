@@ -12,6 +12,49 @@
   "export_name": "mt5bot_export",
   "cost_model": "cm-mt5-0.1",
   "git_commit": "f72225e9c1159a0ace6acf5668500f81ad337237",
-  "status": "running",
-  "outputs": []
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_stopaudit/tables/results.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_stopaudit/tables/definitions.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_stopaudit/tables/counts.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_stopaudit/tables/survivors.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_stopaudit/tables/partA_passers.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_stopaudit/tables/compare_variants.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_stopaudit/tables/overlap_with_next_entry.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_stopaudit/tables/part1_levels.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_stopaudit/tables/part1_sets.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_stopaudit/tables/cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_stopaudit/tables/instruments.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_stopaudit/tables/signal_funnel.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_stopaudit/tables/skipped_units.csv",
+    "/home/user/Robertino/mt5_bot/reports/registry_stage3j.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_stopaudit/figures/mean_r_by_variant.png",
+    "/home/user/Robertino/mt5_bot/research/p3_stopaudit/figures/stopped_then_right.png"
+  ],
+  "study": "S3j-stopaudit",
+  "source": "real",
+  "finished_utc": "2026-12-03T19:31:33Z",
+  "notes": {
+    "wall_seconds": 277.5,
+    "phase1_s": 94.8,
+    "n_unit_errors": 29,
+    "date_range": "1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31)",
+    "source": "real",
+    "smoke": false,
+    "tf": [
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "n_variant_definitions_x_cells": 9330,
+    "n_part1_random_sets": 20,
+    "part1_seed": 20261218,
+    "n_partA_passers": 29,
+    "n_survivors": 1,
+    "kernel_seconds": 38.36,
+    "registry": "/home/user/Robertino/mt5_bot/reports/registry_stage3j.csv.gz",
+    "numba_cache_dir": "/tmp/numba_cache_stopaudit",
+    "random_benchmark_of_partA_passers": "not run (postponed until the I-019 fix is confirmed)",
+    "zero_cost": "simulated inside this run, not counted"
+  }
 }

@@ -34,7 +34,7 @@ def main(path):
     c = load(path)
     w, l = c[c.res > 0], c[c.res < 0]
     gl, mw = -l.res.sum(), w.res.median()
-    print("move in % of price, winners median / p75 / p90: %.2f %.2f %.2f; losers median / p25 / p10: %.2f %.2f %.2f" % (
+    print("move in %% of price, winners median / p75 / p90: %.2f %.2f %.2f; losers median / p25 / p10: %.2f %.2f %.2f" % (
         w.move_pct.median(), w.move_pct.quantile(.75), w.move_pct.quantile(.9),
         l.move_pct.median(), l.move_pct.quantile(.25), l.move_pct.quantile(.1)))
     top = l.sort_values("res").head(20).copy()

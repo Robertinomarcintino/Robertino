@@ -1,0 +1,16 @@
+{
+  "run_id": "P1-0015",
+  "started_utc": "2026-12-03T13:32:04Z",
+  "script": "research/p1_data_inventory/build_holding_costs.py",
+  "arguments": [],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "88186556a5317ce29cae24c7eaf06e17b7c2b064",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p1_data_inventory/tables/holding_costs.csv"
+  ],
+  "finished_utc": "2026-12-03T13:32:09Z",
+  "notes": "swap rates are today's demo values; reference price = last development close"
+}

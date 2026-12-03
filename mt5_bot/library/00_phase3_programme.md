@@ -1,11 +1,16 @@
 # Phase 3 programme — strategies derived from market behaviour
 
-**Status: DRAFT v0.2, 2026-12-02.** Replaces the earlier draft that planned to test 21 known
-strategy families (owner instruction O-008: do not re-test what is already known; build new
-strategies from how these markets actually behave; search widely). It is frozen after the phase-1
-inventory fixes the instrument groups, and before the first phase-3 run.
+**Status: v1.0 — FROZEN 2026-12-03, before the first phase-3 run.** Replaces the earlier draft
+that planned to test 21 known strategy families (owner instruction O-008). Instrument groups are
+fixed in `reports/universe_groups.csv` from the phase-1 inventory and cost map: a group is the
+track plus the market class (`fx_major_minor`, `fx_cross`, `fx_exotic`, `index`, `commodity`,
+`crypto`, `etf_us`, `share_us`, `share_uk`, `share_de`, `share_au`, `share_hk`,
+`share_europe_other`). A group is tested on a timeframe only with at least 5 affordable
+instruments there. Forwards and perpetual CFDs repeat a cash market and are not counted as
+separate instruments.
 
-All work in this programme uses **discovery data only** (up to 2018-12-31, `PLAN.md` §4).
+All work in this programme uses **discovery data only**: up to 2018-12-31 on the long track and
+up to 2021-12-31 on the recent track (`PLAN.md` §4). The data loader enforces it per instrument.
 
 ## 1. Yardsticks (kept small on purpose)
 

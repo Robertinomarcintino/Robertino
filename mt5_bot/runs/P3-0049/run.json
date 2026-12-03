@@ -1,0 +1,17 @@
+{
+  "run_id": "P3-0049",
+  "started_utc": "2026-12-03T19:26:55Z",
+  "script": "research/p3_stopaudit/run_stage3j.py",
+  "arguments": [
+    "--tf",
+    "H1,H4,D1",
+    "--nproc",
+    "2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "f72225e9c1159a0ace6acf5668500f81ad337237",
+  "status": "running",
+  "outputs": []
+}

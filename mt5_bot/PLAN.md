@@ -1,6 +1,14 @@
 # PLAN — MetaTrader 5 bot for Pepperstone Razor
 
-**Status: v1.2 — FROZEN 2026-12-03, before any strategy result existed.**
+**Status: v1.3 — FROZEN 2026-12-03, before any strategy result existed.**
+
+Change from v1.2: proof test P7 and the cost model are adapted to two facts measured by the phase-2
+bench (run P2-0001): on this server real ticks exist only from 2026-01-02, and before that the
+Strategy Tester applies the placeholder spread stored in old bars (median 50 points on EURUSD in
+2017–2018, against 0–1 points measured today). The tester therefore cannot be the authority on
+costs before 2026. Thresholds, score, budgets, periods and the other proof tests are unchanged.
+
+History of v1.2:
 
 Change from v1.1 (owner instruction O-009: instruments with about five years of history, mostly
 share CFDs, should be tested too): §4 adds a second track with later discovery and confirmation
@@ -159,7 +167,7 @@ would leak the sealed period of one into the development of another):
 
 | Component | Base case | Stress case |
 |---|---|---|
-| Spread | real: tick data in the Strategy Tester; in the simulator the measured spread for that instrument, weekday and hour | as base |
+| Spread | the measured spread for that instrument, weekday and hour (from the tick statistics of the export), applied to every period; real ticks in the Strategy Tester where they exist (from 2026-01-02) | as base |
 | Commission | exactly as charged on the account (measured from tester deals and account history, never from memory) | as base |
 | Swap | from the exported specification, incl. triple-swap day | swap cost × 1.5 on the paying side |
 | Slippage | none beyond real ticks | simulator: every fill worsened by 50% of that instrument's median spread for that hour (at least 1 point); tester: "random delay" execution mode |
@@ -185,7 +193,7 @@ again on the sealed period**. Checked by `gate.py`, not by opinion.
 | P4 | Parameter neighbours | every parameter moved one declared step up and down (default ±15%): each neighbour net profitable with PF ≥ 1.15 | same |
 | P5 | Luck, corrected for trials | one-sided test that mean daily net return > 0 (block bootstrap of the real daily returns, 10,000 resamples, 10-day blocks, seed logged): p ≤ 0.05 / 3 = 0.0167 | not applied (12 months is too short to carry it); P1–P4 must hold |
 | P6 | Red team | no open finding on look-ahead, leakage, selection bias or cost errors | — |
-| P7 | Authority | numbers come from the Strategy Tester ("Every tick based on real ticks"), and the simulator reproduces those trades | same |
+| P7 | Authority | The Strategy Tester is the authority on **what trades happen**: the candidate's Expert Advisor is run there and the simulator must reproduce its trades (same bars, direction and volume) when given the spreads the tester used. The judged **costs** are those of the cost model (section 5), because the tester has no real ticks for this period. | From 2026-01-02 real ticks exist: there the tester's own numbers ("Every tick based on real ticks") are judged as they are. December 2025 is judged as in validation. |
 
 Correction for the number of variants tried:
 - Every variant ever run is counted in `reports/registry.csv`; N appears on every leaderboard.
@@ -211,7 +219,9 @@ Correction for the number of variants tried:
    for hindsight design. The demo period in phase 9 is the only data nobody has seen.
 4. **Swap history is not available.** Today's swap rates are applied to the past; the stress case
    widens them.
-5. **Tick history depth is unknown** until the export; it limits how far back "real ticks" tests go.
+5. **Real ticks exist only from 2026-01-02** (measured in phase 2). Everything before is judged
+   with today's measured spreads applied to the past. Spreads were probably wider years ago, so
+   old results are somewhat flattering on cost; the stress case is the guard against that.
 6. **A wide search inflates its own best result.** With up to 200,000 variants tried on discovery
    data, the best discovery numbers will be too good to be true by construction. Expect them to
    shrink on confirmation; candidates are ranked only by what survives there, and judged only by

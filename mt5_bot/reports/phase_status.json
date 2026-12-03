@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-03",
-  "plan_version": "v1.2 frozen 2026-12-03 (sha256 377153da\u2026)",
+  "plan_version": "v1.3 frozen 2026-12-03 (sha256 a5e008a8\u2026)",
   "phases": [
     {
       "id": 0,
@@ -11,14 +11,14 @@
     {
       "id": 1,
       "name": "Data and cost map",
-      "percent": 95,
-      "note": "full export accepted; inventory and cost map with published commission done (reports/phase1_report.md); commission to be confirmed by measurement in phase 2"
+      "percent": 100,
+      "note": "done: export accepted, inventory, cost map, holding-cost sheet; forex commission confirmed by measurement (7 USD per lot round trip)"
     },
     {
       "id": 2,
       "name": "Test bench",
-      "percent": 20,
-      "note": "scoring, proof tests, gate (with confirmation stage) and discovery-engine core written and tested; event-driven simulator and bench Expert Advisor not started"
+      "percent": 50,
+      "note": "bench run received (P2-0001): commission, swap, profit and fill convention reproduced; trade-session rule being added to the replay; event-driven simulator not started"
     },
     {
       "id": 3,

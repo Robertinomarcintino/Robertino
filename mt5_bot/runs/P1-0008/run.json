@@ -1,0 +1,73 @@
+{
+  "run_id": "P1-0008",
+  "started_utc": "2026-12-03T10:54:49Z",
+  "script": "research/p1_data_inventory/build_inventory.py",
+  "arguments": [
+    "--repo",
+    "/home/user/robertino-mt5-data",
+    "--export",
+    "mt5bot_export"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "2240a0e4611da18bbe3e056b882c3d899f345d23",
+  "status": "ok",
+  "outputs": [
+    "inventory_symbols.csv",
+    "inventory_depth_summary.csv",
+    "inventory_quality.csv",
+    "inventory_digest.md"
+  ],
+  "finished_utc": "2026-12-03T10:54:50Z",
+  "notes": {
+    "decisions": [
+      {
+        "tf": "M1",
+        "n_core_attempted": 233,
+        "n_core_ge36m": 121,
+        "n_core_fail": 112,
+        "fail_share": 0.48068669527896996,
+        "short_history_rule": false,
+        "validation_period": "2022-12-01 .. 2025-11-30 (36 months), development ends 2022-11-30"
+      },
+      {
+        "tf": "M5",
+        "n_core_attempted": 233,
+        "n_core_ge36m": 121,
+        "n_core_fail": 112,
+        "fail_share": 0.48068669527896996,
+        "short_history_rule": false,
+        "validation_period": "2022-12-01 .. 2025-11-30 (36 months), development ends 2022-11-30"
+      },
+      {
+        "tf": "M15",
+        "n_core_attempted": 233,
+        "n_core_ge36m": 121,
+        "n_core_fail": 112,
+        "fail_share": 0.48068669527896996,
+        "short_history_rule": false,
+        "validation_period": "2022-12-01 .. 2025-11-30 (36 months), development ends 2022-11-30"
+      },
+      {
+        "tf": "H1",
+        "n_core_attempted": 233,
+        "n_core_ge36m": 121,
+        "n_core_fail": 112,
+        "fail_share": 0.48068669527896996,
+        "short_history_rule": false,
+        "validation_period": "2022-12-01 .. 2025-11-30 (36 months), development ends 2022-11-30"
+      },
+      {
+        "tf": "D1",
+        "n_core_attempted": 233,
+        "n_core_ge36m": 121,
+        "n_core_fail": 112,
+        "fail_share": 0.48068669527896996,
+        "short_history_rule": false,
+        "validation_period": "2022-12-01 .. 2025-11-30 (36 months), development ends 2022-11-30"
+      }
+    ],
+    "issues": []
+  }
+}

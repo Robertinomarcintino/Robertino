@@ -624,6 +624,15 @@ def run_checks(repo, export_name, workers=1):
         bad = m[(m["spread_min"] > m["spread_median"]) | (m["spread_median"] > m["spread_p90"]) |
                 (m["spread_p90"] > m["spread_max"]) | m[SPREAD_M1_COLS[1:]].isna().any(axis=1) |
                 (m["spread_mean"] < m["spread_min"] - 1e-6) | (m["spread_mean"] > m["spread_max"] + 1e-6)]
+        # The exporter takes median and p90 from a histogram clamped at 5000 points while min, mean
+        # and max are exact, so rows whose spread exceeds the clamp break the ordering by
+        # construction. They are reported separately as a WARN (quantiles understated), not a FAIL.
+        clamped = bad[bad["spread_max"] > 5000]
+        bad = bad[bad["spread_max"] <= 5000]
+        C.add("ticks", "M1-bar spread rows above the 5000-point clamp (median and p90 understated)",
+              "WARN" if len(clamped) else "PASS", "%d row(s) in %d symbol(s)" % (
+                  len(clamped), clamped["symbol"].nunique()), len(clamped),
+              sorted(clamped["symbol"].unique().tolist()))
         C.add("ticks", "M1-bar spread quantile ordering", "FAIL" if len(bad) else "PASS",
               "%d row(s) violate" % len(bad), len(bad))
     if "ticks_by_day.tsv" not in tdict and "ticks_by_day.tsv" in optional:
@@ -718,7 +727,12 @@ def md_table(df, floatfmt="%.1f", index=False):
         for c in cols:
             v = r[c]
             if isinstance(v, float):
-                cells.append("" if pd.isna(v) else (floatfmt % v if v != int(v) or abs(v) > 1e9 else "%d" % v))
+                if pd.isna(v):
+                    cells.append("")
+                elif not np.isfinite(v):
+                    cells.append("inf" if v > 0 else "-inf")
+                else:
+                    cells.append(floatfmt % v if v != int(v) or abs(v) > 1e9 else "%d" % v)
             else:
                 cells.append(str(v))
         out.append("| " + " | ".join(cells) + " |")

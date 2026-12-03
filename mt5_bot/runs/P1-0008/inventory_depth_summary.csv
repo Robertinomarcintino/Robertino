@@ -1,0 +1,8 @@
+tier,tf,n_attempted,n_with_data,median_dev_months,q1_dev_months,q3_dev_months,n_ge36,share_ge36,months_basis,n_core_attempted,n_core_ge36m,n_core_fail,fail_share,short_history_rule,validation_period
+core,M1,233,227,59.664469496293556,0.0,150.71206116484254,121,0.51931330472103,dev months per unit; failed or empty units count as 0,233.0,121.0,112.0,0.48068669527896996,False,"2022-12-01 .. 2025-11-30 (36 months), development ends 2022-11-30"
+core,M5,233,227,59.664469496293556,0.0,150.71208398073426,121,0.51931330472103,dev months per unit; failed or empty units count as 0,233.0,121.0,112.0,0.48068669527896996,False,"2022-12-01 .. 2025-11-30 (36 months), development ends 2022-11-30"
+core,M15,233,227,59.664469496293556,0.0,150.7121980601929,121,0.51931330472103,dev months per unit; failed or empty units count as 0,233.0,121.0,112.0,0.48068669527896996,False,"2022-12-01 .. 2025-11-30 (36 months), development ends 2022-11-30"
+core,H1,233,227,59.664469496293556,0.0,150.7121980601929,121,0.51931330472103,dev months per unit; failed or empty units count as 0,233.0,121.0,112.0,0.48068669527896996,False,"2022-12-01 .. 2025-11-30 (36 months), development ends 2022-11-30"
+core,D1,233,227,59.664469496293556,0.0,150.7382081767593,121,0.51931330472103,dev months per unit; failed or empty units count as 0,233.0,121.0,112.0,0.48068669527896996,False,"2022-12-01 .. 2025-11-30 (36 months), development ends 2022-11-30"
+bulk,H1,1488,1445,29.571449105731126,16.12627227116231,34.93569340917336,231,0.15524193548387097,dev months per unit; failed or empty units count as 0,,,,,,
+bulk,D1,1488,1445,29.53654079139202,16.131748085176287,34.95759666522927,231,0.15524193548387097,dev months per unit; failed or empty units count as 0,,,,,,

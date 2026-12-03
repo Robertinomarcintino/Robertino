@@ -1,0 +1,626 @@
+{
+  "run_id": "P1-0007",
+  "export": "mt5bot_export",
+  "overall": "PASS",
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "date_range": "1971-01-04 .. 2025-11-30",
+  "cost_model": "cm-mt5-0.1",
+  "footer": "run P1-0007 | data 8c1cdac9326c644a | 1971-01-04 .. 2025-11-30 | cost model cm-mt5-0.1 | 2026-12-03",
+  "counts": {
+    "PASS": 46,
+    "WARN": 10,
+    "FAIL": 0,
+    "INFO": 10
+  },
+  "checks": [
+    {
+      "section": "files",
+      "check": "export folder",
+      "status": "PASS",
+      "detail": "/home/user/robertino-mt5-data/mt5bot_export",
+      "count": null,
+      "items": []
+    },
+    {
+      "section": "files",
+      "check": "manifest_sha256.tsv",
+      "status": "PASS",
+      "detail": "7717 entries, 0 duplicated paths",
+      "count": 7717,
+      "items": []
+    },
+    {
+      "section": "files",
+      "check": "required small files present",
+      "status": "PASS",
+      "detail": "0 missing",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "files",
+      "check": "small files parse with the exact MQL5 header",
+      "status": "PASS",
+      "detail": "0 problem(s)",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "files",
+      "check": "malformed rows (interrupted appends)",
+      "status": "PASS",
+      "detail": "0 file(s) with dropped rows",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "files",
+      "check": "repeated keys (kept last row)",
+      "status": "INFO",
+      "detail": "inventory_bars.tsv: 7",
+      "count": 7,
+      "items": []
+    },
+    {
+      "section": "summary",
+      "check": "run completed (summary.txt)",
+      "status": "PASS",
+      "detail": "not stopped early",
+      "count": null,
+      "items": []
+    },
+    {
+      "section": "summary",
+      "check": "script warnings",
+      "status": "PASS",
+      "detail": "0",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "summary",
+      "check": "units still missing",
+      "status": "WARN",
+      "detail": "4 listed",
+      "count": 4,
+      "items": [
+        "- PRN.AU H1",
+        "- PRN.AU D1",
+        "- BIRK.US-24 H1",
+        "- BIRK.US-24 D1"
+      ]
+    },
+    {
+      "section": "terminal",
+      "check": "terminal maxbars",
+      "status": "PASS",
+      "detail": "TERMINAL_MAXBARS=100000000 (needs >= 5000000), build 6230",
+      "count": null,
+      "items": []
+    },
+    {
+      "section": "terminal",
+      "check": "script version",
+      "status": "PASS",
+      "detail": "export says 'Mt5BotExport 1.1.1', repository source says 'Mt5BotExport 1.1.1'",
+      "count": null,
+      "items": []
+    },
+    {
+      "section": "terminal",
+      "check": "sealed cut",
+      "status": "PASS",
+      "detail": "sealed_from_epoch=1764547200 (2025-12-01 00:00:00), required 1764547200",
+      "count": null,
+      "items": []
+    },
+    {
+      "section": "terminal",
+      "check": "mode",
+      "status": "INFO",
+      "detail": "InpMode=FULL_EXPORT",
+      "count": null,
+      "items": []
+    },
+    {
+      "section": "terminal",
+      "check": "server time offset",
+      "status": "PASS",
+      "detail": "server minus GMT = +2.00 h at export time (a snapshot; history follows the broker's own DST rules, not this number)",
+      "count": null,
+      "items": []
+    },
+    {
+      "section": "bars",
+      "check": "inventory: n_total = n_presealed + n_sealed",
+      "status": "PASS",
+      "detail": "0 unit(s) inconsistent",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "bars",
+      "check": "every done 2_send_bulk unit has its .bars.gz",
+      "status": "PASS",
+      "detail": "0 of 3344 missing",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "bars",
+      "check": "3_keep_local units (not expected in the repository)",
+      "status": "INFO",
+      "detail": "454 done units kept local; 0 local files present",
+      "count": null,
+      "items": []
+    },
+    {
+      "section": "bars",
+      "check": "bars files without an inventory row",
+      "status": "PASS",
+      "detail": "0",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "bars",
+      "check": "every .bars.gz decodes (format validator)",
+      "status": "PASS",
+      "detail": "0 of 3344 files failed",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "bars",
+      "check": "n == n_presealed",
+      "status": "PASS",
+      "detail": "0 mismatch",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "bars",
+      "check": "first time matches inventory",
+      "status": "PASS",
+      "detail": "0 mismatch",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "bars",
+      "check": "last pre-sealed time matches inventory",
+      "status": "PASS",
+      "detail": "0 mismatch",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "bars",
+      "check": "bars_per_year sums match",
+      "status": "PASS",
+      "detail": "0 mismatch",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "bars",
+      "check": "largest_gap_s matches",
+      "status": "PASS",
+      "detail": "0 mismatch",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "bars",
+      "check": "all bar times < sealed cut 1764547200",
+      "status": "PASS",
+      "detail": "0 file(s) hold sealed bars",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "bars",
+      "check": "decompressed size and sha256 equal the manifest entry",
+      "status": "PASS",
+      "detail": "0 mismatch",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "bars",
+      "check": "bars files listed in the manifest",
+      "status": "PASS",
+      "detail": "0 not listed",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "history",
+      "check": "load_code counts (all units)",
+      "status": "INFO",
+      "detail": "already_enough=2413, loaded=1726, no_server_first_date=2",
+      "count": null,
+      "items": []
+    },
+    {
+      "section": "history",
+      "check": "done units whose history load did not complete",
+      "status": "PASS",
+      "detail": "0 unit(s): load_code time_budget/stalled/maxbars/no_server_first_date",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "history",
+      "check": "load_seconds distribution",
+      "status": "INFO",
+      "detail": "n=4141 median=0.3 p90=12.2 max=589.9 sum=32599 s",
+      "count": null,
+      "items": []
+    },
+    {
+      "section": "history",
+      "check": "first bar later than server_first_date_m1 by more than one bar (D1: +1 day)",
+      "status": "WARN",
+      "detail": "1853 unit(s)",
+      "count": 1853,
+      "items": [
+        "AUDUSD M15: first bar 1993-04-27, server first M1 1993-04-27",
+        "AUDUSD M5: first bar 1993-04-27, server first M1 1993-04-27",
+        "AUDUSD M1: first bar 1993-04-27, server first M1 1993-04-27",
+        "EURUSD M15: first bar 1971-01-04, server first M1 1971-01-04",
+        "EURUSD M5: first bar 1971-01-04, server first M1 1971-01-04",
+        "EURUSD M1: first bar 1971-01-04, server first M1 1971-01-04",
+        "GBPUSD M15: first bar 1993-05-12, server first M1 1993-05-12",
+        "GBPUSD M5: first bar 1993-05-12, server first M1 1993-05-12",
+        "GBPUSD M1: first bar 1993-05-12, server first M1 1993-05-12",
+        "USDCHF M15: first bar 1971-01-04, server first M1 1971-01-04"
+      ]
+    },
+    {
+      "section": "history",
+      "check": "first dates consistent across the timeframes of a symbol (spread <= 7 days)",
+      "status": "WARN",
+      "detail": "3 symbol(s) differ by more than 7 days",
+      "count": 3,
+      "items": [
+        "KDP.US: D1 2021-01-04, H1 2020-11-06",
+        "LHX.US: D1 2024-01-02, H1 2020-05-08",
+        "TNE.AU: D1 2024-01-02, H1 2021-06-02"
+      ]
+    },
+    {
+      "section": "history",
+      "check": "failed units",
+      "status": "WARN",
+      "detail": "4 failed",
+      "count": 4,
+      "items": [
+        "PRN.AU H1: cannot create pre-sealed file, error 5004",
+        "PRN.AU D1: cannot create pre-sealed file, error 5004",
+        "BIRK.US-24 H1: no bars available (load: no_server_first_date)",
+        "BIRK.US-24 D1: no bars available (load: no_server_first_date)"
+      ]
+    },
+    {
+      "section": "history",
+      "check": "units with n_float_blocks > 0 (prices not on the point grid)",
+      "status": "WARN",
+      "detail": "14 unit(s)",
+      "count": 14,
+      "items": [
+        "HSTECH H1: 1",
+        "HSTECH D1: 1",
+        "HSTECH M15: 1",
+        "HSTECH M5: 1",
+        "US400 H1: 1",
+        "US400 D1: 1",
+        "US400 M15: 1",
+        "US400 M5: 1",
+        "TWN H1: 1",
+        "TWN D1: 1"
+      ]
+    },
+    {
+      "section": "history",
+      "check": "units outside the documented tier/timeframe plan",
+      "status": "PASS",
+      "detail": "0",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "sealing",
+      "check": "no 3_keep_local / 4_SEALED_do_not_send folder in the repository",
+      "status": "PASS",
+      "detail": "0 found",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "sealing",
+      "check": "no specs_snapshot.tsv / calc_checks.tsv in the repository",
+      "status": "PASS",
+      "detail": "0 found",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "sealing",
+      "check": "repository layout (only small, bulk, local, manifest)",
+      "status": "PASS",
+      "detail": "as documented",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "sealing",
+      "check": "no local/ folder",
+      "status": "PASS",
+      "detail": "absent",
+      "count": null,
+      "items": []
+    },
+    {
+      "section": "sealing",
+      "check": "manifest lists sealed files by hash only",
+      "status": "PASS",
+      "detail": "3907 sealed entries (path, bytes, sha256 only; no content)",
+      "count": 3907,
+      "items": []
+    },
+    {
+      "section": "sealing",
+      "check": "no repository bars file is byte-identical to a sealed file",
+      "status": "PASS",
+      "detail": "0 identical",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "sealing",
+      "check": "no forbidden column names in small tsv files (bid, ask, last, tick value, balance, equity, login, name)",
+      "status": "PASS",
+      "detail": "0 found",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "sealing",
+      "check": "no privacy keys (ACCOUNT_LOGIN / ACCOUNT_NAME / ACCOUNT_BALANCE ...)",
+      "status": "PASS",
+      "detail": "0 found",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "sealing",
+      "check": "deals at or after the sealed cut carry no price",
+      "status": "PASS",
+      "detail": "0 deal(s) with a price after the cut",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "sealing",
+      "check": "deals_costs.tsv content (needed for commission, open issue I-002)",
+      "status": "WARN",
+      "detail": "0 deal row(s)",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "files",
+      "check": "small files equal their manifest entries (bytes, sha256)",
+      "status": "PASS",
+      "detail": "0 mismatch, 0 listed but absent",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "files",
+      "check": "small files not listed in the manifest",
+      "status": "PASS",
+      "detail": "0",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "ticks",
+      "check": "symbols with tick statistics",
+      "status": "INFO",
+      "detail": "1718 symbol(s), 84656 bucket rows",
+      "count": 1718,
+      "items": []
+    },
+    {
+      "section": "ticks",
+      "check": "every core symbol with bars has tick statistics",
+      "status": "PASS",
+      "detail": "0 without",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "ticks",
+      "check": "weekday 0-6, hour 0-23, n_days >= 1, numeric",
+      "status": "PASS",
+      "detail": "0 row(s) invalid",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "ticks",
+      "check": "buckets with n_ticks < 30 (flagged, not removed)",
+      "status": "WARN",
+      "detail": "4773 of 84656 buckets",
+      "count": 4773,
+      "items": [
+        "USDHUF wd0 h0 n=28",
+        "EUBobl-F wd1 h23 n=27",
+        "0001.HK wd0 h9 n=28",
+        "9618.HK wd0 h9 n=17",
+        "9618.HK wd3 h8 n=23",
+        "9618.HK wd3 h9 n=24",
+        "0939.HK wd0 h9 n=18",
+        "1109.HK wd0 h9 n=26",
+        "0669.HK wd0 h9 n=28",
+        "0066.HK wd0 h9 n=19"
+      ]
+    },
+    {
+      "section": "ticks",
+      "check": "quantile ordering min <= p25 <= median <= p75 <= p90 <= p99 <= max, mean within [min, max]",
+      "status": "PASS",
+      "detail": "0 bucket(s) violate",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "ticks",
+      "check": "values clamped at 5000 points (quantiles use a clamped histogram)",
+      "status": "WARN",
+      "detail": "2954 bucket(s) at or above the clamp",
+      "count": 2954,
+      "items": [
+        "EURMXN wd0 h0 max=7997",
+        "EURMXN wd0 h1 max=7999",
+        "EURMXN wd1 h0 max=7852",
+        "EURMXN wd1 h1 max=7999",
+        "EURMXN wd2 h0 max=7971",
+        "EURMXN wd3 h0 max=7667",
+        "EURMXN wd3 h1 max=5265",
+        "EURMXN wd4 h0 max=7901",
+        "EURMXN wd4 h1 max=6275",
+        "EURNOK wd0 h0 max=6499"
+      ]
+    },
+    {
+      "section": "ticks",
+      "check": "point and digits agree with symbols_static",
+      "status": "PASS",
+      "detail": "0 symbol(s) differ",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "ticks",
+      "check": "tick days covered",
+      "status": "INFO",
+      "detail": "24200 symbol-days over 1721 symbols",
+      "count": 24200,
+      "items": []
+    },
+    {
+      "section": "ticks",
+      "check": "days with zero ticks",
+      "status": "WARN",
+      "detail": "1967 zero-tick day(s) on Monday-Friday (holidays or missing data), 4896 on weekends",
+      "count": 1967,
+      "items": [
+        "EURCZK 2026-12-03",
+        "USDCZK 2026-12-03",
+        "USDBRL 2026-12-03",
+        "USDBRL 2026-11-26",
+        "USDBRL 2026-11-20",
+        "USDBRL 2026-11-11",
+        "USDBRL 2026-11-02",
+        "USDIDR 2026-12-03",
+        "USDIDR 2026-11-26",
+        "USDIDR 2026-11-11"
+      ]
+    },
+    {
+      "section": "ticks",
+      "check": "n_valid <= n_ticks",
+      "status": "PASS",
+      "detail": "0",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "ticks",
+      "check": "M1-bar spread rows above the 5000-point clamp (median and p90 understated)",
+      "status": "WARN",
+      "detail": "356 row(s) in 11 symbol(s)",
+      "count": 356,
+      "items": [
+        "Aluminium",
+        "BTCAUD",
+        "BTCEUR",
+        "BTCGBP",
+        "EURCZK",
+        "GBPTRY",
+        "Lead",
+        "Nickel",
+        "USDCOP",
+        "XAUTHB"
+      ]
+    },
+    {
+      "section": "ticks",
+      "check": "M1-bar spread quantile ordering",
+      "status": "PASS",
+      "detail": "0 row(s) violate",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "specs",
+      "check": "symbols without any trade session",
+      "status": "PASS",
+      "detail": "0 of 1724 symbols (0 of them with trade mode disabled or custom)",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "specs",
+      "check": "symbols with point <= 0",
+      "status": "PASS",
+      "detail": "0 symbol(s), 0 of them with exported bars",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "specs",
+      "check": "tier counts by top_group",
+      "status": "INFO",
+      "detail": "234 core, 1490 bulk, 1 groups (table below)",
+      "count": 1724,
+      "items": []
+    },
+    {
+      "section": "specs",
+      "check": "calc modes present",
+      "status": "INFO",
+      "detail": "CFD=1612, FOREX_NO_LEVERAGE=111, FOREX=1",
+      "count": null,
+      "items": []
+    },
+    {
+      "section": "specs",
+      "check": "inventory tier agrees with symbols_static",
+      "status": "PASS",
+      "detail": "0",
+      "count": 0,
+      "items": []
+    },
+    {
+      "section": "specs",
+      "check": "account currency",
+      "status": "PASS",
+      "detail": "USD",
+      "count": null,
+      "items": []
+    },
+    {
+      "section": "specs",
+      "check": "margin mode",
+      "status": "INFO",
+      "detail": "ACCOUNT_MARGIN_MODE=2 (RETAIL_HEDGING), leverage 30, hedging allowed 1",
+      "count": null,
+      "items": []
+    }
+  ],
+  "projection": null
+}

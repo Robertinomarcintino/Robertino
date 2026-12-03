@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02",
+  "updated": "2026-12-03",
   "plan_version": "v1.1 frozen 2026-12-02 (sha256 66ed4482\u2026)",
   "phases": [
     {
@@ -11,8 +11,8 @@
     {
       "id": 1,
       "name": "Data and cost map",
-      "percent": 55,
-      "note": "two quick tests received and verified; full export running on the owner's Mac since 2026-12-02 19:40 (about a day)"
+      "percent": 95,
+      "note": "full export received and accepted (run P1-0007); inventory and spread-only cost map done (reports/phase1_report.md); commission still to be measured in phase 2"
     },
     {
       "id": 2,

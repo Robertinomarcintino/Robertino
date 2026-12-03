@@ -1,0 +1,4 @@
+# run P3-0117 | data 8c1cdac9326c644a | 1999-01-04 .. 2018-12-31 (discovery, H1 bars; long track to 2018-12-31) | cost model cm-mt5-0.1 | 2026-12-03 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1
+tf,track,group,symbol,error
+H1,long,index,HK50,ValueError: USDHKD has track none: it has no discovery data (PLAN v1.2 section 4)
+H1,long,index,US500,NoHistory: no qualifying year for US500 on H1

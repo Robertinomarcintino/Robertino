@@ -1,0 +1,5 @@
+# run P3-0117 | data 8c1cdac9326c644a | 1999-01-04 .. 2018-12-31 (discovery, H1 bars; long track to 2018-12-31) | cost model cm-mt5-0.1 | 2026-12-03 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1
+tf,track,group,cell,n_instruments,boundary_epoch,boundary_date,boundary_rule,share_bars_before_fixed_date,instruments
+H1,long,fx_cross,long:fx_cross,10,1356998400,2013-01-01,fixed,0.637218,"CADCHF,CADJPY,CHFJPY,EURCAD,EURCHF,EURGBP,EURJPY,GBPCAD,GBPCHF,GBPJPY"
+H1,long,fx_major_minor,long:fx_major_minor,18,1356998400,2013-01-01,fixed,0.6053,"AUDCAD,AUDCHF,AUDJPY,AUDNZD,AUDUSD,EURAUD,EURNZD,EURUSD,GBPAUD,GBPNZD,GBPUSD,NZDCAD,NZDCHF,NZDJPY,NZDUSD,USDCAD,USDCHF,USDJPY"
+H1,long,index,long:index,8,1512086400,2017-12-01,quantile,0,"AUS200,FRA40,GER40,JPN225,NAS100,UK100,US2000,US30"

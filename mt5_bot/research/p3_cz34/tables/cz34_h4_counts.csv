@@ -1,0 +1,6 @@
+# run P3-0116 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery, H4 bars; long track to 2018-12-31) | cost model cm-mt5-0.1 | 2026-12-03 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1
+scope,tested,passed_A,survivors,expected_passed_A_by_chance,expected_survivors_by_chance,defs_with_no_trade
+all,60,0,0,0.081,0.001863,0
+tf=H4,60,0,0,0.081,0.001863,0
+setup=CZ34,60,0,0,0.081,0.001863,0
+tf=H4 setup=CZ34,60,0,0,0.081,0.001863,0

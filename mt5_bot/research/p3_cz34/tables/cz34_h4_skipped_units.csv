@@ -1,0 +1,19 @@
+# run P3-0116 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery, H4 bars; long track to 2018-12-31) | cost model cm-mt5-0.1 | 2026-12-03 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1
+tf,track,group,symbol,error
+H4,recent,share_us,BABA.US-24,excluded (D-034): 24-hour copy of BABA.US in the same cell
+H4,recent,share_us,BIDU.US-24,excluded (D-034): 24-hour copy of BIDU.US in the same cell
+H4,recent,share_us,GME.US-24,excluded (D-034): 24-hour copy of GME.US in the same cell
+H4,long,commodity,Copper,NoHistory: no qualifying year for Copper on H4
+H4,long,commodity,Soybeans,NoHistory: no qualifying year for Soybeans on H4
+H4,long,commodity,Wheat,NoHistory: no qualifying year for Wheat on H4
+H4,long,crypto,BTCAUD,NoHistory: no qualifying year for BTCAUD on H4
+H4,long,crypto,BTCEUR,NoHistory: no qualifying year for BTCEUR on H4
+H4,long,crypto,ETHEUR,NoHistory: no qualifying year for ETHEUR on H4
+H4,long,crypto,ETHGBP,NoHistory: no qualifying year for ETHGBP on H4
+H4,long,index,HK50,ValueError: USDHKD has track none: it has no discovery data (PLAN v1.2 section 4)
+H4,long,index,US500,NoHistory: no qualifying year for US500 on H4
+H4,recent,crypto,ETCUSD,NoHistory: no qualifying year for ETCUSD on H4
+H4,recent,crypto,ETHAUD,NoHistory: no qualifying year for ETHAUD on H4
+H4,long,commodity,(cell),"cell dropped (D-034): 4 instruments left, minimum 5"
+H4,long,crypto,(cell),"cell dropped (D-034): 1 instruments left, minimum 5"
+H4,recent,crypto,(cell),"cell dropped (D-034): 3 instruments left, minimum 5"

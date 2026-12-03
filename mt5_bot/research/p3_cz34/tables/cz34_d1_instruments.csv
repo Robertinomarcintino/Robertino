@@ -1,0 +1,467 @@
+# run P3-0115 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery, D1 bars; long track to 2018-12-31) | cost model cm-mt5-0.1 | 2026-12-03 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1
+cell,symbol,group,profile,profile_how,n_bars,t_first,t_last,htf_chart_bars_without_own_htf_bar_share,zones_max,zones_registered,zones_merged,n_entry_fail_bars,comm_known,mintick,volume_min,bars_with_chop_lock_share,tick_volume_missing_share
+long:commodity,Copper,commodity,default,default,1030,1420156800,1546214400,0,12,12,37,0,False,0.0001,0.01,0.092233,0
+long:commodity,Soybeans,commodity,default,default,1515,1357084800,1546214400,0,16,16,58,0,True,0.1,1,0.0561056,0
+long:commodity,SpotCrude,commodity,energy,asset class,2394,1272758400,1546214400,0,16,24,72,0,True,0.001,0.01,0.0701754,0
+long:commodity,Wheat,commodity,default,default,1768,1325548800,1546214400,0,16,16,72,0,True,0.1,1,0.105204,0
+long:commodity,XAGEUR,commodity,gold_silver,name test,1503,1362355200,1546214400,0,11,11,55,0,False,0.001,0.01,0.11976,0
+long:commodity,XAGUSD,commodity,gold_silver,name test,3141,1167609600,1546214400,0,16,24,118,0,False,0.001,0.01,0.0760904,0
+long:commodity,XAUAUD,commodity,gold_silver,name test,1793,1325462400,1546214400,0,12,12,76,0,False,0.01,0.01,0.0702733,0
+long:commodity,XAUEUR,commodity,gold_silver,name test,1506,1362355200,1546214400,0,13,13,55,0,False,0.01,0.01,0.0737052,0
+long:commodity,XAUUSD,commodity,gold_silver,name test,5231,915408000,1546214400,0,16,132,97,0,False,0.01,0.01,0.0806729,0
+long:commodity,XPTUSD,commodity,default,default,1611,1357084800,1546214400,0,16,17,51,0,False,0.01,0.01,0.0682806,0
+long:etf_us,EWU.US,etf_us,default,default,5283,883699200,1546214400,0,16,45,212,0,True,0.01,0.1,0.0698467,0
+long:etf_us,KBE.US,etf_us,default,default,3271,1136246400,1546214400,0,16,47,101,0,True,0.01,0.1,0.0562519,0
+long:etf_us,KRE.US,etf_us,default,default,3020,1167782400,1546214400,0,16,46,87,0,True,0.01,0.1,0.0678808,0
+long:etf_us,XBI.US,etf_us,default,default,3248,1139184000,1546214400,0,16,76,88,0,True,0.01,0.1,0.0544951,0
+long:etf_us,XME.US,etf_us,default,default,3020,1167782400,1546214400,0,16,36,97,0,True,0.01,0.1,0.0486755,0
+long:etf_us,XOP.US,etf_us,default,default,3019,1167782400,1546214400,0,16,24,105,0,True,0.01,0.1,0.0467042,0
+long:etf_us,XRT.US,etf_us,default,default,3020,1167782400,1546214400,0,16,78,55,0,True,0.01,0.1,0.0801325,0
+long:fx_cross,CADCHF,fx_cross,forex,asset class,6577,757555200,1546214400,0,16,79,202,0,True,1e-05,0.01,0.0827125,0
+long:fx_cross,CADJPY,fx_cross,forex,asset class,3376,1171238400,1546214400,0,16,21,115,0,True,0.001,0.01,0.0690166,0
+long:fx_cross,CHFJPY,fx_cross,forex,asset class,7331,698457600,1546214400,0,16,110,188,0,True,0.001,0.01,0.0817078,0
+long:fx_cross,EURCAD,fx_cross,forex,asset class,5027,946857600,1546214400,0,16,20,185,0,True,1e-05,0.01,0.0879252,0
+long:fx_cross,EURCHF,fx_cross,forex,asset class,7061,757555200,1546214400,0,16,120,177,0,True,1e-05,0.01,0.173063,0
+long:fx_cross,EURGBP,fx_cross,forex,asset class,7120,757555200,1546214400,0,16,92,198,0,True,1e-05,0.01,0.086236,0
+long:fx_cross,EURJPY,fx_cross,forex,asset class,6967,757555200,1546214400,0,16,73,199,0,True,0.001,0.01,0.0635855,0
+long:fx_cross,GBPCAD,fx_cross,forex,asset class,3145,1199232000,1546214400,0,16,22,108,0,True,1e-05,0.01,0.108108,0
+long:fx_cross,GBPCHF,fx_cross,forex,asset class,6538,820540800,1546214400,0,16,109,158,0,True,1e-05,0.01,0.102478,0
+long:fx_cross,GBPJPY,fx_cross,forex,asset class,7071,757555200,1546214400,0,16,93,193,0,True,0.001,0.01,0.0797624,0
+long:fx_exotic,AUDSGD,fx_exotic,forex,asset class,1814,1325462400,1546214400,0,16,24,61,0,True,1e-05,0.01,0.131202,0
+long:fx_exotic,CHFSGD,fx_exotic,forex,asset class,1554,1357084800,1546214400,0,14,14,61,0,True,1e-05,0.01,0.145431,0
+long:fx_exotic,EURMXN,fx_exotic,forex,asset class,1074,1420156800,1546214400,0,11,11,36,0,True,1e-05,0.01,0.056797,0
+long:fx_exotic,EURNOK,fx_exotic,forex,asset class,1655,1364774400,1546214400,0,16,17,59,0,True,1e-05,0.01,0.081571,0
+long:fx_exotic,EURPLN,fx_exotic,forex,asset class,1101,1420070400,1546214400,0,10,10,38,0,True,1e-05,0.01,0.0990009,0
+long:fx_exotic,EURSEK,fx_exotic,forex,asset class,1665,1363651200,1546214400,0,16,16,58,0,True,1e-05,0.01,0.135736,0
+long:fx_exotic,EURSGD,fx_exotic,forex,asset class,1554,1357084800,1546214400,0,16,16,59,0,True,1e-05,0.01,0.12677,0
+long:fx_exotic,EURZAR,fx_exotic,forex,asset class,843,1451865600,1546214400,0,10,10,24,0,True,1e-05,0.01,0.0521945,0
+long:fx_exotic,GBPNOK,fx_exotic,forex,asset class,1114,1420070400,1546214400,0,14,14,25,0,True,1e-05,0.01,0.147217,0
+long:fx_exotic,GBPSEK,fx_exotic,forex,asset class,1113,1420156800,1546214400,0,13,13,24,0,True,1e-05,0.01,0.0808625,0
+long:fx_exotic,GBPSGD,fx_exotic,forex,asset class,1699,1363651200,1546214400,0,16,19,46,0,True,1e-05,0.01,0.0788699,0
+long:fx_exotic,SGDJPY,fx_exotic,forex,asset class,2993,1199232000,1546214400,0,16,22,110,0,True,0.001,0.01,0.114601,0
+long:fx_exotic,USDCNH,fx_exotic,forex,asset class,842,1451865600,1546214400,0,10,10,15,0,True,1e-05,0.01,0.0534442,0
+long:fx_exotic,USDCZK,fx_exotic,forex,asset class,1088,1420156800,1546214400,0,15,15,31,0,True,1e-05,0.01,0.0569853,0
+long:fx_exotic,USDHUF,fx_exotic,forex,asset class,1103,1420070400,1546214400,0,10,10,40,0,True,0.001,0.01,0.087942,0
+long:fx_exotic,USDMXN,fx_exotic,forex,asset class,2754,1199232000,1546214400,0,16,58,69,0,True,1e-05,0.01,0.0911402,0
+long:fx_exotic,USDNOK,fx_exotic,forex,asset class,3650,1139184000,1546214400,0,16,43,106,0,True,1e-05,0.01,0.0547945,0
+long:fx_exotic,USDPLN,fx_exotic,forex,asset class,1653,1363651200,1546214400,0,15,15,58,0,True,1e-05,0.01,0.0955838,0
+long:fx_exotic,USDSEK,fx_exotic,forex,asset class,5424,915148800,1546214400,0,16,57,175,0,True,1e-05,0.01,0.0789086,0
+long:fx_exotic,USDSGD,fx_exotic,forex,asset class,3657,1136851200,1546214400,0,16,48,94,0,True,1e-05,0.01,0.0694558,0
+long:fx_exotic,USDTHB,fx_exotic,forex,asset class,2254,1293926400,1546214400,0,16,28,53,0,True,1e-05,0.01,0.0887311,0
+long:fx_exotic,USDZAR,fx_exotic,forex,asset class,3253,1137110400,1546214400,0,16,62,81,0,True,1e-05,0.01,0.0633262,0
+long:fx_exotic,ZARJPY,fx_exotic,forex,asset class,2807,1230768000,1546214400,0,16,24,101,0,True,0.001,0.01,0.110794,0
+long:fx_major_minor,AUDCAD,fx_major_minor,forex,asset class,5353,915148800,1546214400,0,16,32,187,0,True,1e-05,0.01,0.121988,0
+long:fx_major_minor,AUDCHF,fx_major_minor,forex,asset class,6383,789004800,1546214400,0,16,72,223,0,True,1e-05,0.01,0.085383,0
+long:fx_major_minor,AUDJPY,fx_major_minor,forex,asset class,7030,757555200,1546214400,0,16,49,242,0,True,0.001,0.01,0.0964438,0
+long:fx_major_minor,AUDUSD,fx_major_minor,forex,asset class,7093,757555200,1546214400,0,16,109,178,0,True,1e-05,0.01,0.0716199,0
+long:fx_major_minor,EURAUD,fx_major_minor,forex,asset class,3876,1104710400,1546214400,0,16,60,103,0,True,1e-05,0.01,0.0717234,0
+long:fx_major_minor,EURNZD,fx_major_minor,forex,asset class,5085,935107200,1546214400,0,16,51,168,0,True,1e-05,0.01,0.0955752,0
+long:fx_major_minor,EURUSD,fx_major_minor,forex,asset class,8418,599788800,1546214400,0,16,99,241,0,True,1e-05,0.01,0.0539321,0
+long:fx_major_minor,GBPAUD,fx_major_minor,forex,asset class,3146,1199232000,1546214400,0,16,24,94,0,True,1e-05,0.01,0.0785124,0
+long:fx_major_minor,GBPNZD,fx_major_minor,forex,asset class,2234,1294012800,1546214400,0,16,17,70,0,True,1e-05,0.01,0.0635631,0
+long:fx_major_minor,GBPUSD,fx_major_minor,forex,asset class,7098,757555200,1546214400,0,16,88,209,0,True,1e-05,0.01,0.078191,0
+long:fx_major_minor,NZDCAD,fx_major_minor,forex,asset class,2974,1199232000,1546214400,0,16,25,98,0,True,1e-05,0.01,0.0702757,0
+long:fx_major_minor,NZDCHF,fx_major_minor,forex,asset class,2987,1199232000,1546214400,0,16,16,127,0,True,1e-05,0.01,0.0940743,0
+long:fx_major_minor,NZDJPY,fx_major_minor,forex,asset class,3227,1171238400,1546214400,0,16,25,109,0,True,0.001,0.01,0.0678649,0
+long:fx_major_minor,NZDUSD,fx_major_minor,forex,asset class,6967,760060800,1546214400,0,16,126,160,0,True,1e-05,0.01,0.0663126,0
+long:fx_major_minor,USDCAD,fx_major_minor,forex,asset class,7102,757555200,1546214400,0,16,158,121,0,True,1e-05,0.01,0.0606871,0
+long:fx_major_minor,USDCHF,fx_major_minor,forex,asset class,8906,536544000,1546214400,0,16,140,202,0,True,1e-05,0.01,0.0609701,0
+long:fx_major_minor,USDJPY,fx_major_minor,forex,asset class,8902,536457600,1546214400,0,16,139,209,0,True,0.001,0.01,0.0561672,0
+long:index,AUS200,index,indices,asset class,2661,1230854400,1546214400,0,16,17,104,0,True,0.1,0.1,0.0856821,0
+long:index,EUSTX50,index,indices,asset class,1522,1357084800,1545955200,0,12,12,60,0,True,0.1,0.1,0.0361367,0
+long:index,FRA40,index,indices,asset class,2527,1237334400,1546214400,0,16,17,96,0,True,0.1,0.1,0.0625247,0
+long:index,GER40,index,indices,asset class,2764,1199491200,1545955200,0,16,54,62,0,True,0.1,0.1,0.0488423,0
+long:index,JPN225,index,indices,asset class,2823,1202774400,1546214400,0,16,31,88,0,True,0.1,0.1,0.0641162,0
+long:index,NAS100,index,indices,name test,2743,1230854400,1546214400,0,16,58,51,0,True,0.1,0.1,0.0648925,0
+long:index,SCI25,index,indices,asset class,773,1451865600,1546214400,0,11,11,25,0,True,0.1,0.1,0.087969,0
+long:index,SPA35,index,indices,asset class,2778,1205193600,1546214400,0,16,18,109,0,True,0.1,0.1,0.0518359,0
+long:index,UK100,index,indices,asset class,2757,1204761600,1546214400,0,16,17,112,0,True,0.1,0.1,0.100109,0
+long:index,US2000,index,indices,asset class,1549,1357084800,1546214400,0,16,20,48,0,True,0.1,0.1,0.118786,0
+long:index,US30,index,indices,name test,2746,1230854400,1546214400,0,16,66,41,0,True,0.1,0.1,0.0710124,0
+long:index,US500,index,indices,name test,1562,1357084800,1546214400,0,16,33,39,0,True,0.1,0.1,0.0985915,0
+long:index,USDX,index,indices,asset class,4883,946857600,1546214400,0,16,52,159,0,True,0.001,0.1,0.0649191,0
+long:share_us,AMC.US,share_us,default,default,1258,1388620800,1546214400,0,15,15,38,0,True,0.01,0.1,0.0667727,0
+long:share_us,BA.US,share_us,default,default,2769,1199232000,1546214400,0,16,47,84,0,True,0.01,0.1,0.038281,0
+long:share_us,C.US,share_us,default,default,7306,631238400,1546214400,0,16,181,150,0,True,0.01,0.1,0.0454421,0
+long:share_us,DIS.US,share_us,default,default,2769,1199232000,1546214400,0,16,73,49,0,True,0.01,0.1,0.0483929,0
+long:share_us,PFE.US,share_us,default,default,3242,1136246400,1546214400,0,16,65,85,0,True,0.01,0.1,0.0678593,0
+long:share_us,PG.US,share_us,default,default,3245,1136246400,1546214400,0,16,25,115,0,True,0.01,0.1,0.0727273,0
+long:share_us,PYPL.US,share_us,default,default,753,1451865600,1546214400,0,12,12,26,0,True,0.01,0.1,0.0371846,0
+recent:commodity,Cocoa,commodity,softs,name test,1015,1514851200,1640908800,0,7,7,37,0,True,0.1,1,0.0896552,0
+recent:commodity,Coffee,commodity,softs,asset class,1012,1514851200,1640908800,0,13,13,30,0,True,0.01,1,0.0721344,0
+recent:commodity,Cotton,commodity,default,default,1015,1514851200,1640908800,0,16,16,26,0,True,0.001,1,0.0807882,0
+recent:commodity,LDSugar,commodity,default,default,969,1514851200,1640908800,0,12,12,32,0,True,0.1,1,0.0691434,0
+recent:commodity,NatGas,commodity,energy,asset class,1033,1514851200,1640908800,0,13,13,34,0,True,0.001,0.01,0.0464666,0
+recent:commodity,SpotBrent,commodity,energy,asset class,1035,1514851200,1640908800,0,12,12,25,0,True,0.001,0.01,0.0801932,0
+recent:commodity,Sugar,commodity,default,default,1013,1514851200,1640908800,0,13,13,27,0,True,0.001,1,0.0720632,0
+recent:commodity,XAGAUD,commodity,gold_silver,name test,258,1609718400,1640908800,0,7,7,4,0,False,0.001,0.01,0.0620155,0
+recent:commodity,XAUCHF,commodity,gold_silver,name test,258,1609718400,1640908800,0,4,4,8,0,False,0.01,0.01,0.127907,0
+recent:commodity,XAUGBP,commodity,gold_silver,name test,258,1609718400,1640908800,0,4,4,5,0,False,0.01,0.01,0.174419,0
+recent:commodity,XAUJPY,commodity,gold_silver,name test,1030,1514851200,1640908800,0,16,18,21,0,False,1,0.01,0.0912621,0
+recent:commodity,XPDUSD,commodity,default,default,1029,1514851200,1640908800,0,16,17,30,0,False,0.01,0.01,0.0748299,0
+recent:crypto,BCHUSD,crypto,crypto,asset class,880,1546387200,1640908800,0,10,10,30,0,False,0.01,0.1,0.0272727,0
+recent:crypto,ETCUSD,crypto,crypto,asset class,1826,1483228800,1640908800,0,15,15,43,0,False,0.001,1,0.0268346,0
+recent:crypto,ETHAUD,crypto,crypto,name test,365,1609459200,1640908800,0,4,4,5,0,False,0.01,0.01,0.0246575,0
+recent:crypto,ETHUSD,crypto,crypto,name test,885,1546387200,1640908800,0,12,12,17,0,False,0.01,0.01,0.0350282,0
+recent:crypto,LTCUSD,crypto,crypto,asset class,848,1546387200,1640908800,0,11,11,26,0,False,0.01,0.1,0.0601415,0
+recent:etf_us,DIA.US,etf_us,default,default,756,1546387200,1640908800,0,16,16,20,0,True,0.01,0.1,0.015873,0
+recent:etf_us,EEM.US,etf_us,default,default,470,1582156800,1640908800,0,6,6,18,0,True,0.01,0.1,0.208511,0
+recent:etf_us,EFA.US,etf_us,default,default,756,1546387200,1640908800,0,12,12,22,0,True,0.01,0.1,0.021164,0
+recent:etf_us,EPP.US,etf_us,default,default,756,1546387200,1640908800,0,12,12,25,0,True,0.01,0.1,0.021164,0
+recent:etf_us,EWQ.US,etf_us,default,default,756,1546387200,1640908800,0,14,14,19,0,True,0.01,0.1,0.0171958,0
+recent:etf_us,FXI.US,etf_us,default,default,253,1609718400,1640908800,0,5,5,6,0,True,0.01,0.1,0.00790514,0
+recent:etf_us,IGE.US,etf_us,default,default,756,1546387200,1640908800,0,12,12,20,0,True,0.01,0.1,0.0489418,0
+recent:etf_us,IGF.US,etf_us,default,default,756,1546387200,1640908800,0,12,12,25,0,True,0.01,0.1,0.0582011,0
+recent:etf_us,ILF.US,etf_us,default,default,756,1546387200,1640908800,0,11,11,21,0,True,0.01,0.1,0.0383598,0
+recent:etf_us,IUSG.US,etf_us,default,default,251,1609718400,1640908800,0,6,6,2,0,True,0.01,0.1,0.0517928,0
+recent:etf_us,IWM.US,etf_us,default,default,756,1546387200,1640908800,0,10,10,24,0,True,0.01,0.1,0.0489418,0
+recent:etf_us,MCHI.US,etf_us,default,default,756,1546387200,1640908800,0,12,12,17,0,True,0.01,0.1,0.0119048,0
+recent:etf_us,MDY.US,etf_us,default,default,756,1546387200,1640908800,0,13,13,22,0,True,0.01,0.1,0.0251323,0
+recent:etf_us,SIL.US,etf_us,default,default,251,1609718400,1640908800,0,4,4,8,0,True,0.01,0.1,0.0239044,0
+recent:etf_us,SOXX.US,etf_us,default,default,251,1609718400,1640908800,0,5,5,5,0,True,0.01,0.1,0.0677291,0
+recent:etf_us,SPY.US,etf_us,default,default,503,1577923200,1640908800,0,12,12,10,0,True,0.01,0.1,0.0178926,0
+recent:etf_us,URA.US,etf_us,default,default,504,1577923200,1640908800,0,13,13,8,0,True,0.01,0.1,0.0257937,0
+recent:etf_us,VONG.US,etf_us,default,default,729,1549843200,1640908800,0,16,16,9,0,True,0.01,0.1,0.0315501,0
+recent:share_au,AGL.AU,share_au,default,default,508,1577923200,1640908800,0,14,14,5,0,True,0.001,1,0.0413386,0
+recent:share_au,ALD.AU,share_au,default,default,508,1577923200,1640908800,0,7,7,12,0,True,0.001,1,0.0393701,0
+recent:share_au,ALL.AU,share_au,default,default,505,1577923200,1640908800,0,9,9,10,0,True,0.001,1,0.0574257,0
+recent:share_au,AMC.AU,share_au,default,default,508,1577923200,1640908800,0,9,9,17,0,True,0.001,1,0.0866142,0
+recent:share_au,ANZ.AU,share_au,default,default,508,1577923200,1640908800,0,11,11,12,0,True,0.001,1,0.11811,0
+recent:share_au,APA.AU,share_au,default,default,508,1577923200,1640908800,0,7,7,17,0,True,0.001,1,0.175197,0
+recent:share_au,ASX.AU,share_au,default,default,508,1577923200,1640908800,0,7,7,12,0,True,0.001,1,0.0807087,0
+recent:share_au,BHP.AU,share_au,default,default,508,1577923200,1640908800,0,10,10,12,0,True,0.001,1,0.0452756,0
+recent:share_au,BXB.AU,share_au,default,default,508,1577923200,1640908800,0,9,9,17,0,True,0.001,1,0.0708661,0
+recent:share_au,CBA.AU,share_au,default,default,508,1577923200,1640908800,0,13,13,9,0,True,0.001,1,0.0708661,0
+recent:share_au,COH.AU,share_au,default,default,507,1577923200,1640908800,0,8,8,12,0,True,0.001,1,0.0650888,0
+recent:share_au,COL.AU,share_au,default,default,508,1577923200,1640908800,0,6,6,16,0,True,0.001,1,0.122047,0
+recent:share_au,CPU.AU,share_au,default,default,505,1577923200,1640908800,0,9,9,14,0,True,0.001,1,0.138614,0
+recent:share_au,CSL.AU,share_au,default,default,508,1577923200,1640908800,0,7,7,12,0,True,0.001,1,0.0688976,0
+recent:share_au,DXS.AU,share_au,default,default,504,1577923200,1640908800,0,7,7,16,0,True,0.001,1,0.126984,0
+recent:share_au,FMG.AU,share_au,default,default,508,1577923200,1640908800,0,10,10,10,0,True,0.001,1,0.0216535,0
+recent:share_au,GMG.AU,share_au,default,default,508,1577923200,1640908800,0,9,9,10,0,True,0.001,1,0.0275591,0
+recent:share_au,JHX.AU,share_au,default,default,508,1577923200,1640908800,0,10,10,13,0,True,0.001,1,0.0255906,0
+recent:share_au,LLC.AU,share_au,default,default,507,1577923200,1640908800,0,9,9,14,0,True,0.001,1,0.0571992,0
+recent:share_au,MGR.AU,share_au,default,default,508,1577923200,1640908800,0,9,9,15,0,True,0.001,10,0.125984,0
+recent:share_au,MQG.AU,share_au,default,default,507,1577923200,1640908800,0,13,13,10,0,True,0.001,1,0.114398,0
+recent:share_au,NAB.AU,share_au,default,default,507,1577923200,1640908800,0,13,13,9,0,True,0.001,1,0.0848126,0
+recent:share_au,ORI.AU,share_au,default,default,507,1577923200,1640908800,0,8,8,16,0,True,0.001,1,0.0650888,0
+recent:share_au,QBE.AU,share_au,default,default,507,1577923200,1640908800,0,11,11,12,0,True,0.001,1,0.0216963,0
+recent:share_au,RHC.AU,share_au,default,default,507,1577923200,1640908800,0,7,7,18,0,True,0.001,1,0.159763,0
+recent:share_au,RIO.AU,share_au,default,default,508,1577923200,1640908800,0,9,9,15,0,True,0.001,1,0.023622,0
+recent:share_au,SHL.AU,share_au,default,default,508,1577923200,1640908800,0,9,9,10,0,True,0.001,1,0.0413386,0
+recent:share_au,STO.AU,share_au,default,default,508,1577923200,1640908800,0,6,6,12,0,True,0.001,1,0.0826772,0
+recent:share_au,SUN.AU,share_au,default,default,508,1577923200,1640908800,0,9,9,16,0,True,0.001,1,0.0590551,0
+recent:share_au,TWE.AU,share_au,default,default,508,1577923200,1640908800,0,9,9,18,0,True,0.001,1,0.11811,0
+recent:share_au,WBC.AU,share_au,default,default,508,1577923200,1640908800,0,9,9,13,0,True,0.001,1,0.0885827,0
+recent:share_au,WES.AU,share_au,default,default,507,1577923200,1640908800,0,11,11,7,0,True,0.001,1,0.0769231,0
+recent:share_au,WOW.AU,share_au,default,default,508,1577923200,1640908800,0,6,6,16,0,True,0.001,1,0.0964567,0
+recent:share_de,AFXd.DE,share_de,default,default,255,1609718400,1640822400,0,7,7,2,0,True,0.01,1,0.0196078,0
+recent:share_de,DUEd.DE,share_de,default,default,254,1609718400,1640822400,0,6,6,7,0,True,0.01,1,0.0354331,0
+recent:share_de,GXId.DE,share_de,default,default,255,1609718400,1640822400,0,5,5,6,0,True,0.01,1,0.12549,0
+recent:share_de,RAAd.DE,share_de,default,default,255,1609718400,1640822400,0,6,6,3,0,True,0.01,1,0.027451,0
+recent:share_de,SY1d.DE,share_de,default,default,255,1609718400,1640822400,0,5,5,2,0,True,0.01,1,0.00392157,0
+recent:share_de,UN0d.DE,share_de,default,default,1262,1483315200,1640822400,0,16,16,38,0,True,0.01,1,0.0649762,0
+recent:share_de,UTDId.DE,share_de,default,default,253,1609718400,1640822400,0,5,5,8,0,True,0.01,1,0.083004,0
+recent:share_europe_other,EDP.PT,share_europe_other,default,default,1024,1514851200,1640908800,0,15,15,32,0,False,0.0001,100,0.0976562,0
+recent:share_europe_other,GALP.PT,share_europe_other,default,default,1024,1514851200,1640908800,0,14,14,34,0,False,0.0001,10,0.0429688,0
+recent:share_europe_other,KNEBV.FI,share_europe_other,default,default,1007,1514851200,1640822400,0,14,14,36,0,False,0.0001,10,0.0456802,0
+recent:share_europe_other,NDA.FI,share_europe_other,default,default,738,1548374400,1640822400,0,13,13,24,0,False,0.0001,10,0.0216802,0
+recent:share_europe_other,NESTE.FI,share_europe_other,default,default,1006,1514851200,1640822400,0,16,16,34,0,False,0.0001,10,0.0725646,0
+recent:share_europe_other,NOKIA.FI,share_europe_other,default,default,1008,1514851200,1640908800,0,13,13,43,0,False,0.0001,100,0.0238095,0
+recent:share_europe_other,NVG.PT,share_europe_other,default,default,1024,1514851200,1640908800,0,15,15,37,0,False,0.0001,50,0.106445,0
+recent:share_europe_other,SAMPO.FI,share_europe_other,default,default,1007,1514851200,1640822400,0,12,12,32,0,False,0.0001,10,0.0377358,0
+recent:share_uk,ABF.GB,share_uk,default,default,253,1609718400,1640908800,0,6,6,4,0,True,0.0001,1,0.0671937,0
+recent:share_uk,ASHM.GB,share_uk,default,default,253,1609718400,1640908800,0,7,7,9,0,True,0.0001,50,0.0237154,0
+recent:share_uk,BLND.GB,share_uk,default,default,253,1609718400,1640908800,0,3,3,10,0,True,0.0001,10,0.312253,0
+recent:share_uk,BRBY.GB,share_uk,default,default,253,1609718400,1640908800,0,6,6,7,0,True,0.0001,1,0.114625,0
+recent:share_uk,BT.A.GB,share_uk,default,default,253,1609718400,1640908800,0,6,6,1,0,True,0.0001,50,0,0
+recent:share_uk,BWY.GB,share_uk,default,default,253,1609718400,1640908800,0,5,5,6,0,True,0.0001,1,0.189723,0
+recent:share_uk,DCC.GB,share_uk,default,default,253,1609718400,1640908800,0,5,5,8,0,True,0.0001,1,0.146245,0
+recent:share_uk,DOM.GB,share_uk,default,default,507,1577923200,1640908800,0,8,8,15,0,True,0.0001,10,0.145957,0
+recent:share_uk,EXPN.GB,share_uk,default,default,253,1609718400,1640908800,0,7,7,2,0,True,0.0001,1,0,0
+recent:share_uk,EZJ.GB,share_uk,default,default,253,1609718400,1640908800,0,6,6,4,0,True,0.0001,10,0.0474308,0
+recent:share_uk,HIK.GB,share_uk,default,default,253,1609718400,1640908800,0,4,4,7,0,True,0.0001,1,0.114625,0
+recent:share_uk,ITRK.GB,share_uk,default,default,253,1609718400,1640908800,0,6,6,3,0,True,0.0001,1,0.102767,0
+recent:share_uk,ITV.GB,share_uk,default,default,253,1609718400,1640908800,0,4,4,4,0,True,0.0001,100,0.15415,0
+recent:share_uk,JMAT.GB,share_uk,default,default,253,1609718400,1640908800,0,5,5,7,0,True,0.0001,1,0.083004,0
+recent:share_uk,LAND.GB,share_uk,default,default,253,1609718400,1640908800,0,4,4,9,0,True,0.0001,10,0.233202,0
+recent:share_uk,LGEN.GB,share_uk,default,default,253,1609718400,1640908800,0,4,4,7,0,True,0.0001,10,0.110672,0
+recent:share_uk,MCG.GB,share_uk,default,default,458,1583884800,1640908800,0,8,8,13,0,True,0.0001,1,0.0567686,0
+recent:share_uk,MNDI.GB,share_uk,default,default,253,1609718400,1640908800,0,5,5,8,0,True,0.0001,1,0.237154,0
+recent:share_uk,OCDO.GB,share_uk,default,default,253,1609718400,1640908800,0,6,6,8,0,True,0.0001,10,0.0790514,0
+recent:share_uk,PETS.GB,share_uk,default,default,500,1578873600,1640908800,0,9,9,18,0,True,0.0001,1,0.188,0
+recent:share_uk,PNN.GB,share_uk,default,default,253,1609718400,1640908800,0,6,6,1,0,True,0.0001,10,0.0474308,0
+recent:share_uk,PRU.GB,share_uk,default,default,253,1609718400,1640908800,0,4,4,6,0,True,0.0001,10,0.00395257,0
+recent:share_uk,PSN.GB,share_uk,default,default,253,1609718400,1640908800,0,6,6,7,0,True,0.0001,1,0.252964,0
+recent:share_uk,RKT.GB,share_uk,default,default,253,1609718400,1640908800,0,5,5,7,0,True,0.0001,1,0.110672,0
+recent:share_uk,ROR.GB,share_uk,default,default,461,1583452800,1640908800,0,7,7,21,0,True,0.0001,10,0.160521,0
+recent:share_uk,SMWH.GB,share_uk,default,default,253,1609718400,1640908800,0,5,5,9,0,True,0.0001,1,0.158103,0
+recent:share_uk,SN.GB,share_uk,default,default,253,1609718400,1640908800,0,5,5,5,0,True,0.0001,10,0.0158103,0
+recent:share_uk,SPX.GB,share_uk,indices,name test,253,1609718400,1640908800,0,6,6,3,0,True,0.0001,1,0.027668,0
+recent:share_uk,TPK.GB,share_uk,default,default,253,1609718400,1640908800,0,7,7,3,0,True,0.0001,10,0.177866,0
+recent:share_uk,TW.GB,share_uk,default,default,253,1609718400,1640908800,0,3,3,4,0,True,0.0001,50,0.114625,0
+recent:share_uk,VTY.GB,share_uk,default,default,253,1609718400,1640908800,0,6,6,4,0,True,0.0001,1,0.126482,0
+recent:share_uk,WPP.GB,share_uk,default,default,253,1609718400,1640908800,0,5,5,7,0,True,0.0001,10,0.110672,0
+recent:share_uk,WTB.GB,share_uk,default,default,253,1609718400,1640908800,0,5,5,7,0,True,0.0001,1,0.0790514,0
+recent:share_us,AA.US,share_us,default,default,504,1577923200,1640908800,0,10,10,13,0,True,0.01,0.1,0.0376984,0
+recent:share_us,AAL.US,share_us,default,default,252,1609718400,1640908800,0,5,5,7,0,True,0.01,0.1,0.0793651,0
+recent:share_us,AAP.US,share_us,default,default,252,1609718400,1640908800,0,6,6,5,0,True,0.01,0.1,0.130952,0
+recent:share_us,ABBV.US,share_us,default,default,502,1577923200,1640908800,0,10,10,13,0,True,0.01,0.1,0.0438247,0
+recent:share_us,ABT.US,share_us,default,default,502,1577923200,1640908800,0,9,9,10,0,True,0.01,0.1,0.143426,0
+recent:share_us,ACB.US,share_us,default,default,252,1609718400,1640908800,0,4,4,9,0,True,0.01,0.1,0.00793651,0
+recent:share_us,ACN.US,share_us,default,default,502,1577923200,1640908800,0,11,11,5,0,True,0.01,0.1,0.0498008,0
+recent:share_us,ADBE.US,share_us,default,default,502,1577923200,1640908800,0,9,9,7,0,True,0.01,0.1,0.0219124,0
+recent:share_us,ADM.US,share_us,default,default,252,1609718400,1640908800,0,6,6,6,0,True,0.01,0.1,0.0277778,0
+recent:share_us,ADP.US,share_us,default,default,252,1609718400,1640908800,0,6,6,2,0,True,0.01,0.1,0.0992063,0
+recent:share_us,AEE.US,share_us,default,default,252,1609718400,1640908800,0,5,5,4,0,True,0.01,0.1,0.0992063,0
+recent:share_us,AEO.US,share_us,default,default,505,1577923200,1640908800,0,9,9,8,0,True,0.01,0.1,0.0574257,1
+recent:share_us,AEP.US,share_us,default,default,252,1609718400,1640908800,0,4,4,4,0,True,0.01,0.1,0.0873016,0
+recent:share_us,AES.US,share_us,default,default,252,1609718400,1640908800,0,4,4,10,0,True,0.01,0.1,0.0992063,0
+recent:share_us,AIG.US,share_us,default,default,252,1609718400,1640908800,0,6,6,5,0,True,0.01,0.1,0.0436508,0
+recent:share_us,AKAM.US,share_us,default,default,252,1609718400,1640908800,0,5,5,4,0,True,0.01,0.1,0.138889,0
+recent:share_us,ALB.US,share_us,default,default,252,1609718400,1640908800,0,5,5,2,0,True,0.01,0.1,0.0753968,0
+recent:share_us,ALGN.US,share_us,default,default,252,1609718400,1640908800,0,4,4,6,0,True,0.01,0.1,0.0595238,0
+recent:share_us,ALK.US,share_us,default,default,252,1609718400,1640908800,0,5,5,7,0,True,0.01,0.1,0.0555556,0
+recent:share_us,AMCR.US,share_us,default,default,252,1609718400,1640908800,0,5,5,9,0,True,0.01,0.1,0.206349,0
+recent:share_us,AMT.US,share_us,default,default,252,1609718400,1640908800,0,6,6,4,0,True,0.01,0.1,0,0
+recent:share_us,AON.US,share_us,default,default,252,1609718400,1640908800,0,7,7,3,0,True,0.01,0.1,0.0714286,0
+recent:share_us,AOS.US,share_us,default,default,252,1609718400,1640908800,0,6,6,5,0,True,0.01,0.1,0.130952,0
+recent:share_us,APA.US,share_us,default,default,252,1609718400,1640908800,0,5,5,5,0,True,0.01,0.1,0.0912698,0
+recent:share_us,APD.US,share_us,default,default,252,1609718400,1640908800,0,5,5,2,0,True,0.01,0.1,0.107143,0
+recent:share_us,APTV.US,share_us,default,default,252,1609718400,1640908800,0,5,5,8,0,True,0.01,0.1,0.0238095,0
+recent:share_us,ARE.US,share_us,default,default,252,1609718400,1640908800,0,6,6,6,0,True,0.01,0.1,0.230159,0
+recent:share_us,ATO.US,share_us,default,default,252,1609718400,1640908800,0,4,4,8,0,True,0.01,0.1,0.0714286,0
+recent:share_us,AVY.US,share_us,default,default,252,1609718400,1640908800,0,4,4,5,0,True,0.01,0.1,0.103175,0
+recent:share_us,AWK.US,share_us,default,default,252,1609718400,1640908800,0,5,5,6,0,True,0.01,0.1,0.111111,0
+recent:share_us,BABA.US,share_us,default,default,1459,1456790400,1640908800,0,16,23,48,0,True,0.01,0.1,0.0219328,0
+recent:share_us,BAC.US,share_us,default,default,507,1577923200,1640908800,0,12,12,12,0,True,0.01,0.1,0.0394477,0
+recent:share_us,BALL.US,share_us,default,default,252,1609718400,1640908800,0,5,5,6,0,True,0.01,0.1,0.150794,0
+recent:share_us,BAX.US,share_us,default,default,252,1609718400,1640908800,0,3,3,7,0,True,0.01,0.1,0.142857,0
+recent:share_us,BBY.US,share_us,default,default,253,1609718400,1640908800,0,5,5,8,0,True,0.01,0.1,0.0197628,0
+recent:share_us,BDX.US,share_us,default,default,252,1609718400,1640908800,0,3,3,8,0,True,0.01,0.1,0.27381,0
+recent:share_us,BEN.US,share_us,default,default,252,1609718400,1640908800,0,6,6,8,0,True,0.01,0.1,0.0119048,0
+recent:share_us,BF-B.US,share_us,default,default,252,1609718400,1640908800,0,4,4,7,0,True,0.01,0.1,0.130952,0
+recent:share_us,BIDU.US,share_us,default,default,503,1577923200,1640908800,0,10,10,14,0,True,0.01,0.1,0.0298211,0
+recent:share_us,BIIB.US,share_us,default,default,252,1609718400,1640908800,0,6,6,5,0,True,0.01,0.1,0.0277778,0
+recent:share_us,BKNG.US,share_us,default,default,502,1577923200,1640908800,0,10,10,20,0,True,0.01,0.1,0.0219124,0
+recent:share_us,BKR.US,share_us,default,default,252,1609718400,1640908800,0,5,5,4,0,True,0.01,0.1,0.0515873,0
+recent:share_us,BLK.US,share_us,default,default,252,1609718400,1640908800,0,5,5,5,0,True,0.01,0.1,0.0753968,0
+recent:share_us,BMY.US,share_us,default,default,501,1577923200,1640908800,0,8,8,16,0,True,0.01,0.1,0.0439122,0
+recent:share_us,BR.US,share_us,default,default,505,1577923200,1640908800,0,10,10,6,0,True,0.01,0.1,0.128713,0
+recent:share_us,BRK.B.US,share_us,default,default,253,1609718400,1640908800,0,5,5,5,0,True,0.01,0.1,0.0197628,0
+recent:share_us,BRO.US,share_us,default,default,505,1577923200,1640908800,0,9,9,12,0,True,0.01,0.1,0.10099,1
+recent:share_us,BSX.US,share_us,default,default,252,1609718400,1640908800,0,4,4,7,0,True,0.01,0.1,0.154762,0
+recent:share_us,BWA.US,share_us,default,default,252,1609718400,1640908800,0,4,4,8,0,True,0.01,0.1,0.0198413,0
+recent:share_us,BX.US,share_us,default,default,505,1577923200,1640908800,0,13,13,12,0,True,0.01,0.1,0.0574257,1
+recent:share_us,BXP.US,share_us,default,default,252,1609718400,1640908800,0,6,6,6,0,True,0.01,0.1,0.0833333,0
+recent:share_us,BYND.US,share_us,default,default,505,1577923200,1640908800,0,9,9,12,0,True,0.01,0.1,0.0356436,0
+recent:share_us,CAG.US,share_us,default,default,252,1609718400,1640908800,0,6,6,4,0,True,0.01,0.1,0.162698,0
+recent:share_us,CAT.US,share_us,default,default,506,1577923200,1640908800,0,10,10,12,0,True,0.01,0.1,0.0909091,0
+recent:share_us,CB.US,share_us,default,default,252,1609718400,1640908800,0,5,5,4,0,True,0.01,0.1,0.015873,0
+recent:share_us,CCI.US,share_us,default,default,252,1609718400,1640908800,0,5,5,4,0,True,0.01,0.1,0.0357143,0
+recent:share_us,CCL.US,share_us,default,default,252,1609718400,1640908800,0,6,6,7,0,True,0.01,0.1,0.0357143,0
+recent:share_us,CE.US,share_us,default,default,252,1609718400,1640908800,0,5,5,6,0,True,0.01,0.1,0.0952381,0
+recent:share_us,CF.US,share_us,default,default,252,1609718400,1640908800,0,6,6,4,0,True,0.01,0.1,0.00793651,0
+recent:share_us,CFG.US,share_us,default,default,252,1609718400,1640908800,0,4,4,7,0,True,0.01,0.1,0.138889,0
+recent:share_us,CGC.US,share_us,default,default,252,1609718400,1640908800,0,5,5,3,0,True,0.01,0.1,0.00793651,0
+recent:share_us,CHD.US,share_us,default,default,252,1609718400,1640908800,0,4,4,5,0,True,0.01,0.1,0.186508,0
+recent:share_us,CHTR.US,share_us,default,default,252,1609718400,1640908800,0,6,6,4,0,True,0.01,0.1,0.0833333,0
+recent:share_us,CHWY.US,share_us,default,default,501,1577923200,1640908800,0,13,13,10,0,True,0.01,0.1,0.0359281,0
+recent:share_us,CI.US,share_us,default,default,252,1609718400,1640908800,0,5,5,3,0,True,0.01,0.1,0.0515873,0
+recent:share_us,CL.US,share_us,default,default,252,1609718400,1640908800,0,4,4,5,0,True,0.01,0.1,0.0515873,0
+recent:share_us,CMCSA.US,share_us,default,default,501,1577923200,1640908800,0,11,11,12,0,True,0.01,0.1,0.0558882,0
+recent:share_us,CME.US,share_us,default,default,252,1609718400,1640908800,0,4,4,5,0,True,0.01,0.1,0.130952,0
+recent:share_us,CMG.US,share_us,default,default,252,1609718400,1640908800,0,4,4,7,0,True,0.01,0.1,0.00793651,0
+recent:share_us,CMS.US,share_us,default,default,252,1609718400,1640908800,0,4,4,3,0,True,0.01,0.1,0.146825,0
+recent:share_us,CNC.US,share_us,default,default,252,1609718400,1640908800,0,3,3,7,0,True,0.01,0.1,0.115079,0
+recent:share_us,CNP.US,share_us,default,default,252,1609718400,1640908800,0,6,6,5,0,True,0.01,0.1,0.22619,0
+recent:share_us,COF.US,share_us,default,default,252,1609718400,1640908800,0,4,4,5,0,True,0.01,0.1,0.0714286,0
+recent:share_us,COP.US,share_us,default,default,252,1609718400,1640908800,0,6,6,5,0,True,0.01,0.1,0.0952381,0
+recent:share_us,COST.US,share_us,default,default,252,1609718400,1640908800,0,5,5,1,0,True,0.01,0.1,0.0238095,0
+recent:share_us,CPB.US,share_us,default,default,252,1609718400,1640908800,0,5,5,7,0,True,0.01,0.1,0.146825,0
+recent:share_us,CPRT.US,share_us,default,default,252,1609718400,1640908800,0,8,8,4,0,True,0.01,0.1,0.0515873,0
+recent:share_us,CPT.US,share_us,default,default,505,1577923200,1640908800,0,9,9,11,0,True,0.01,0.1,0.138614,1
+recent:share_us,CSCO.US,share_us,default,default,504,1577923200,1640908800,0,10,10,14,0,True,0.01,0.1,0.105159,0
+recent:share_us,CSGP.US,share_us,default,default,505,1577923200,1640908800,0,7,7,19,0,True,0.01,0.1,0.120792,1
+recent:share_us,CSX.US,share_us,default,default,129,1625011200,1640908800,0,5,5,2,0,True,0.01,0.1,0.0155039,0
+recent:share_us,CTSH.US,share_us,default,default,252,1609718400,1640908800,0,5,5,5,0,True,0.01,0.1,0.0436508,0
+recent:share_us,CTVA.US,share_us,default,default,252,1609718400,1640908800,0,5,5,5,0,True,0.01,0.1,0.150794,0
+recent:share_us,CVS.US,share_us,default,default,252,1609718400,1640908800,0,7,7,3,0,True,0.01,0.1,0.0555556,0
+recent:share_us,CVX.US,share_us,default,default,507,1577923200,1640908800,0,8,8,18,0,True,0.01,0.1,0.145957,0
+recent:share_us,CZR.US,share_us,default,default,505,1577923200,1640908800,0,12,12,3,0,True,0.01,0.1,0.0158416,1
+recent:share_us,D.US,share_us,default,default,252,1609718400,1640908800,0,6,6,3,0,True,0.01,0.1,0.0793651,0
+recent:share_us,DAL.US,share_us,default,default,252,1609718400,1640908800,0,5,5,8,0,True,0.01,0.1,0.0396825,0
+recent:share_us,DD.US,share_us,default,default,505,1577923200,1640908800,0,8,8,13,0,True,0.01,0.1,0.0712871,1
+recent:share_us,DECK.US,share_us,default,default,505,1577923200,1640908800,0,14,14,14,0,True,0.01,0.1,0.0752475,1
+recent:share_us,DEO.US,share_us,default,default,252,1609718400,1640908800,0,7,7,6,0,True,0.01,0.1,0.00396825,0
+recent:share_us,DG.US,share_us,default,default,252,1609718400,1640908800,0,7,7,2,0,True,0.01,0.1,0.0357143,0
+recent:share_us,DHI.US,share_us,default,default,252,1609718400,1640908800,0,5,5,4,0,True,0.01,0.1,0.0198413,0
+recent:share_us,DHR.US,share_us,default,default,252,1609718400,1640908800,0,6,6,3,0,True,0.01,0.1,0.015873,0
+recent:share_us,DKS.US,share_us,default,default,505,1577923200,1640908800,0,12,12,6,0,True,0.01,0.1,0.0356436,1
+recent:share_us,DLTR.US,share_us,default,default,252,1609718400,1640908800,0,6,6,4,0,True,0.01,0.1,0.111111,0
+recent:share_us,DOW.US,share_us,default,default,252,1609718400,1640908800,0,5,5,8,0,True,0.01,0.1,0.0555556,0
+recent:share_us,DPZ.US,share_us,default,default,252,1609718400,1640908800,0,7,7,2,0,True,0.01,0.1,0.0119048,0
+recent:share_us,DRI.US,share_us,default,default,252,1609718400,1640908800,0,5,5,9,0,True,0.01,0.1,0.111111,0
+recent:share_us,DTE.US,share_us,default,default,252,1609718400,1640908800,0,4,4,4,0,True,0.01,0.1,0.103175,0
+recent:share_us,DUK.US,share_us,default,default,252,1609718400,1640908800,0,5,5,5,0,True,0.01,1,0.0555556,0
+recent:share_us,DVN.US,share_us,default,default,252,1609718400,1640908800,0,5,5,3,0,True,0.01,0.1,0.115079,0
+recent:share_us,DXC.US,share_us,default,default,252,1609718400,1640908800,0,6,6,2,0,True,0.01,0.1,0.15873,0
+recent:share_us,DXCM.US,share_us,default,default,500,1578528000,1640908800,0,8,8,14,0,True,0.01,0.1,0.058,0
+recent:share_us,ECL.US,share_us,default,default,252,1609718400,1640908800,0,5,5,6,0,True,0.01,0.1,0.103175,0
+recent:share_us,ED.US,share_us,default,default,252,1609718400,1640908800,0,4,4,2,0,True,0.01,0.1,0.0912698,0
+recent:share_us,EFX.US,share_us,default,default,252,1609718400,1640908800,0,6,6,1,0,True,0.01,0.1,0.18254,0
+recent:share_us,EIX.US,share_us,default,default,252,1609718400,1640908800,0,4,4,6,0,True,0.01,0.1,0.134921,0
+recent:share_us,EL.US,share_us,default,default,252,1609718400,1640908800,0,6,6,6,0,True,0.01,0.1,0.015873,0
+recent:share_us,EMN.US,share_us,default,default,252,1609718400,1640908800,0,4,4,4,0,True,0.01,0.1,0.0714286,0
+recent:share_us,EOG.US,share_us,default,default,252,1609718400,1640908800,0,6,6,2,0,True,0.01,0.1,0.0396825,0
+recent:share_us,EPAM.US,share_us,default,default,505,1577923200,1640908800,0,10,10,5,0,True,0.01,0.1,0.0178218,1
+recent:share_us,EQT.US,share_us,default,default,505,1577923200,1640908800,0,8,8,19,0,True,0.01,0.1,0.0633663,1
+recent:share_us,ES.US,share_us,default,default,252,1609718400,1640908800,0,4,4,4,0,True,0.01,0.1,0.214286,0
+recent:share_us,ESS.US,share_us,default,default,252,1609718400,1640908800,0,5,5,5,0,True,0.01,0.1,0.234127,0
+recent:share_us,ETR.US,share_us,default,default,252,1609718400,1640908800,0,5,5,6,0,True,0.01,0.1,0.0436508,0
+recent:share_us,ETSY.US,share_us,default,default,481,1580947200,1640908800,0,11,11,11,0,True,0.01,0.1,0.024948,0
+recent:share_us,EVRG.US,share_us,default,default,252,1609718400,1640908800,0,6,6,4,0,True,0.01,0.1,0.111111,0
+recent:share_us,EW.US,share_us,default,default,252,1609718400,1640908800,0,6,6,2,0,True,0.01,0.1,0.0238095,0
+recent:share_us,EXC.US,share_us,default,default,252,1609718400,1640908800,0,5,5,4,0,True,0.01,0.1,0.0634921,0
+recent:share_us,EXR.US,share_us,default,default,252,1609718400,1640908800,0,4,4,0,0,True,0.01,0.1,0.0357143,0
+recent:share_us,F.US,share_us,default,default,505,1577923200,1640908800,0,15,15,4,0,True,0.01,0.1,0.0475248,0
+recent:share_us,FANG.US,share_us,default,default,482,1580860800,1640908800,0,10,10,8,0,True,0.01,0.1,0.0871369,0
+recent:share_us,FCX.US,share_us,default,default,252,1609718400,1640908800,0,5,5,6,0,True,0.01,0.1,0.0793651,0
+recent:share_us,FDX.US,share_us,default,default,252,1609718400,1640908800,0,6,6,2,0,True,0.01,0.1,0.0198413,0
+recent:share_us,FE.US,share_us,default,default,252,1609718400,1640908800,0,3,3,7,0,True,0.01,0.1,0.130952,0
+recent:share_us,FHN.US,share_us,default,default,505,1577923200,1640908800,0,11,11,11,0,True,0.01,0.1,0.0772277,1
+recent:share_us,FIS.US,share_us,default,default,252,1609718400,1640908800,0,5,5,7,0,True,0.01,0.1,0.115079,0
+recent:share_us,FITB.US,share_us,default,default,252,1609718400,1640908800,0,5,5,4,0,True,0.01,0.1,0.154762,0
+recent:share_us,FMC.US,share_us,default,default,252,1609718400,1640908800,0,4,4,6,0,True,0.01,0.1,0.0952381,0
+recent:share_us,FRT.US,share_us,default,default,252,1609718400,1640908800,0,5,5,9,0,True,0.01,0.1,0.170635,0
+recent:share_us,FSLR.US,share_us,default,default,505,1577923200,1640908800,0,12,12,10,0,True,0.01,0.1,0.0376238,1
+recent:share_us,GAP.US,share_us,default,default,252,1609718400,1640908800,0,6,6,4,0,True,0.01,0.1,0.047619,0
+recent:share_us,GD.US,share_us,default,default,252,1609718400,1640908800,0,5,5,5,0,True,0.01,0.1,0.186508,0
+recent:share_us,GIS.US,share_us,default,default,252,1609718400,1640908800,0,5,5,4,0,True,0.01,0.1,0.130952,0
+recent:share_us,GM.US,share_us,default,default,252,1609718400,1640908800,0,3,3,6,0,True,0.01,0.1,0.015873,0
+recent:share_us,GME.US,share_us,default,default,468,1582588800,1640908800,0,12,12,8,0,True,0.01,0.1,0.0384615,0
+recent:share_us,GNRC.US,share_us,default,default,505,1577923200,1640908800,0,11,11,6,0,True,0.01,0.1,0.0435644,1
+recent:share_us,GOOG.US,share_us,default,default,507,1577923200,1640908800,0,11,11,8,0,True,0.01,0.1,0.0650888,0
+recent:share_us,GPN.US,share_us,default,default,252,1609718400,1640908800,0,7,7,3,0,True,0.01,0.1,0.123016,0
+recent:share_us,GT.US,share_us,default,default,505,1577923200,1640908800,0,12,12,9,0,True,0.01,0.1,0.0831683,1
+recent:share_us,HAL.US,share_us,default,default,252,1609718400,1640908800,0,4,4,7,0,True,0.01,0.1,0.0793651,0
+recent:share_us,HAS.US,share_us,default,default,230,1612396800,1640908800,0,5,5,7,0,True,0.01,0.1,0.165217,0
+recent:share_us,HBAN.US,share_us,default,default,484,1580688000,1640908800,0,9,9,15,0,True,0.01,0.1,0.0619835,0
+recent:share_us,HD.US,share_us,default,default,504,1577923200,1640908800,0,8,8,13,0,True,0.01,0.1,0.184524,0
+recent:share_us,HIG.US,share_us,default,default,252,1609718400,1640908800,0,6,6,2,0,True,0.01,0.1,0.285714,0
+recent:share_us,HOG.US,share_us,default,default,505,1577923200,1640908800,0,8,8,14,0,True,0.01,0.1,0.0990099,1
+recent:share_us,HON.US,share_us,default,default,502,1577923200,1640908800,0,9,9,14,0,True,0.01,0.1,0.0557769,0
+recent:share_us,HPQ.US,share_us,default,default,252,1609718400,1640908800,0,5,5,4,0,True,0.01,0.1,0,0
+recent:share_us,HRL.US,share_us,default,default,252,1609718400,1640908800,0,5,5,8,0,True,0.01,0.1,0.269841,0
+recent:share_us,HST.US,share_us,default,default,466,1582761600,1640908800,0,7,7,18,0,True,0.01,0.1,0.128755,0
+recent:share_us,HUBS.US,share_us,default,default,505,1577923200,1640908800,0,14,14,11,0,True,0.01,0.1,0.029703,1
+recent:share_us,HUM.US,share_us,default,default,252,1609718400,1640908800,0,4,4,4,0,True,0.01,0.1,0.0753968,0
+recent:share_us,ICE.US,share_us,default,default,252,1609718400,1640908800,0,5,5,8,0,True,0.01,0.1,0.0873016,0
+recent:share_us,IDXX.US,share_us,default,default,252,1609718400,1640908800,0,6,6,6,0,True,0.01,0.1,0.115079,0
+recent:share_us,IFF.US,share_us,default,default,252,1609718400,1640908800,0,4,4,5,0,True,0.01,0.1,0.126984,0
+recent:share_us,ILMN.US,share_us,default,default,463,1583280000,1640908800,0,8,8,10,0,True,0.01,0.1,0.0172786,0
+recent:share_us,INTC.US,share_us,default,default,507,1577923200,1640908800,0,6,6,21,0,True,0.01,0.1,0.122288,0
+recent:share_us,INTU.US,share_us,default,default,252,1609718400,1640908800,0,6,6,3,0,True,0.01,0.1,0.00793651,0
+recent:share_us,INVH.US,share_us,default,default,505,1577923200,1640908800,0,11,11,8,0,True,0.01,0.1,0.110891,1
+recent:share_us,IP.US,share_us,default,default,505,1577923200,1640908800,0,11,11,10,0,True,0.01,0.1,0.0594059,1
+recent:share_us,IPGP.US,share_us,default,default,505,1577923200,1640908800,0,9,9,14,0,True,0.01,0.1,0.0653465,0
+recent:share_us,ISRG.US,share_us,default,default,61,1633478400,1640908800,0,2,2,0,0,True,0.01,0.1,0,0
+recent:share_us,IT.US,share_us,default,default,252,1609718400,1640908800,0,6,6,4,0,True,0.01,0.1,0.0952381,0
+recent:share_us,ITW.US,share_us,default,default,252,1609718400,1640908800,0,6,6,3,0,True,0.01,0.1,0.0436508,0
+recent:share_us,JNJ.US,share_us,default,default,507,1577923200,1640908800,0,8,8,16,0,True,0.01,0.1,0.136095,0
+recent:share_us,KEY.US,share_us,default,default,252,1609718400,1640908800,0,5,5,3,0,True,0.01,0.1,0.0753968,0
+recent:share_us,KHC.US,share_us,default,default,252,1609718400,1640908800,0,5,5,2,0,True,0.01,0.1,0.0674603,0
+recent:share_us,KIM.US,share_us,default,default,252,1609718400,1640908800,0,4,4,8,0,True,0.01,0.1,0.150794,0
+recent:share_us,KMB.US,share_us,default,default,252,1609718400,1640908800,0,2,2,9,0,True,0.01,0.1,0.0714286,0
+recent:share_us,KMI.US,share_us,default,default,252,1609718400,1640908800,0,6,6,4,0,True,0.01,0.1,0.047619,0
+recent:share_us,KMX.US,share_us,default,default,252,1609718400,1640908800,0,5,5,7,0,True,0.01,0.1,0.0674603,0
+recent:share_us,KO.US,share_us,default,default,506,1577923200,1640908800,0,8,8,18,0,True,0.01,0.1,0.0533597,0
+recent:share_us,KR.US,share_us,default,default,252,1609718400,1640908800,0,6,6,4,0,True,0.01,0.1,0.015873,0
+recent:share_us,KSS.US,share_us,default,default,505,1577923200,1640908800,0,9,9,13,0,True,0.01,0.1,0.029703,1
+recent:share_us,LEN.US,share_us,default,default,252,1609718400,1640908800,0,4,4,6,0,True,0.01,0.1,0.0119048,0
+recent:share_us,LH.US,share_us,default,default,252,1609718400,1640908800,0,5,5,2,0,True,0.01,0.1,0.130952,0
+recent:share_us,LIN.US,share_us,default,default,252,1609718400,1640908800,0,6,6,5,0,True,0.01,0.1,0.031746,0
+recent:share_us,LNC.US,share_us,default,default,252,1609718400,1640908800,0,6,6,4,0,True,0.01,0.1,0.0873016,0
+recent:share_us,LNT.US,share_us,default,default,252,1609718400,1640908800,0,5,5,3,0,True,0.01,0.1,0.0952381,0
+recent:share_us,LOW.US,share_us,default,default,252,1609718400,1640908800,0,6,6,5,0,True,0.01,0.1,0.123016,0
+recent:share_us,LUV.US,share_us,default,default,505,1577923200,1640908800,0,9,9,20,0,True,0.01,0.1,0.0277228,1
+recent:share_us,LVS.US,share_us,default,default,252,1609718400,1640908800,0,6,6,4,0,True,0.01,0.1,0.00793651,0
+recent:share_us,LW.US,share_us,default,default,252,1609718400,1640908800,0,7,7,4,0,True,0.01,0.1,0.134921,0
+recent:share_us,LYFT.US-24,share_us,default,default,251,1609718400,1640908800,0,4,4,5,0,True,0.01,0.1,0.0318725,0
+recent:share_us,M.US,share_us,default,default,505,1577923200,1640908800,0,11,11,11,0,True,0.01,0.1,0.0693069,1
+recent:share_us,MDT.US,share_us,default,default,502,1577923200,1640908800,0,8,8,13,0,True,0.01,0.1,0.061753,0
+recent:share_us,MMM.US,share_us,default,default,504,1577923200,1640908800,0,7,7,24,0,True,0.01,0.1,0.259921,0
+recent:share_us,MO.US,share_us,default,default,502,1577923200,1640908800,0,9,9,9,0,True,0.01,0.1,0.0557769,0
+recent:share_us,MRK.US,share_us,default,default,504,1577923200,1640908800,0,6,6,18,0,True,0.01,0.1,0.146825,0
+recent:share_us,MRNA.US,share_us,default,default,757,1546387200,1640908800,0,16,19,15,0,True,0.01,0.1,0.0171731,0
+recent:share_us,MRVL.US,share_us,default,default,505,1577923200,1640908800,0,14,14,10,0,True,0.01,0.1,0.019802,1
+recent:share_us,MSFT.US,share_us,default,default,507,1577923200,1640908800,0,9,9,9,0,True,0.01,0.1,0.0335306,0
+recent:share_us,MSTR.US,share_us,default,default,217,1613952000,1640908800,0,4,4,4,0,True,0.01,0.1,0,0
+recent:share_us,MTCH.US,share_us,default,default,505,1577923200,1640908800,0,10,10,12,0,True,0.01,0.1,0.0316832,1
+recent:share_us,NOW.US,share_us,default,default,505,1577923200,1640908800,0,10,10,7,0,True,0.01,0.1,0.0732673,1
+recent:share_us,O.US,share_us,default,default,505,1577923200,1640908800,0,8,8,14,0,True,0.01,0.1,0.0851485,1
+recent:share_us,ON.US,share_us,default,default,505,1577923200,1640908800,0,11,11,10,0,True,0.01,0.1,0.029703,1
+recent:share_us,PEP.US,share_us,default,default,502,1577923200,1640908800,0,7,7,15,0,True,0.01,0.1,0.165339,0
+recent:share_us,PM.US,share_us,default,default,502,1577923200,1640908800,0,10,10,11,0,True,0.01,0.1,0.111554,0
+recent:share_us,PODD.US,share_us,default,default,505,1577923200,1640908800,0,6,6,16,0,True,0.01,0.1,0.0930693,1
+recent:share_us,PSA.US,share_us,default,default,505,1577923200,1640908800,0,11,11,8,0,True,0.01,0.1,0.0514851,1
+recent:share_us,PTC.US,share_us,default,default,505,1577923200,1640908800,0,9,9,10,0,True,0.01,0.1,0.0138614,1
+recent:share_us,PTEN.US,share_us,default,default,505,1577923200,1640908800,0,9,9,12,0,True,0.01,0.1,0.0158416,1
+recent:share_us,PTON.US,share_us,default,default,252,1609718400,1640908800,0,4,4,4,0,True,0.01,0.1,0.031746,0
+recent:share_us,PZZA.US,share_us,default,default,505,1577923200,1640908800,0,10,10,9,0,True,0.01,0.1,0.0574257,1
+recent:share_us,QQQ.US,share_us,default,default,504,1577923200,1640908800,0,12,12,6,0,True,0.01,0.1,0.0357143,0
+recent:share_us,REG.US,share_us,default,default,505,1577923200,1640908800,0,9,9,12,0,True,0.01,0.1,0.0811881,1
+recent:share_us,RF.US,share_us,default,default,505,1577923200,1640908800,0,14,14,10,0,True,0.01,0.1,0.0336634,1
+recent:share_us,ROL.US,share_us,default,default,505,1577923200,1640908800,0,10,10,11,0,True,0.01,0.1,0.0178218,1
+recent:share_us,ROP.US,share_us,default,default,505,1577923200,1640908800,0,9,9,12,0,True,0.01,0.1,0.0633663,1
+recent:share_us,SBAC.US,share_us,default,default,505,1577923200,1640908800,0,8,8,12,0,True,0.01,0.1,0.148515,1
+recent:share_us,SCHW.US,share_us,default,default,252,1609718400,1640908800,0,5,5,5,0,True,0.01,0.1,0.230159,0
+recent:share_us,SHAK.US,share_us,default,default,505,1577923200,1640908800,0,9,9,14,0,True,0.01,0.1,0.0336634,1
+recent:share_us,SHW.US,share_us,default,default,505,1577923200,1640908800,0,10,10,5,0,True,0.01,0.1,0.0891089,1
+recent:share_us,SIRI.US,share_us,default,default,505,1577923200,1640908800,0,8,8,17,0,True,0.01,0.1,0.0792079,1
+recent:share_us,SJM.US,share_us,default,default,252,1609718400,1640908800,0,5,5,7,0,True,0.01,0.1,0.166667,0
+recent:share_us,SLB.US,share_us,default,default,252,1609718400,1640908800,0,6,6,4,0,True,0.01,0.1,0.0833333,0
+recent:share_us,SO.US,share_us,default,default,505,1577923200,1640908800,0,7,7,15,0,True,0.01,0.1,0.140594,1
+recent:share_us,SPG.US,share_us,default,default,505,1577923200,1640908800,0,11,11,10,0,True,0.01,0.1,0.0475248,1
+recent:share_us,SPGI.US,share_us,default,default,505,1577923200,1640908800,0,10,10,11,0,True,0.01,0.1,0.0970297,1
+recent:share_us,SRE.US,share_us,default,default,505,1577923200,1640908800,0,8,8,17,0,True,0.01,0.1,0.10099,1
+recent:share_us,STZ.US,share_us,default,default,252,1609718400,1640908800,0,4,4,9,0,True,0.01,0.1,0.166667,0
+recent:share_us,SWK.US,share_us,default,default,505,1577923200,1640908800,0,9,9,12,0,True,0.01,0.1,0.0653465,1
+recent:share_us,SWKS.US,share_us,default,default,505,1577923200,1640908800,0,8,8,12,0,True,0.01,0.1,0.0455446,1
+recent:share_us,SYF.US,share_us,default,default,505,1577923200,1640908800,0,12,12,14,0,True,0.01,0.1,0.0316832,1
+recent:share_us,SYK.US,share_us,default,default,505,1577923200,1640908800,0,10,10,15,0,True,0.01,0.1,0.0712871,1
+recent:share_us,SYY.US,share_us,default,default,505,1577923200,1640908800,0,9,9,17,0,True,0.01,0.1,0.0277228,1
+recent:share_us,T.US,share_us,default,default,507,1577923200,1640908800,0,8,8,17,0,True,0.01,0.1,0.120316,0
+recent:share_us,TECH.US,share_us,default,default,505,1577923200,1640908800,0,13,13,6,0,True,0.01,0.1,0.116832,1
+recent:share_us,TFC.US,share_us,default,default,505,1577923200,1640908800,0,10,10,13,0,True,0.01,0.1,0.108911,1
+recent:share_us,TGT.US,share_us,default,default,505,1577923200,1640908800,0,11,11,6,0,True,0.01,0.1,0.0138614,1
+recent:share_us,TJX.US,share_us,default,default,505,1577923200,1640908800,0,8,8,17,0,True,0.01,0.1,0.0217822,1
+recent:share_us,TRMB.US,share_us,default,default,505,1577923200,1640908800,0,11,11,9,0,True,0.01,0.1,0.0891089,1
+recent:share_us,TROW.US,share_us,default,default,505,1577923200,1640908800,0,11,11,7,0,True,0.01,0.1,0.0613861,1
+recent:share_us,TSCO.US,share_us,default,default,505,1577923200,1640908800,0,11,11,10,0,True,0.01,0.1,0.0158416,1
+recent:share_us,TSN.US,share_us,default,default,505,1577923200,1640908800,0,9,9,17,0,True,0.01,0.1,0.0752475,1
+recent:share_us,TTD.US,share_us,default,default,505,1577923200,1640908800,0,12,12,15,0,True,0.01,0.1,0.00990099,1
+recent:share_us,TTWO.US,share_us,default,default,505,1577923200,1640908800,0,9,9,13,0,True,0.01,0.1,0.0514851,1
+recent:share_us,TYL.US,share_us,default,default,505,1577923200,1640908800,0,10,10,8,0,True,0.01,0.1,0.039604,1
+recent:share_us,UBER.US,share_us,default,default,507,1577923200,1640908800,0,8,8,17,0,True,0.01,0.1,0.0828402,0
+recent:share_us,UDR.US,share_us,default,default,505,1577923200,1640908800,0,9,9,12,0,True,0.01,0.1,0.140594,1
+recent:share_us,UNH.US,share_us,default,default,507,1577923200,1640908800,0,9,9,14,0,True,0.01,0.1,0.226824,0
+recent:share_us,UNP.US,share_us,default,default,502,1577923200,1640908800,0,7,7,17,0,True,0.01,0.1,0.0916335,0
+recent:share_us,VMRK.US,share_us,default,default,252,1609718400,1640908800,0,3,3,7,0,True,0.01,0.1,0.190476,0
+recent:share_us,VTR.US,share_us,default,default,505,1577923200,1640908800,0,8,8,17,0,True,0.01,0.1,0.106931,1
+recent:share_us,VZ.US,share_us,default,default,507,1577923200,1640908800,0,6,6,15,0,True,0.01,0.1,0.159763,0
+recent:share_us,W.US,share_us,default,default,505,1577923200,1640908800,0,7,7,13,0,True,0.01,0.1,0.0653465,1
+recent:share_us,WDAY.US,share_us,default,default,505,1577923200,1640908800,0,9,9,13,0,True,0.01,0.1,0.0554455,1
+recent:share_us,WEC.US,share_us,default,default,505,1577923200,1640908800,0,6,6,14,0,True,0.01,0.1,0.0633663,1
+recent:share_us,WFC.US,share_us,default,default,504,1577923200,1640908800,0,7,7,16,0,True,0.01,0.1,0.119048,0
+recent:share_us,WMG.US,share_us,default,default,252,1609718400,1640908800,0,5,5,4,0,True,0.01,0.1,0.0555556,1
+recent:share_us,WU.US,share_us,default,default,505,1577923200,1640908800,0,8,8,13,0,True,0.01,0.1,0.0336634,1
+recent:share_us,WY.US,share_us,default,default,505,1577923200,1640908800,0,11,11,15,0,True,0.01,0.1,0.0554455,1
+recent:share_us,WYNN.US,share_us,default,default,505,1577923200,1640908800,0,8,8,14,0,True,0.01,0.1,0.0554455,1
+recent:share_us,XEL.US,share_us,default,default,505,1577923200,1640908800,0,9,9,13,0,True,0.01,0.1,0.0930693,1
+recent:share_us,XOM.US,share_us,default,default,507,1577923200,1640908800,0,9,9,12,0,True,0.01,0.1,0.086785,0
+recent:share_us,XRAY.US,share_us,default,default,252,1609718400,1640908800,0,6,6,2,0,True,0.01,0.1,0.126984,0
+recent:share_us,XYL.US,share_us,default,default,505,1577923200,1640908800,0,13,13,7,0,True,0.01,0.1,0.0138614,1
+recent:share_us,Z.US,share_us,default,default,505,1577923200,1640908800,0,8,8,14,0,True,0.01,0.1,0.019802,1
+recent:share_us,ZBH.US,share_us,default,default,504,1577923200,1640908800,0,8,8,16,0,True,0.01,0.1,0.0297619,1
+recent:share_us,ZM.US,share_us,default,default,505,1577923200,1640908800,0,9,9,10,0,True,0.01,0.1,0.0316832,0

@@ -1,0 +1,20 @@
+{
+  "run_id": "P3-0118",
+  "started_utc": "2026-12-03T23:45:29Z",
+  "script": "research/p3_cz34/run_cz34.py",
+  "arguments": [
+    "--tf",
+    "M15",
+    "--nproc",
+    "2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "e02ac849e624ad86c153b2c90e5a785a33999747",
+  "status": "failed",
+  "outputs": [],
+  "notes": {
+    "failure": "stopped by the lead: one worker was killed by the kernel for lack of memory (7.3 GB in one worker on M15) and the second was at 7.4 GB and growing; no results written; to be rerun under a new run ID after the memory use per instrument is fixed"
+  }
+}

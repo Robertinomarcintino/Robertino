@@ -1,0 +1,6 @@
+# run P3-0115 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery, D1 bars; long track to 2018-12-31) | cost model cm-mt5-0.1 | 2026-12-03 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1
+scope,tested,passed_A,survivors,expected_passed_A_by_chance,expected_survivors_by_chance,defs_with_no_trade
+all,90,0,0,0.1215,0.0027945,2
+tf=D1,90,0,0,0.1215,0.0027945,2
+setup=CZ34,90,0,0,0.1215,0.0027945,2
+tf=D1 setup=CZ34,90,0,0,0.1215,0.0027945,2

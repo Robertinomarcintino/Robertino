@@ -363,3 +363,6 @@ STRETCH-S3S:P3-0106,P3-0106,2026-12-03,3,s3s_extreme_stretch,81fec464ce05a1bc9f9
 GAPS-S3T:P3-0109,P3-0109,2026-12-03,3,s3t_gaps,4629b63f5c10e91d817921ad375d30b7817e840154c6aabcc388af38805e3cdd,all,D1/H1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,1728,,,,,,,,
 GAPW-S3W:P3-0112,P3-0112,2026-12-03,3,s3w_gapdown_long,2c7473244e2067936bb4c720b55c109dc18f0e0c6e52e96b869fcfa9f5dc2deb,all,D1/H4,long,discovery,8c1cdac9326c644a,cm-mt5-0.1,153,,,,,,,,
 GAPX-S3X:P3-0114,P3-0114,2026-12-03,3,s3x_session_gaps_m15,49ac814a82393039879b39fccc4944e392ed46e0972ee0b1b4112a8bb57f44a9,all,M15,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,192,,,,,,,,
+CZ34-S3U:P3-0115,P3-0115,2026-12-03,3,s3u_cz34,c3e0c3b92ce3d0262eceea3451c712a9fb2e6bef0942be3bb5799ee152dc5bcd,all,D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,90,,,,,,,,
+CZ34-S3U:P3-0116,P3-0116,2026-12-03,3,s3u_cz34,ff791120c1bb37fae210bd3c76da9616789c043bb5180eedb40d0e440c63281d,all,H4,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,60,,,,,,,,
+CZ34-S3U:P3-0117,P3-0117,2026-12-03,3,s3u_cz34,b33bb2380f9be697d590aa05225a1648ded24be36bf9ec45850118dce0d0f873,all,H1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,18,,,,,,,,

@@ -1,0 +1,51 @@
+{
+  "run_id": "P3-0117",
+  "started_utc": "2026-12-03T23:43:42Z",
+  "script": "research/p3_cz34/run_cz34.py",
+  "arguments": [
+    "--tf",
+    "H1",
+    "--nproc",
+    "2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "e02ac849e624ad86c153b2c90e5a785a33999747",
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_cz34/tables/cz34_h1_results.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_cz34/tables/cz34_h1_definitions.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_cz34/tables/cz34_h1_counts.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_cz34/tables/cz34_h1_cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_cz34/tables/cz34_h1_instruments.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_cz34/tables/cz34_h1_signals.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_cz34/tables/cz34_h1_counters.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_cz34/tables/cz34_h1_crosscheck_entry_vs_kernel.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_cz34/tables/cz34_h1_episodes.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_cz34/tables/cz34_h1_episodes_zero_cost.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_cz34/tables/cz34_h1_partA_passers.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_cz34/tables/cz34_h1_skipped_units.csv",
+    "/home/user/Robertino/mt5_bot/reports/registry_stage3u.csv.gz"
+  ],
+  "study": "S3u-CZ34-H1",
+  "source": "real",
+  "broken_bar_rule": "D-046",
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "profile_table_sha256": "fa27202f0579c36d3090cf8fc88de473405f646054c56679d58eeb98abced0fc",
+  "finished_utc": "2026-12-03T23:45:28Z",
+  "notes": {
+    "wall_seconds": 105.3,
+    "date_range": "1999-01-04 .. 2018-12-31 (discovery, H1 bars; long track to 2018-12-31)",
+    "smoke": false,
+    "tf": "H1",
+    "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+    "n_definitions_x_cells": 18,
+    "n_partA_passers": 0,
+    "n_survivors": 0,
+    "n_unit_errors": 2,
+    "registry": "/home/user/Robertino/mt5_bot/reports/registry_stage3u.csv.gz",
+    "profile_table_sha256": "fa27202f0579c36d3090cf8fc88de473405f646054c56679d58eeb98abced0fc",
+    "random_benchmark": "not needed: no part-A passer"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "run_id": "P3-0113",
+  "started_utc": "2026-12-03T23:36:48Z",
+  "script": "research/p3_gaps/run_m15map.py",
+  "arguments": [
+    "--nproc",
+    "2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "0efc43303e31448dc44f6ad56c97035729241f2e",
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_gaps/tables/m15m_class_fill_by_band_direction.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_gaps/tables/m15m_all_fill_by_band_direction.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_gaps/tables/m15m_class_fill_by_band.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_gaps/tables/m15m_instrument_fill_by_direction.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_gaps/tables/m15m_instrument_fill_by_band_direction.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_gaps/tables/m15m_class_gaps_per_year.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_gaps/tables/m15m_instrument_gaps_per_year.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_gaps/tables/m15m_class_opening_effect.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_gaps/tables/m15m_instrument_opening_effect.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_gaps/tables/m15m_instrument_gap_counts.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_gaps/tables/m15m_instruments.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_gaps/tables/m15m_left_out.csv"
+  ],
+  "study": "S3x-m15-gap-map",
+  "source": "real",
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "part": "A only",
+  "finished_utc": "2026-12-03T23:37:13Z",
+  "notes": {
+    "wall_seconds": 24.6,
+    "smoke": false,
+    "part": "A only",
+    "n_instruments": 99,
+    "n_breaks": 43749,
+    "n_gaps": 17989,
+    "date_range": "1999-01-21 .. 2021-01-29 (part A only; M15 history rule, D-046)",
+    "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+    "registry": null
+  }
+}

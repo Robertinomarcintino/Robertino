@@ -1,0 +1,130 @@
+# run P3-0113 | data 8c1cdac9326c644a | 1999-01-21 .. 2021-01-29 (part A only; M15 history rule, D-046) | cost model cm-mt5-0.1 | 2026-12-03 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+symbol,group,error
+AAVUSD,crypto,ValueError: AAVUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+ADAUSD,crypto,ValueError: ADAUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+APTUSD,crypto,ValueError: APTUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+ARBUSD,crypto,ValueError: ARBUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+ATMUSD,crypto,ValueError: ATMUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+AUDCNH,fx_major_minor,ValueError: AUDCNH has track none: it has no discovery data (PLAN v1.2 section 4)
+AUDDKK,fx_exotic,ValueError: AUDDKK has track none: it has no discovery data (PLAN v1.2 section 4)
+AUDHUF,fx_exotic,ValueError: AUDHUF has track none: it has no discovery data (PLAN v1.2 section 4)
+AUDNOK,fx_exotic,ValueError: AUDNOK has track none: it has no discovery data (PLAN v1.2 section 4)
+AUDPLN,fx_exotic,ValueError: AUDPLN has track none: it has no discovery data (PLAN v1.2 section 4)
+AUS200,index,no M15 history in discovery: no qualifying year for AUS200 on M15
+AVAXUSD,crypto,ValueError: AVAXUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+Aluminium,commodity,ValueError: Aluminium has track none: it has no discovery data (PLAN v1.2 section 4)
+BNBUSD,crypto,ValueError: BNBUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+BNKUSD,crypto,ValueError: BNKUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+BTCAUD,crypto,no M15 history in discovery: no qualifying year for BTCAUD on M15
+BTCEUR,crypto,no M15 history in discovery: no qualifying year for BTCEUR on M15
+BTCGBP,crypto,no M15 history in discovery: no qualifying year for BTCGBP on M15
+Brent-F,duplicate_contract,ValueError: Brent-F has track none: it has no discovery data (PLAN v1.2 section 4)
+CADMXN,fx_exotic,ValueError: CADMXN has track none: it has no discovery data (PLAN v1.2 section 4)
+CADSGD,fx_exotic,ValueError: CADSGD has track none: it has no discovery data (PLAN v1.2 section 4)
+CHFDKK,fx_exotic,ValueError: CHFDKK has track none: it has no discovery data (PLAN v1.2 section 4)
+CHFHUF,fx_exotic,ValueError: CHFHUF has track none: it has no discovery data (PLAN v1.2 section 4)
+CHFNOK,fx_exotic,ValueError: CHFNOK has track none: it has no discovery data (PLAN v1.2 section 4)
+CHFPLN,fx_exotic,ValueError: CHFPLN has track none: it has no discovery data (PLAN v1.2 section 4)
+CHFSEK,fx_exotic,ValueError: CHFSEK has track none: it has no discovery data (PLAN v1.2 section 4)
+CHINAH,index,ValueError: CHINAH has track none: it has no discovery data (PLAN v1.2 section 4)
+CNHJPY,fx_cross,ValueError: CNHJPY has track none: it has no discovery data (PLAN v1.2 section 4)
+COMPUSD,crypto,ValueError: COMPUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+Cattle,commodity,ValueError: Cattle has track none: it has no discovery data (PLAN v1.2 section 4)
+Copper,commodity,no M15 history in discovery: no qualifying year for Copper on M15
+Corn,commodity,ValueError: Corn has track none: it has no discovery data (PLAN v1.2 section 4)
+Crude-F,duplicate_contract,ValueError: Crude-F has track none: it has no discovery data (PLAN v1.2 section 4)
+DOGEUSD,crypto,ValueError: DOGEUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+DOTUSD,crypto,ValueError: DOTUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+ETCUSD,crypto,no M15 history in discovery: no qualifying year for ETCUSD on M15
+ETHAUD,crypto,no M15 history in discovery: no qualifying year for ETHAUD on M15
+ETHEUR,crypto,no M15 history in discovery: no qualifying year for ETHEUR on M15
+ETHGBP,crypto,no M15 history in discovery: no qualifying year for ETHGBP on M15
+EUBobl-F,duplicate_contract,ValueError: EUBobl-F has track none: it has no discovery data (PLAN v1.2 section 4)
+EUBund-F,duplicate_contract,ValueError: EUBund-F has track none: it has no discovery data (PLAN v1.2 section 4)
+EURCNH,fx_exotic,ValueError: EURCNH has track none: it has no discovery data (PLAN v1.2 section 4)
+EURDKK,fx_exotic,ValueError: EURDKK has track none: it has no discovery data (PLAN v1.2 section 4)
+EURILS,fx_exotic,ValueError: EURILS has track none: it has no discovery data (PLAN v1.2 section 4)
+FETUSD,crypto,ValueError: FETUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+FLOUSD,crypto,ValueError: FLOUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+GBPCNH,fx_exotic,ValueError: GBPCNH has track none: it has no discovery data (PLAN v1.2 section 4)
+GBPDKK,fx_exotic,ValueError: GBPDKK has track none: it has no discovery data (PLAN v1.2 section 4)
+GBPHUF,fx_exotic,ValueError: GBPHUF has track none: it has no discovery data (PLAN v1.2 section 4)
+GER40-F,duplicate_contract,no M15 history in discovery: no qualifying year for GER40-F on M15
+GER40,index,no M15 history in discovery: no qualifying year for GER40 on M15
+GLMRUSD,crypto,ValueError: GLMRUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+Gasoline,commodity,ValueError: Gasoline has track none: it has no discovery data (PLAN v1.2 section 4)
+HBARUSD,crypto,ValueError: HBARUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+HYPEUSD,crypto,ValueError: HYPEUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+INJUSD,crypto,ValueError: INJUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+JUPUSD,crypto,ValueError: JUPUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+KSMUSD,crypto,ValueError: KSMUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+LINKUSD,crypto,ValueError: LINKUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+Lead,commodity,ValueError: Lead has track none: it has no discovery data (PLAN v1.2 section 4)
+MANUSD,crypto,ValueError: MANUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+MXNJPY,fx_exotic,ValueError: MXNJPY has track none: it has no discovery data (PLAN v1.2 section 4)
+NERUSD,crypto,ValueError: NERUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+NETH25,index,ValueError: NETH25 has track none: it has no discovery data (PLAN v1.2 section 4)
+NZDCNH,fx_exotic,ValueError: NZDCNH has track none: it has no discovery data (PLAN v1.2 section 4)
+NZDHUF,fx_exotic,ValueError: NZDHUF has track none: it has no discovery data (PLAN v1.2 section 4)
+NZDSGD,fx_exotic,ValueError: NZDSGD has track none: it has no discovery data (PLAN v1.2 section 4)
+Nickel,commodity,ValueError: Nickel has track none: it has no discovery data (PLAN v1.2 section 4)
+ONDUSD,crypto,ValueError: ONDUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+PAXGUSD,crypto,ValueError: PAXGUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+PEPUSD,crypto,ValueError: PEPUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+POLUSD,crypto,ValueError: POLUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+RENDERUSD,crypto,ValueError: RENDERUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+SANUSD,crypto,ValueError: SANUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+SCI25,index,no M15 history in discovery: no qualifying year for SCI25 on M15
+SHBUSD,crypto,ValueError: SHBUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+SOLUSD,crypto,ValueError: SOLUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+SONUSD,crypto,ValueError: SONUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+SUIUSD,crypto,ValueError: SUIUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+SWI20-F,duplicate_contract,ValueError: SWI20-F has track none: it has no discovery data (PLAN v1.2 section 4)
+SWI20,index,ValueError: SWI20 has track none: it has no discovery data (PLAN v1.2 section 4)
+Soybeans,commodity,no M15 history in discovery: no qualifying year for Soybeans on M15
+TONUSD,crypto,ValueError: TONUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+TRUMPUSD,crypto,ValueError: TRUMPUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+UKGILT-F,duplicate_contract,ValueError: UKGILT-F has track none: it has no discovery data (PLAN v1.2 section 4)
+UNIUSD,crypto,ValueError: UNIUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+US500-F,duplicate_contract,no M15 history in discovery: no qualifying year for US500-F on M15
+US500-PERP,duplicate_contract,no M15 history in discovery: no qualifying year for US500-PERP on M15
+US500,index,no M15 history in discovery: no qualifying year for US500 on M15
+USDBRL,fx_exotic,ValueError: USDBRL has track none: it has no discovery data (PLAN v1.2 section 4)
+USDCLP,fx_exotic,ValueError: USDCLP has track none: it has no discovery data (PLAN v1.2 section 4)
+USDCOP,fx_exotic,ValueError: USDCOP has track none: it has no discovery data (PLAN v1.2 section 4)
+USDDKK,fx_exotic,ValueError: USDDKK has track none: it has no discovery data (PLAN v1.2 section 4)
+USDIDR,fx_exotic,ValueError: USDIDR has track none: it has no discovery data (PLAN v1.2 section 4)
+USDILS,fx_exotic,ValueError: USDILS has track none: it has no discovery data (PLAN v1.2 section 4)
+USDINR,fx_exotic,ValueError: USDINR has track none: it has no discovery data (PLAN v1.2 section 4)
+USDKRW,fx_exotic,ValueError: USDKRW has track none: it has no discovery data (PLAN v1.2 section 4)
+USDRON,fx_exotic,ValueError: USDRON has track none: it has no discovery data (PLAN v1.2 section 4)
+USDTWD,fx_exotic,ValueError: USDTWD has track none: it has no discovery data (PLAN v1.2 section 4)
+USTN10YR-F,duplicate_contract,ValueError: USTN10YR-F has track none: it has no discovery data (PLAN v1.2 section 4)
+USTN2YR-F,duplicate_contract,ValueError: USTN2YR-F has track none: it has no discovery data (PLAN v1.2 section 4)
+USTN5YR-F,duplicate_contract,ValueError: USTN5YR-F has track none: it has no discovery data (PLAN v1.2 section 4)
+US_Tbond-F,duplicate_contract,ValueError: US_Tbond-F has track none: it has no discovery data (PLAN v1.2 section 4)
+WIFUSD,crypto,ValueError: WIFUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+Wheat,commodity,no M15 history in discovery: no qualifying year for Wheat on M15
+XAGSGD,commodity,ValueError: XAGSGD has track none: it has no discovery data (PLAN v1.2 section 4)
+XAUCNH,commodity,ValueError: XAUCNH has track none: it has no discovery data (PLAN v1.2 section 4)
+XAUSGD,commodity,ValueError: XAUSGD has track none: it has no discovery data (PLAN v1.2 section 4)
+XAUTHB,commodity,ValueError: XAUTHB has track none: it has no discovery data (PLAN v1.2 section 4)
+XAUTUSD,crypto,ValueError: XAUTUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+XLMUSD,crypto,ValueError: XLMUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+XRPUSD,crypto,ValueError: XRPUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+XTZUSD,crypto,ValueError: XTZUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+Zinc,commodity,ValueError: Zinc has track none: it has no discovery data (PLAN v1.2 section 4)
+AUDSGD,fx_exotic,fewer than 2000 part-A bars
+CHFSGD,fx_exotic,fewer than 2000 part-A bars
+EURSGD,fx_exotic,fewer than 2000 part-A bars
+GBPTRY,fx_exotic,fewer than 2000 part-A bars
+LDSugar,commodity_metal,fewer than 2000 part-A bars
+NOKJPY,fx_exotic,fewer than 2000 part-A bars
+NOKSEK,fx_exotic,fewer than 2000 part-A bars
+SEKJPY,fx_exotic,fewer than 2000 part-A bars
+USDTHB,fx_exotic,fewer than 2000 part-A bars
+XAGAUD,commodity_metal,fewer than 2000 part-A bars
+XAUCHF,commodity_metal,fewer than 2000 part-A bars
+XAUGBP,commodity_metal,fewer than 2000 part-A bars
+XAUJPY,commodity_metal,fewer than 2000 part-A bars
+ZARJPY,fx_exotic,fewer than 2000 part-A bars

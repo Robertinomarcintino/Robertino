@@ -360,6 +360,18 @@ def zone_kernel(h, l, c, atr, mintick, ph, pl, ph_t, pl_t, hatr, srm, max_zones)
     return inSup, inRes, supBot, resTop, brokeUp, brokeDn, floorV, ceilV, nz, nreg, nmerge
 
 
+def grade(base, score, beyond_ema50, rising, adx):
+    """Grade 4 (A+), 3 (A), 2 (B), 1 (C), 0 (none), as the source: the three-layer score 3 needs the close beyond the EMA50 (A, or A+ with rising volume; a score of
+    3 with the close on the wrong side of the EMA50 gives NO grade: neither the B nor the C branch is reached), score 2 = B, score 1 = C when ADX >= 20."""
+    g = np.zeros(len(base), np.int8)
+    with np.errstate(invalid="ignore"):
+        g[base & (score == 3) & beyond_ema50] = 3
+        g[base & (score == 3) & beyond_ema50 & rising] = 4
+        g[base & (score == 2)] = 2
+        g[base & (score == 1) & (adx >= ADX_CHOP)] = 1
+    return g
+
+
 # ------------------------------------------------------------------------------------------ cooldown
 @nb.njit(cache=True)
 def cooldown(raw, cd):
@@ -444,17 +456,8 @@ def compute(t, o, h, l, c, v, htf: dict, prof: tuple, mintick: float) -> dict:
     with np.errstate(invalid="ignore"):
         base_b = ~chop & bullReg & bullRej & bullEMA
         base_s = ~chop & bearReg & bearRej & bearEMA
-        adx_ok = adx >= ADX_CHOP
-        rawB = np.zeros(n, np.int8)
-        rawS = np.zeros(n, np.int8)
-        rawB[base_b & (bullScore == 3) & (c > emaF)] = 3
-        rawB[base_b & (bullScore == 3) & (c > emaF) & rising] = 4
-        rawB[base_b & (bullScore == 2)] = 2
-        rawB[base_b & (bullScore == 1) & adx_ok] = 1
-        rawS[base_s & (bearScore == 3) & (c < emaF)] = 3
-        rawS[base_s & (bearScore == 3) & (c < emaF) & rising] = 4
-        rawS[base_s & (bearScore == 2)] = 2
-        rawS[base_s & (bearScore == 1) & adx_ok] = 1
+        rawB = grade(base_b, bullScore, c > emaF, rising, adx)
+        rawS = grade(base_s, bearScore, c < emaF, rising, adx)
     gB, gS = cooldown(rawB, COOLDOWN), cooldown(rawS, COOLDOWN)
     f.update(rawB=rawB, rawS=rawS, gradeB=gB, gradeS=gS)
     # stop inputs

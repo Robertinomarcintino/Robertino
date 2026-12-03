@@ -316,3 +316,4 @@ S2-Y2-H4-recent:share_us,P3-0026,2026-12-03,3,s2_m4_yardstick,ae9fa86f6b335ee33b
 S2-Y3-H4-recent:share_us,P3-0026,2026-12-03,3,s2_m4_yardstick,69145a9a91d3f3f1562a983f79dfde32182c4fa6dd1503167e100696c25a928c,recent:share_us,H4,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,3276,0.454823,0.911163,1.09217,,,,,
 S2-Y4-H4-recent:share_us,P3-0026,2026-12-03,3,s2_m4_yardstick,111df973b8da4eb5d967a515655d550eda23dc5f09ce8a5ff97a1a9306487b28,recent:share_us,H4,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,1865,0.35067,0.951141,1.76121,,,,,
 SETUPS-S3:P3-0028,P3-0028,2026-12-03,3,s3_setups,fd0ae321e46ce373197f08c54cb446f0c9ea01bf19e4e15c9f88bd7222411af4,all,H1;H4;D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,1845,,,,,,,,
+INDICATORS-S3F:P3-0037,P3-0037,2026-12-03,3,s3f_indicators,e2c9612443947a228cbb781d9eb6bee05221c28647b81904935697ca653a4a66,all,H1;H4;D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,2950,,,,,,,,

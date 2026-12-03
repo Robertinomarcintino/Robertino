@@ -207,7 +207,7 @@ class PositionView:
 
 class Order:
     __slots__ = ("oid", "sym", "kind", "d", "lots", "price", "sl", "tp", "sl_dist", "tp_dist", "gid",
-                 "policy", "waited", "risk_est", "status", "tag")
+                 "policy", "waited", "risk_est", "status", "tag", "cb")
 
     def __repr__(self):
         return "Order(%s %s %s %s lots=%s price=%s gid=%s %s)" % (
@@ -282,33 +282,46 @@ class Context:
         return self._sim.new_gid()
 
     # ---- orders
-    def _order(self, symbol, d, kind, lots, price, sl, tp, sl_dist, tp_dist, group_id, session, tag):
+    def _order(self, symbol, d, kind, lots, price, sl, tp, sl_dist, tp_dist, group_id, session, tag, cb=None):
         return self._sim.place_order(self, symbol, d, kind, lots, price, sl, tp, sl_dist, tp_dist, group_id,
-                                     session, tag)
+                                     session, tag, cb)
 
-    def buy(self, symbol, lots, sl=None, tp=None, sl_dist=None, tp_dist=None, group_id=None, session=None, tag=None):
-        return self._order(symbol, 1, "market", lots, None, sl, tp, sl_dist, tp_dist, group_id, session, tag)
+    def buy(self, symbol, lots, sl=None, tp=None, sl_dist=None, tp_dist=None, group_id=None, session=None, tag=None,
+            cb=None):
+        return self._order(symbol, 1, "market", lots, None, sl, tp, sl_dist, tp_dist, group_id, session, tag, cb)
 
-    def sell(self, symbol, lots, sl=None, tp=None, sl_dist=None, tp_dist=None, group_id=None, session=None, tag=None):
-        return self._order(symbol, -1, "market", lots, None, sl, tp, sl_dist, tp_dist, group_id, session, tag)
+    def sell(self, symbol, lots, sl=None, tp=None, sl_dist=None, tp_dist=None, group_id=None, session=None, tag=None,
+             cb=None):
+        return self._order(symbol, -1, "market", lots, None, sl, tp, sl_dist, tp_dist, group_id, session, tag, cb)
 
-    def buy_stop(self, symbol, lots, price, sl=None, tp=None, group_id=None, session=None, tag=None):
-        return self._order(symbol, 1, "stop", lots, price, sl, tp, None, None, group_id, session, tag)
+    def buy_stop(self, symbol, lots, price, sl=None, tp=None, group_id=None, session=None, tag=None,
+                 sl_dist=None, tp_dist=None, cb=None):
+        return self._order(symbol, 1, "stop", lots, price, sl, tp, sl_dist, tp_dist, group_id, session, tag, cb)
 
-    def sell_stop(self, symbol, lots, price, sl=None, tp=None, group_id=None, session=None, tag=None):
-        return self._order(symbol, -1, "stop", lots, price, sl, tp, None, None, group_id, session, tag)
+    def sell_stop(self, symbol, lots, price, sl=None, tp=None, group_id=None, session=None, tag=None,
+                  sl_dist=None, tp_dist=None, cb=None):
+        return self._order(symbol, -1, "stop", lots, price, sl, tp, sl_dist, tp_dist, group_id, session, tag, cb)
 
-    def buy_limit(self, symbol, lots, price, sl=None, tp=None, group_id=None, session=None, tag=None):
-        return self._order(symbol, 1, "limit", lots, price, sl, tp, None, None, group_id, session, tag)
+    def buy_limit(self, symbol, lots, price, sl=None, tp=None, group_id=None, session=None, tag=None,
+                  sl_dist=None, tp_dist=None, cb=None):
+        return self._order(symbol, 1, "limit", lots, price, sl, tp, sl_dist, tp_dist, group_id, session, tag, cb)
 
-    def sell_limit(self, symbol, lots, price, sl=None, tp=None, group_id=None, session=None, tag=None):
-        return self._order(symbol, -1, "limit", lots, price, sl, tp, None, None, group_id, session, tag)
+    def sell_limit(self, symbol, lots, price, sl=None, tp=None, group_id=None, session=None, tag=None,
+                   sl_dist=None, tp_dist=None, cb=None):
+        return self._order(symbol, -1, "limit", lots, price, sl, tp, sl_dist, tp_dist, group_id, session, tag, cb)
 
     def cancel(self, order):
         self._sim.queue_op(self._s_of_order(order), ("cancel", order))
 
     def _s_of_order(self, order):
         return order.sym
+
+    def reprice(self, order, price):
+        """Change the price of a pending order (applies from the next bar; ignored once the order has filled or been
+        cancelled). ``+-inf`` makes it unreachable without cancelling it (price levels recomputed every bar)."""
+        if order.kind == "market":
+            raise ValueError("a market order has no price")
+        self._sim.queue_op(order.sym, ("reprice", order, price))
 
     def modify(self, ticket, sl=UNCHANGED, tp=UNCHANGED):
         """Change stop / target of an open ticket (None removes). Applies from the next bar."""
@@ -338,6 +351,35 @@ class Context:
     # ---- sizing and risk
     def open_risk(self, group_id=None):
         return self._sim.open_risk(self.now, group_id)
+
+    def equity_at(self, t):
+        """Account equity at time ``t`` (marks are the last processed bar closes)."""
+        return self._sim.equity(t)
+
+    def value_per_price_unit(self, symbol, t):
+        """Account currency per 1.0 of price per lot at time ``t`` (contract size x conversion of the profit currency)."""
+        s = self._sim.by_name[symbol]
+        return s.spec.contract_size * self._sim.conv(s, t)
+
+    def floor_lots(self, symbol, raw_lots):
+        """``raw_lots`` rounded DOWN to the volume step and capped at the maximum; 0.0 when below the minimum (no counter)."""
+        spec = self._sim.by_name[symbol].spec
+        lots = round(min(math.floor(raw_lots / spec.volume_step + 1e-9) * spec.volume_step, spec.volume_max), 8)
+        return lots if lots >= spec.volume_min - 1e-12 else 0.0
+
+    @property
+    def counters(self):
+        return self._sim.counters
+
+    def lots_for_risk_at(self, symbol, stop_distance, risk_fraction, group_id, t, n_orders=1):
+        """As ``lots_for_risk`` but at time ``t`` (the fill time handed to an order callback) and for ``n_orders`` orders of
+        that size at once (the caps are checked on n_orders x lots x risk per lot)."""
+        return self._sim.lots_core(self._sim.by_name[symbol], t, stop_distance, risk_fraction, group_id, n_orders)
+
+    def margin_ok(self, symbol, legs, t):
+        """True if the account could open ``legs`` = [(direction, lots, price), ...] on ``symbol`` at time ``t`` (the margin
+        check of a fill, applied to all legs together)."""
+        return self._sim.margin_ok(self._sim.by_name[symbol], legs, t)
 
     def lots_for_risk(self, symbol, stop_distance, risk_fraction=0.005, group_id=None, price=None):
         """Lots risking ``risk_fraction`` of CURRENT equity over ``stop_distance`` (price units), rounded
@@ -407,7 +449,8 @@ class Simulation:
         self.costs = {"spread": 0.0, "commission": 0.0, "swap": 0.0, "slippage": 0.0}
         self.counters = {k: 0 for k in (
             "orders_placed", "orders_filled", "rejected_session", "waited_session", "rejected_margin",
-            "rejected_risk_cap", "skipped_min_volume", "stop_outs", "cancelled", "negative_equity_days")}
+            "rejected_risk_cap", "skipped_min_volume", "stop_outs", "cancelled", "negative_equity_days",
+            "rejected_episode_cap", "rejected_total_cap", "declined_at_fill")}
         self.ctx = Context(self)
         self.last_t = 0
 
@@ -559,9 +602,7 @@ class Simulation:
 
     def position_views(self, symbol=None, group_id=None):
         out = []
-        for s in self.syms:
-            if symbol is not None and s.name != symbol:
-                continue
+        for s in (self.syms if symbol is None else [self.by_name[symbol]] if symbol in self.by_name else []):
             for p in s.positions:
                 if group_id is not None and p.gid != group_id:
                     continue
@@ -595,11 +636,12 @@ class Simulation:
         return r
 
     def lots_for_risk(self, ctx, symbol, stop_distance, risk_fraction, group_id):
-        s = self.by_name[symbol]
+        return self.lots_core(self.by_name[symbol], ctx.now, stop_distance, risk_fraction, group_id, 1)
+
+    def lots_core(self, s, t, stop_distance, risk_fraction, group_id, n_orders=1):
         spec = s.spec
         if stop_distance <= 0:
             raise ValueError("stop_distance must be > 0")
-        t = ctx.now
         eq = self.equity(t)
         per_lot = stop_distance * spec.contract_size * self.conv(s, t)
         raw = risk_fraction * eq / per_lot if eq > 0 else 0.0
@@ -608,24 +650,33 @@ class Simulation:
         if lots < spec.volume_min - 1e-12:
             self.counters["skipped_min_volume"] += 1
             return 0.0
-        new_risk = lots * per_lot
+        new_risk = n_orders * lots * per_lot
         tol = 1e-9 * max(eq, 1.0)
         if group_id is not None and self.open_risk(t, group_id) + new_risk > self.cfg.risk_per_episode * eq + tol:
             self.counters["rejected_risk_cap"] += 1
+            self.counters["rejected_episode_cap"] += 1
             return 0.0
         if self.open_risk(t) + new_risk > self.cfg.risk_total * eq + tol:
             self.counters["rejected_risk_cap"] += 1
+            self.counters["rejected_total_cap"] += 1
             return 0.0
         if group_id is None and new_risk > self.cfg.risk_per_episode * eq + tol:
             self.counters["rejected_risk_cap"] += 1
+            self.counters["rejected_episode_cap"] += 1
             return 0.0
         return lots
+
+    def margin_ok(self, s, legs, t):
+        if not self.cfg.check_margin:
+            return True
+        need = self.used_margin(t) + sum(self.margin_of(s, d, lots, px, t) for d, lots, px in legs)
+        return self.equity(t) >= need - 1e-9
 
     # ------------------------------------------------------------------------------ order intake
     def queue_op(self, s, op):
         s.queue.append(op)
 
-    def place_order(self, ctx, symbol, d, kind, lots, price, sl, tp, sl_dist, tp_dist, group_id, session, tag):
+    def place_order(self, ctx, symbol, d, kind, lots, price, sl, tp, sl_dist, tp_dist, group_id, session, tag, cb=None):
         s = self.by_name[symbol]
         spec = s.spec
         k = lots / spec.volume_step
@@ -650,10 +701,13 @@ class Simulation:
         o.oid, o.sym, o.kind, o.d, o.lots, o.price = self.next_oid, s, kind, d, lots, price
         o.sl, o.tp, o.sl_dist, o.tp_dist, o.gid, o.policy, o.waited, o.status, o.tag = (
             sl, tp, sl_dist, tp_dist, gid, policy, False, "queued", tag)
+        o.cb = cb
         self.next_oid += 1
         cv = self.conv(s, ctx.now)
         ref = price if price is not None else s.mark
-        if sl_dist is not None:
+        if cb is not None:
+            o.risk_est = 0.0              # sized and stopped at the fill by the callback; its risk counts once it is open
+        elif sl_dist is not None:
             o.risk_est = sl_dist * spec.contract_size * lots * cv
         elif sl is not None:
             o.risk_est = abs(ref - sl) * spec.contract_size * lots * cv
@@ -803,6 +857,24 @@ class Simulation:
             px = c + sp + slip
         self._close_leg(s, p, lots if lots is not None else p.lots, px, s.t[j] + s.tf - 1, "moc", sp if sp == sp else 0.0, slip)
 
+    def _apply_cb(self, s, od, px, o, sp, t, j):
+        """Order callback (strategy sizing / stop at the moment of the fill): ``cb(order, fill_price, bar_open, spread,
+        time, bar_index)`` returns None to decline the fill, or ``(lots, sl, tp)`` (sl / tp absolute levels or None).
+        It may read the account at the fill (``ctx.lots_for_risk_at``, ``ctx.margin_ok``) and the bar's own open."""
+        r = od.cb(od, px, o, sp, t, j)
+        if r is None:
+            od.status = "declined"
+            self.counters["declined_at_fill"] += 1
+            return False
+        lots, sl, tp = r
+        spec = s.spec
+        k = lots / spec.volume_step
+        if lots < spec.volume_min - 1e-12 or lots > spec.volume_max + 1e-12 or abs(k - round(k)) > 1e-6:
+            raise ValueError("%s: callback volume %r not valid (min %r, step %r, max %r)"
+                             % (s.name, lots, spec.volume_min, spec.volume_step, spec.volume_max))
+        od.lots, od.sl, od.tp, od.sl_dist, od.tp_dist = lots, sl, tp, None, None
+        return True
+
     # ------------------------------------------------------------------------------ operations at a step
     def _exec_op(self, s, j, op, st):
         """Returns True when the op is finished, False when it must wait for the trade session."""
@@ -815,6 +887,11 @@ class Simulation:
                     p.sl = op[2]
                 if op[3] is not UNCHANGED:
                     p.tp = op[3]
+            return True
+        if kind == "reprice":
+            od = op[1]
+            if od in s.working:
+                od.price = op[2]
             return True
         if kind == "cancel":
             od = op[1]
@@ -841,6 +918,8 @@ class Simulation:
             if sp != sp:
                 raise MissingSpreadError("%s: spread unknown for the fill at bar %d (time %d)" % (s.name, j, tt))
             px = (o + sp + slip) if od.d > 0 else (o - slip)
+            if od.cb is not None and not self._apply_cb(s, od, px, o, sp, ft, j):
+                return True
             self._open_position(s, od, px, ft, sp, slip, j, False)
             return True
         if kind == "close":
@@ -883,6 +962,8 @@ class Simulation:
                     px = od.price - slip
             if px is not None:
                 s.working.remove(od)
+                if od.cb is not None and not self._apply_cb(s, od, px, o, sp, tt, j):
+                    continue
                 self._open_position(s, od, px, tt, sp if d > 0 else 0.0, slip, j, True)
 
     def _check_exits(self, s, st):

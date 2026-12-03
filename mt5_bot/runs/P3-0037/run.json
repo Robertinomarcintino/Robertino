@@ -1,0 +1,55 @@
+{
+  "run_id": "P3-0037",
+  "started_utc": "2026-12-03T17:36:06Z",
+  "script": "research/p3_indicators/run_stage3f.py",
+  "arguments": [
+    "--tf",
+    "H1,H4,D1",
+    "--nproc",
+    "2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "80363fba84d0f5132579da04cc973c4759856477",
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_indicators/tables/i_results.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_indicators/tables/i_definitions.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_indicators/tables/i_counts.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_indicators/tables/i_survivors.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_indicators/tables/i_partA_passers_benchmark.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_indicators/tables/i_family_summary.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_indicators/tables/i_cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_indicators/tables/i_instruments.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_indicators/tables/i_signal_funnel.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_indicators/tables/i_anatomy.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_indicators/tables/i_skipped_units.csv",
+    "/home/user/Robertino/mt5_bot/reports/registry_stage3f.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_indicators/figures/i_mean_r_by_family.png",
+    "/home/user/Robertino/mt5_bot/research/p3_indicators/figures/i_partA_vs_partB.png"
+  ],
+  "study": "S3f-indicators",
+  "source": "real",
+  "finished_utc": "2026-12-03T17:37:15Z",
+  "notes": {
+    "wall_seconds": 68.2,
+    "phase1_s": 60.8,
+    "n_unit_errors": 29,
+    "date_range": "1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31)",
+    "source": "real",
+    "smoke": false,
+    "tf": [
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "n_definitions_x_cells": 2950,
+    "n_sets": 500,
+    "benchmark_seed": 20261207,
+    "n_partA_passers": 0,
+    "n_survivors": 0,
+    "kernel_seconds": 11.35,
+    "registry": "/home/user/Robertino/mt5_bot/reports/registry_stage3f.csv.gz"
+  }
+}

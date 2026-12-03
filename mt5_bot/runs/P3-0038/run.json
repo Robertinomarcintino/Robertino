@@ -1,0 +1,46 @@
+{
+  "run_id": "P3-0038",
+  "started_utc": "2026-12-03T17:37:40Z",
+  "script": "research/p3_indicators/run_stage3f.py",
+  "arguments": [
+    "--zero-cost",
+    "--source-run",
+    "P3-0037",
+    "--tf",
+    "H1,H4,D1",
+    "--nproc",
+    "2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "80363fba84d0f5132579da04cc973c4759856477",
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_indicators/tables/z_results.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_indicators/tables/z_definitions.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_indicators/tables/z_anatomy.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_indicators/tables/z_skipped_units.csv"
+  ],
+  "study": "S3f-indicators-zero-cost",
+  "source_run": "P3-0037",
+  "source": "real",
+  "finished_utc": "2026-12-03T17:38:49Z",
+  "notes": {
+    "wall_seconds": 69.1,
+    "phase1_s": 62.1,
+    "n_unit_errors": 29,
+    "date_range": "1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31)",
+    "smoke": false,
+    "tf": [
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "n_definitions_x_cells_rerun": 2950,
+    "source_run": "P3-0037",
+    "diagnostic": true,
+    "registry": null,
+    "note": "zero-cost diagnostic; no variant defined, nothing added to the registry or N"
+  }
+}

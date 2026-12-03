@@ -1,0 +1,18 @@
+# run P3-0011 | data 8c1cdac9326c644a | 1990-01-02 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-03
+variant,pair_type,k_bars,n_tested,n_meets_bar,n_control_meets_bar,n_same_sign_both_halves,median_abs_corr_all,max_abs_corr_all
+as_defined,all,all,342,54,17,202,0.02516,0.379358
+as_defined,audusd_nzdusd_vs_xau_us500,all,12,1,0,7,0.0410459,0.180832
+as_defined,fx_pair_vs_eurusd,all,102,1,0,48,0.0074416,0.207576
+as_defined,index_index,all,216,52,16,142,0.0383716,0.379358
+as_defined,xau_vs_eurusd_usdjpy_us500,all,12,0,1,5,0.0378604,0.361173
+as_defined,all,1,114,18,1,55,0.0243317,0.379358
+as_defined,all,4,114,18,3,75,0.0185546,0.108124
+as_defined,all,24,114,18,13,72,0.0317848,0.216759
+hourly_years,all,all,282,28,11,165,0.0213237,0.361173
+hourly_years,audusd_nzdusd_vs_xau_us500,all,12,1,0,7,0.0410459,0.180832
+hourly_years,fx_pair_vs_eurusd,all,102,1,0,48,0.0074416,0.207576
+hourly_years,index_index,all,156,26,10,105,0.032514,0.293316
+hourly_years,xau_vs_eurusd_usdjpy_us500,all,12,0,1,5,0.0378604,0.361173
+hourly_years,all,1,94,9,0,44,0.0151724,0.361173
+hourly_years,all,4,94,9,5,63,0.0185546,0.108124
+hourly_years,all,24,94,10,6,58,0.0246249,0.113169

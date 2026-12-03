@@ -1,0 +1,33 @@
+{
+  "run_id": "P3-0010",
+  "started_utc": "2026-12-03T14:51:05Z",
+  "script": "research/p3_atlas2/a8_gaps.py",
+  "arguments": [],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "401a79e353f3aa6c2d38e46e4fa9fe024680d926",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_atlas2/tables/a8_instrument.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas2/tables/a8_group.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas2/tables/a8_jumped_stop.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas2/tables/a8_continuation.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas2/tables/a8_exceedance.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas2/tables/a8_data_density.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas2/tables/a8_spread_instrument.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas2/tables/a8_spread_group.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas2/tables/a8_skipped_units.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas2/figures/a8_gap_size_by_class.png",
+    "/home/user/Robertino/mt5_bot/research/p3_atlas2/figures/a8_jumped_stop_shares.png"
+  ],
+  "study": "A8",
+  "finished_utc": "2026-12-03T14:51:09Z",
+  "notes": {
+    "wall_seconds": 3.6,
+    "n_unit_errors": 0,
+    "date_range": "1990-01-02 .. 2021-12-31 (discovery)",
+    "spread_table_note": "tick spread table: last ~40 days of ticks (about 10 days for shares)",
+    "n_spread_instrument_rows": 415
+  }
+}

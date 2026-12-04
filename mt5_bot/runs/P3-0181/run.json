@@ -1,0 +1,31 @@
+{
+  "run_id": "P3-0181",
+  "started_utc": "2026-12-04T18:35:39Z",
+  "script": "research/p3_settle/run_baseline.py",
+  "arguments": [],
+  "data_hash": "ef36f95c383a861024abfca4be772708bba3750f698a1611df1a0e065f30fddf",
+  "export_name": "mt5bot_export_m1",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "c5e2914412701cc6e9c1cc0baf7625e20f90c429",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/stb_P3-0181_always_long_always_short_by_part.csv"
+  ],
+  "study": "S3as-baseline",
+  "counted": false,
+  "addendum10_sha256": "ae2a8392a4afceadd785667735aa58d673d6a38146d317484830ce58a5bcca2e",
+  "m1_rules_sha256": "885492623f07f45985034d61a938dda6afb0323dea2f11ed17f23887c37479c4",
+  "m1_data_hash": "ef36f95c383a861024abfca4be772708bba3750f698a1611df1a0e065f30fddf",
+  "spread_tsv_sha256": "e581ae0108126404619378204f97781bdb0778e814694f7bc72e088eb522ee9a",
+  "boundary_epoch": 1577836800,
+  "finished_utc": "2026-12-04T18:35:52Z",
+  "notes": {
+    "counted": false,
+    "wall_seconds": 12.7,
+    "addendum10_sha256": "ae2a8392a4afceadd785667735aa58d673d6a38146d317484830ce58a5bcca2e",
+    "m1_rules_sha256": "885492623f07f45985034d61a938dda6afb0323dea2f11ed17f23887c37479c4",
+    "m1_data_hash": "ef36f95c383a861024abfca4be772708bba3750f698a1611df1a0e065f30fddf",
+    "spread_tsv_sha256": "e581ae0108126404619378204f97781bdb0778e814694f7bc72e088eb522ee9a",
+    "boundary_epoch": 1577836800
+  }
+}

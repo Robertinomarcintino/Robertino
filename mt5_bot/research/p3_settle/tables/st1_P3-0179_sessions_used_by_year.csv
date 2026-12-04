@@ -1,0 +1,24 @@
+# run P3-0179 | data ef36f95c383a8610 | 2017-07-14 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-04 | M1 rules v1 | cost model cm-mt5-0.1 | part 1, not counted
+symbol,year,sessions_used
+Cocoa,2017,102
+Cocoa,2018,252
+Cocoa,2019,246
+Cocoa,2020,250
+Cocoa,2021,248
+Coffee,2017,103
+Coffee,2018,251
+Coffee,2019,247
+Coffee,2020,251
+Coffee,2021,251
+Cotton,2017,104
+Cotton,2018,250
+Cotton,2019,248
+Cotton,2020,252
+Cotton,2021,249
+LDSugar,2020,128
+LDSugar,2021,246
+Sugar,2017,103
+Sugar,2018,250
+Sugar,2019,66
+Sugar,2020,219
+Sugar,2021,250

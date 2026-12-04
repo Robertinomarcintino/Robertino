@@ -110,8 +110,10 @@ def main(argv=None):
         print("simulated", s, round(time.time() - t0, 1), flush=True)
     trades = pd.concat(trades_l, ignore_index=True)
     alt = {nm: pd.concat(v, ignore_index=True) for nm, v in alt_l.items()}
-    table(trades, "trades_all.csv.gz", rawdir=True)
-    table(pd.concat([sd.tab.drop(columns=[]) for sd in syms.values()], ignore_index=True), "session_table.csv.gz", rawdir=True)
+    for nm, df_ in (("trades_all.csv.gz", trades), ("session_table.csv.gz", pd.concat([sd.tab for sd in syms.values()], ignore_index=True))):
+        p_ = raw / ("st2_%s_%s" % (run.run_id, nm))
+        df_.to_csv(p_, index=False, compression="gzip", float_format="%.12g")      # full precision, raw per-trade file (git-ignored folder)
+        outputs.append(str(p_))
     pd.DataFrame(ref).to_csv(REF_PATH, index=False, compression="gzip", float_format="%.10g") if not a.smoke else None
     print("ref trades", len(ref), "traded", int(ref["traded"].sum()), flush=True)
     # ------------------------------------------------------------------ statistics, per unit
@@ -154,10 +156,6 @@ def main(argv=None):
                               "positive_net_B": int((g["mean_r_B"] > 0).sum()), "positive_net_A_and_B": int(((g["mean_r_A"] > 0) & (g["mean_r_B"] > 0)).sum()),
                               "positive_zero_cost_A_and_B": int(((g["mean_r_A_zero"] > 0) & (g["mean_r_B_zero"] > 0)).sum())} for u, g in wide.groupby("group")])
     table(counts, "counts.csv")
-    skipped = []
-    for s, sd in syms.items():
-        for tag, g in sd.tab[sd.tab["status"] == "ok"].groupby("part"):
-            pass
     table(pd.DataFrame([CS.session_inventory(sd) for sd in syms.values()]), "sessions_used_dropped.csv")
     # trades skipped for an invalid stop (RD-8) and financing coverage
     cov = []

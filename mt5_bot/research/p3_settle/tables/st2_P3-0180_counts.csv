@@ -1,0 +1,5 @@
+# run P3-0180 | data ef36f95c383a8610 | 2017-07-14 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-04 | M1 rules v1 | cost model cm-mt5-0.1
+scope,tested,passed_A,survivors,expected_passed_A_by_chance,expected_survivors_by_chance,positive_net_A,positive_net_B,positive_net_A_and_B,positive_zero_cost_A_and_B
+all 36 counted definitions,36,0,0,0.0486,0.0011178,0,0,0,19
+unit cocoa,18,0,0,,,0,0,0,9
+unit soft,18,0,0,,,0,0,0,10

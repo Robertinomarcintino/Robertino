@@ -3,3 +3,7 @@ step1: readings.txt written; next: settle.py (lib) + tests
 step2: settle.py (lib) + tests/test_p3_settle.py written; 26 tests pass at this point; next: common_st.py (data prep, cost spread, financing), run_part1.py
 step3: part 1 run P3-0177 done (tables/st1_P3-0177_*). next: part 2 (run_part2.py), benchmark, ref trades
 step4: part2lib.py/run_part2.py written; smoke-testing (smoke runs go to p3_settle/smoke, runs/ ids burned)
+step5: verify_independent.py: 300 trades match. final part1 rerun (code refactor after P3-0177); then final part2 (P3-0178 was a 20-set smoke run, same logic)
+step6: FINAL runs: part1 P3-0179, part2 P3-0180 (registry_stage3as.csv.gz, ref_trades_cocoa.csv.gz written). next: verify + report numbers
+step7: baseline run done (run_baseline.py); next: final report
+step8: report ready; P3-0177 tables restored (identical to P3-0179)

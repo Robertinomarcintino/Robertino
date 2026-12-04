@@ -1,0 +1,7 @@
+# run P3-0179 | data ef36f95c383a8610 | 2017-07-14 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-04 | M1 rules v1 | cost model cm-mt5-0.1 | part 1, not counted
+symbol,sessions_total,sessions_lt300_bars,valid_sessions,dropped_no_D_first14,dropped_no_spike,dropped_no_next_session,dropped_no_entry,sessions_used,usual_last_bar_hhmm,sessions_last_bar_not_usual,used_last_bar_not_usual,used_entry_bar_is_L-1,used_no_bar_at_L-3,used_DC_none,used_DP_none,used_DH_none,used_DD_none,used_RV_undefined,used_next_session_lt300,used_xC_fallback,used_xO_fallback,max_gap_to_next_session_days,first_session,last_session,used_part_A,used_part_B
+Cocoa,1136,23,1113,14,0,1,0,1098,20:29,29,29,89,145,14,45,162,147,0,20,129,127,4.63611,2017-07-14,2021-12-31,600,498
+Coffee,1135,17,1118,14,0,1,0,1103,20:29,36,36,70,89,52,76,113,91,0,12,55,160,3.89653,2017-07-14,2021-12-31,601,502
+Sugar,1149,246,903,14,0,1,0,888,19:59,43,43,49,60,99,154,84,69,0,53,10,118,3.83403,2017-07-14,2021-12-31,419,469
+Cotton,1147,29,1118,14,0,1,0,1103,21:14,139,138,11,11,13,24,16,12,0,22,9,275,4.54236,2017-07-14,2021-12-31,602,501
+LDSugar,2593,2204,389,14,0,1,0,374,19:54,6,6,1,1,23,36,5,10,0,11,5,83,8.89514,2017-10-17,2021-12-31,0,374

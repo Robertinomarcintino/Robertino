@@ -1,0 +1,40 @@
+{
+  "run_id": "P3-0179",
+  "started_utc": "2026-12-04T18:32:45Z",
+  "script": "research/p3_settle/run_part1.py",
+  "arguments": [],
+  "data_hash": "ef36f95c383a861024abfca4be772708bba3750f698a1611df1a0e065f30fddf",
+  "export_name": "mt5bot_export_m1",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "c5e2914412701cc6e9c1cc0baf7625e20f90c429",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/st1_P3-0179_partA_legs.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/st1_P3-0179_partA_agreement.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/st1_P3-0179_partA_cost_of_round_trip.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/st1_P3-0179_partB_legs.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/st1_P3-0179_partB_agreement.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/st1_P3-0179_partB_cost_of_round_trip.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/st1_P3-0179_sessions_used_dropped.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/st1_P3-0179_sessions_used_by_year.csv"
+  ],
+  "study": "S3as-part1",
+  "counted": false,
+  "m1_rules": "m1-rules-1 (sha256 885492623f07f45985034d61a938dda6afb0323dea2f11ed17f23887c37479c4)",
+  "addendum10_sha256": "ae2a8392a4afceadd785667735aa58d673d6a38146d317484830ce58a5bcca2e",
+  "m1_rules_sha256": "885492623f07f45985034d61a938dda6afb0323dea2f11ed17f23887c37479c4",
+  "m1_data_hash": "ef36f95c383a861024abfca4be772708bba3750f698a1611df1a0e065f30fddf",
+  "spread_tsv_sha256": "e581ae0108126404619378204f97781bdb0778e814694f7bc72e088eb522ee9a",
+  "boundary_epoch": 1577836800,
+  "finished_utc": "2026-12-04T18:32:50Z",
+  "notes": {
+    "wall_seconds": 5.4,
+    "counted": false,
+    "placeholder_rule": "top1_share>=0.95",
+    "addendum10_sha256": "ae2a8392a4afceadd785667735aa58d673d6a38146d317484830ce58a5bcca2e",
+    "m1_rules_sha256": "885492623f07f45985034d61a938dda6afb0323dea2f11ed17f23887c37479c4",
+    "m1_data_hash": "ef36f95c383a861024abfca4be772708bba3750f698a1611df1a0e065f30fddf",
+    "spread_tsv_sha256": "e581ae0108126404619378204f97781bdb0778e814694f7bc72e088eb522ee9a",
+    "boundary_epoch": 1577836800
+  }
+}

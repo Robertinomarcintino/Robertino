@@ -1,0 +1,3 @@
+2026-12-04T21:04:52Z step0: addendum hash asserted ok; readings_3av.txt written
+2026-12-04T21:05:17Z step1: av_strategy.py written (AV class, E2/E3 entries)
+2026-12-04T21:06:06Z step2: av_runner.py written

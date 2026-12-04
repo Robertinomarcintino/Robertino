@@ -1,0 +1,7 @@
+# run P3-0186 | data ef36f95c383a8610 | 2017-07-14 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-04 | M1 rules v1 | cost model cm-mt5-0.1 | 3au, 112 counted definitions
+symbol,sessions_with_DC,part_A,part_B,no_H3_exit_bar_last_sessions,m15_bars,m1_bars,profile_X7,mintick_X7,swing_highs_m15,swing_lows_m15
+Cocoa,1084,592,492,2,38517,518318,softs,0.1,3293,3264
+Coffee,1051,556,495,2,40699,553651,softs,0.01,3433,3422
+Sugar,789,371,418,2,41601,478372,default,0.001,2790,2790
+Cotton,1090,595,495,2,54651,684861,default,0.001,4936,5035
+LDSugar,351,0,351,1,16741,181976,default,0.1,1325,1305

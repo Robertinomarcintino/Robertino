@@ -389,3 +389,4 @@ WDS-S3AQ:P3-0165,P3-0165,2026-12-04,3,s3aq_weekday_setups,cc52239133f450c07720e7
 MAX-S3AR:P3-0174,P3-0174,2026-12-04,3,s3ar_ma_crosses,3c45a75c17cdd4e5e7c848a0cee0d2240b2209f41c08e765ce03af6b10b63d64,33 cells: fx/index/commodity/shares/etf/crypto,M15/H1/H4/D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,7129,,,,,,,,
 SET-S3AS:P3-0180,P3-0180,2026-12-04,3,s3as_settlement_spike_m1,ae2a8392a4afceadd785667735aa58d673d6a38146d317484830ce58a5bcca2e,cocoa/soft,M1,both,discovery,ef36f95c383a8610,cm-mt5-0.1,36,,,,,,,,
 SAT-S3AT:P3-0185,P3-0185,2026-12-04,3,s3at_stop_target_be,efac667d97179a495f3a0d85f85df50ed8484435301bab2c0d2e96c4ad35b7f9,cocoa/soft,M1,both,discovery,ef36f95c383a8610,cm-mt5-0.1,672,,,,,,,,
+SAU-S3AU:P3-0186,P3-0186,2026-12-04,3,s3au_exits,0511991430818fa2bb32595687fbe33202cd3f0d67b172876f1365288107e475,cocoa/soft,M1,both,discovery,ef36f95c383a8610,cm-mt5-0.1,112,,,,,,,,

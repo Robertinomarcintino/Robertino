@@ -1,0 +1,70 @@
+READINGS OF STUDY 3av (written before the first run; the addendum 13 text is the definition; this file lists every place where the
+addendum is silent and a reading had to be made. None of these was chosen after a result was seen. Items marked LEAD are values the
+addendum itself calls the lead's; items marked MINE are readings of the module.)
+
+Engine and data
+ r1. Everything runs on the event simulator and the CZ-3.4 port of study 3u (units.prep, features, ST.CZ34 management, runner.episode_table):
+     fill at the next bar's open with spread, commission, financing (cm-mt5-0.1), D-035 hour test at the fill, 10,000 USD per instrument,
+     R = money result of the episode / planned risk of unit 1. Episodes still open at the end of the data (exit_reason "end") are dropped,
+     as in 3u. Cells, boundaries (cell_boundary on the pooled bar times of the prepared units), part A / B (by fill time) and the
+     survivor rule (stats.pass_a / pass_b) are those of 3u. Timeframes H1 and H4, cells as the 3u runs P3-0116 / P3-0117 gave them
+     (H1 3, H4 10 = 13). The no-data and D-034 drops of 3u apply again and are listed.
+ r2. One run per timeframe (two logged runs). The zero-cost pass is part of each run (same signals, spread / commission / swap set to 0), not counted.
+
+Entry
+ r3. E1 = the port's own signals, all grades, one position at a time, no adds (code mode NOADD / ENTRY unchanged). A signal that arrives while
+     a position or a pending order exists is ignored, as in 3u.
+ r4. First stop of E2 / E3 "at that bar": the port's slB[j] (long) / slS[j] (short), i.e. the swing / zone stop with his buffer, evaluated with
+     the grade of that side at that bar. At a bar without a signal that grade is 0, and his formula multiplies the buffer by 1.05 for grade <= 2,
+     so 1.05 applies. If the value is NaN or on the wrong side of the signal close (his entry condition sl < close for a long, sl > close for a
+     short), his code gives no stop at that bar and the fallback is used: close -/+ 1.5 x ATR14 (LEAD). R distance = signal close to that stop,
+     as for E1.
+ r5. ATR14 = the port's f["atr"] (his ATR(14), RMA seeded with the mean of the first 14 true ranges; first value at bar 13). A bar whose ATR14
+     is NaN gives no E2 / E3 entry (no warm-up filling). The T4 trail uses the same ATR14 at the bar that has just closed.
+ r6. Position size for E2 / E3 (no grade exists): risk 0.30% of equity (his grade B scaled as in 3u), the 3u minimum-lot decline applies and is counted.
+     MINE. E1 keeps its own grade risk.
+ r7. E2: per instrument and part, N = number of filled E1 entries under T1 (E1 x T1, "3 LIVE no adds") in that part, L = their long count.
+     In each draw, N bars are drawn without replacement from the eligible bars of that part (bar j has a next bar, ATR14 finite, D-035 hour test
+     passes at bar j+1, fill time in the part), L of them get "long", the rest "short" (random assignment). Seed = SeedSequence([20261204,
+     crc32(symbol), tf code, part code, draw]); 20 draws (0..19). The draw uses no price. The same drawn bars serve all five exits of a draw
+     ("same entries"). A drawn bar that falls while a position is open is skipped as any signal is, so realised n is below N; the realised n is
+     reported next to E1's. The result of an E2 definition = mean over the 20 draws of each statistic (n, mean R, win rate, weekly t, ...); its spread
+     (standard deviation over draws, min, max of mean R) is reported. The survivor rule is applied to the draw-means of n, mean R, weekly t,
+     share of instruments positive; the share of draws that pass is shown. MINE.
+ r8. E3: bar j signals long if close[j] > max(high[j-20..j-1]) (j >= 20), short if close[j] < min(low[j-20..j-1]); entry at the next open (as E1);
+     no signal while a position or pending order exists; the bar on which a stop-out happens is free for a new signal (as in 3u). Long is tested
+     first (cannot both hold). Grade risk as r6.
+
+Exit
+ r9.  T1 = the port's management exactly (code mode NOADD, management copy not used). It includes his exit on a confirmed opposite A / A+ signal
+      (opp >= 3, "flip"), because "3 LIVE no adds" has it and E1 x T1 must reproduce that definition. The flip applies to E2 / E3 entries under T1
+      and T2 as his code does. It does not apply to T3 (the 3u ENTRY definition has none), T4, T5. A T1 without the flip is not a definition here.
+ r10. T2 = T1 with the stage-2 line block of his code switched off line by line: inside the stage-2 block everything is kept (the push flag, the
+      pull flag, the spring-bar test, S.be = True, the label test), except the two assignments that act on the stop: ustop = new and the stage label "2".
+      The break-even flag S.be is still set at the same bar as in T1, because his stages 4 and 5 test it ("break-even done"); switching it off would
+      switch stages 4 and 5 off too, which is not "stage 2 alone". Stage 3 and onwards are as written; adds are off in all definitions. MINE.
+      Test: the copy with stage 2 on reproduces T1 trade by trade.
+ r11. T3 = the 3u ENTRY definition as it stands: target 2 R measured from the fill price with the fill-based distance (fill price to first stop), at most
+      64 bars (closed at the close of the 64th bar), no trail, no flip, a fill beyond the first stop is declined. For T3 R is on the fill distance; for
+      T1 / T2 / T4 / T5 R is on the distance signal close -> first stop, as the script measures it and as 3u LIVE does (sizing follows the same distance).
+      The two bases differ by the gap between signal close and fill open; money R is used throughout. The 64-bar limit is part of the 3u definition and kept.
+ r12. T4: after every completed bar from the fill bar on (the fill bar counts), HC = highest close since the fill bar (shorts: lowest close); candidate
+      stop = HC - 3.0 x ATR14[bar] (LEAD; mirror for shorts); the stop in force becomes max(stop in force, candidate), so the first stop stays until the
+      candidate is higher and the stop never loosens. The new stop is sent at the close of that bar and works from the next bar. No flip, no adds, no target.
+ r13. T5: the fill bar is bar 1; the position is closed at the close of the 20th completed bar (LEAD), same mechanism as the 64-bar close of ENTRY. The first
+      stop stays in force meanwhile. No flip.
+ r14. "Mean bars held" = number of bars from the fill bar to the bar of the exit, inclusive (bar index of the exit time in the unit's bar times).
+
+Statistics
+ r15. Win rate = share of R > 0. Mean winner / mean loser = mean R of the trades with R > 0 / R < 0 (after costs). Weekly t = stats.block (ISO week of the
+      entry bar, >= 10 weeks) as in 3u. Zero cost = the zero-cost pass of the same definition (its own n and mean R).
+ r16. Trail contribution tables: for E1 and E3 and each E2 draw, per cell and part, difference of the cell means of T1 and T3 / T4 / T5; pooled over cells by
+      trade count of T1. "T1 on E1 and E3 minus T1 on E2": E2 side is the mean over draws, the spread is over the 20 draw-values of the pooled difference.
+ r17. Part 1 (E1 with T1, not counted): stage at the exit = the stage label of the port at the last management call. Largest favourable move (MFE) in R =
+      (highest high from the fill bar to the exit bar - signal close) x side / (signal close - first stop) (the script's own R base). Share kept by T1 =
+      sum over trades of T1's price result in the same R units (exit price - signal close) / dist divided by the sum of MFE (pooled ratio); the median of the
+      per-trade ratio is shown for trades with MFE > 0. "Reached +k R" = MFE >= k within the life of the T1 trade; the mean money R of T1, T3, T4 on the same
+      entries (matched by instrument and signal bar; T3 entries declined for a fill beyond the stop are missing from the T3 mean and counted).
+ r18. Random-side benchmark (only if some E1 / E3 definition passes part A): the 20 E2 draws of the same exit and cell (percentile of the definition's mean R and
+      weekly t among the draws). For an E2 definition that passes, the draws are the definition itself and no further benchmark exists; reported as such.
+ r19. Registry: one row per counted definition (195), columns as registry_stage3u.csv.gz, variant id AV-<entry>-<exit>-<tf>-<track>-<group>.

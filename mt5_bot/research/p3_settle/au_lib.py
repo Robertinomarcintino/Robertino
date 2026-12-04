@@ -371,6 +371,13 @@ def percentile_row(obs: dict, rb: dict) -> dict:
 
 
 # ------------------------------------------------------------------------------------------ reuse check against the logged 3at cells
+def _d6(a, b) -> float:
+    """difference after rounding the new value to the 6 significant digits in which the s3at tables were written (write_table float_format %.6g)."""
+    if not (np.isfinite(a) and np.isfinite(b)):
+        return 0.0 if (not np.isfinite(a) and not np.isfinite(b)) else float("inf")
+    return float(abs(float("%.6g" % a) - b))
+
+
 def reuse_check(res_net: pd.DataFrame, res_zero: pd.DataFrame, pooled: dict, at_dir, run_at="P3-0185") -> pd.DataFrame:
     """exit none, H1 of this engine against the s3at cells SAT-<kind>-all-<stop>-T0-B0-M1-<unit> (run P3-0185): n, mean R, weekly t, win rate, share of instruments positive (net and zero cost, part A, B, all, side both / long / short) and the mean D
     (part A / B, net and zero cost, from the pooled tables). Every column is compared; the table lists each comparison."""
@@ -391,7 +398,7 @@ def reuse_check(res_net: pd.DataFrame, res_zero: pd.DataFrame, pooled: dict, at_
             for (part, side) in o_.index:
                 for col in ("n", "mean_r", "median_r", "win_rate", "t_weekly", "share_inst_pos", "n_inst"):
                     a, b = n_.loc[(part, side), col], o_.loc[(part, side), col]
-                    rows.append({"variant_new": v_new, "variant_3at": v_old, "basis": basis, "part": part, "side": side, "column": col, "new": a, "3at": b, "abs_diff": float(abs(a - b)) if np.isfinite(a) and np.isfinite(b) else (0.0 if (not np.isfinite(a) and not np.isfinite(b)) else np.inf)})
+                    rows.append({"variant_new": v_new, "variant_3at": v_old, "basis": basis, "part": part, "side": side, "column": col, "new": a, "3at": b, "abs_diff": _d6(a, b)})
         for part in ("A", "B"):
             n_ = pooled[part][(pooled[part]["variant_id"] == v_new)].set_index("side")
             o_ = a_pool[part][(a_pool[part]["variant_id"] == v_old)].set_index("side")
@@ -400,7 +407,7 @@ def reuse_check(res_net: pd.DataFrame, res_zero: pd.DataFrame, pooled: dict, at_
                     continue
                 for new_col, old_col, basis in (("mean_D_net", "mean_D_net", "net"), ("mean_D_zero", "mean_D_zero", "zero"), ("mean_R_net", "mean_R_net", "net"), ("mean_R_zero", "mean_R_zero", "zero"), ("n", "n", "net")):
                     a, b = n_.loc[side, new_col], o_.loc[side, old_col]
-                    rows.append({"variant_new": v_new, "variant_3at": v_old, "basis": basis, "part": part, "side": side, "column": "pooled_" + new_col, "new": a, "3at": b, "abs_diff": float(abs(a - b)) if np.isfinite(a) and np.isfinite(b) else (0.0 if (not np.isfinite(a) and not np.isfinite(b)) else np.inf)})
+                    rows.append({"variant_new": v_new, "variant_3at": v_old, "basis": basis, "part": part, "side": side, "column": "pooled_" + new_col, "new": a, "3at": b, "abs_diff": _d6(a, b)})
     return pd.DataFrame(rows)
 
 

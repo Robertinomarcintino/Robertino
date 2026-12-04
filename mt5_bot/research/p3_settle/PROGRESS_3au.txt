@@ -1,3 +1,9 @@
 3au step0: addendum 12 sha asserted (0511991430...); addendum 10/11, 3at code, port (p3_cz34) read. readings_3au.txt written. Next: au_engine.py + tests.
 3au step1: common_au.py, au_engine.py written (M15, channel, ATR trail, CZ34 trail, swing targets, engine). Next: tests, then au_lib/run_au.
 3au step2: au_lib.py written. Next: smoke of simulate_symbol, tests, verify_independent_au, run_au.
+3au step3: verify_independent_au.py written; 600 trades 0 mismatches (smoke, not logged). Next: tests/test_p3_settle_au.py, run_au.py.
+3au step4: tests/test_p3_settle_au.py written, 16 pass (hand arrays, X7 vs Pine transcription, swing look-ahead, H1/H3, counts, reuse cocoa). Next: run_au.py, final run.
+3au step5: run_au.py written. Next: dry test of table functions on a scratch runs root (MT5BOT_RUNS_ROOT) without burning an id, then FINAL run.
+3au step6: tests (old settle/at/cz34 + au) run; dry smoke in scratch runs root ok (0 reuse mismatches). Next: FINAL run.
+3au step7: FINAL run P3-0186 done (112 defs, X7 ran, 0 passers, reuse 0/1248 mismatches, independent 0/600). registry_stage3au.csv.gz written; raw deleted. Next: read tables, write report.
+3au step8: tables read, report handed back (run P3-0186).

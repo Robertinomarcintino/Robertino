@@ -1,0 +1,9 @@
+stage,table,tf,track,group,published_run,rerun,tested_pub,tested_rerun,passed_A_pub,passed_A_rerun,survivors_pub,survivors_rerun,pooled_meanR_A_pub,pooled_meanR_A_rerun,pooled_meanR_B_pub,pooled_meanR_B_rerun,defs_numbers_changed,defs_status_changed,defs_in_one_run_only,max_abs_dmeanR_A,max_abs_dmeanR_A_def,max_abs_dmeanR_B,max_abs_dmeanR_B_def
+3hb,H1b agreement rules,D1,long,index,P3-0043,P3-0162,16,16,0,0,0,0,-0.0844689,-0.0853508,-0.0845532,-0.0850528,16,0,0,0.029971,['C4b-trend-E1-D1-long:index'],0.0054166,['C4b-trend-E1-D1-long:index']
+3hb,H1b agreement rules,D1,recent,share_us,P3-0043,P3-0162,16,16,0,0,0,0,-0.103397,-0.106596,-0.196998,-0.198862,16,0,0,0.0259806,['C2b-none-E3-D1-recent:share_us'],0.014896,['C4b-trend-E3-D1-recent:share_us']
+3hb,H1b agreement rules,H4,recent,share_us,P3-0043,P3-0162,16,16,0,0,0,0,-0.0490114,-0.0501825,-0.193641,-0.198216,16,0,0,0.0113133,['C3b-trend-E3-H4-recent:share_us'],0.06469,['C4b-none-E3-H4-recent:share_us']
+3hb,H1b agreement rules,D1,long,fx_major_minor,P3-0043,P3-0162,16,16,0,0,0,0,0.0200959,0.0202669,-0.0349192,-0.0352752,16,0,0,0.0083745,['C3b-none-E1-D1-long:fx_major_minor'],0.0045337,['C3b-none-E3-D1-long:fx_major_minor']
+3hb,H2b context model,D1,long,index,P3-0043,P3-0162,3,3,0,0,0,0,,,-0.0801182,-0.0369014,3,0,0,0,['K1b-none-E1-D1-long:index'],0.0738993,['K3b-none-E1-D1-long:index']
+3hb,H2b context model,D1,recent,share_us,P3-0043,P3-0162,3,3,0,0,0,0,0.0536155,0.0461027,-0.0570496,-0.0728529,3,0,0,0.0205175,['K3b-none-E1-D1-recent:share_us'],0.0622016,['K1b-none-E1-D1-recent:share_us']
+3hb,H2b context model,H4,recent,share_us,P3-0043,P3-0162,3,3,0,0,0,0,-0.0835091,-0.0660271,-0.0588933,-0.0554355,3,0,0,0.0227033,['K3b-none-E1-H4-recent:share_us'],0.0170959,['K1b-none-E1-H4-recent:share_us']
+3hb,H2b context model,D1,long,fx_major_minor,P3-0043,P3-0162,3,3,0,0,0,0,,,-0.049958,-0.0256722,3,0,0,0,['K1b-none-E1-D1-long:fx_major_minor'],0.0307971,['K3b-none-E1-D1-long:fx_major_minor']

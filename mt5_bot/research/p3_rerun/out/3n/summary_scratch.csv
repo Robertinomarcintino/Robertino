@@ -1,0 +1,1 @@
+variant_id,run_id,date,phase,family,rules_hash,instrument_group,timeframe,direction,period,data_hash,cost_model,n_trades,win_rate,profit_factor,reward_risk,max_dd_pct,ann_return_pct,profitable_months_pct,score,passes_gates

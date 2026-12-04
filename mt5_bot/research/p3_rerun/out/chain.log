@@ -5,3 +5,7 @@ s3 rc=0 19s | RR-DONE ['P3-0146'] registered 180 rows in registry_rerun_s3.csv.g
 3gq2 rc=0 81s | RR-DONE ['P3-0154'] registered 36 rows in registry_rerun_3gq2.csv.gz 80 | s3g_Q2_definitions.csv.gz: survivors published 0 rerun 0 new 0
 s2 rc=0 221s | RR-DONE ['P3-0155', 'P3-0156', 'P3-0157'] registered 22 rows in registry_rerun_s2.csv.gz 219 | 
 3h rc=0 647s | RR-DONE ['P3-0159'] registered 57 rows in registry_rerun_3h.csv.gz 645 | h1_definitions.csv.gz: survivors published 0 rerun 0 new 0 ; h2_definitions.csv.gz: survivors published 0 rerun 0 new 0
+3hb rc=0 364s | RR-DONE ['P3-0162'] registered 57 rows in registry_rerun_3hb.csv.gz 363 | b_h1_definitions.csv.gz: survivors published 0 rerun 0 new 0 ; b_h2_definitions.csv.gz: survivors published 0 rerun 0 new 0
+  compare tables written, raw of ['P3-0162'] removed
+3gq5 rc=0 53s | RR-DONE ['P3-0166'] registered 54 rows in registry_rerun_3gq5.csv.gz 52 | s3g_Q5_definitions.csv.gz: survivors published 0 rerun 0 new 0
+  compare tables written, raw of ['P3-0166'] removed

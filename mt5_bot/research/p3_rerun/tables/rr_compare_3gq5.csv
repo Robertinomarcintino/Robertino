@@ -1,0 +1,4 @@
+stage,table,tf,track,group,published_run,rerun,tested_pub,tested_rerun,passed_A_pub,passed_A_rerun,survivors_pub,survivors_rerun,pooled_meanR_A_pub,pooled_meanR_A_rerun,pooled_meanR_B_pub,pooled_meanR_B_rerun,defs_numbers_changed,defs_status_changed,defs_in_one_run_only,max_abs_dmeanR_A,max_abs_dmeanR_A_def,max_abs_dmeanR_B,max_abs_dmeanR_B_def
+3gq5,structure pyramid Q5,D1,long,index,P3-0075,P3-0166,18,18,0,0,0,0,-0.0430896,-0.0590701,-0.260051,-0.259336,6,0,0,0.33359,['Q5-B1-be1-equal-D1:long:index'],0.001501,['Q5-B1-be1-none-D1:long:index']
+3gq5,structure pyramid Q5,D1,recent,share_us,P3-0075,P3-0166,18,18,0,0,0,0,0.62019,0.62019,-0.183869,-0.183869,0,0,0,0,['Q5-B1-be0-equal-D1:recent:share_us'],0,['Q5-B1-be0-equal-D1:recent:share_us']
+3gq5,structure pyramid Q5,H4,recent,share_us,P3-0075,P3-0166,18,18,0,0,0,0,0.124668,0.122853,-0.253376,-0.257719,18,0,0,0.019867,['Q5-B1-be0-safe-H4:recent:share_us'],0.087932,['Q5-B1-be0-safe-H4:recent:share_us']

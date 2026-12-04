@@ -14,6 +14,7 @@
   "export_name": "mt5bot_export",
   "cost_model": "cm-mt5-0.1",
   "git_commit": "129bd30fd93f5d4f9ebeaf02fa19223e557c8c91",
-  "status": "running",
-  "outputs": []
+  "status": "failed",
+  "outputs": [],
+  "note_failed": "Zero-cost diagnostic of the 3f rerun was stopped by the Simulator module (its chain process was ended to add disk checks); no number from it is used. Repeated as a new run."
 }

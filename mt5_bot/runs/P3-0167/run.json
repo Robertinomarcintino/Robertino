@@ -1,0 +1,17 @@
+{
+  "run_id": "P3-0167",
+  "started_utc": "2026-12-04T11:57:33Z",
+  "script": "research/p3_context/run_context.py",
+  "arguments": [
+    "--out",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3n",
+    "--nproc",
+    "2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "304f12ce5dc93e02dffbd4b1b3d21bfadc72ae97",
+  "status": "running",
+  "outputs": []
+}

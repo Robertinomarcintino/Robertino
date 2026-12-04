@@ -1,0 +1,4 @@
+RESULT P3-0166 part=Q5 definitions_x_cells=54 partA_passers=0 survivors=0 failed=0 wall=52s
+RR-DONE ['P3-0166'] registered 54 rows in registry_rerun_3gq5.csv.gz 52
+
+--- stderr ---

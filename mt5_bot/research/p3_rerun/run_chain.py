@@ -3,7 +3,7 @@
 (then stops at once, exit code 3) and writes a one-line record to research/p3_rerun/out/chain.log.  python research/p3_rerun/run_chain.py s3 3f 3i ..."""
 import os
 os.environ.setdefault("NUMBA_CACHE_DIR", "/tmp/numba_cache_rr")
-import subprocess, sys, json, time
+import subprocess, sys, json, time, shutil, re, ast
 from pathlib import Path
 import pandas as pd
 
@@ -60,6 +60,12 @@ def main():
     log = HERE / "out" / "chain.log"
     log.parent.mkdir(exist_ok=True)
     for st in stages:
+        free = shutil.disk_usage("/").free / 1e9
+        if free < 4:
+            msg = "STOP before %s: only %.1f GB free" % (st, free)
+            open(log, "a").write(msg + "\n")
+            print(msg)
+            sys.exit(4)
         t0 = time.time()
         cmd = [sys.executable, str(HERE / "run_rr.py"), "--stage", st, "--nproc", "2"]
         if st == "3f0":
@@ -77,6 +83,18 @@ def main():
         print(line, msgs, flush=True)
         if r.returncode != 0:
             sys.exit(2)
+        ids = ast.literal_eval(re.search(r"RR-DONE (\[.*?\])", rr[-1]).group(1))
+        cmp_cmd = [sys.executable, str(HERE / ("rr_compare_s2.py" if st == "s2" else "rr_compare.py"))] + ([] if st == "s2" else [st])
+        c = subprocess.run(cmp_cmd, cwd=str(HERE.parents[1]), capture_output=True, text=True)
+        if c.returncode == 0:
+            for rid in ids:                      # raw trade caches of THIS rerun only (git-ignored); never a counted original
+                if rid >= "P3-0146":
+                    shutil.rmtree(HERE.parents[1] / "runs" / rid / "raw", ignore_errors=True)
+                    shutil.rmtree(HERE.parents[1] / "runs" / rid / "raw_zero", ignore_errors=True)
+            open(log, "a").write("  compare tables written, raw of %s removed\n" % ids)
+        else:
+            open(log, "a").write("  compare FAILED, raw kept: %s\n" % c.stderr[-300:])
+            sys.exit(5)
         if any(m.startswith("NEW SURVIVOR") for m in msgs):
             sys.exit(3)
 

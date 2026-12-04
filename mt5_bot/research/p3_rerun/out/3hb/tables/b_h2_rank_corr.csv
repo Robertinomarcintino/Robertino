@@ -1,0 +1,5 @@
+# run P3-0162 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-04
+tf,rank_corr_last_third_A,rank_corr_B,n_last_third_A,n_B
+H1,0.0848203,0.151708,577311,1024612
+H4,0.00189797,0.0862591,191127,358544
+D1,0.127559,0.0985209,78897,147670

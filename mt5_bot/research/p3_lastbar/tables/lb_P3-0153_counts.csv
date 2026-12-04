@@ -1,0 +1,15 @@
+# run P3-0153 | data 8c1cdac9326c644a | 2017-01-02 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; D-046) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1
+scope,tested,passed_A,survivors,expected_passed_A_by_chance,expected_survivors_by_chance
+"part 2, 16 per unit (as run)",64,0,0,0.0864,0.0019872
+part 2 with D-074 entry condition only (OPEN needs OPEN2 to pass A),64,0,0,0.0864,0.0019872
+part 2 with D-074 (OPEN needs OPEN2; exit one bar earlier also passes A),64,0,0,0.0864,0.0019872
+"D-074 variants (exit one bar earlier, run for part-A passers only)",0,0,0,0,0
+part 2 cell long:index,16,0,0,0.0216,0.0004968
+part 2 cell long:index with D-074 (both conditions),16,0,0,0.0216,0.0004968
+part 2 cell mixed:cocoa,16,0,0,0.0216,0.0004968
+part 2 cell mixed:cocoa with D-074 (both conditions),16,0,0,0.0216,0.0004968
+part 2 cell mixed:commodity_metal,16,0,0,0.0216,0.0004968
+part 2 cell mixed:commodity_metal with D-074 (both conditions),16,0,0,0.0216,0.0004968
+part 2 cell mixed:soft,16,0,0,0.0216,0.0004968
+part 2 cell mixed:soft with D-074 (both conditions),16,0,0,0.0216,0.0004968
+N added by this run (part 2 + D-074 variants),64,,,,

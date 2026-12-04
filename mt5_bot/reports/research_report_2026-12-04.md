@@ -20,7 +20,7 @@ Words used throughout:
   account that is proven on data it has never seen, after real costs.
 - **Where we are:** phases 0 and 1 are finished, the test bench (phase 2) is at 85%, the
   market study and search (phase 3) is at 88%. No strategy has reached phase 4.
-- **N = 65,521 definitions tested. Candidates: 0.**
+- **N = 65,585 definitions tested. Candidates: 0.**
 - **Why:** the market does contain regularities, and several of your observations are real
   as tendencies. But each is worth a few hundredths of R per trade, and one trade costs
   0.03 to 0.8 R depending on market and stop size. After costs every rule family loses or
@@ -29,7 +29,7 @@ Words used throughout:
   better than random long entries in the same market. Buying after a gap down and the gold
   overnight session were both created by the broker's bid price at the first tick after a
   trading break.
-- **What I recommend next** (section 7): finish the three tests in progress; get the real
+- **What I recommend next** (section 7): finish the two tests in progress; get the real
   spread history from your terminal; then concentrate on the two directions the evidence
   points to, which are slow trades on indices, gold and shares where costs are small, and
   a robot that controls losses on your own trades.
@@ -195,6 +195,7 @@ most 4% open at once.
 | Gold overnight session | P3-0142 | 2 | 2 | 0 | +5.75 hundredths of a percent per night, but 4.6 of the 6.4 before costs come from the first hour after the reopening: bid-price effect |
 | Closing candle, opening candle and the session (15, 30, 45 minutes); recent winners | P3-0143, 0144 | 93 | 0 | 0 | See 5.3 |
 | Volume spikes (last two hours, or anywhere in the session) and the next session | P3-0148, 0149 | 96 | 0 | 0 | Next session follows the spike in 47–52% of sessions; overnight move goes against the spike more often than with it on commodities (36–47%). Cocoa, last two hours: 55.6% of 72 sessions, lost after costs |
+| Volume in the last 15 minutes → entry at the next open, stop 0.5 or 1 daily ATR, exit at the next close (your rule); cocoa alone and three groups | P3-0152, 0153 | 64 | 0 | 0 | Next session follows the last 15-minute candle in 48.6% (commodities), 46.9% (softs), 42.1% (cocoa, 328 sessions). Cocoa trade: −0.33 / −0.24 R after costs, −0.12 / −0.01 before. High volume in cocoa's last bar is rare (twice normal in 3.3% of sessions) |
 
 ### 4.5 Your own strategy and indicators
 
@@ -215,7 +216,7 @@ most 4% open at once.
 | Working backward from large moves: what came before them; two models trading unseen data | P3-0128, 0134 | 32 | 0 | 0 | The models find 3 to 8 points more large moves than chance on unseen data; too few to pay for the trade |
 
 Also counted at the time: 4,116 reruns of earlier definitions after the first data-cleaning
-rule (no pass changed). Sum of all rows: **N = 65,521**.
+rule (no pass changed). Sum of all rows: **N = 65,585**.
 
 ---
 
@@ -308,8 +309,8 @@ bound, not a forecast).
 | Test | State |
 |---|---|
 | Volume spikes in the last two hours and anywhere in the session → next session (96 versions) | Finished today: 0 passed (table 4.4) |
-| Your version: volume in the last 15 minutes → entry at the next open, stop buffer, exit next day; cocoa alone and three groups (64 versions) | Running |
-| Day of the week: open/close rules, session direction and the setup library per weekday | Frozen, after that |
+| Your version: volume in the last 15 minutes → entry at the next open, stop buffer, exit next day; cocoa alone and three groups (64 versions) | Finished today: 0 passed (table 4.4) |
+| Day of the week: open/close rules, session direction and the setup library per weekday | Running |
 | Reruns of earlier stages on the cleaned data | Running |
 
 ### 7.2 Fix the measurement (one step from you, when you are ready)

@@ -1,0 +1,25 @@
+# run P3-0152 | data 8c1cdac9326c644a | 2017-01-02 .. 2021-12-31 (discovery; part A only: sessions starting before each cell's boundary) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1 (not used: descriptive)
+cell,symbol,n,sum_ratio,sum_rv,n_rv,mean_ratio_last_bar_to_median_of_rest,mean_rv
+commodity_metal,Cocoa,363,243.902,381.174,363,0.671906,1.05007
+commodity_metal,Coffee,382,488.314,430.648,382,1.27831,1.12735
+commodity_metal,Cotton,436,1984.39,485.038,436,4.55135,1.11247
+commodity_metal,NatGas,397,384.015,451.676,397,0.967293,1.13772
+commodity_metal,SpotBrent,407,190.262,456.156,407,0.467475,1.12078
+commodity_metal,SpotCrude,274,227.503,335.568,274,0.830303,1.2247
+commodity_metal,Sugar,387,1003.06,403.904,387,2.59189,1.04368
+commodity_metal,XAGEUR,269,110.254,300.563,269,0.409866,1.11733
+commodity_metal,XAGUSD,282,128.098,309.654,282,0.454249,1.09806
+commodity_metal,XAUAUD,272,124.236,313.092,272,0.45675,1.15107
+commodity_metal,XAUEUR,277,107.647,311.154,277,0.388618,1.1233
+commodity_metal,XAUUSD,274,120.916,289.331,274,0.441298,1.05595
+commodity_metal,XPDUSD,307,192.285,399.024,307,0.626337,1.29975
+commodity_metal,XPTUSD,268,99.178,303.7,268,0.370067,1.13321
+index,FRA40,154,136.586,203.837,154,0.88692,1.32361
+index,HK50,169,120.055,190.12,169,0.710383,1.12497
+index,NAS100,99,220.881,100.673,99,2.23112,1.0169
+index,US2000,46,16.0731,139.443,46,0.349415,3.03136
+index,US30,151,220.391,238.253,151,1.45954,1.57784
+soft,Cocoa,363,243.902,381.174,363,0.671906,1.05007
+soft,Coffee,382,488.314,430.648,382,1.27831,1.12735
+soft,Cotton,436,1984.39,485.038,436,4.55135,1.11247
+soft,Sugar,387,1003.06,403.904,387,2.59189,1.04368

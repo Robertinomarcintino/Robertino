@@ -1,0 +1,47 @@
+{
+  "run_id": "P3-0152",
+  "started_utc": "2026-12-04T11:28:15Z",
+  "script": "research/p3_lastbar/run_part1.py",
+  "arguments": [
+    "--nproc",
+    "2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "ab9820a0e568e8fec0a00bfead45993930d96e39",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_lastbar/tables/lb1_P3-0152_by_cell.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_lastbar/tables/lb1_P3-0152_by_instrument.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_lastbar/tables/lb1_P3-0152_by_cell_year.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_lastbar/tables/lb1_P3-0152_by_instrument_year.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_lastbar/tables/lb1_P3-0152_volume_of_last_bar_vs_rest_by_cell.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_lastbar/tables/lb1_P3-0152_volume_of_last_bar_vs_rest_by_instrument.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_lastbar/tables/lb1_P3-0152_volume_of_last_bar_vs_rest_by_cell_year.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_lastbar/tables/lb1_P3-0152_volume_of_last_bar_vs_rest_by_instrument_year_with_median.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_lastbar/tables/lb1_P3-0152_session_times_by_instrument_year.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_lastbar/tables/lb1_P3-0152_boundaries.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_lastbar/tables/lb1_P3-0152_skipped_units.csv"
+  ],
+  "study": "S3ap-part1",
+  "source": "real",
+  "counted": false,
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "loader_rules_v5": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "programme_sha256": "38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca",
+  "addendum7_sha256": "523631745203a420eaeb9afaf88fbe74c3894328f283a7f46aee58855fcceefa",
+  "list_file": "cells_am.txt",
+  "list_file_sha256": "48e0125ef22bb0e130f0107ffb86aaecc5783f6228407ecd3307edeee598f1ff",
+  "finished_utc": "2026-12-04T11:28:18Z",
+  "notes": {
+    "wall_seconds": 3.5,
+    "date_range": "2017-01-02 .. 2021-12-31 (discovery; part A only: sessions starting before each cell's boundary)",
+    "smoke": false,
+    "counted": false,
+    "programme_sha256": "38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca",
+    "addendum7_sha256": "523631745203a420eaeb9afaf88fbe74c3894328f283a7f46aee58855fcceefa",
+    "list_file": "cells_am.txt",
+    "list_file_sha256": "48e0125ef22bb0e130f0107ffb86aaecc5783f6228407ecd3307edeee598f1ff"
+  }
+}

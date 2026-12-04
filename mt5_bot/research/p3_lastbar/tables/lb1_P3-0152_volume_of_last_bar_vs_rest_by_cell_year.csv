@@ -1,0 +1,9 @@
+# run P3-0152 | data 8c1cdac9326c644a | 2017-01-02 .. 2021-12-31 (discovery; part A only: sessions starting before each cell's boundary) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1 (not used: descriptive)
+cell,year,n,sum_ratio,sum_rv,n_rv,mean_ratio_last_bar_to_median_of_rest,mean_rv
+commodity_metal,2017,550,319.084,673.805,550,0.580154,1.2251
+commodity_metal,2018,2505,2656.53,2785.82,2505,1.06049,1.1121
+commodity_metal,2019,1540,2428.45,1711.06,1540,1.57691,1.11108
+index,2017,409,448.824,470.774,409,1.09737,1.15104
+index,2018,210,265.162,401.552,210,1.26267,1.91215
+soft,2018,709,1755.93,762.567,709,2.47663,1.07555
+soft,2019,859,1963.74,938.197,859,2.28607,1.0922

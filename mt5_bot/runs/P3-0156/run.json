@@ -12,6 +12,25 @@
   "export_name": "mt5bot_export",
   "cost_model": "cm-mt5-0.1",
   "git_commit": "ab9820a0e568e8fec0a00bfead45993930d96e39",
-  "status": "running",
-  "outputs": []
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/s2/tables/m3_results.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/s2/tables/m3_cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/s2/tables/m3_skipped_units.csv"
+  ],
+  "study": "S2-M3-RERUN-V5",
+  "finished_utc": "2026-12-04T11:31:49Z",
+  "notes": {
+    "wall_seconds": 66.1,
+    "n_unit_errors": 18,
+    "date_range": "1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31)",
+    "mechanism": "M3",
+    "seed": 20261205,
+    "n_definitions": 6
+  },
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "broken_bar_rule": "D-046",
+  "programme_sha256": "38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca",
+  "counted": false,
+  "note_rerun": "Rerun on cleaned data (loader rules v5) of an already counted stage; same definitions, parameters, code and part-boundary rule; open cells [('D1', 'long:index'), ('D1', 'recent:share_us'), ('H4', 'recent:share_us')]; not counted toward N; no summary row."
 }

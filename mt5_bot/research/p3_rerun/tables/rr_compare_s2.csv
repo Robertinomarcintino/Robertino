@@ -1,0 +1,12 @@
+stage,mechanism,scope,tf,track,group,published_run,rerun,published_tested,published_pos_A,published_pos_AB,published_t2_AB,published_pooled_mean_r_A,published_pooled_mean_r_B,rerun_tested,rerun_pos_A,rerun_pos_AB,rerun_t2_AB,rerun_pooled_mean_r_A,rerun_pooled_mean_r_B,max_abs_d_mean_r_B,max_abs_d_mean_r_B_def,max_abs_d_mean_r_A,max_abs_d_mean_r_A_def,defs_in_one_run_only,defs_flag_changed,published_beats_y0,published_below_y0,rerun_beats_y0,rerun_below_y0,published_rule_B,rerun_rule_B
+s2,M2,cell,D1,long,index,P3-0024,P3-0155,2,1,0,0,-0.0241046,-0.0361961,2,1,0,0,-0.0171653,-0.0361961,0,['long'],0.0151273,['short'],0,0,,,,,,
+s2,M4,cell,D1,long,index,P3-0026,P3-0157,4,1,0,,-0.0340115,-0.0842674,4,1,0,,-0.00605402,-0.0951922,0.0516634,['Y4'],0.0380357,['Y1'],0,0,0,0,0,0,,
+s2,M3,group rows of the pool model,D1,long,index,P3-0025,P3-0156,4,,,,,-0.257434,4,,,,,-0.256466,0.103688,['long/top10/index'],,,0,0,,,,,0,0
+s2,M2,cell,D1,recent,share_us,P3-0024,P3-0155,2,2,2,0,0.0756994,0.0432357,2,2,2,0,0.0763917,0.0479477,0.0086349,['long'],0.008667,['long'],0,0,,,,,,
+s2,M4,cell,D1,recent,share_us,P3-0026,P3-0157,4,2,0,,-0.0324036,-0.122128,4,2,0,,-0.0455563,-0.120213,0.007461,['Y2'],0.0318655,['Y2'],0,0,0,2,0,2,,
+s2,M3,group rows of the pool model,D1,recent,share_us,P3-0025,P3-0156,4,,,,,-0.756536,4,,,,,-0.756536,0,['long/top10/share_us'],,,0,0,,,,,0,0
+s2,M4,cell,H4,recent,share_us,P3-0026,P3-0157,4,0,0,,-0.0548472,-0.0650769,4,0,0,,-0.0575726,-0.0836409,0.047103,['Y1'],0.0068772,['Y1'],0,1,1,2,0,2,,
+s2,M3,group rows of the pool model,H4,recent,share_us,P3-0025,P3-0156,4,,,,,0.206284,4,,,,,0.144782,0.821939,['short/top2/share_us'],,,0,0,,,,,1,1
+s2,M3,pool ALL rows,D1,long,ALL,P3-0025,P3-0156,4,,,,,-0.065488,4,,,,,-0.0699482,0.0278992,['long/top2/ALL'],,,0,0,,,,,0,0
+s2,M3,pool ALL rows,D1,recent,ALL,P3-0025,P3-0156,4,,,,,-0.149657,4,,,,,-0.149657,0,['long/top10/ALL'],,,0,0,,,,,0,0
+s2,M3,pool ALL rows,H4,recent,ALL,P3-0025,P3-0156,4,,,,,0.121021,4,,,,,0.0794229,0.698732,['short/top2/ALL'],,,0,0,,,,,0,0

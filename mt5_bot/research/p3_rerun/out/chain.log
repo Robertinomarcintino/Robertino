@@ -3,3 +3,4 @@ s3 rc=0 19s | RR-DONE ['P3-0146'] registered 180 rows in registry_rerun_s3.csv.g
 3i rc=0 146s | RR-DONE ['P3-0150'] registered 156 rows in registry_rerun_3i.csv.gz 144 | definitions.csv.gz: survivors published 0 rerun 0 new 0
 3j rc=0 389s | RR-DONE ['P3-0151'] registered 936 rows in registry_rerun_3j.csv.gz 388 | definitions.csv.gz: survivors published 2 rerun 2 new 0
 3gq2 rc=0 81s | RR-DONE ['P3-0154'] registered 36 rows in registry_rerun_3gq2.csv.gz 80 | s3g_Q2_definitions.csv.gz: survivors published 0 rerun 0 new 0
+s2 rc=0 221s | RR-DONE ['P3-0155', 'P3-0156', 'P3-0157'] registered 22 rows in registry_rerun_s2.csv.gz 219 | 

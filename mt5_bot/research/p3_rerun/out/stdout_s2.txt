@@ -1,0 +1,15 @@
+M2 done P3-0155: 4 definitions, 7s
+  M3 long D1 long fitted (9s)
+  M3 long D1 short fitted (9s)
+  M3 recent H4 long fitted (4s)
+  M3 recent H4 short fitted (3s)
+  M3 recent D1 long fitted (1s)
+  M3 recent D1 short fitted (1s)
+M3 done P3-0156: 6 definitions, 66s
+M4 done P3-0157: 12 definitions, 146s
+RESULT M2 P3-0155 definitions=4
+RESULT M3 P3-0156 definitions=6
+RESULT M4 P3-0157 definitions=12
+RR-DONE ['P3-0155', 'P3-0156', 'P3-0157'] registered 22 rows in registry_rerun_s2.csv.gz 219
+
+--- stderr ---

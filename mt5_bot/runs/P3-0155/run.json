@@ -23,7 +23,7 @@
     "/home/user/Robertino/mt5_bot/research/p3_rerun/out/s2/figures/m2_mean_r_by_cell.png",
     "/home/user/Robertino/mt5_bot/research/p3_rerun/out/s2/figures/m2_cum_r_long_share_us.png"
   ],
-  "study": "S2-M2",
+  "study": "S2-M2-RERUN-V5",
   "finished_utc": "2026-12-04T11:30:43Z",
   "notes": {
     "wall_seconds": 7.3,
@@ -34,5 +34,10 @@
     "n_sets": 1000,
     "n_definitions": 4,
     "cells_skipped_absent_from_stage1": []
-  }
+  },
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "broken_bar_rule": "D-046",
+  "programme_sha256": "38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca",
+  "counted": false,
+  "note_rerun": "Rerun on cleaned data (loader rules v5) of an already counted stage; same definitions, parameters, code and part-boundary rule; open cells [('D1', 'long:index'), ('D1', 'recent:share_us'), ('H4', 'recent:share_us')]; not counted toward N; no summary row."
 }

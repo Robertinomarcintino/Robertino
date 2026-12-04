@@ -1,0 +1,39 @@
+{
+  "run_id": "P3-0157",
+  "started_utc": "2026-12-04T11:31:49Z",
+  "script": "research/p3_search2/run_stage2.py",
+  "arguments": [
+    "--stage",
+    "s2",
+    "--nproc",
+    "2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "d0fa8e5920c04bf8e1e6001764cda5e3aa9e651c",
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/s2/tables/m4_yardsticks.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/s2/tables/m4_parts.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/s2/tables/m4_cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/s2/tables/m4_cell_list_check.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/s2/tables/m4_skipped_units.csv"
+  ],
+  "study": "S2-M4-RERUN-V5",
+  "finished_utc": "2026-12-04T11:34:15Z",
+  "notes": {
+    "wall_seconds": 145.9,
+    "n_unit_errors": 14,
+    "date_range": "2000-01-03 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31)",
+    "mechanism": "M4",
+    "seed": 20261203,
+    "n_sets": 1000,
+    "n_definitions": 12
+  },
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "broken_bar_rule": "D-046",
+  "programme_sha256": "38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca",
+  "counted": false,
+  "note_rerun": "Rerun on cleaned data (loader rules v5) of an already counted stage; same definitions, parameters, code and part-boundary rule; open cells [('D1', 'long:index'), ('D1', 'recent:share_us'), ('H4', 'recent:share_us')]; not counted toward N; no summary row."
+}

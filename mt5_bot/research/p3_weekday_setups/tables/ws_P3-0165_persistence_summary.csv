@@ -1,0 +1,6 @@
+# run P3-0165 | data 8c1cdac9326c644a | 1999-01-04 .. 2018-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1
+scope,base_definitions,complete,best_A_above_others_B_primary,expected_by_chance_50pct_primary,share_primary,binomial_p_two_sided_primary,best_A_above_others_B_secondary,expected_by_chance_50pct_secondary,share_secondary,binomial_p_two_sided_secondary,spearman_defined,spearman_undefined,mean_spearman_A_B,share_spearman_positive
+all,345,336,153,168,0.455357,0.113497,149,168,0.443452,0.0433772,336,0,0.0102021,0.479167
+long:fx_cross,111,105,48,52.5,0.457143,0.435114,48,52.5,0.457143,0.435114,105,0,0.0866667,0.514286
+long:fx_major_minor,111,111,52,55.5,0.468468,0.56922,53,55.5,0.477477,0.704379,111,0,0.0720721,0.540541
+long:index,123,120,53,60,0.441667,0.235203,48,60,0.4,0.0353237,120,0,-0.113934,0.391667

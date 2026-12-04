@@ -1,0 +1,5 @@
+# run P3-0164 | data 8c1cdac9326c644a | discovery (long track to 2018-12-31); H1 cells index, fx_major_minor, fx_cross | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1
+cell,trades_unfiltered,trades_union,trades_in_both,common_field_mismatches,only_unfiltered,only_unfiltered_weekend_signal,only_unfiltered_weekday_blocked_in_weekday_version,only_unfiltered_other,only_union,only_union_blocked_in_unfiltered,only_union_other,chain_position_open,chain_open_position_unfinished_at_data_end,chain_pending_order_only,chain_not_found,definition_instrument_pairs,pairs_identical,other_diff_blocking,share_blocking_diff_of_trades,share_weekend_signal_trades_of_trades
+long:fx_cross,1452285,1753017,1404303,0,47982,3619,44363,0,348714,348714,0,319674,9,29040,0,1110,158,393077,0.270661,0.00249194
+long:fx_major_minor,2313444,2755197,2247240,0,66204,4214,61990,0,507957,507957,0,457348,45,50609,0,1998,294,569947,0.246363,0.00182153
+long:index,161480,190774,158602,0,2878,0,2878,0,32172,32172,0,27515,15,4657,0,1107,342,35050,0.217055,0

@@ -1,0 +1,12 @@
+# run P3-0165 | data 8c1cdac9326c644a | 1999-01-04 .. 2018-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1
+rank,variant_id,cell,weekday,n_A,mean_r_A,t_weekly_A,share_inst_pos_A,n_B,mean_r_B,t_weekly_B,pass_A,pass_B
+strongest,S8@MON-trend_session-E3-H1-long:fx_major_minor,long:fx_major_minor,MON,203,0.310774,1.46517,0.666667,107,-0.283592,-1.49865,False,False
+strongest,S8@MON-trend_session-E2-H1-long:fx_major_minor,long:fx_major_minor,MON,203,0.258039,1.90474,0.833333,107,-0.335938,-2.52031,False,False
+strongest,S13@TUE-trend_session-E2-H1-long:fx_cross,long:fx_cross,TUE,207,0.195283,1.61783,0.6,148,0.0444963,0.33293,False,False
+strongest,S12@MON-trend_session-E3-H1-long:fx_major_minor,long:fx_major_minor,MON,375,0.188141,0.95172,0.555556,189,-0.117325,-0.565117,False,False
+strongest,S1@MON-trend_session-E2-H1-long:fx_major_minor,long:fx_major_minor,MON,384,0.178549,2.12218,0.666667,277,-0.0431284,-0.397515,False,False
+weakest,S12@WED-trend_session-E3-H1-long:fx_major_minor,long:fx_major_minor,WED,529,-0.405024,-5.10123,0.222222,287,0.00564633,0.0251778,False,False
+weakest,S12@FRI-trend-E3-H1-long:fx_cross,long:fx_cross,FRI,564,-0.387129,-5.09574,0.1,295,-0.0802097,-0.455248,False,False
+weakest,S12@FRI-trend_session-E3-H1-long:fx_cross,long:fx_cross,FRI,328,-0.348621,-3.3084,0.1,170,0.0221357,0.0960878,False,False
+weakest,S13@MON-trend_session-E2-H1-long:fx_cross,long:fx_cross,MON,265,-0.345148,-4.03297,0.1,152,-0.290412,-2.62559,False,False
+weakest,S12@WED-none-E3-H1-long:index,long:index,WED,204,-0.316508,-2.02883,0.142857,85,0.284357,0.641265,False,False

@@ -385,3 +385,4 @@ OCS-S3AM:P3-0144,P3-0144,2026-12-04,3,s3am_open_close_candles,8284dba69c00d95068
 VSP-S3AN:P3-0149,P3-0149,2026-12-04,3,s3an_volume_spikes,75843511532f01cbd7a24fd0a72c4489fc5fb082a129babfe5bdcec5bbaf98ce,commodity_metal/index/soft,M15,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,96,,,,,,,,
 LST-S3AP:P3-0153,P3-0153,2026-12-04,3,s3ap_last_bar_volume,34e9433f570d25ded5d2cea72e0aae2ab8111e9b338a7cd175fc4fe2161c96a3,commodity_metal/index/soft/cocoa,M15,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,64,,,,,,,,
 WDY-S3AO:P3-0158,P3-0158,2026-12-04,3,s3ao_weekday,3fa00f8f72c4018987669280a901048aa90db3d3c4b8ae4bf7efbf3b74901c6b,commodity_metal/index/soft,M15,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,435,,,,,,,,
+WDS-S3AQ:P3-0165,P3-0165,2026-12-04,3,s3aq_weekday_setups,cc52239133f450c07720e7e21ec38694d41adc7790caaf8b9e8f18d89a583ae9,index/fx_major_minor/fx_cross,H1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,1725,,,,,,,,

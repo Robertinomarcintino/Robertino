@@ -1,0 +1,39 @@
+# run P3-0165 | data 8c1cdac9326c644a | 1999-01-04 .. 2018-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1
+scope,tested,passed_A,survivors,expected_passed_A_by_chance,expected_survivors_by_chance,defs_with_no_trade
+all,1725,0,0,2.32875,0.0535613,0
+cell=long:fx_cross,555,0,0,0.74925,0.0172328,0
+cell=long:fx_major_minor,555,0,0,0.74925,0.0172328,0
+cell=long:index,615,0,0,0.83025,0.0190958,0
+setup=S1,135,0,0,0.18225,0.00419175,0
+setup=S10,60,0,0,0.081,0.001863,0
+setup=S11,135,0,0,0.18225,0.00419175,0
+setup=S12,135,0,0,0.18225,0.00419175,0
+setup=S13,135,0,0,0.18225,0.00419175,0
+setup=S2,135,0,0,0.18225,0.00419175,0
+setup=S3,135,0,0,0.18225,0.00419175,0
+setup=S4,135,0,0,0.18225,0.00419175,0
+setup=S5,135,0,0,0.18225,0.00419175,0
+setup=S6,135,0,0,0.18225,0.00419175,0
+setup=S7,180,0,0,0.243,0.005589,0
+setup=S8,135,0,0,0.18225,0.00419175,0
+setup=S9,135,0,0,0.18225,0.00419175,0
+weekday=MON,345,0,0,0.46575,0.0107122,0
+weekday=TUE,345,0,0,0.46575,0.0107122,0
+weekday=WED,345,0,0,0.46575,0.0107122,0
+weekday=THU,345,0,0,0.46575,0.0107122,0
+weekday=FRI,345,0,0,0.46575,0.0107122,0
+cell=long:fx_cross weekday=FRI,111,0,0,0.14985,0.00344655,0
+cell=long:fx_cross weekday=MON,111,0,0,0.14985,0.00344655,0
+cell=long:fx_cross weekday=THU,111,0,0,0.14985,0.00344655,0
+cell=long:fx_cross weekday=TUE,111,0,0,0.14985,0.00344655,0
+cell=long:fx_cross weekday=WED,111,0,0,0.14985,0.00344655,0
+cell=long:fx_major_minor weekday=FRI,111,0,0,0.14985,0.00344655,0
+cell=long:fx_major_minor weekday=MON,111,0,0,0.14985,0.00344655,0
+cell=long:fx_major_minor weekday=THU,111,0,0,0.14985,0.00344655,0
+cell=long:fx_major_minor weekday=TUE,111,0,0,0.14985,0.00344655,0
+cell=long:fx_major_minor weekday=WED,111,0,0,0.14985,0.00344655,0
+cell=long:index weekday=FRI,123,0,0,0.16605,0.00381915,0
+cell=long:index weekday=MON,123,0,0,0.16605,0.00381915,0
+cell=long:index weekday=THU,123,0,0,0.16605,0.00381915,0
+cell=long:index weekday=TUE,123,0,0,0.16605,0.00381915,0
+cell=long:index weekday=WED,123,0,0,0.16605,0.00381915,0

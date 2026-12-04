@@ -1,0 +1,5 @@
+# run P3-0164 | data 8c1cdac9326c644a | discovery (long track to 2018-12-31); H1 cells index, fx_major_minor, fx_cross | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1
+cell,signals_before_filter,signals_filtered,n_mon,n_tue,n_wed,n_thu,n_fri,n_sat,n_sun,n_weekend,all_disjoint,all_union_plus_weekend_equals_unfiltered
+long:fx_cross,1687575,930870,171344,190539,189538,190669,186097,2683,0,2683,True,True
+long:fx_major_minor,2584395,1412964,258370,292601,290968,284146,283847,3032,0,3032,True,True
+long:index,160641,87826,16388,17945,18110,18410,16973,0,0,0,True,True

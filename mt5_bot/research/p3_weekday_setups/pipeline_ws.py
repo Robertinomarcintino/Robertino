@@ -150,6 +150,7 @@ def compare_worker(task: dict) -> dict:
     """One instrument: the UNCHANGED stage-3 phase-1 worker and the weekday worker with the filter off, same loader, same definitions, in this
     process; the kernel calls (inputs and every output field) and the saved unit / trade files are compared bitwise."""
     from research.p3_setups.sim import pipeline as P
+    core.warmup()                                   # so that the one-off warm-up kernel call is not recorded
     ref_task = {k: v for k, v in task.items() if k != "raw_ref"} | {"raw": task["raw_ref"]}
     log_ref, log_ws = [], []
     r_ref = _record_calls(P.inst_worker, ref_task, log_ref)
@@ -175,7 +176,7 @@ def compare_worker(task: dict) -> dict:
 FIELDS = ("i_ent", "i_exit", "fill", "stop0", "dist", "exit_px", "reason")
 
 
-def compare_union(n_rows: int, idx_w: dict, res_u, res_w: dict, side_u) -> dict:
+def compare_union(n_rows: int, idx_w: dict, res_u, res_w: dict, sa_u: dict) -> dict:
     """Union of the five weekday versions against the unfiltered definition for ONE definition on ONE instrument. Trades are identified by their
     signal row (a signal's outcome does not depend on the book, only whether it is reached). idx_w: weekday -> positions in the unfiltered signal
     table ('weekend' = positions of signals on Saturday / Sunday, in no weekday version); res_u: RawResult of the unfiltered run; res_w: weekday
@@ -211,7 +212,26 @@ def compare_union(n_rows: int, idx_w: dict, res_u, res_w: dict, side_u) -> dict:
     u_other = only_u & ~weekend & ~(st_w == core.ST_BLOCKED)
     w_blocked = only_w & (res_u.status == core.ST_BLOCKED)
     w_other = only_w & ~(res_u.status == core.ST_BLOCKED)
-    return {"trades_unfiltered": int(taken_u.sum()), "trades_union": int(taken_w.sum()), "trades_in_both": both, "common_field_mismatches": int(mism),
+    # blocker chain (WS-5): for every union-only trade, was a position of the unfiltered run open at its signal bar? (a taken trade p before it in
+    # signal order with exit bar >= the signal bar; else a still-pending limit order of an earlier unfilled signal; else: not found)
+    isg, exp_ = sa_u["i_sig"], sa_u["expire_bars"]
+    ch_pos = ch_ord = ch_none = ch_inc = 0
+    for s_ in np.nonzero(only_w)[0]:
+        prev = taken_row_u[taken_row_u < s_]
+        if len(prev) and (res_u.i_exit[prev] >= isg[s_]).any():
+            ch_pos += 1
+            continue
+        if (res_u.status[:s_] == core.ST_INCOMPLETE).any():          # a position that never exited before the data end (not reported as a trade)
+            ch_pos += 1
+            ch_inc += 1
+            continue
+        nf = np.nonzero((res_u.status[:s_] == core.ST_NOFILL) & (isg[:s_] + np.nan_to_num(exp_[:s_]) >= isg[s_]))[0]
+        if len(nf):
+            ch_ord += 1
+        else:
+            ch_none += 1
+    return {"chain_position_open": ch_pos, "chain_pending_order_only": ch_ord, "chain_not_found": ch_none, "chain_open_position_unfinished_at_data_end": ch_inc,
+            "trades_unfiltered": int(taken_u.sum()), "trades_union": int(taken_w.sum()), "trades_in_both": both, "common_field_mismatches": int(mism),
             "only_unfiltered": int(only_u.sum()), "only_unfiltered_weekend_signal": int(u_weekend.sum()),
             "only_unfiltered_weekday_blocked_in_weekday_version": int(u_blocked.sum()), "only_unfiltered_other": int(u_other.sum()),
             "only_union": int(only_w.sum()), "only_union_blocked_in_unfiltered": int(w_blocked.sum()), "only_union_other": int(w_other.sum()),
@@ -257,7 +277,7 @@ def union_worker(task: dict) -> dict:
                     continue
                 res_u = core.run_arrays(u.o, u.h, u.l, u.c, u.sp, u.ok, swh, swl, sa_u, core.EXITS[ex])
                 res_w = {w: core.run_arrays(u.o, u.h, u.l, u.c, u.sp, u.ok, swh, swl, sa_w[w], core.EXITS[ex]) for w in range(5)}
-                c = compare_union(n, idx, res_u, res_w, sa_u["side"])
+                c = compare_union(n, idx, res_u, res_w, sa_u)
                 wr = c.pop("weekend_rows_taken")
                 for q in wr:
                     wk_rows.append({"cell": cell, "symbol": row["symbol"], "setup": setup, "filter": filt, "exit": ex,

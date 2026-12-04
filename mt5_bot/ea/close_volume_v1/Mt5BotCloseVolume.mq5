@@ -1,6 +1,7 @@
 //+------------------------------------------------------------------+
 //| Mt5BotCloseVolume.mq5                                            |
-//| Expert Advisor: late-session volume spike -> next session trade. |
+//| Expert Advisor: volume spike in the last minutes of a session -> |
+//| trade in the spike direction before the close, exit next day.    |
 //|                                                                  |
 //| SAFETY (not overridable): OnInit fails unless the program runs  |
 //| in the Strategy Tester or on a DEMO / CONTEST account. The only  |
@@ -11,36 +12,33 @@
 //| Volume = tick volume. Times are server times (raw epoch seconds).|
 //|                                                                  |
 //| Rule (see README.md in this folder for the full text):           |
-//|  1. A new session starts at a new M1 bar whose open time is at   |
-//|     least InpBreakMinutes after the previous existing M1 bar     |
-//|     (prev). prev is the last bar of the previous session.        |
-//|  2. Signal from COMPLETED bars: window = last InpWindowMinutes   |
-//|     minutes up to prev; baseline = median tick volume of the     |
-//|     InpBaselineBars bars before the window; spike bar = window   |
-//|     bar with volume >= InpSpikeMult * baseline; direction by     |
-//|     InpDirectionRule; InpFollow false trades against it.         |
-//|  3. Entry at market in the new session (optionally delayed /     |
-//|     confirmed / spread-checked), one position per symbol+magic.  |
-//|  4. Stop = InpStopAtrMult * ATR(InpAtrDays completed D1 bars),   |
-//|     or InpStopPoints points. Optional take profit in R.          |
-//|  5. Exit at (time of day of prev) - InpExitMinutesBeforeClose,   |
-//|     or by stop / target, or at the first tick of a later session |
-//|     when InpMaxHoldSessions is reached.                          |
+//|  1. The close of the session is known in advance (InpCloseSource)|
+//|  2. Entry window = close - InpWindowMinutes up to                |
+//|     close - InpLastEntryMinutes. Every newly COMPLETED M1 bar    |
+//|     (index 1, never the forming bar) inside it is checked.       |
+//|  3. A spike bar is defined by InpSpikeRule. Its candle direction |
+//|     (close > open up, close < open down, equal: none) gives the  |
+//|     trade direction (InpFollow false trades against it).         |
+//|  4. InpEntryTiming: right after the first spike candle, at the   |
+//|     end of the window, or (old 1.0.0 behaviour) next session open|
+//|  5. Stop by InpStopRule, sent with the order. Optional target.   |
+//|  6. Exit next session by InpExitRule, or by stop / target, or at |
+//|     the first tick of a later session (InpMaxHoldSessions).      |
 //|                                                                  |
 //| Output (Common\Files, tab separated, UTF-8, LF):                 |
 //|   mt5bot_closevol\<symbol>\sessions.tsv, deals.tsv, run_info.tsv |
 //| No files are written in optimisation passes.                     |
 //+------------------------------------------------------------------+
 #property copyright   "mt5bot"
-#property version     "1.00"
+#property version     "1.10"
 #property description "Close-volume spike EA. Strategy Tester or demo account only. Never trades a real account."
 
-#define SCRIPT_VERSION  "Mt5BotCloseVolume 1.0.0"
+#define SCRIPT_VERSION  "Mt5BotCloseVolume 1.1.0"
 #define OUT_DIR         "mt5bot_closevol"
 #define RC_DONE         10009
 #define RC_DONE_PARTIAL 10010
 
-#define SESSIONS_HEADER "new_session_bar_time\tprev_last_bar_time\tgap_minutes\tn_window_bars\tbaseline_median\tn_spikes\tmax_rel_volume\tspike_net_signed_volume\tbiggest_spike_sign\twindow_move_points\tdirection\taction\td1_atr\tstop_distance_points\tspread_points_at_entry\tlots\tentry_price\tstop_price\tposition_ticket\n"
+#define SESSIONS_HEADER "first_bar_time\tlast_bar_time\tclose_time\tclose_source\twindow_start_time\tn_window_bars\tbaseline_median\tn_spikes\tmax_rel_volume\tspike_net_signed_volume\tbiggest_spike_sign\twindow_move_points\tspike_rule\tspike_bar_time\tspike_volume\tspike_reference\tdirection\tentry_timing\taction\td1_atr\tstop_rule\tstop_distance_points\tsizing_distance_points\tspread_points_at_entry\tlots\tplanned_risk_money\tentry_time\tentry_price\tstop_price\tposition_ticket\tskip_reason\n"
 #define DEALS_HEADER    "ticket\torder\tposition_id\ttime\ttime_msc\tsymbol\ttype\tentry\tvolume\tprice\tcommission\tfee\tswap\tprofit\tmagic\treason\tcomment\n"
 
 enum ENUM_DIR_RULE
@@ -50,30 +48,89 @@ enum ENUM_DIR_RULE
    DIR_WINDOW_MOVE   = 2    // sign(close of last window bar - open of first window bar)
   };
 
-//--- inputs --------------------------------------------------------
-input int            InpBreakMinutes           = 45;      // Gap (minutes) between M1 bars that starts a new session
-input int            InpWindowMinutes          = 15;      // Signal window: last N minutes of the previous session
-input int            InpBaselineBars           = 240;     // Baseline: median tick volume of N M1 bars before the window
-input double         InpSpikeMult              = 3.0;     // Spike bar: tick volume >= this x baseline
-input int            InpMinSpikes              = 1;       // Minimum number of spike bars
-input ENUM_DIR_RULE  InpDirectionRule          = DIR_SPIKE_NET; // How the direction is derived
-input bool           InpFollow                 = true;    // true: trade with the signal, false: against it
+enum ENUM_SPIKE_RULE
+  {
+   SPIKE_MULT_OF_NORMAL      = 0,   // volume >= InpSpikeMult x median volume before the window
+   SPIKE_HIGHEST_OF_LOOKBACK = 1,   // volume higher than each of the previous InpSpikeLookbackBars bars
+   SPIKE_HIGHEST_OF_SESSION  = 2    // volume higher than every earlier bar of the session
+  };
+
+enum ENUM_ENTRY_TIMING
+  {
+   ENTRY_AFTER_FIRST_SPIKE = 0,   // first tick after the first spike candle has completed
+   ENTRY_AT_WINDOW_END     = 1,   // first tick at or after close - InpLastEntryMinutes
+   ENTRY_NEXT_OPEN         = 2    // behaviour of 1.0.0: next session, after the close
+  };
+
+enum ENUM_STOP_RULE
+  {
+   STOP_BEHIND_SPIKE_CANDLE = 0,   // beyond the deciding spike candle
+   STOP_BEHIND_WINDOW       = 1,   // beyond all bars of the window so far
+   STOP_BEHIND_SESSION      = 2,   // beyond all bars of the session so far
+   STOP_ATR                 = 3,   // InpStopAtrMult x daily ATR from the entry price
+   STOP_POINTS              = 4    // InpStopPoints from the entry price
+  };
+
+enum ENUM_EXIT_RULE
+  {
+   EXIT_AFTER_NEXT_OPEN    = 0,   // InpExitMinutesAfterOpen minutes after the next session's first bar
+   EXIT_BEFORE_NEXT_CLOSE  = 1,   // InpExitMinutesBeforeClose minutes before the next session's close
+   EXIT_FIXED_TIME         = 2    // InpExitTimeHHMM on the day of the next session
+  };
+
+enum ENUM_CLOSE_SOURCE
+  {
+   CLOSE_FROM_SYMBOL_SESSIONS = 0,   // trade sessions of the symbol (SymbolInfoSessionTrade)
+   CLOSE_LEARNED              = 1,   // last M1 bar of the previous session + 1 minute
+   CLOSE_FIXED_HHMM           = 2    // InpCloseTimeHHMM
+  };
+
+//--- inputs: the four choices first (defaults are set by the lead) ---
+input ENUM_SPIKE_RULE   InpSpikeRule              = SPIKE_HIGHEST_OF_LOOKBACK; // CHOICE: what a spike is
+input ENUM_ENTRY_TIMING InpEntryTiming            = ENTRY_AFTER_FIRST_SPIKE;   // CHOICE: when to enter
+input ENUM_STOP_RULE    InpStopRule               = STOP_BEHIND_WINDOW;        // CHOICE: where the stop goes
+input ENUM_EXIT_RULE    InpExitRule               = EXIT_BEFORE_NEXT_CLOSE;    // CHOICE: when to exit next day
+//--- session close ---
+input ENUM_CLOSE_SOURCE InpCloseSource            = CLOSE_FROM_SYMBOL_SESSIONS; // How the session close is found
+input string         InpCloseTimeHHMM          = "";      // Server time HH:MM, used only with CLOSE_FIXED_HHMM
+input int            InpBreakMinutes           = 45;      // Break (minutes) that separates two sessions
+//--- window ---
+input int            InpWindowMinutes          = 15;      // Entry window starts this many minutes before the close
+input int            InpLastEntryMinutes       = 1;       // Entry window ends this many minutes before the close
+//--- spike ---
+input int            InpBaselineBars           = 240;     // SPIKE_MULT_OF_NORMAL: median volume of N M1 bars before the window
+input double         InpSpikeMult              = 3.0;     // SPIKE_MULT_OF_NORMAL: spike = volume >= this x median
+input bool           InpBaselineSameSession    = true;    // SPIKE_MULT_OF_NORMAL: baseline bars from the same session only
+input int            InpSpikeLookbackBars      = 60;      // SPIKE_HIGHEST_OF_LOOKBACK: number of previous M1 bars
+input double         InpMinBodyFraction        = 0.0;     // Spike candle body must be at least this fraction of its range
+input int            InpMinSpikes              = 1;       // ENTRY_AT_WINDOW_END and ENTRY_NEXT_OPEN: minimum number of spike bars
+input ENUM_DIR_RULE  InpDirectionRule          = DIR_SPIKE_NET; // ENTRY_AT_WINDOW_END and ENTRY_NEXT_OPEN: how direction is derived
+//--- entry ---
+input bool           InpFollow                 = true;    // true: trade with the spike, false: against it
 input bool           InpAllowLong              = true;    // Allow long trades
 input bool           InpAllowShort             = true;    // Allow short trades
-input bool           InpBaselineSameSession    = true;    // Baseline bars must belong to the same session as the window
-input int            InpConfirmMinutes         = 0;       // 0 = enter at once; k>0 = wait k minutes and require price move in trade direction
-input int            InpEntryDelayMinutes      = 0;       // Wait this many minutes after the first bar (used only when InpConfirmMinutes = 0)
+input bool           InpTradeOnFridays         = true;    // false: no entry at the last close before a weekend
 input int            InpMaxSpreadPoints        = 0;       // 0 = no check; else wait while spread (points) is above this
-input int            InpEntryWaitMinutes       = 30;      // Give up entering after this many minutes of waiting
-input double         InpStopAtrMult            = 0.5;     // Stop distance = this x ATR of completed D1 bars
+input int            InpConfirmMinutes         = 0;       // ENTRY_NEXT_OPEN only: 0 = enter at once; k>0 = wait k minutes and require price move
+input int            InpEntryDelayMinutes      = 0;       // ENTRY_NEXT_OPEN only: wait this many minutes after the first bar
+input int            InpEntryWaitMinutes       = 30;      // ENTRY_NEXT_OPEN only: give up entering after this many minutes of waiting
+//--- stop ---
+input int            InpStopBufferPoints       = 0;       // Buffer in points added to the stop distance
+input double         InpStopBufferAtrFrac      = 0.0;     // Buffer as a fraction of the daily ATR (adds to the points buffer)
 input int            InpAtrDays                = 14;      // Number of completed D1 bars for the ATR
-input int            InpStopPoints             = 0;       // If > 0: stop distance in points instead of ATR
-input double         InpTakeProfitR            = 0.0;     // 0 = no target; else target = this x stop distance
-input int            InpExitMinutesBeforeClose = 5;       // Exit this many minutes before the previous session's last-bar time of day
-input string         InpExitTimeHHMM           = "";      // "" = automatic; "HH:MM" server time overrides
-input int            InpMaxHoldSessions        = 1;       // A position still open when this many later sessions have started is closed
+input double         InpStopAtrMult            = 0.5;     // STOP_ATR: stop distance = this x daily ATR
+input int            InpStopPoints             = 0;       // STOP_POINTS: stop distance in points
+input double         InpTakeProfitR            = 0.0;     // 0 = no target; else target = this x real stop distance
+//--- exit ---
+input int            InpExitMinutesAfterOpen   = 0;       // EXIT_AFTER_NEXT_OPEN: minutes after the next session's first bar
+input int            InpExitMinutesBeforeClose = 5;       // EXIT_BEFORE_NEXT_CLOSE: minutes before the next close
+input string         InpExitTimeHHMM           = "";      // EXIT_FIXED_TIME: server time HH:MM (ENTRY_NEXT_OPEN: optional override)
+input int            InpMaxHoldSessions        = 2;       // Last safety: a position still open at the start of this later session is closed
+//--- size ---
 input double         InpFixedLots              = 0.0;     // > 0: fixed volume; 0: risk based
 input double         InpRiskPercent            = 0.5;     // Risk in percent of account balance at the stop
+input double         InpMinRiskDistanceAtrFrac = 0.10;    // Sizing only: stop distance counted as at least this fraction of the daily ATR
+input double         InpMaxLots                = 0.0;     // 0 = symbol maximum; else cap on the volume
 input ulong          InpMagic                  = 20261204; // Magic number
 input int            InpDeviation              = 20;      // Max deviation in points (ignored by market execution)
 
@@ -82,47 +139,90 @@ string    g_dir = "";
 bool      g_files_on = false;
 int       g_sess_h = INVALID_HANDLE;
 uchar     g_ubuf[];
-int       g_exit_override = -1;          // seconds since midnight, -1 = automatic
+int       g_exit_override = -1;          // ENTRY_NEXT_OPEN: seconds since midnight, -1 = automatic
+int       g_exit_fixed_tod = -1;         // EXIT_FIXED_TIME: seconds since midnight
+int       g_close_fixed_tod = -1;        // CLOSE_FIXED_HHMM: seconds since midnight
+int       g_learned_tod = -1;            // CLOSE_LEARNED: seconds since midnight, -1 = not known yet
 datetime  g_last_m1 = 0;
 
-//--- current session
-datetime  g_sess_start = 0;
-datetime  g_sess_prev = 0;
-int       g_sess_exit_tod = 0;
+//--- closes of the current day (and the next day, for windows that start before midnight)
+datetime  g_cl[];
+datetime  g_cs[];
+int       g_ncl = 0;
+datetime  g_clday = 0;
+bool      g_cl_logged = false;
+datetime  g_done_close = 0;              // the last close that has been fully handled
+
+//--- current entry instance (one per session close) or, for ENTRY_NEXT_OPEN, per session start
+bool      g_inst_on = false;
+datetime  g_inst_close = 0;
+datetime  g_inst_ws = 0;
+datetime  g_inst_we = 0;
+datetime  g_inst_ss = 0;                 // start of the session the window belongs to, 0 = unknown
+datetime  g_last_eval = 0;
 int       g_sess_dir = 0;                // trade direction after InpFollow
-double    g_sess_open = 0.0;             // open of the session's first M1 bar
+double    g_sess_open = 0.0;             // ENTRY_NEXT_OPEN: open of the session's first M1 bar
+int       g_sess_exit_tod = 0;           // ENTRY_NEXT_OPEN: exit time of day
 long      g_session_no = 0;
-bool      g_pend = false;                // entry pending for the current session
+bool      g_pend = false;                // entry pending
 bool      g_row_open = false;            // a sessions.tsv row is still unwritten
-datetime  g_earliest = 0;
-datetime  g_deadline = 0;
+datetime  g_earliest = 0;                // ENTRY_NEXT_OPEN only
+datetime  g_deadline = 0;                // ENTRY_NEXT_OPEN only
 bool      g_confirm_done = false;
 bool      g_waiting_spread = false;
 int       g_entry_fail = 0;
 
 //--- session row (strings are filled when known)
-string    g_row_prefix = "";
+datetime  g_row_t1 = 0;
+datetime  g_row_t2 = 0;
+datetime  g_row_close = 0;
+datetime  g_row_ws = 0;
+int       g_row_dir = 0;
+datetime  g_row_spk_time = 0;
+long      g_row_spk_vol = 0;
+double    g_row_spk_ref = 0.0;
 string    g_r_atr = "";
 string    g_r_stopdist = "";
+string    g_r_sizedist = "";
 string    g_r_spread = "";
 string    g_r_lots = "";
+string    g_r_risk = "";
+string    g_r_etime = "";
 string    g_r_entry = "";
 string    g_r_stop = "";
 string    g_r_ticket = "";
 
-//--- signal results
-int       g_sig_nwin = 0;
-double    g_sig_base = 0.0;
-int       g_sig_nspk = 0;
-double    g_sig_maxrel = 0.0;
-long      g_sig_net = 0;
-int       g_sig_bigsign = 0;
-double    g_sig_move = 0.0;
-int       g_sig_dir = 0;                 // direction by InpDirectionRule, before InpFollow
+//--- scan results (filled by ScanWindow)
+int       g_sc_nwin = 0;
+double    g_sc_base = 0.0;
+int       g_sc_nspk = 0;
+double    g_sc_maxrel = 0.0;
+long      g_sc_net = 0;
+int       g_sc_bigsign = 0;
+double    g_sc_move = 0.0;
+int       g_sc_movesign = 0;
+double    g_sc_win_low = 0.0;
+double    g_sc_win_high = 0.0;
+double    g_sc_ses_low = 0.0;
+double    g_sc_ses_high = 0.0;
+//--- spike candles kept by the scan: 0 first with a direction, 1 highest volume, 2 highest up, 3 highest down
+datetime  g_cd_time[4];
+long      g_cd_vol[4];
+double    g_cd_low[4];
+double    g_cd_high[4];
+double    g_cd_ref[4];
+int       g_cd_sign[4];
+//--- stop references of the decision
+double    g_ref_spk_low = 0.0;
+double    g_ref_spk_high = 0.0;
+double    g_ref_win_low = 0.0;
+double    g_ref_win_high = 0.0;
+double    g_ref_ses_low = 0.0;
+double    g_ref_ses_high = 0.0;
 
 //--- position state
 ulong     g_pos_ticket = 0;
-datetime  g_pos_exit_time = 0;
+datetime  g_pos_exit_time = 0;           // 0 = not known yet
 int       g_pos_later = 0;
 bool      g_force_close = false;
 datetime  g_last_close_try = 0;
@@ -137,6 +237,7 @@ long      g_orders_failed = 0;
 long      g_opened = 0;
 long      g_closed = 0;
 long      g_risk_above_target = 0;
+long      g_days_no_close = 0;
 string    g_last_error = "";
 double    g_start_balance = 0.0;
 
@@ -183,6 +284,17 @@ int TodOf(const datetime t)
    return (int)((long)t % 86400);
   }
 
+datetime DayStart(const datetime t)
+  {
+   return (datetime)((long)t - ((long)t % 86400));
+  }
+
+// day of week of a server time, 0 = Sunday ... 5 = Friday, 6 = Saturday (1970-01-01 was a Thursday)
+int DowOf(const datetime t)
+  {
+   return (int)((((long)t / 86400) + 4) % 7);
+  }
+
 // next moment after entry_time whose time of day is exit_tod
 datetime ExitTimeFor(const datetime entry_time, const int exit_tod)
   {
@@ -192,7 +304,7 @@ datetime ExitTimeFor(const datetime entry_time, const int exit_tod)
    return (datetime)cand;
   }
 
-// exit time of day (seconds) for a session whose previous session ended with the bar prev_last
+// ENTRY_NEXT_OPEN: exit time of day (seconds) for a session whose previous session ended with the bar prev_last
 int ExitTod(const datetime prev_last)
   {
    if(g_exit_override >= 0)
@@ -466,8 +578,211 @@ int CountSessionStarts(const datetime entry_time, const datetime now_time)
    return cnt;
   }
 
-// Restart recovery: entry time comes from the position itself; the exit time of day and the number of
-// later sessions are recomputed from the M1 history. One try per M1 bar; after 5 failures a fallback is used.
+// The first session start after entry_time: its first bar and the last bar of the session before.
+bool FirstSessionStartAfter(const datetime entry_time, const datetime now_time, datetime &sess_first, datetime &prev_last)
+  {
+   long brk = (long)InpBreakMinutes * 60;
+   MqlRates r[];
+   ArraySetAsSeries(r, false);
+   int n = CopyRates(_Symbol, PERIOD_M1, entry_time, now_time, r);
+   for(int i = 1; i < n; i++)
+     {
+      if((long)(r[i].time - r[i - 1].time) >= brk)
+        {
+         sess_first = r[i].time;
+         prev_last = r[i - 1].time;
+         return true;
+        }
+     }
+   return false;
+  }
+
+//+------------------------------------------------------------------+
+//| the session close, known in advance                              |
+//+------------------------------------------------------------------+
+// Appends the closes that fall on the server day starting at day_start to cl[] and the start of the merged session
+// that ends there to cs[] (absolute server times). The trade sessions of the day before, of the day and of the
+// day after are merged first (sessions separated by less than InpBreakMinutes become one), so a session that
+// ends at 24:00 and goes on at 00:00 has no close at midnight. A close is the end of a merged session;
+// ends in (00:00, 24:00] of the day belong to the day. Returns false when the symbol gives no session data.
+bool AddDayCloses(const datetime day_start, datetime &cl[], datetime &cs[])
+  {
+   long brk = (long)InpBreakMinutes * 60;
+   long sf[64];
+   long st[64];
+   int n = 0;
+   for(int off = -1; off <= 1; off++)
+     {
+      datetime dd = (datetime)((long)day_start + (long)off * 86400);
+      int dow = DowOf(dd);
+      for(int idx = 0; idx < 16; idx++)
+        {
+         datetime f = 0;
+         datetime t = 0;
+         if(!SymbolInfoSessionTrade(_Symbol, (ENUM_DAY_OF_WEEK)dow, (uint)idx, f, t))
+            break;
+         long fs = (long)f;
+         long te = (long)t;
+         if(te == fs)
+            continue;
+         if(te < fs)
+           {
+            if(te == 0)
+               te = 86400;
+            else
+               te += 86400;
+           }
+         if(n >= 64)
+            break;
+         sf[n] = fs + (long)off * 86400;
+         st[n] = te + (long)off * 86400;
+         n++;
+        }
+     }
+   if(n == 0)
+      return false;
+   // sort by start (insertion sort, n is small)
+   for(int i = 1; i < n; i++)
+     {
+      long a = sf[i];
+      long b = st[i];
+      int j = i - 1;
+      while(j >= 0 && sf[j] > a)
+        {
+         sf[j + 1] = sf[j];
+         st[j + 1] = st[j];
+         j--;
+        }
+      sf[j + 1] = a;
+      st[j + 1] = b;
+     }
+   // merge sessions separated by less than the break; the end of a merged session is a close
+   long cur_s = sf[0];
+   long cur_e = st[0];
+   for(int i = 1; i <= n; i++)
+     {
+      bool flush = false;
+      if(i == n)
+         flush = true;
+      else
+        {
+         if(sf[i] - cur_e >= brk)
+            flush = true;
+        }
+      if(!flush)
+        {
+         if(st[i] > cur_e)
+            cur_e = st[i];
+         continue;
+        }
+      if(cur_e > 0 && cur_e <= 86400)
+        {
+         int m = ArraySize(cl);
+         ArrayResize(cl, m + 1);
+         ArrayResize(cs, m + 1);
+         cl[m] = (datetime)((long)day_start + cur_e);
+         cs[m] = (datetime)((long)day_start + cur_s);
+        }
+      if(i < n)
+        {
+         cur_s = sf[i];
+         cur_e = st[i];
+        }
+     }
+   return true;
+  }
+
+// Closes of the server day starting at day_start and of the day after (a window can start before midnight).
+// Fills cl[] (close times, ascending) and cs[] (session start, 0 = unknown). why = reason when there is none.
+int CloseList(const datetime day_start, datetime &cl[], datetime &cs[], string &why)
+  {
+   ArrayResize(cl, 0);
+   ArrayResize(cs, 0);
+   why = "";
+   if(InpCloseSource == CLOSE_FIXED_HHMM)
+     {
+      ArrayResize(cl, 1);
+      ArrayResize(cs, 1);
+      cl[0] = (datetime)((long)day_start + (long)g_close_fixed_tod);
+      cs[0] = 0;
+      return 1;
+     }
+   if(InpCloseSource == CLOSE_LEARNED)
+     {
+      if(g_learned_tod < 0)
+        {
+         why = "close_unknown_nothing_learned_yet";
+         return 0;
+        }
+      ArrayResize(cl, 1);
+      ArrayResize(cs, 1);
+      cl[0] = (datetime)((long)day_start + (long)g_learned_tod);
+      cs[0] = 0;
+      return 1;
+     }
+   bool ok0 = AddDayCloses(day_start, cl, cs);
+   bool ok1 = AddDayCloses((datetime)((long)day_start + 86400), cl, cs);
+   int cnt = ArraySize(cl);
+   if(cnt == 0)
+     {
+      if(!ok0 && !ok1)
+         why = "close_unknown_no_session_info";
+      else
+         why = "close_unknown_no_session_end_in_day";
+     }
+   return cnt;
+  }
+
+// Exit time inside the session that starts with the bar sbt (prev = last bar of the session before).
+// Returns 0 when it cannot be determined.
+datetime ExitTimeForSession(const datetime sbt, const datetime prev)
+  {
+   datetime ds = DayStart(sbt);
+   if(InpExitRule == EXIT_AFTER_NEXT_OPEN)
+      return (datetime)((long)sbt + (long)InpExitMinutesAfterOpen * 60);
+   if(InpExitRule == EXIT_FIXED_TIME)
+     {
+      long ex1 = (long)ds + (long)g_exit_fixed_tod;
+      if(ex1 < (long)sbt)
+         ex1 = (long)sbt;
+      return (datetime)ex1;
+     }
+   // EXIT_BEFORE_NEXT_CLOSE
+   long cl_time = 0;
+   if(InpCloseSource == CLOSE_FROM_SYMBOL_SESSIONS)
+     {
+      datetime cl[];
+      datetime cs[];
+      string why = "";
+      int n = CloseList(ds, cl, cs, why);
+      for(int i = 0; i < n; i++)
+        {
+         if(cl[i] > sbt)
+           {
+            cl_time = (long)cl[i];
+            break;
+           }
+        }
+     }
+   else
+     {
+      long tod = (long)g_close_fixed_tod;
+      if(InpCloseSource == CLOSE_LEARNED)
+         tod = ((long)prev + 60) % 86400;
+      cl_time = (long)ds + tod;
+      if(cl_time <= (long)sbt)
+         cl_time += 86400;
+     }
+   if(cl_time == 0)
+      return 0;
+   long ex2 = cl_time - (long)InpExitMinutesBeforeClose * 60;
+   if(ex2 < (long)sbt)
+      ex2 = (long)sbt;
+   return (datetime)ex2;
+  }
+
+// Restart recovery: entry time comes from the position itself; the exit time and the number of later sessions
+// are recomputed from the M1 history. One try per M1 bar; after 5 failures a fallback is used.
 void RecoverPosition(const ulong pt)
   {
    if(g_recover_bar == g_last_m1 && g_recover_tries > 0)
@@ -477,14 +792,41 @@ void RecoverPosition(const ulong pt)
    if(!PositionSelectByTicket(pt))
       return;
    datetime et = (datetime)PositionGetInteger(POSITION_TIME);
+   datetime now = TimeCurrent();
    datetime sf = 0;
    datetime pl = 0;
-   bool found = FindSessionAt(et, sf, pl);
+   bool found = false;
+   if(InpEntryTiming == ENTRY_NEXT_OPEN)
+     {
+      found = FindSessionAt(et, sf, pl);
+      if(found)
+        {
+         g_pos_exit_time = ExitTimeFor(et, ExitTod(pl));
+         g_pos_later = CountSessionStarts(et, now);
+        }
+     }
+   else
+     {
+      g_pos_later = CountSessionStarts(et, now);
+      if(g_pos_later == 0)
+        {
+         found = true;
+         g_pos_exit_time = 0;
+        }
+      else
+        {
+         found = FirstSessionStartAfter(et, now, sf, pl);
+         if(found)
+           {
+            datetime ex = ExitTimeForSession(sf, pl);
+            if(ex == 0)
+               ex = sf;
+            g_pos_exit_time = ex;
+           }
+        }
+     }
    if(found)
      {
-      int tod = ExitTod(pl);
-      g_pos_exit_time = ExitTimeFor(et, tod);
-      g_pos_later = CountSessionStarts(et, TimeCurrent());
       g_pos_ticket = pt;
       Print("Recovered open position ", IntegerToString((long)pt), ": exit time ", TimeToString(g_pos_exit_time, TIME_DATE | TIME_MINUTES),
             ", later sessions ", IntegerToString(g_pos_later));
@@ -564,134 +906,364 @@ bool ComputeAtr(double &atr)
   }
 
 //+------------------------------------------------------------------+
-//| signal (rules 1 and 2): completed bars only                      |
+//| window scan: spikes, direction, stop references (completed bars)|
 //+------------------------------------------------------------------+
-// Fills the g_sig_* globals. Returns true when a signal with a direction exists.
-// why = "no_signal" or "skipped_<reason>" when false.
-bool ComputeSignal(const datetime prev, string &why)
+void ResetScan()
   {
-   g_sig_nwin = 0;
-   g_sig_base = 0.0;
-   g_sig_nspk = 0;
-   g_sig_maxrel = 0.0;
-   g_sig_net = 0;
-   g_sig_bigsign = 0;
-   g_sig_move = 0.0;
-   g_sig_dir = 0;
+   g_sc_nwin = 0;
+   g_sc_base = 0.0;
+   g_sc_nspk = 0;
+   g_sc_maxrel = 0.0;
+   g_sc_net = 0;
+   g_sc_bigsign = 0;
+   g_sc_move = 0.0;
+   g_sc_movesign = 0;
+   g_sc_win_low = 0.0;
+   g_sc_win_high = 0.0;
+   g_sc_ses_low = 0.0;
+   g_sc_ses_high = 0.0;
+   for(int i = 0; i < 4; i++)
+     {
+      g_cd_time[i] = 0;
+      g_cd_vol[i] = 0;
+      g_cd_low[i] = 0.0;
+      g_cd_high[i] = 0.0;
+      g_cd_ref[i] = 0.0;
+      g_cd_sign[i] = 0;
+     }
+  }
+
+void SetCand(const int slot, const MqlRates &b, const double ref, const int sign)
+  {
+   g_cd_time[slot] = b.time;
+   g_cd_vol[slot] = (long)b.tick_volume;
+   g_cd_low[slot] = b.low;
+   g_cd_high[slot] = b.high;
+   g_cd_ref[slot] = ref;
+   g_cd_sign[slot] = sign;
+  }
+
+// Optional extra condition of a spike candle: body >= InpMinBodyFraction x range.
+bool BodyOk(const MqlRates &b)
+  {
+   if(InpMinBodyFraction <= 0.0)
+      return true;
+   double range = b.high - b.low;
+   if(range <= 0.0)
+      return false;
+   return (MathAbs(b.close - b.open) >= InpMinBodyFraction * range);
+  }
+
+// Scans the M1 bars with open time from ws (and from ss, the session start, when ss > 0) up to last_bar,
+// which must be the open time of the last COMPLETED bar. Fills the g_sc_* and g_cd_* globals.
+// Returns false only for data problems (why = "skipped_<reason>"); no spike is a normal result.
+bool ScanWindow(const datetime ws, const datetime last_bar, const datetime ss, string &why)
+  {
+   ResetScan();
    why = "no_signal";
-   long brk = (long)InpBreakMinutes * 60;
-   datetime t_from = (datetime)((long)prev - (long)(InpWindowMinutes + InpBaselineBars) * 480);
+   long need = 0;
+   if(InpSpikeRule == SPIKE_MULT_OF_NORMAL)
+      need = (long)InpBaselineBars;
+   if(InpSpikeRule == SPIKE_HIGHEST_OF_LOOKBACK)
+      need = (long)InpSpikeLookbackBars;
+   // history copied: need x 8 minutes before the window start, and back to the session start when it is known
+   datetime t_from = (datetime)((long)ws - need * 480);
+   if(ss > 0 && ss < t_from)
+      t_from = ss;
    MqlRates r[];
    ArraySetAsSeries(r, false);
    ResetLastError();
-   int n = CopyRates(_Symbol, PERIOD_M1, t_from, prev, r);
+   int n = CopyRates(_Symbol, PERIOD_M1, t_from, last_bar, r);
    if(n <= 0)
      {
       why = "skipped_no_m1_history";
       return false;
      }
    int last = n - 1;
-   if(r[last].time != prev)
+   if(r[last].time != last_bar)
      {
-      why = "skipped_prev_bar_missing";
+      why = "skipped_last_bar_missing";
       return false;
      }
-
-   // window: bars with time > prev - InpWindowMinutes*60, contiguous (no session break) back from prev
-   datetime wstart = (datetime)((long)prev - (long)InpWindowMinutes * 60);
-   int first = last;
-   while(first > 0)
+   datetime wlo = ws;
+   if(ss > 0 && ss > wlo)
+      wlo = ss;
+   int first = n;
+   for(int i = 0; i < n; i++)
      {
-      if(r[first - 1].time <= wstart)
-         break;
-      if((long)(r[first].time - r[first - 1].time) >= brk)
-         break;
-      first--;
-     }
-   g_sig_nwin = last - first + 1;
-
-   // baseline: the InpBaselineBars bars immediately before the window
-   double v[];
-   ArrayResize(v, InpBaselineBars);
-   int cnt = 0;
-   int j = first - 1;
-   while(j >= 0 && cnt < InpBaselineBars)
-     {
-      if(InpBaselineSameSession && (long)(r[j + 1].time - r[j].time) >= brk)
-         break;
-      v[cnt] = (double)r[j].tick_volume;
-      cnt++;
-      j--;
-     }
-   if((double)cnt < (double)InpBaselineBars / 2.0)
-      return false;
-   ArrayResize(v, cnt);
-   ArraySort(v);
-   double base = 0.0;
-   if((cnt % 2) == 1)
-      base = v[cnt / 2];
-   else
-      base = (v[cnt / 2 - 1] + v[cnt / 2]) / 2.0;
-   g_sig_base = base;
-   if(_Point > 0.0)
-      g_sig_move = (r[last].close - r[first].open) / _Point;
-   if(base <= 0.0)
-      return false;
-
-   long big_vol = 0;
-   for(int k = first; k <= last; k++)
-     {
-      long vol = r[k].tick_volume;
-      double rel = (double)vol / base;
-      if(rel > g_sig_maxrel)
-         g_sig_maxrel = rel;
-      if((double)vol >= InpSpikeMult * base)
+      if(r[i].time >= wlo)
         {
-         int s = Sgn(r[k].close - r[k].open);
-         g_sig_nspk++;
-         g_sig_net += vol * (long)s;
-         if(vol > big_vol)
-           {
-            big_vol = vol;
-            g_sig_bigsign = s;
-           }
+         first = i;
+         break;
         }
      }
-   if(g_sig_nspk < InpMinSpikes)
-      return false;
+   if(first >= n)
+      return true;
+   int sidx = first;
+   if(ss > 0)
+     {
+      sidx = n;
+      for(int i = 0; i < n; i++)
+        {
+         if(r[i].time >= ss)
+           {
+            sidx = i;
+            break;
+           }
+        }
+      if(sidx > first)
+         sidx = first;
+     }
+   g_sc_nwin = last - first + 1;
 
+   // baseline for SPIKE_MULT_OF_NORMAL: the InpBaselineBars bars immediately before the window
+   double base = 0.0;
+   if(InpSpikeRule == SPIKE_MULT_OF_NORMAL)
+     {
+      double v[];
+      ArrayResize(v, InpBaselineBars);
+      int cnt = 0;
+      int j = first - 1;
+      while(j >= 0 && cnt < InpBaselineBars)
+        {
+         if(InpBaselineSameSession && ss > 0 && r[j].time < ss)
+            break;
+         v[cnt] = (double)r[j].tick_volume;
+         cnt++;
+         j--;
+        }
+      if((double)cnt < (double)InpBaselineBars / 2.0)
+        {
+         why = "skipped_baseline_too_short";
+         return false;
+        }
+      ArrayResize(v, cnt);
+      ArraySort(v);
+      if((cnt % 2) == 1)
+         base = v[cnt / 2];
+      else
+         base = (v[cnt / 2 - 1] + v[cnt / 2]) / 2.0;
+      g_sc_base = base;
+     }
+   if(_Point > 0.0)
+      g_sc_move = (r[last].close - r[first].open) / _Point;
+   g_sc_movesign = Sgn(r[last].close - r[first].open);
+
+   // running maximum of the session volume before the window (SPIKE_HIGHEST_OF_SESSION)
+   double runmax = 0.0;
+   bool have_run = false;
+   if(InpSpikeRule == SPIKE_HIGHEST_OF_SESSION)
+     {
+      for(int j = sidx; j < first; j++)
+        {
+         double vv = (double)r[j].tick_volume;
+         if(!have_run || vv > runmax)
+            runmax = vv;
+         have_run = true;
+        }
+     }
+
+   long big_any = 0;
+   long big_up = 0;
+   long big_dn = 0;
+   g_sc_win_low = r[first].low;
+   g_sc_win_high = r[first].high;
+   for(int k = first; k <= last; k++)
+     {
+      if(r[k].low < g_sc_win_low)
+         g_sc_win_low = r[k].low;
+      if(r[k].high > g_sc_win_high)
+         g_sc_win_high = r[k].high;
+      long vol = (long)r[k].tick_volume;
+      bool spike = false;
+      double refv = 0.0;
+      if(InpSpikeRule == SPIKE_MULT_OF_NORMAL)
+        {
+         refv = base;
+         if(base > 0.0)
+            spike = ((double)vol >= InpSpikeMult * base);
+        }
+      if(InpSpikeRule == SPIKE_HIGHEST_OF_LOOKBACK)
+        {
+         if(k >= InpSpikeLookbackBars)
+           {
+            double mx = 0.0;
+            for(int j = k - InpSpikeLookbackBars; j < k; j++)
+              {
+               if((double)r[j].tick_volume > mx)
+                  mx = (double)r[j].tick_volume;
+              }
+            refv = mx;
+            spike = ((double)vol > mx);
+           }
+        }
+      if(InpSpikeRule == SPIKE_HIGHEST_OF_SESSION)
+        {
+         if(have_run)
+           {
+            refv = runmax;
+            spike = ((double)vol > runmax);
+           }
+         if(!have_run || (double)vol > runmax)
+            runmax = (double)vol;
+         have_run = true;
+        }
+      if(refv > 0.0)
+        {
+         double rel = (double)vol / refv;
+         if(rel > g_sc_maxrel)
+            g_sc_maxrel = rel;
+        }
+      if(spike && !BodyOk(r[k]))
+         spike = false;
+      if(!spike)
+         continue;
+      int s = Sgn(r[k].close - r[k].open);
+      g_sc_nspk++;
+      g_sc_net += vol * (long)s;
+      if(s != 0 && g_cd_time[0] == 0)
+         SetCand(0, r[k], refv, s);
+      if(vol > big_any)
+        {
+         big_any = vol;
+         SetCand(1, r[k], refv, s);
+         g_sc_bigsign = s;
+        }
+      if(s > 0 && vol > big_up)
+        {
+         big_up = vol;
+         SetCand(2, r[k], refv, s);
+        }
+      if(s < 0 && vol > big_dn)
+        {
+         big_dn = vol;
+         SetCand(3, r[k], refv, s);
+        }
+     }
+
+   // session so far (the window when the session start is unknown)
+   g_sc_ses_low = r[sidx].low;
+   g_sc_ses_high = r[sidx].high;
+   for(int k = sidx; k <= last; k++)
+     {
+      if(r[k].low < g_sc_ses_low)
+         g_sc_ses_low = r[k].low;
+      if(r[k].high > g_sc_ses_high)
+         g_sc_ses_high = r[k].high;
+     }
+   return true;
+  }
+
+// Direction by InpDirectionRule over the scan (ENTRY_AT_WINDOW_END and ENTRY_NEXT_OPEN).
+// slot = the deciding spike candle (highest volume with the direction of the signal, else the highest volume).
+int DirectionFromScan(int &slot)
+  {
+   slot = -1;
+   if(g_sc_nspk < InpMinSpikes)
+      return 0;
    int dir = 0;
    if(InpDirectionRule == DIR_SPIKE_NET)
-      dir = Sgn((double)g_sig_net);
+      dir = Sgn((double)g_sc_net);
    if(InpDirectionRule == DIR_BIGGEST_SPIKE)
-      dir = g_sig_bigsign;
+      dir = g_sc_bigsign;
    if(InpDirectionRule == DIR_WINDOW_MOVE)
-      dir = Sgn(r[last].close - r[first].open);
+      dir = g_sc_movesign;
    if(dir == 0)
-      return false;
-   g_sig_dir = dir;
-   return true;
+      return 0;
+   slot = 1;
+   if(dir > 0 && g_cd_time[2] > 0)
+      slot = 2;
+   if(dir < 0 && g_cd_time[3] > 0)
+      slot = 3;
+   return dir;
   }
 
 //+------------------------------------------------------------------+
 //| logging                                                          |
 //+------------------------------------------------------------------+
+void InitRow(const datetime t1, const datetime t2, const datetime ws, const datetime close_time)
+  {
+   ResetScan();
+   g_row_t1 = t1;
+   g_row_t2 = t2;
+   g_row_ws = ws;
+   g_row_close = close_time;
+   g_row_dir = 0;
+   g_row_spk_time = 0;
+   g_row_spk_vol = 0;
+   g_row_spk_ref = 0.0;
+   g_r_atr = "";
+   g_r_stopdist = "";
+   g_r_sizedist = "";
+   g_r_spread = "";
+   g_r_lots = "";
+   g_r_risk = "";
+   g_r_etime = "";
+   g_r_entry = "";
+   g_r_stop = "";
+   g_r_ticket = "";
+   g_row_open = true;
+  }
+
 void WriteSessionRow(const string action)
   {
    if(g_sess_h == INVALID_HANDLE)
       return;
-   string r = g_row_prefix + action + "\t" + g_r_atr + "\t" + g_r_stopdist + "\t" + g_r_spread + "\t" +
-              g_r_lots + "\t" + g_r_entry + "\t" + g_r_stop + "\t" + g_r_ticket + "\n";
+   string reason = "";
+   if(StringSubstr(action, 0, 8) == "skipped_")
+      reason = StringSubstr(action, 8);
+   string src = "";
+   if(InpEntryTiming != ENTRY_NEXT_OPEN)
+      src = EnumToString(InpCloseSource);
+   string r = "";
+   r = r + IntegerToString((long)g_row_t1) + "\t";
+   r = r + IntegerToString((long)g_row_t2) + "\t";
+   r = r + IntegerToString((long)g_row_close) + "\t";
+   r = r + src + "\t";
+   r = r + IntegerToString((long)g_row_ws) + "\t";
+   r = r + IntegerToString((long)g_sc_nwin) + "\t";
+   r = r + DoubleToString(g_sc_base, 4) + "\t";
+   r = r + IntegerToString((long)g_sc_nspk) + "\t";
+   r = r + DoubleToString(g_sc_maxrel, 4) + "\t";
+   r = r + IntegerToString(g_sc_net) + "\t";
+   r = r + IntegerToString((long)g_sc_bigsign) + "\t";
+   r = r + IntegerToString((long)MathRound(g_sc_move)) + "\t";
+   r = r + EnumToString(InpSpikeRule) + "\t";
+   r = r + IntegerToString((long)g_row_spk_time) + "\t";
+   r = r + IntegerToString(g_row_spk_vol) + "\t";
+   r = r + DoubleToString(g_row_spk_ref, 4) + "\t";
+   r = r + IntegerToString((long)g_row_dir) + "\t";
+   r = r + EnumToString(InpEntryTiming) + "\t";
+   r = r + action + "\t";
+   r = r + g_r_atr + "\t";
+   r = r + EnumToString(InpStopRule) + "\t";
+   r = r + g_r_stopdist + "\t";
+   r = r + g_r_sizedist + "\t";
+   r = r + g_r_spread + "\t";
+   r = r + g_r_lots + "\t";
+   r = r + g_r_risk + "\t";
+   r = r + g_r_etime + "\t";
+   r = r + g_r_entry + "\t";
+   r = r + g_r_stop + "\t";
+   r = r + g_r_ticket + "\t";
+   r = r + reason + "\n";
    TxtWrite(g_sess_h, r);
    FileFlush(g_sess_h);
   }
 
+// Writes the row (if one is open), ends the pending entry and the current instance.
 void ResolveRow(const string action)
   {
    if(g_row_open)
       WriteSessionRow(action);
    g_row_open = false;
    g_pend = false;
+   if(g_inst_on)
+     {
+      if(g_inst_close > g_done_close)
+         g_done_close = g_inst_close;
+      g_inst_on = false;
+     }
   }
 
 // deals of this EA only (symbol and magic); balance operations are not written
@@ -794,6 +1366,7 @@ void WriteRunInfo(const string stage)
    s = s + KV("currency_margin", SymbolInfoString(_Symbol, SYMBOL_CURRENCY_MARGIN));
    s = s + KVI("sessions_seen", g_sessions_seen);
    s = s + KVI("signals_with_direction", g_signals);
+   s = s + KVI("days_without_known_close", g_days_no_close);
    s = s + KVI("orders_sent", g_orders_sent);
    s = s + KVI("orders_failed", g_orders_failed);
    s = s + KVI("positions_opened", g_opened);
@@ -801,29 +1374,44 @@ void WriteRunInfo(const string stage)
    s = s + KVI("risk_above_target_count", g_risk_above_target);
    s = s + KV("last_error", g_last_error);
    s = s + KVI("open_position_ticket", (long)FindPosition());
+   s = s + KV("InpSpikeRule", EnumToString(InpSpikeRule));
+   s = s + KV("InpEntryTiming", EnumToString(InpEntryTiming));
+   s = s + KV("InpStopRule", EnumToString(InpStopRule));
+   s = s + KV("InpExitRule", EnumToString(InpExitRule));
+   s = s + KV("InpCloseSource", EnumToString(InpCloseSource));
+   s = s + KV("InpCloseTimeHHMM", InpCloseTimeHHMM);
    s = s + KVI("InpBreakMinutes", (long)InpBreakMinutes);
    s = s + KVI("InpWindowMinutes", (long)InpWindowMinutes);
+   s = s + KVI("InpLastEntryMinutes", (long)InpLastEntryMinutes);
    s = s + KVI("InpBaselineBars", (long)InpBaselineBars);
    s = s + KVD("InpSpikeMult", InpSpikeMult);
+   s = s + KVI("InpBaselineSameSession", (long)InpBaselineSameSession);
+   s = s + KVI("InpSpikeLookbackBars", (long)InpSpikeLookbackBars);
+   s = s + KVD("InpMinBodyFraction", InpMinBodyFraction);
    s = s + KVI("InpMinSpikes", (long)InpMinSpikes);
    s = s + KV("InpDirectionRule", EnumToString(InpDirectionRule));
    s = s + KVI("InpFollow", (long)InpFollow);
    s = s + KVI("InpAllowLong", (long)InpAllowLong);
    s = s + KVI("InpAllowShort", (long)InpAllowShort);
-   s = s + KVI("InpBaselineSameSession", (long)InpBaselineSameSession);
+   s = s + KVI("InpTradeOnFridays", (long)InpTradeOnFridays);
+   s = s + KVI("InpMaxSpreadPoints", (long)InpMaxSpreadPoints);
    s = s + KVI("InpConfirmMinutes", (long)InpConfirmMinutes);
    s = s + KVI("InpEntryDelayMinutes", (long)InpEntryDelayMinutes);
-   s = s + KVI("InpMaxSpreadPoints", (long)InpMaxSpreadPoints);
    s = s + KVI("InpEntryWaitMinutes", (long)InpEntryWaitMinutes);
-   s = s + KVD("InpStopAtrMult", InpStopAtrMult);
+   s = s + KVI("InpStopBufferPoints", (long)InpStopBufferPoints);
+   s = s + KVD("InpStopBufferAtrFrac", InpStopBufferAtrFrac);
    s = s + KVI("InpAtrDays", (long)InpAtrDays);
+   s = s + KVD("InpStopAtrMult", InpStopAtrMult);
    s = s + KVI("InpStopPoints", (long)InpStopPoints);
    s = s + KVD("InpTakeProfitR", InpTakeProfitR);
+   s = s + KVI("InpExitMinutesAfterOpen", (long)InpExitMinutesAfterOpen);
    s = s + KVI("InpExitMinutesBeforeClose", (long)InpExitMinutesBeforeClose);
    s = s + KV("InpExitTimeHHMM", InpExitTimeHHMM);
    s = s + KVI("InpMaxHoldSessions", (long)InpMaxHoldSessions);
    s = s + KVD("InpFixedLots", InpFixedLots);
    s = s + KVD("InpRiskPercent", InpRiskPercent);
+   s = s + KVD("InpMinRiskDistanceAtrFrac", InpMinRiskDistanceAtrFrac);
+   s = s + KVD("InpMaxLots", InpMaxLots);
    s = s + KVI("InpMagic", (long)InpMagic);
    s = s + KVI("InpDeviation", (long)InpDeviation);
    s = s + KVD("start_balance", g_start_balance);
@@ -833,7 +1421,7 @@ void WriteRunInfo(const string stage)
   }
 
 //+------------------------------------------------------------------+
-//| entry (rules 3 to 7)                                             |
+//| entry                                                            |
 //+------------------------------------------------------------------+
 double NormalizeLots(const double want)
   {
@@ -845,6 +1433,12 @@ double NormalizeLots(const double want)
       v = MathFloor(v / vstep + 0.000000001) * vstep;
    if(vmax > 0.0 && v > vmax)
       v = vmax;
+   if(InpMaxLots > 0.0 && v > InpMaxLots)
+     {
+      v = InpMaxLots;
+      if(vstep > 0.0)
+         v = MathFloor(v / vstep + 0.000000001) * vstep;
+     }
    if(v < vmin)
       v = vmin;
    return NormalizeDouble(v, 8);
@@ -859,8 +1453,8 @@ void TryEnter()
       return;
    bool is_buy = (g_sess_dir > 0);
 
-   // confirmation: price must have moved in the trade direction since the session's first bar opened
-   if(InpConfirmMinutes > 0 && !g_confirm_done)
+   // ENTRY_NEXT_OPEN: price must have moved in the trade direction since the session's first bar opened
+   if(InpEntryTiming == ENTRY_NEXT_OPEN && InpConfirmMinutes > 0 && !g_confirm_done)
      {
       g_confirm_done = true;
       if(Sgn(tk.bid - g_sess_open) != g_sess_dir)
@@ -880,29 +1474,18 @@ void TryEnter()
       return;
      }
 
-   // stop distance
+   // daily ATR, only when a rule needs it
    double atr = 0.0;
-   bool have_atr = ComputeAtr(atr);
-   if(have_atr)
-      g_r_atr = DoubleToString(atr, 8);
-   double dist = 0.0;
-   if(InpStopPoints > 0)
-      dist = (double)InpStopPoints * _Point;
-   else
+   bool need_atr = (InpStopRule == STOP_ATR || InpStopBufferAtrFrac > 0.0 || InpMinRiskDistanceAtrFrac > 0.0);
+   if(need_atr)
      {
-      if(!have_atr)
+      if(!ComputeAtr(atr))
         {
          Print("Skip: D1 history too short for ATR of ", IntegerToString(InpAtrDays), " days");
          ResolveRow("skipped_d1_history_too_short");
          return;
         }
-      dist = InpStopAtrMult * atr;
-     }
-   if(dist <= 0.0)
-     {
-      Print("Skip: stop distance not positive");
-      ResolveRow("skipped_stop_distance_not_positive");
-      return;
+      g_r_atr = DoubleToString(atr, 8);
      }
 
    double entry = tk.bid;
@@ -913,17 +1496,79 @@ void TryEnter()
       ts = _Point;
    double minlvl = (double)SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL) * _Point;
 
-   // stop price (rounded away from the entry), widened if closer than the broker's minimum
+   // stop: the reference level (or the distance from the entry) plus the buffers
+   double buf = (double)InpStopBufferPoints * _Point + InpStopBufferAtrFrac * atr;
+   double raw = 0.0;
+   if(InpStopRule == STOP_ATR || InpStopRule == STOP_POINTS)
+     {
+      double dist = (double)InpStopPoints * _Point;
+      if(InpStopRule == STOP_ATR)
+         dist = InpStopAtrMult * atr;
+      if(dist <= 0.0)
+        {
+         Print("Skip: stop distance not positive");
+         ResolveRow("skipped_stop_distance_not_positive");
+         return;
+        }
+      dist += buf;
+      if(is_buy)
+         raw = entry - dist;
+      else
+         raw = entry + dist;
+     }
+   else
+     {
+      double lvl = 0.0;
+      if(InpStopRule == STOP_BEHIND_SPIKE_CANDLE)
+        {
+         if(is_buy)
+            lvl = g_ref_spk_low;
+         else
+            lvl = g_ref_spk_high;
+        }
+      if(InpStopRule == STOP_BEHIND_WINDOW)
+        {
+         if(is_buy)
+            lvl = g_ref_win_low;
+         else
+            lvl = g_ref_win_high;
+        }
+      if(InpStopRule == STOP_BEHIND_SESSION)
+        {
+         if(is_buy)
+            lvl = g_ref_ses_low;
+         else
+            lvl = g_ref_ses_high;
+        }
+      if(lvl <= 0.0)
+        {
+         Print("Skip: no reference level for the stop");
+         ResolveRow("skipped_stop_reference_missing");
+         return;
+        }
+      if(is_buy)
+         raw = lvl - buf;
+      else
+         raw = lvl + buf;
+      // a long stop is hit by the bid, a short stop by the ask: the level must still be on the right side
+      if((is_buy && raw >= tk.bid) || (!is_buy && raw <= tk.ask))
+        {
+         Print("Skip: price is already beyond the stop reference level");
+         ResolveRow("skipped_stop_on_wrong_side");
+         return;
+        }
+     }
+   // stop price rounded away from the entry, widened if closer than the broker's minimum
    double sl = 0.0;
    if(is_buy)
      {
-      sl = RoundTick(entry - dist, -1);
+      sl = RoundTick(raw, -1);
       if(tk.bid - sl < minlvl)
          sl = RoundTick(tk.bid - minlvl - ts, -1);
      }
    else
      {
-      sl = RoundTick(entry + dist, 1);
+      sl = RoundTick(raw, 1);
       if(sl - tk.ask < minlvl)
          sl = RoundTick(tk.ask + minlvl + ts, 1);
      }
@@ -960,19 +1605,31 @@ void TryEnter()
          tp = 0.0;
      }
 
+   // sizing distance: the real stop distance, but at least InpMinRiskDistanceAtrFrac x daily ATR
+   double sdist = eff;
+   if(InpMinRiskDistanceAtrFrac > 0.0)
+     {
+      double mind = InpMinRiskDistanceAtrFrac * atr;
+      if(sdist < mind)
+         sdist = mind;
+     }
+   double sl_size = entry + sdist;
+   if(is_buy)
+      sl_size = entry - sdist;
+   double pr = 0.0;
+   bool okp = false;
+   if(is_buy)
+      okp = OrderCalcProfit(ORDER_TYPE_BUY, _Symbol, 1.0, entry, sl_size, pr);
+   else
+      okp = OrderCalcProfit(ORDER_TYPE_SELL, _Symbol, 1.0, entry, sl_size, pr);
+   double loss1 = -pr;
+
    // volume
    double lots = 0.0;
    if(InpFixedLots > 0.0)
       lots = NormalizeLots(InpFixedLots);
    else
      {
-      double pr = 0.0;
-      bool okp = false;
-      if(is_buy)
-         okp = OrderCalcProfit(ORDER_TYPE_BUY, _Symbol, 1.0, entry, sl, pr);
-      else
-         okp = OrderCalcProfit(ORDER_TYPE_SELL, _Symbol, 1.0, entry, sl, pr);
-      double loss1 = -pr;
       if(!okp || loss1 <= 0.0)
         {
          Print("Skip: cannot compute the loss per lot, error ", GetLastError());
@@ -995,6 +1652,9 @@ void TryEnter()
       ResolveRow("skipped_cannot_size");
       return;
      }
+   double planned = 0.0;
+   if(okp && loss1 > 0.0)
+      planned = lots * loss1;
 
    // margin
    double margin = 0.0;
@@ -1015,6 +1675,9 @@ void TryEnter()
       ResolveRow("skipped_insufficient_margin");
       return;
      }
+   Print("closevol plan: stop distance ", IntegerToString((long)MathRound(eff / _Point)), " points, sizing distance ",
+         IntegerToString((long)MathRound(sdist / _Point)), " points, lots ", DoubleToString(lots, 8),
+         ", planned risk ", DoubleToString(planned, 2));
 
    if(!EASend(is_buy, 0, lots, sl, tp, "closevol entry"))
      {
@@ -1028,13 +1691,21 @@ void TryEnter()
    g_pos_later = 0;
    g_force_close = false;
    datetime et = TimeCurrent();
-   g_pos_exit_time = ExitTimeFor(et, g_sess_exit_tod);
+   if(InpEntryTiming == ENTRY_NEXT_OPEN)
+      g_pos_exit_time = ExitTimeFor(et, g_sess_exit_tod);
+   else
+      g_pos_exit_time = 0;
    double fill = entry;
    if(g_pos_ticket != 0 && PositionSelectByTicket(g_pos_ticket))
       fill = PositionGetDouble(POSITION_PRICE_OPEN);
    g_r_stopdist = IntegerToString((long)MathRound(eff / _Point));
+   g_r_sizedist = IntegerToString((long)MathRound(sdist / _Point));
    g_r_spread = IntegerToString((long)spp);
    g_r_lots = DoubleToString(lots, 8);
+   g_r_risk = "";
+   if(planned > 0.0)
+      g_r_risk = DoubleToString(planned, 2);
+   g_r_etime = IntegerToString((long)et);
    g_r_entry = DoubleToString(fill, _Digits);
    g_r_stop = DoubleToString(sl, _Digits);
    g_r_ticket = IntegerToString((long)g_pos_ticket);
@@ -1049,15 +1720,34 @@ void ProcessEntry()
    if(!g_pend)
       return;
    datetime now = TimeCurrent();
-   if(now < g_earliest)
-      return;
-   if(now > g_deadline)
+   if(InpEntryTiming == ENTRY_NEXT_OPEN)
      {
-      if(g_waiting_spread)
-         ResolveRow("skipped_spread_wait_timeout");
-      else
-         ResolveRow("skipped_entry_timeout");
-      return;
+      if(now < g_earliest)
+         return;
+      if(now > g_deadline)
+        {
+         if(g_waiting_spread)
+            ResolveRow("skipped_spread_wait_timeout");
+         else
+            ResolveRow("skipped_entry_timeout");
+         return;
+        }
+     }
+   else
+     {
+      // never after the entry window: ENTRY_AFTER_FIRST_SPIKE only while the forming minute starts at or before
+      // close - InpLastEntryMinutes; no entry at or after the close in any case
+      bool late = (now >= g_inst_close);
+      if(InpEntryTiming == ENTRY_AFTER_FIRST_SPIKE && g_last_m1 > g_inst_we)
+         late = true;
+      if(late)
+        {
+         if(g_waiting_spread)
+            ResolveRow("skipped_spread_wait_timeout");
+         else
+            ResolveRow("skipped_entry_window_over");
+         return;
+        }
      }
    if(FindPosition() != 0)
      {
@@ -1069,68 +1759,26 @@ void ProcessEntry()
   }
 
 //+------------------------------------------------------------------+
-//| session start (rules 1 and 2)                                    |
+//| decision: from the scan to a pending entry                       |
 //+------------------------------------------------------------------+
-void StartSession(const datetime bt, const datetime prev)
+// dir_raw = direction of the spike (before InpFollow), slot = the deciding spike candle in g_cd_*.
+void ApplyDecision(const int dir_raw, const int slot)
   {
-   // a row of the previous session that never got resolved
-   if(g_row_open)
-      ResolveRow("skipped_no_entry_before_next_session");
-   g_session_no++;
-   g_sessions_seen++;
-
-   // rule 3: a position of an earlier session is closed at this session's first tick
-   ulong pt = FindPosition();
-   if(pt != 0 && pt == g_pos_ticket)
-     {
-      g_pos_later++;
-      if(g_pos_later >= InpMaxHoldSessions)
-         g_force_close = true;
-     }
-
-   g_sess_start = bt;
-   g_sess_prev = prev;
-   g_sess_exit_tod = ExitTod(prev);
-   g_sess_open = iOpen(_Symbol, PERIOD_M1, 0);
-   g_pend = false;
-   g_confirm_done = false;
-   g_waiting_spread = false;
-   g_entry_fail = 0;
-   g_r_atr = "";
-   g_r_stopdist = "";
-   g_r_spread = "";
-   g_r_lots = "";
-   g_r_entry = "";
-   g_r_stop = "";
-   g_r_ticket = "";
-
-   long gap = (long)(bt - prev);
-   string why = "no_signal";
-   bool sig = ComputeSignal(prev, why);
-   int dir = 0;
-   if(sig)
-     {
-      dir = g_sig_dir;
-      if(!InpFollow)
-         dir = -dir;
-      g_signals++;
-     }
+   int dir = dir_raw;
+   if(!InpFollow)
+      dir = -dir;
    g_sess_dir = dir;
-   g_row_prefix = IntegerToString((long)bt) + "\t" + IntegerToString((long)prev) + "\t" +
-                  IntegerToString(gap / 60) + "\t" + IntegerToString((long)g_sig_nwin) + "\t" +
-                  DoubleToString(g_sig_base, 4) + "\t" + IntegerToString((long)g_sig_nspk) + "\t" +
-                  DoubleToString(g_sig_maxrel, 4) + "\t" + IntegerToString(g_sig_net) + "\t" +
-                  IntegerToString((long)g_sig_bigsign) + "\t" + IntegerToString((long)MathRound(g_sig_move)) + "\t" +
-                  IntegerToString((long)dir) + "\t";
-   g_row_open = true;
-   if(MQLInfoInteger(MQL_TESTER) == 0)
-      WriteDeals();
-
-   if(!sig)
-     {
-      ResolveRow(why);
-      return;
-     }
+   g_row_dir = dir;
+   g_row_spk_time = g_cd_time[slot];
+   g_row_spk_vol = g_cd_vol[slot];
+   g_row_spk_ref = g_cd_ref[slot];
+   g_ref_spk_low = g_cd_low[slot];
+   g_ref_spk_high = g_cd_high[slot];
+   g_ref_win_low = g_sc_win_low;
+   g_ref_win_high = g_sc_win_high;
+   g_ref_ses_low = g_sc_ses_low;
+   g_ref_ses_high = g_sc_ses_high;
+   g_signals++;
    if(dir > 0 && !InpAllowLong)
      {
       ResolveRow("skipped_long_not_allowed");
@@ -1141,12 +1789,279 @@ void StartSession(const datetime bt, const datetime prev)
       ResolveRow("skipped_short_not_allowed");
       return;
      }
+   g_pend = true;
+   g_waiting_spread = false;
+   g_entry_fail = 0;
+  }
+
+// ENTRY_AFTER_FIRST_SPIKE: t1 = the completed bar just seen (inside the window)
+void EvalFirstSpike(const datetime t1)
+  {
+   string why = "";
+   if(!ScanWindow(g_inst_ws, t1, g_inst_ss, why))
+     {
+      ResolveRow(why);
+      return;
+     }
+   g_row_t2 = t1;
+   if(g_cd_time[0] == 0)
+      return;
+   ApplyDecision(g_cd_sign[0], 0);
+  }
+
+// ENTRY_AT_WINDOW_END: called at the first new bar that opens at or after close - InpLastEntryMinutes
+void DecideAtWindowEnd(const datetime t1)
+  {
+   if(t1 < g_inst_ws)
+     {
+      ResolveRow("skipped_no_bars_in_window");
+      return;
+     }
+   if(t1 >= g_inst_we)
+     {
+      ResolveRow("skipped_no_bar_before_window_end");
+      return;
+     }
+   string why = "";
+   if(!ScanWindow(g_inst_ws, t1, g_inst_ss, why))
+     {
+      ResolveRow(why);
+      return;
+     }
+   g_row_t2 = t1;
+   int slot = -1;
+   int dir = DirectionFromScan(slot);
+   if(dir == 0)
+     {
+      ResolveRow("no_signal");
+      return;
+     }
+   ApplyDecision(dir, slot);
+  }
+
+//+------------------------------------------------------------------+
+//| one instance per session close                                   |
+//+------------------------------------------------------------------+
+int NextCloseIndex()
+  {
+   for(int i = 0; i < g_ncl; i++)
+     {
+      if(g_cl[i] > g_done_close)
+         return i;
+     }
+   return -1;
+  }
+
+void EnsureCloses(const datetime bt)
+  {
+   datetime ds = DayStart(bt);
+   if(ds == g_clday)
+      return;
+   g_clday = ds;
+   string why = "";
+   g_ncl = CloseList(ds, g_cl, g_cs, why);
+   g_cl_logged = false;
+   if(g_ncl == 0 && why != "" && !g_inst_on)
+     {
+      g_days_no_close++;
+      g_cl_logged = true;
+      Print("No session close known for ", TimeToString(ds, TIME_DATE), ": ", why, " (no trade that day)");
+      InitRow(bt, bt, bt, 0);
+      ResolveRow("skipped_" + why);
+     }
+  }
+
+// the close i has passed: write what is still open, or a row for a window that never had a bar
+void FinishInstance(const int i)
+  {
+   datetime c = g_cl[i];
+   if(g_inst_on && g_inst_close == c)
+     {
+      string a = "no_signal";
+      if(g_pend)
+         a = "skipped_no_entry_before_close";
+      else
+        {
+         if(InpEntryTiming == ENTRY_AT_WINDOW_END)
+            a = "skipped_no_tick_at_window_end";
+        }
+      ResolveRow(a);
+     }
+   else
+     {
+      g_inst_close = c;
+      datetime ws = (datetime)((long)c - (long)InpWindowMinutes * 60);
+      InitRow(ws, ws, ws, c);
+      g_inst_on = true;
+      ResolveRow("skipped_no_bars_in_window");
+     }
+   if(g_done_close < c)
+      g_done_close = c;
+  }
+
+void FinishPassed(const datetime bt)
+  {
+   for(int guard = 0; guard < 16; guard++)
+     {
+      int i = NextCloseIndex();
+      if(i < 0)
+         return;
+      if(bt < g_cl[i])
+         return;
+      FinishInstance(i);
+     }
+  }
+
+void StartInstance(const int i)
+  {
+   datetime c = g_cl[i];
+   g_inst_on = true;
+   g_inst_close = c;
+   g_inst_ws = (datetime)((long)c - (long)InpWindowMinutes * 60);
+   g_inst_we = (datetime)((long)c - (long)InpLastEntryMinutes * 60);
+   g_inst_ss = g_cs[i];
+   g_last_eval = 0;
+   g_pend = false;
+   g_waiting_spread = false;
+   g_entry_fail = 0;
+   InitRow(g_inst_ws, g_inst_ws, g_inst_ws, c);
+   // no entry at the last close before a weekend (the close at 24:00 of a Friday counts as Friday)
+   if(!InpTradeOnFridays && DowOf((datetime)((long)c - 1)) == 5)
+     {
+      ResolveRow("skipped_friday");
+      return;
+     }
+   bool need_ss = (InpSpikeRule == SPIKE_HIGHEST_OF_SESSION || InpStopRule == STOP_BEHIND_SESSION ||
+                   (InpSpikeRule == SPIKE_MULT_OF_NORMAL && InpBaselineSameSession));
+   if(g_inst_ss <= 0 && need_ss)
+     {
+      datetime sf = 0;
+      datetime pl = 0;
+      datetime tref = iTime(_Symbol, PERIOD_M1, 1);
+      if(tref > 0 && FindSessionAt(tref, sf, pl))
+         g_inst_ss = sf;
+     }
+   if(g_inst_ss <= 0 && need_ss)
+      ResolveRow("skipped_session_start_unknown");
+  }
+
+// Called on every new M1 bar for the entry timings that trade before the close.
+// bt = open time of the forming bar, t1 = open time of the last completed bar (index 1).
+void HandleCloseLogic(const datetime bt, const datetime t1)
+  {
+   FinishPassed(bt);
+   EnsureCloses(bt);
+   FinishPassed(bt);
+   int i = NextCloseIndex();
+   if(i < 0)
+      return;
+   datetime c = g_cl[i];
+   datetime ws = (datetime)((long)c - (long)InpWindowMinutes * 60);
+   datetime we = (datetime)((long)c - (long)InpLastEntryMinutes * 60);
+   if(bt < ws)
+      return;
+   if(!g_inst_on || g_inst_close != c)
+     {
+      StartInstance(i);
+      if(!g_inst_on)
+         return;
+     }
+   if(g_pend)
+      return;
+   if(InpEntryTiming == ENTRY_AFTER_FIRST_SPIKE)
+     {
+      if(t1 >= ws && t1 < we && t1 != g_last_eval)
+        {
+         g_last_eval = t1;
+         EvalFirstSpike(t1);
+        }
+      if(g_inst_on && !g_pend && bt >= we)
+         ResolveRow("no_signal");
+      return;
+     }
+   if(bt >= we)
+      DecideAtWindowEnd(t1);
+  }
+
+//+------------------------------------------------------------------+
+//| ENTRY_NEXT_OPEN (behaviour of 1.0.0)                             |
+//+------------------------------------------------------------------+
+void StartSessionNextOpen(const datetime bt, const datetime prev)
+  {
+   // a row of the previous session that never got resolved
+   if(g_row_open)
+      ResolveRow("skipped_no_entry_before_next_session");
+   g_session_no++;
+   g_sess_exit_tod = ExitTod(prev);
+   g_sess_open = iOpen(_Symbol, PERIOD_M1, 0);
+   g_pend = false;
+   g_confirm_done = false;
+   g_waiting_spread = false;
+   g_entry_fail = 0;
+   g_sess_dir = 0;
+   datetime ws = (datetime)((long)prev - (long)(InpWindowMinutes - 1) * 60);
+   InitRow(bt, prev, ws, 0);
+   datetime sf = 0;
+   datetime pl = 0;
+   datetime ss = 0;
+   if(FindSessionAt(prev, sf, pl))
+      ss = sf;
+   string why = "";
+   if(!ScanWindow(ws, prev, ss, why))
+     {
+      ResolveRow(why);
+      return;
+     }
+   int slot = -1;
+   int dir = DirectionFromScan(slot);
+   if(dir == 0)
+     {
+      ResolveRow("no_signal");
+      return;
+     }
+   ApplyDecision(dir, slot);
+   if(!g_pend)
+      return;
    long wait_min = (long)InpEntryDelayMinutes;
    if(InpConfirmMinutes > 0)
       wait_min = (long)InpConfirmMinutes;
    g_earliest = (datetime)((long)bt + wait_min * 60);
    g_deadline = (datetime)((long)g_earliest + (long)InpEntryWaitMinutes * 60);
-   g_pend = true;
+  }
+
+//+------------------------------------------------------------------+
+//| session start (a gap of at least InpBreakMinutes between M1 bars)|
+//+------------------------------------------------------------------+
+void OnSessionStart(const datetime bt, const datetime prev)
+  {
+   g_sessions_seen++;
+   g_learned_tod = TodOf((datetime)((long)prev + 60));
+   if(InpCloseSource == CLOSE_LEARNED)
+      g_clday = 0;
+
+   // a position of an earlier session: exit time inside this session, or the last safety exit
+   ulong pt = FindPosition();
+   if(pt != 0 && pt == g_pos_ticket)
+     {
+      g_pos_later++;
+      if(InpEntryTiming != ENTRY_NEXT_OPEN && g_pos_later == 1)
+        {
+         datetime ex = ExitTimeForSession(bt, prev);
+         if(ex == 0)
+           {
+            ex = bt;
+            g_last_error = "exit time not known (no session close for the day), position closed at the session start";
+            Print(g_last_error);
+           }
+         g_pos_exit_time = ex;
+        }
+      if(g_pos_later >= InpMaxHoldSessions)
+         g_force_close = true;
+     }
+   if(MQLInfoInteger(MQL_TESTER) == 0)
+      WriteDeals();
+   if(InpEntryTiming == ENTRY_NEXT_OPEN)
+      StartSessionNextOpen(bt, prev);
   }
 
 void HandleNewM1(const datetime bt)
@@ -1155,9 +2070,10 @@ void HandleNewM1(const datetime bt)
    if(prev == 0)
       return;
    long gap = (long)(bt - prev);
-   if(gap < (long)InpBreakMinutes * 60)
-      return;
-   StartSession(bt, prev);
+   if(gap >= (long)InpBreakMinutes * 60)
+      OnSessionStart(bt, prev);
+   if(InpEntryTiming != ENTRY_NEXT_OPEN)
+      HandleCloseLogic(bt, prev);
   }
 
 //+------------------------------------------------------------------+
@@ -1170,21 +2086,40 @@ int OnInit()
       Alert("Mt5BotCloseVolume runs only in the Strategy Tester or on a DEMO account. This is not one. Stopping.");
       return INIT_FAILED;
      }
-   if(InpBreakMinutes < 1 || InpWindowMinutes < 1 || InpBaselineBars < 2 || InpMinSpikes < 1 ||
-      InpAtrDays < 1 || InpEntryWaitMinutes < 1 || InpMaxHoldSessions < 1 || InpConfirmMinutes < 0 ||
-      InpEntryDelayMinutes < 0 || InpExitMinutesBeforeClose < 0 || InpStopPoints < 0)
+   if(InpBreakMinutes < 1 || InpWindowMinutes < 2 || InpLastEntryMinutes < 1 || InpBaselineBars < 2 ||
+      InpSpikeLookbackBars < 2 || InpMinSpikes < 1 || InpAtrDays < 1 || InpEntryWaitMinutes < 1 ||
+      InpMaxHoldSessions < 1 || InpConfirmMinutes < 0 || InpEntryDelayMinutes < 0 || InpExitMinutesAfterOpen < 0 ||
+      InpExitMinutesBeforeClose < 0 || InpStopPoints < 0 || InpStopBufferPoints < 0)
      {
       Alert("An integer input is out of range (see the Inputs tab). Stopping.");
       return INIT_FAILED;
      }
-   if(InpSpikeMult <= 0.0 || InpTakeProfitR < 0.0 || InpFixedLots < 0.0 || InpRiskPercent < 0.0 || InpStopAtrMult < 0.0)
+   if(InpEntryTiming != ENTRY_NEXT_OPEN && InpLastEntryMinutes >= InpWindowMinutes)
+     {
+      Alert("InpLastEntryMinutes must be smaller than InpWindowMinutes. Stopping.");
+      return INIT_FAILED;
+     }
+   if(InpSpikeMult <= 0.0 || InpTakeProfitR < 0.0 || InpFixedLots < 0.0 || InpRiskPercent < 0.0 || InpStopAtrMult < 0.0 ||
+      InpStopBufferAtrFrac < 0.0 || InpMinRiskDistanceAtrFrac < 0.0 || InpMaxLots < 0.0 ||
+      InpMinBodyFraction < 0.0 || InpMinBodyFraction > 1.0)
      {
       Alert("A decimal input is out of range (see the Inputs tab). Stopping.");
       return INIT_FAILED;
      }
-   if(InpStopPoints == 0 && InpStopAtrMult <= 0.0)
+   if(InpStopRule == STOP_ATR && InpStopAtrMult <= 0.0)
      {
-      Alert("Stop distance is not defined: set InpStopAtrMult > 0 or InpStopPoints > 0. Stopping.");
+      Alert("STOP_ATR needs InpStopAtrMult > 0. Stopping.");
+      return INIT_FAILED;
+     }
+   if(InpStopRule == STOP_POINTS && InpStopPoints <= 0)
+     {
+      Alert("STOP_POINTS needs InpStopPoints > 0. Stopping.");
+      return INIT_FAILED;
+     }
+   if(InpEntryTiming == ENTRY_NEXT_OPEN &&
+      (InpStopRule == STOP_BEHIND_SPIKE_CANDLE || InpStopRule == STOP_BEHIND_WINDOW || InpStopRule == STOP_BEHIND_SESSION))
+     {
+      Alert("ENTRY_NEXT_OPEN needs InpStopRule STOP_ATR or STOP_POINTS (the candles belong to the day before). Stopping.");
       return INIT_FAILED;
      }
    if(InpFixedLots <= 0.0 && InpRiskPercent <= 0.0)
@@ -1193,6 +2128,7 @@ int OnInit()
       return INIT_FAILED;
      }
    g_exit_override = -1;
+   g_exit_fixed_tod = -1;
    if(StringLen(InpExitTimeHHMM) > 0)
      {
       int tod = 0;
@@ -1201,8 +2137,28 @@ int OnInit()
          Alert("InpExitTimeHHMM must be empty or HH:MM, for example 18:25. Stopping.");
          return INIT_FAILED;
         }
-      g_exit_override = tod;
+      g_exit_fixed_tod = tod;
+      if(InpEntryTiming == ENTRY_NEXT_OPEN)
+         g_exit_override = tod;
      }
+   if(InpEntryTiming != ENTRY_NEXT_OPEN && InpExitRule == EXIT_FIXED_TIME && g_exit_fixed_tod < 0)
+     {
+      Alert("EXIT_FIXED_TIME needs InpExitTimeHHMM as HH:MM, for example 16:30. Stopping.");
+      return INIT_FAILED;
+     }
+   g_close_fixed_tod = -1;
+   if(InpCloseSource == CLOSE_FIXED_HHMM)
+     {
+      int ctod = 0;
+      if(!ParseHHMM(InpCloseTimeHHMM, ctod))
+        {
+         Alert("CLOSE_FIXED_HHMM needs InpCloseTimeHHMM as HH:MM, for example 18:30. Stopping.");
+         return INIT_FAILED;
+        }
+      g_close_fixed_tod = ctod;
+     }
+   if(InpEntryTiming != ENTRY_NEXT_OPEN && InpMaxHoldSessions < 2)
+      Print("WARNING: InpMaxHoldSessions = 1 closes the position at the start of the next session, before the exit rule can act.");
 
    g_start_balance = AccountInfoDouble(ACCOUNT_BALANCE);
    g_files_on = (MQLInfoInteger(MQL_OPTIMIZATION) == 0);

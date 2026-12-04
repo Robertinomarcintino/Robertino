@@ -1,0 +1,49 @@
+Readings of section 3ar (addendum 9, SHA-256 3c45a75c...) that had to be chosen. All chosen before any part-1 result existed; none changed afterwards.
+
+MA-1  Triple, "an up cross counts only on the first bar on which all three are in order": the cross is the V1 cross of the fast over the middle average (fast at or below middle on the previous
+      bar, above on this bar) AND the middle is above the slow average on that bar. (Because the previous bar had fast at or below middle, the order cannot have held before, so it is also the
+      first bar of the order.) An order that is completed by the middle crossing the slow while the fast is already above the middle is NOT an up cross. The mirror applies to shorts.
+      "fast" and "slow" in V1..V4, V3's pullback, XC and part 0 are the fast and the middle average.
+MA-2  EMA = pandas ewm(span = L, adjust = False, min_periods = L) of closes (undefined before L bars), as the other stages. A signal needs both averages defined on the previous and the signal bar.
+MA-3  Price against one average: "fast" = the close. V4 "close above both averages" reduces to close above the EMA for this kind; for pairs it is above fast and slow, for triples above the fast and the
+      middle average. V4 "slow average above its value five bars earlier" uses the slow average (the middle one for triples).
+MA-4  V3: after a V1 cross at bar i0, bars i0+1 .. i0+20 are scanned; the scan ends at the first bar where fast is not above slow (the cross is over); the signal bar is the first bar with low <= slow,
+      close > slow and close > open. At most one signal per cross, whether or not the trade is taken (a taken or blocked signal both use up the cross). No higher-timeframe condition in V3.
+MA-5  Short side = exact mirror: prices and averages negated, high and low swapped; V2 uses the higher-timeframe down trend. One definition trades both sides (signals of both sides merged in time order).
+MA-6  Higher-timeframe trend: the engine's htf24 features (research/p3_setups/signals), i.e. close above the EMA20 of bars 24 times longer and that EMA's 5-bar slope above zero, taken from the last
+      COMPLETED higher bar only (blocks are epoch aligned: H1 -> 24 h, H4 -> 96 h, D1 -> 24 days). M15 cells use the H1 trend of s3k (H1 bars completed before the M15 bar starts).
+MA-7  Stop: 2 A from the actual fill (a long fills at open + spread, a short at the open; bars are bid prices), A = ATR(20) of the signal bar; R = that distance; no floor and no skip (the distance is fixed).
+      Stop before target in a bar; a bar opening beyond the stop exits at that open (gap). Cost per trade as the harness: spread of the entry hour (D-035, bar spread) + commission; zero-cost pass: both 0.
+MA-8  XC: "fast below slow at a close" is evaluated at every close from the close of the entry bar on (long; short: fast above slow); the exit is at the open of the next bar (long on the bid, short on the
+      ask). This is the opposite cross: the previous state was "above", so the first close below is the cross. At most 512 bars: the position is closed at the close of bar entry + 511 (the entry bar is
+      bar 1); that time exit has priority over a cross at the same bar.  E1: target 2 R, at most 64 bars, same counting.  XT: highest close since entry (the entry bar's close included) minus 3 A,
+      raised after each bar, never lowered, kept beside the initial 2 A stop, at most 512 bars; short = lowest close + 3 A.
+MA-9  One position per instrument and definition. A position that leaves at an OPEN (XC exit, or a gap through the stop) frees the instrument for an entry at that same open (needed so that XC can
+      reverse long to short; without it every short after a long would be blocked); an exit inside or at the close of a bar frees it from the next bar. Signals blocked by an open position are
+      not queued. A signal whose entry hour fails the D-035 test is skipped and does not block. A trade whose exit would lie beyond the end of the data is dropped (funnel status "data ends before exit").
+MA-10 D-074 (no wording for crosses exists; the rule of 2026-12-04 applied per trade): in the variant "-X1" an entry on the first bar after a break of 45 minutes or more (next bar opens >= step + 2,700 s
+      later) is moved one bar later, a time exit at the close of the last bar before such a break is moved one bar earlier, and an XC exit at the open of the first bar after a break one bar later.
+      NOT moved (a move away from the break would use the future): an entry or an XC exit at the last bar before a break. The -X1 variants are run for part-A passers only and are counted variants (own
+      registry rows, suffix -X1). A part-A passer counts as a D-074 passer only if its -X1 variant also meets the part-A thresholds; D-074 survivor = D-074 passer and part B as run.
+MA-11 Cells: the 36 cells of cell_list.txt (written before the run, SHA-256 in the run record): 3f cells of H1, H4, D1 as the stage-3f cell builder gives them, the H1 and H4 commodity-and-metal cells of
+      the frozen lists of s3z (track "mixed", boundary rule of the "recent" track), the M15 cells of s3k. Cells that keep fewer than 5 instruments after the loader's history rule are dropped and listed
+      (as in stage 3f). The commodity cells of 3f and the commodity-and-metal cells share instruments (not independent); the D1 cells have no counterpart in the lists.
+MA-12 Judging: survivor rule of s3c as coded in research/p3_setups/sim/stats.py (part A: mean R > 0, weekly t >= 3, n >= 200 (D1: 60), >= 60% of instruments positive; part B: mean R > 0, t >= 2,
+      n >= 60 (D1: 30), 60%); parts by ENTRY time, boundary = harness rule per cell; chance count = definitions x 0.00135 (part A) and x 0.023 more (part B). Judged on after-cost results; zero cost is reported.
+MA-13 Part 0: per instrument, length set and calendar month of part A (the boundary is always a month start): bars where fast > slow / fast < slow (equal bars belong to neither); "return of the next bar" =
+      (close[i+1] - close[i]) / A[i] (reported also as (close[i+1] - open[i+1]) / A[i]), zero cost; crosses = V1 up crosses plus V1 down crosses per 1,000 bars with both averages defined;
+      cost of one round trip in R = (spread of the next bar's hour + commission) / (2 A) on bars passing D-035. "Raw effect per cross" = (mean above - mean below) per bar x bars per cross / 2 (R = 2 A):
+      long while above, short while below.
+MA-14 Random benchmark (part-A passers, 500 sets, seed 20261207): per instrument and part the same number of entries as the definition has, at random bars that pass D-035 (entry bar with A of the previous bar
+      defined), sides drawn with the definition's long share per part, stop 2 A of the bar before the entry bar, same exit; E1 and XT exactly; XC: a holding time (bars) drawn with replacement from ALL the
+      definition's own trades in the cell (stopped trades included; at least 1 bar) and a time exit at the close after that many bars (stop kept). One-position blocking removes some entries: 4x over-sampling, then a
+      uniform sub-sample to the target count (as the earlier stages).
+MA-15 Always-long (index cells, every definition): the definition's LONG trades (mean R, weekly t in A and B) against 500 sets of random LONG entries with the definition's long count per instrument and part,
+      same stop and exit (XC: holding times from the definition's own long trades); percentile of the observed long mean and t among the random sets.
+MA-16 Financing (issue I-027, treatments of s3z): nights = server midnights between entry and exit moment; none / today's swap table as it is / today's swap as a percentage of today's price applied to the
+      price of the day, from research/p3_trend/libz.py and trend.py unchanged. The exit moment is the open time of the exit bar, except a time exit at a close, which is counted at the open of the
+      next bar when that bar follows without a break. Reported with and without trades held overnight; not part of the survivor rule.
+MA-17 "Best length set of part A": per cell the length set (12 definitions pooled, trade-weighted mean R) with the highest after-cost part-A mean among sets with >= 200 (D1: 60) part-A trades; its part-B mean
+      is shown beside the mean over all 18 sets and its rank among them; the same chosen at zero cost; also the best single definition of part A (of 216). Fast x slow tables: per cell and length set
+      (pairs by fast/slow, price kind as close/EMA L, triples with their third length).
+MA-18 Weekly t, share of instruments positive and the weekly buckets are those of research/p3_search/mining.py (ISO-type weeks of the entry bar, >= 10 weeks).

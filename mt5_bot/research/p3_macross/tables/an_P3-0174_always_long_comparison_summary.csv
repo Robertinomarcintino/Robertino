@@ -1,0 +1,6 @@
+# run P3-0174 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; M15 history rule; D-046) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cell list sha256 4946a75db8b439e0500ea1a92ca55e0125fef7a33c549d584a25bfe1bc698522 | derived from the tables of this run
+tf,cell,n_defs,long_positive_A,long_positive_A_and_B,above_always_long_95_A,above_always_long_95_A_and_B,mean_pct_A,mean_pct_B,rand_mean_A,obs_mean_A,rand_mean_B,obs_mean_B
+D1,long:index,216,124,81,11,0,47.4009,46.3194,0.0558802,0.0323371,0.0488662,0.0424842
+H1,long:index,216,115,63,3,1,27.7667,64.6398,0.0760208,0.00848744,-0.0470105,0.0188437
+H4,long:index,216,140,52,17,1,32.6926,55.3546,0.149689,0.106631,-0.0669611,-0.055826
+M15,long:index,216,158,40,45,10,45.5194,56.1269,0.0706293,0.0824828,-0.0832263,-0.0475681

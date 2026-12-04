@@ -17,6 +17,16 @@ KEYWORDS = {"if", "else", "for", "while", "return", "break", "continue", "true",
             "enum", "static", "do", "switch", "case", "default"}
 PREDEFINED = {"_Symbol", "_Point", "_Digits", "_Period", "_LastError"}
 EVENT_HANDLERS = {"OnInit", "OnTick", "OnTester", "OnDeinit"}
+ENUM_MEMBERS = {
+    "ENUM_DIR_RULE": ["DIR_SPIKE_NET", "DIR_BIGGEST_SPIKE", "DIR_WINDOW_MOVE"],
+    "ENUM_SPIKE_RULE": ["SPIKE_MULT_OF_NORMAL", "SPIKE_HIGHEST_OF_LOOKBACK", "SPIKE_HIGHEST_OF_SESSION"],
+    "ENUM_ENTRY_TIMING": ["ENTRY_AFTER_FIRST_SPIKE", "ENTRY_AT_WINDOW_END", "ENTRY_NEXT_OPEN"],
+    "ENUM_STOP_RULE": ["STOP_BEHIND_SPIKE_CANDLE", "STOP_BEHIND_WINDOW", "STOP_BEHIND_SESSION", "STOP_ATR",
+                       "STOP_POINTS"],
+    "ENUM_EXIT_RULE": ["EXIT_AFTER_NEXT_OPEN", "EXIT_BEFORE_NEXT_CLOSE", "EXIT_FIXED_TIME"],
+    "ENUM_CLOSE_SOURCE": ["CLOSE_FROM_SYMBOL_SESSIONS", "CLOSE_LEARNED", "CLOSE_FIXED_HHMM"],
+}
+ALL_ENUM_MEMBERS = set(m for v in ENUM_MEMBERS.values() for m in v)
 
 
 def read():
@@ -98,7 +108,7 @@ def test_file_is_plain_ascii_without_include_or_class():
     assert "#include" not in code
     assert not re.search(r"\b(class|template|struct|virtual|new|delete|import)\b", code)
     assert "#property strict" not in code
-    assert '#property version     "1.00"' in src and 'SCRIPT_VERSION  "Mt5BotCloseVolume 1.0.0"' in src
+    assert '#property version     "1.10"' in src and 'SCRIPT_VERSION  "Mt5BotCloseVolume 1.1.0"' in src
 
 
 def test_brackets_balanced_overall_and_per_function():
@@ -159,7 +169,8 @@ def test_every_constant_is_documented_and_none_is_stale():
     src = read()
     code = code_no_preproc(keep_strings=False)
     defines = set(re.findall(r"#define\s+(\w+)", src))
-    enum_members = set(re.findall(r"\b(DIR_[A-Z_]+)\s*=", code))
+    enum_members = set(re.findall(r"\b([A-Z][A-Z0-9_]{2,})\s*=\s*\d", code))
+    assert enum_members == ALL_ENUM_MEMBERS
     own_funcs = set(n for n, _, _ in split_top(code)[0])
     caps = set(re.findall(r"\b([A-Z][A-Z0-9_]{2,})\b", code))
     caps = set(c for c in caps if not c.startswith("ENUM_") and c not in own_funcs)
@@ -170,8 +181,9 @@ def test_every_constant_is_documented_and_none_is_stale():
     assert not stale, "listed but unused: %s" % stale
     # enumeration types used
     enums = set(re.findall(r"\b(ENUM_[A-Z_]+)\b", code))
-    assert enums == {"ENUM_DIR_RULE", "ENUM_ORDER_TYPE_FILLING", "ENUM_SYMBOL_CALC_MODE", "ENUM_SYMBOL_SWAP_MODE",
-                     "ENUM_ACCOUNT_MARGIN_MODE", "ENUM_TIMEFRAMES"}
+    assert enums == {"ENUM_DIR_RULE", "ENUM_SPIKE_RULE", "ENUM_ENTRY_TIMING", "ENUM_STOP_RULE", "ENUM_EXIT_RULE",
+                     "ENUM_CLOSE_SOURCE", "ENUM_DAY_OF_WEEK", "ENUM_ORDER_TYPE_FILLING", "ENUM_SYMBOL_CALC_MODE",
+                     "ENUM_SYMBOL_SWAP_MODE", "ENUM_ACCOUNT_MARGIN_MODE", "ENUM_TIMEFRAMES"}
 
 
 def test_every_called_function_is_documented_or_defined_before_use():
@@ -310,52 +322,80 @@ def test_no_files_in_optimisation_and_file_functions_are_guarded():
 def test_inputs_and_defaults_as_specified():
     code = strip(read())
     got = {}
+    order = []
     for m in re.finditer(r"^input\s+(\w+)\s+(\w+)\s*=\s*([^;]+);", code, re.M):
         got[m.group(2)] = (m.group(1), m.group(3).strip())
+        order.append(m.group(2))
     expected = {
-        "InpBreakMinutes": ("int", "45"), "InpWindowMinutes": ("int", "15"), "InpBaselineBars": ("int", "240"),
-        "InpSpikeMult": ("double", "3.0"), "InpMinSpikes": ("int", "1"),
+        "InpSpikeRule": ("ENUM_SPIKE_RULE", "SPIKE_HIGHEST_OF_LOOKBACK"),
+        "InpEntryTiming": ("ENUM_ENTRY_TIMING", "ENTRY_AFTER_FIRST_SPIKE"),
+        "InpStopRule": ("ENUM_STOP_RULE", "STOP_BEHIND_WINDOW"),
+        "InpExitRule": ("ENUM_EXIT_RULE", "EXIT_BEFORE_NEXT_CLOSE"),
+        "InpCloseSource": ("ENUM_CLOSE_SOURCE", "CLOSE_FROM_SYMBOL_SESSIONS"),
+        "InpCloseTimeHHMM": ("string", '""'),
+        "InpBreakMinutes": ("int", "45"), "InpWindowMinutes": ("int", "15"), "InpLastEntryMinutes": ("int", "1"),
+        "InpBaselineBars": ("int", "240"), "InpSpikeMult": ("double", "3.0"),
+        "InpBaselineSameSession": ("bool", "true"), "InpSpikeLookbackBars": ("int", "60"),
+        "InpMinBodyFraction": ("double", "0.0"), "InpMinSpikes": ("int", "1"),
         "InpDirectionRule": ("ENUM_DIR_RULE", "DIR_SPIKE_NET"), "InpFollow": ("bool", "true"),
-        "InpAllowLong": ("bool", "true"), "InpAllowShort": ("bool", "true"),
-        "InpBaselineSameSession": ("bool", "true"),
-        "InpConfirmMinutes": ("int", "0"), "InpEntryDelayMinutes": ("int", "0"), "InpMaxSpreadPoints": ("int", "0"),
-        "InpEntryWaitMinutes": ("int", "30"), "InpStopAtrMult": ("double", "0.5"), "InpAtrDays": ("int", "14"),
-        "InpStopPoints": ("int", "0"), "InpTakeProfitR": ("double", "0.0"),
-        "InpExitMinutesBeforeClose": ("int", "5"), "InpExitTimeHHMM": ("string", '""'),
-        "InpMaxHoldSessions": ("int", "1"), "InpFixedLots": ("double", "0.0"), "InpRiskPercent": ("double", "0.5"),
+        "InpAllowLong": ("bool", "true"), "InpAllowShort": ("bool", "true"), "InpTradeOnFridays": ("bool", "true"),
+        "InpMaxSpreadPoints": ("int", "0"), "InpConfirmMinutes": ("int", "0"), "InpEntryDelayMinutes": ("int", "0"),
+        "InpEntryWaitMinutes": ("int", "30"),
+        "InpStopBufferPoints": ("int", "0"), "InpStopBufferAtrFrac": ("double", "0.0"), "InpAtrDays": ("int", "14"),
+        "InpStopAtrMult": ("double", "0.5"), "InpStopPoints": ("int", "0"), "InpTakeProfitR": ("double", "0.0"),
+        "InpExitMinutesAfterOpen": ("int", "0"), "InpExitMinutesBeforeClose": ("int", "5"),
+        "InpExitTimeHHMM": ("string", '""'), "InpMaxHoldSessions": ("int", "2"),
+        "InpFixedLots": ("double", "0.0"), "InpRiskPercent": ("double", "0.5"),
+        "InpMinRiskDistanceAtrFrac": ("double", "0.10"), "InpMaxLots": ("double", "0.0"),
         "InpMagic": ("ulong", "20261204"), "InpDeviation": ("int", "20"),
     }
     assert got == expected
-    assert re.search(r"DIR_SPIKE_NET\s*=\s*0,", code) and re.search(r"DIR_BIGGEST_SPIKE\s*=\s*1,", code) \
-        and re.search(r"DIR_WINDOW_MOVE\s*=\s*2\b", code)
+    # the four choices come first so that the lead can change their defaults at the top of the list
+    assert order[:4] == ["InpSpikeRule", "InpEntryTiming", "InpStopRule", "InpExitRule"]
+    # enumerations: members present with the documented values, names unique
+    for name, members in ENUM_MEMBERS.items():
+        body = re.search(r"enum\s+%s\s*\{([^}]*)\}" % name, code).group(1)
+        found = re.findall(r"\b([A-Z][A-Z0-9_]+)\s*=\s*(\d+)", body)
+        assert [f[0] for f in found] == members, name
+        assert [int(f[1]) for f in found] == list(range(len(members))), name
+    all_members = [m for v in ENUM_MEMBERS.values() for m in v]
+    assert len(all_members) == len(set(all_members))
     # every input is written to run_info.tsv
     funcs, _ = split_top(code_no_preproc(keep_strings=True))
     ri = [b for n, _, b in funcs if n == "WriteRunInfo"][0]
     for name in expected:
         assert re.search(r"\(\"%s\"," % name, ri), "%s not in run_info" % name
+    assert "SCRIPT_VERSION" in ri
+
+
+SESSIONS_COLUMNS = [
+    "first_bar_time", "last_bar_time", "close_time", "close_source", "window_start_time", "n_window_bars",
+    "baseline_median", "n_spikes", "max_rel_volume", "spike_net_signed_volume", "biggest_spike_sign",
+    "window_move_points", "spike_rule", "spike_bar_time", "spike_volume", "spike_reference", "direction",
+    "entry_timing", "action", "d1_atr", "stop_rule", "stop_distance_points", "sizing_distance_points",
+    "spread_points_at_entry", "lots", "planned_risk_money", "entry_time", "entry_price", "stop_price",
+    "position_ticket", "skip_reason"]
 
 
 def test_tsv_headers_and_row_widths():
     src = read()
     sess = re.search(r'#define SESSIONS_HEADER "([^"]+)"', src).group(1).replace("\\n", "").split("\\t")
-    assert sess == ["new_session_bar_time", "prev_last_bar_time", "gap_minutes", "n_window_bars",
-                    "baseline_median", "n_spikes", "max_rel_volume", "spike_net_signed_volume",
-                    "biggest_spike_sign", "window_move_points", "direction", "action", "d1_atr",
-                    "stop_distance_points", "spread_points_at_entry", "lots", "entry_price", "stop_price",
-                    "position_ticket"]
+    assert sess == SESSIONS_COLUMNS
+    # the Mac collect command reads columns 1 and 2 (epoch times of bars) of sessions.tsv and column 4 of deals.tsv
+    assert sess[0] == "first_bar_time" and sess[1] == "last_bar_time"
     deals = re.search(r'#define DEALS_HEADER\s+"([^"]+)"', src).group(1).replace("\\n", "").split("\\t")
     bench = open(os.path.join(ROOT, "..", "bench_v1", "Mt5BotBench.mq5"), encoding="utf-8").read()
     bench_deals = re.search(r'#define DEALS_HEADER "([^"]+)"', bench).group(1).replace("\\n", "").split("\\t")
-    assert deals == bench_deals and len(deals) == 17
-    code = strip(read(), keep_strings=True)
-    prefix = re.findall(r"g_row_prefix = (.*?);\n", code, re.S)[-1]
-    assert prefix.count('"\\t"') == 11
-    row = re.search(r"string r = g_row_prefix \+ action(.*?);\n", code, re.S).group(1)
-    assert row.count('"\\t"') == 7
-    assert 11 + 1 + 7 == len(sess)
+    assert deals == bench_deals and len(deals) == 17 and deals[3] == "time"
     funcs, _ = split_top(code_no_preproc(keep_strings=True))
-    wd = [b for n, _, b in funcs if n == "WriteDeals"][0]
-    assert wd.count('"\\t"') == 16
+    bodies = dict((n, b) for n, _, b in funcs)
+    wr = bodies["WriteSessionRow"]
+    assert wr.count('+ "\\t";') == len(sess) - 1
+    assert wr.count('+ "\\n";') == 1
+    assert "g_row_t1" in wr.split("\n")[wr.split("\n").index([x for x in wr.split("\n") if "g_row_t1" in x][0])]
+    first_two = [x for x in wr.split("\n") if x.strip().startswith("r = r +")][:2]
+    assert "g_row_t1" in first_two[0] and "g_row_t2" in first_two[1]
+    assert bodies["WriteDeals"].count('"\\t"') == 16
 
 
 def test_folder_and_encoding_conventions():
@@ -373,3 +413,41 @@ def test_all_bar_logic_is_on_m1_and_d1_only():
     for m in re.finditer(r"(iTime|iOpen|CopyRates)\s*\(\s*_Symbol\s*,\s*(\w+)", code):
         assert m.group(2) in ("PERIOD_M1", "PERIOD_D1"), m.group(0)
     assert "iATR" not in code and "iMA" not in code
+
+
+def test_new_functions_and_structure():
+    code = code_no_preproc()
+    funcs, _ = split_top(code)
+    bodies = dict((n, b) for n, _, b in funcs)
+    # session sheet of the symbol is read in exactly one place
+    assert [n for n, b in bodies.items() if "SymbolInfoSessionTrade" in b] == ["AddDayCloses"]
+    # merge by InpBreakMinutes, close only for ends inside (00:00, 24:00] of the day
+    assert "InpBreakMinutes" in bodies["AddDayCloses"] and "cur_e <= 86400" in bodies["AddDayCloses"]
+    # the forming bar (index 0) is used only to detect a new bar (OnTick) and for the confirmation price
+    for n, b in bodies.items():
+        for m in re.finditer(r"(iTime|iOpen|iClose|iHigh|iLow|iVolume)\s*\(\s*_Symbol\s*,\s*PERIOD_M1\s*,\s*(\w+)\s*\)", b):
+            if m.group(2) == "0":
+                assert (n, m.group(1)) in (("OnTick", "iTime"), ("StartSessionNextOpen", "iOpen")), (n, m.group(0))
+    assert "iTime(_Symbol, PERIOD_M1, 1)" in bodies["HandleNewM1"]
+    # no CopyRates with a start position of 0 (the forming bar) on M1
+    assert not re.search(r"CopyRates\(\s*_Symbol\s*,\s*PERIOD_M1\s*,\s*0\s*,", code)
+    # the scan stops at the last COMPLETED bar given by the caller and checks it exists
+    assert "r[last].time != last_bar" in bodies["ScanWindow"]
+    # entry window: bars from close - W up to (not including) close - L; entry never at or after the close
+    hc = bodies["HandleCloseLogic"]
+    assert "t1 >= ws && t1 < we" in hc
+    pe = bodies["ProcessEntry"]
+    assert "now >= g_inst_close" in pe and "g_last_m1 > g_inst_we" in pe
+    # Friday switch
+    assert "InpTradeOnFridays" in bodies["StartInstance"] and "== 5" in bodies["StartInstance"]
+    # a close == open candle gives no direction: Sgn of the difference, first-spike slot needs s != 0
+    assert "Sgn(r[k].close - r[k].open)" in bodies["ScanWindow"] and "s != 0 && g_cd_time[0] == 0" in bodies["ScanWindow"]
+    # sizing
+    te = bodies["TryEnter"]
+    assert "InpMinRiskDistanceAtrFrac" in te and "InpMaxLots" in bodies["NormalizeLots"]
+    # day without a known close: no trade, reason logged
+    assert "g_days_no_close" in bodies["EnsureCloses"]
+    funcs_s, _ = split_top(code_no_preproc(keep_strings=True))
+    assert "close_unknown" in [bd for n, _, bd in funcs_s if n == "CloseList"][0]
+    # ENTRY_NEXT_OPEN needs an ATR or points stop
+    assert "ENTRY_NEXT_OPEN needs InpStopRule" in read()

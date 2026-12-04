@@ -1,0 +1,36 @@
+{
+  "run_id": "P3-0173",
+  "started_utc": "2026-12-04T17:19:42Z",
+  "script": "research/p3_macross/run_part0.py",
+  "arguments": [
+    "--nproc",
+    "3"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "f57a1916e9759695e134b780df13ebf196aa3a65",
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_macross/tables/p0_P3-0173_by_cell_set.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_macross/tables/p0_P3-0173_by_cell.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_macross/tables/p0_P3-0173_cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_macross/tables/p0_P3-0173_skipped_units.csv"
+  ],
+  "study": "S3ar-part0",
+  "source": "real",
+  "counted": false,
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "cell_list_sha256": "4946a75db8b439e0500ea1a92ca55e0125fef7a33c549d584a25bfe1bc698522",
+  "addendum9_sha256": "3c45a75c17cdd4e5e7c848a0cee0d2240b2209f41c08e765ce03af6b10b63d64",
+  "programme_sha256": "38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca",
+  "finished_utc": "2026-12-04T17:21:53Z",
+  "notes": {
+    "wall_seconds": 131.2,
+    "smoke": false,
+    "counted": false,
+    "cell_list_sha256": "4946a75db8b439e0500ea1a92ca55e0125fef7a33c549d584a25bfe1bc698522",
+    "addendum9_sha256": "3c45a75c17cdd4e5e7c848a0cee0d2240b2209f41c08e765ce03af6b10b63d64",
+    "programme_sha256": "38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca"
+  }
+}

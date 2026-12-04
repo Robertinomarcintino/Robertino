@@ -1,0 +1,136 @@
+run P3-0174 started; cells 36; free 12.9 GB
+  long:fx_cross phase 1 done: 10 instruments, 3s
+  long:fx_cross phase 2 done: 216 definitions, 6s
+  long:fx_cross phase 3 done: 0 part-A passers, 0s
+cell H1:long:fx_cross done (ok) 9s, free 12.9 GB
+  long:fx_major_minor phase 1 done: 18 instruments, 5s
+  long:fx_major_minor phase 2 done: 216 definitions, 9s
+  long:fx_major_minor phase 3 done: 0 part-A passers, 0s
+cell H1:long:fx_major_minor done (ok) 14s, free 12.9 GB
+  long:index phase 1 done: 9 instruments, 1s
+  long:index phase 2 done: 216 definitions, 3s
+  long:index phase 3 done: 0 part-A passers, 40s
+cell H1:long:index done (ok) 44s, free 13.0 GB
+cell H4:long:commodity done (dropped) 0s, free 13.0 GB
+cell H4:long:crypto done (dropped) 0s, free 13.0 GB
+  long:etf_us phase 1 done: 6 instruments, 1s
+  long:etf_us phase 2 done: 216 definitions, 2s
+  long:etf_us phase 3 done: 0 part-A passers, 0s
+cell H4:long:etf_us done (ok) 3s, free 13.0 GB
+  long:fx_cross phase 1 done: 10 instruments, 2s
+  long:fx_cross phase 2 done: 216 definitions, 3s
+  long:fx_cross phase 3 done: 0 part-A passers, 0s
+cell H4:long:fx_cross done (ok) 5s, free 13.0 GB
+  long:fx_major_minor phase 1 done: 18 instruments, 2s
+  long:fx_major_minor phase 2 done: 216 definitions, 4s
+  long:fx_major_minor phase 3 done: 0 part-A passers, 0s
+cell H4:long:fx_major_minor done (ok) 7s, free 12.9 GB
+  long:index phase 1 done: 10 instruments, 2s
+  long:index phase 2 done: 216 definitions, 3s
+  long:index phase 3 done: 0 part-A passers, 14s
+cell H4:long:index done (ok) 18s, free 12.9 GB
+  long:share_us phase 1 done: 5 instruments, 1s
+  long:share_us phase 2 done: 216 definitions, 2s
+  long:share_us phase 3 done: 0 part-A passers, 0s
+cell H4:long:share_us done (ok) 4s, free 12.9 GB
+  recent:commodity phase 1 done: 6 instruments, 1s
+  recent:commodity phase 2 done: 216 definitions, 2s
+  recent:commodity phase 3 done: 0 part-A passers, 0s
+cell H4:recent:commodity done (ok) 4s, free 12.9 GB
+cell H4:recent:crypto done (dropped) 0s, free 12.9 GB
+  recent:etf_us phase 1 done: 10 instruments, 2s
+  recent:etf_us phase 2 done: 216 definitions, 3s
+  recent:etf_us phase 3 done: 0 part-A passers, 0s
+cell H4:recent:etf_us done (ok) 5s, free 12.9 GB
+  recent:share_au phase 1 done: 10 instruments, 1s
+  recent:share_au phase 2 done: 216 definitions, 2s
+  recent:share_au phase 3 done: 0 part-A passers, 0s
+cell H4:recent:share_au done (ok) 4s, free 12.9 GB
+  recent:share_europe_other phase 1 done: 7 instruments, 1s
+  recent:share_europe_other phase 2 done: 216 definitions, 2s
+  recent:share_europe_other phase 3 done: 0 part-A passers, 0s
+cell H4:recent:share_europe_other done (ok) 4s, free 12.9 GB
+  recent:share_us phase 1 done: 146 instruments, 10s
+  recent:share_us phase 2 done: 216 definitions, 9s
+  recent:share_us phase 3 done: 0 part-A passers, 0s
+cell H4:recent:share_us done (ok) 20s, free 13.0 GB
+  long:commodity phase 1 done: 10 instruments, 1s
+  long:commodity phase 2 done: 216 definitions, 2s
+  long:commodity phase 3 done: 1 part-A passers, 0s
+cell D1:long:commodity done (ok) 5s, free 13.0 GB
+  long:etf_us phase 1 done: 7 instruments, 1s
+  long:etf_us phase 2 done: 216 definitions, 2s
+  long:etf_us phase 3 done: 0 part-A passers, 0s
+cell D1:long:etf_us done (ok) 4s, free 13.0 GB
+  long:fx_cross phase 1 done: 10 instruments, 1s
+  long:fx_cross phase 2 done: 216 definitions, 3s
+  long:fx_cross phase 3 done: 0 part-A passers, 0s
+cell D1:long:fx_cross done (ok) 4s, free 13.0 GB
+  long:fx_exotic phase 1 done: 23 instruments, 1s
+  long:fx_exotic phase 2 done: 216 definitions, 3s
+  long:fx_exotic phase 3 done: 0 part-A passers, 0s
+cell D1:long:fx_exotic done (ok) 5s, free 13.0 GB
+  long:fx_major_minor phase 1 done: 18 instruments, 1s
+  long:fx_major_minor phase 2 done: 216 definitions, 3s
+  long:fx_major_minor phase 3 done: 0 part-A passers, 0s
+cell D1:long:fx_major_minor done (ok) 4s, free 12.9 GB
+  long:index phase 1 done: 14 instruments, 1s
+  long:index phase 2 done: 216 definitions, 3s
+  long:index phase 3 done: 0 part-A passers, 14s
+cell D1:long:index done (ok) 18s, free 12.9 GB
+  long:share_us phase 1 done: 7 instruments, 1s
+  long:share_us phase 2 done: 216 definitions, 3s
+  long:share_us phase 3 done: 0 part-A passers, 0s
+cell D1:long:share_us done (ok) 4s, free 12.9 GB
+  recent:commodity phase 1 done: 12 instruments, 1s
+  recent:commodity phase 2 done: 216 definitions, 3s
+  recent:commodity phase 3 done: 0 part-A passers, 0s
+cell D1:recent:commodity done (ok) 4s, free 12.9 GB
+  recent:crypto phase 1 done: 5 instruments, 1s
+  recent:crypto phase 2 done: 216 definitions, 2s
+  recent:crypto phase 3 done: 0 part-A passers, 0s
+cell D1:recent:crypto done (ok) 3s, free 12.9 GB
+  recent:etf_us phase 1 done: 18 instruments, 1s
+  recent:etf_us phase 2 done: 216 definitions, 2s
+  recent:etf_us phase 3 done: 0 part-A passers, 0s
+cell D1:recent:etf_us done (ok) 4s, free 12.9 GB
+  recent:share_au phase 1 done: 33 instruments, 2s
+  recent:share_au phase 2 done: 216 definitions, 3s
+  recent:share_au phase 3 done: 0 part-A passers, 0s
+cell D1:recent:share_au done (ok) 5s, free 12.9 GB
+  recent:share_de phase 1 done: 7 instruments, 1s
+  recent:share_de phase 2 done: 216 definitions, 2s
+  recent:share_de phase 3 done: 0 part-A passers, 0s
+cell D1:recent:share_de done (ok) 3s, free 12.9 GB
+  recent:share_europe_other phase 1 done: 8 instruments, 1s
+  recent:share_europe_other phase 2 done: 216 definitions, 2s
+  recent:share_europe_other phase 3 done: 0 part-A passers, 0s
+cell D1:recent:share_europe_other done (ok) 3s, free 12.9 GB
+  recent:share_uk phase 1 done: 33 instruments, 1s
+  recent:share_uk phase 2 done: 216 definitions, 3s
+  recent:share_uk phase 3 done: 0 part-A passers, 0s
+cell D1:recent:share_uk done (ok) 4s, free 12.9 GB
+  recent:share_us phase 1 done: 262 instruments, 6s
+  recent:share_us phase 2 done: 216 definitions, 11s
+  recent:share_us phase 3 done: 0 part-A passers, 0s
+cell D1:recent:share_us done (ok) 17s, free 12.9 GB
+  mixed:commodity_metal phase 1 done: 19 instruments, 2s
+  mixed:commodity_metal phase 2 done: 216 definitions, 3s
+  mixed:commodity_metal phase 3 done: 0 part-A passers, 0s
+cell H1:mixed:commodity_metal done (ok) 5s, free 12.9 GB
+  mixed:commodity_metal phase 1 done: 19 instruments, 1s
+  mixed:commodity_metal phase 2 done: 216 definitions, 3s
+  mixed:commodity_metal phase 3 done: 0 part-A passers, 0s
+cell H4:mixed:commodity_metal done (ok) 4s, free 12.9 GB
+  long:fx_cross phase 1 done: 5 instruments, 7s
+  long:fx_cross phase 2 done: 216 definitions, 10s
+  long:fx_cross phase 3 done: 0 part-A passers, 0s
+cell M15:long:fx_cross done (ok) 17s, free 12.9 GB
+  long:fx_major_minor phase 1 done: 9 instruments, 10s
+  long:fx_major_minor phase 2 done: 216 definitions, 15s
+  long:fx_major_minor phase 3 done: 0 part-A passers, 0s
+cell M15:long:fx_major_minor done (ok) 25s, free 12.9 GB
+  long:index phase 1 done: 5 instruments, 2s
+  long:index phase 2 done: 216 definitions, 3s
+  long:index phase 3 done: 0 part-A passers, 51s
+cell M15:long:index done (ok) 55s, free 12.9 GB

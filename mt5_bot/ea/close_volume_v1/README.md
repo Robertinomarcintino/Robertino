@@ -1,154 +1,184 @@
-# close_volume_v1: late-session volume spike, trade the next session
+# close_volume_v1: volume spike in the last minutes of a session, trade before the close, exit next day
 
-Files: `Mt5BotCloseVolume.mq5` (Expert Advisor, version 1.0.0), `signal_ref.py` (Python reference of the signal part),
-`tests/` (static checks of the MQL5 text, tests of the reference and of the Mac commands).
+Files: `Mt5BotCloseVolume.mq5` (Expert Advisor, version 1.1.0), `signal_ref.py` (Python reference of the decision
+logic), `tests/` (static checks of the MQL5 text, tests of the reference and of the Mac commands).
 Status: **not compiled and not run** (no MetaTrader here). The first compile happens on the owner's Mac.
 
-## The idea
+## What changed from 1.0.0
 
-Spikes in tick volume in the last minutes of a session may show big players positioning before the next
-session. The EA measures the volume in the last 15 minutes of each session, compares it with the volume earlier
-in the same session, and if there is a spike it trades the next session, holds until shortly before the time the
-previous session ended, and closes.
+Version 1.0.0 entered at the NEXT session's open. That was wrong. The owner's rule: watch the 1-minute candles
+of the last 15 minutes of the session; when a volume spike appears, its candle shows which side the big buyers or
+sellers stepped in; enter in that direction before the session closes, hold over the break, exit the next day.
+1.1.0 does this. What a spike is, where the stop goes and when the exit happens are **not defined by the owner
+yet**, so each is a named choice (an enum input). The old behaviour is still there as `ENTRY_NEXT_OPEN`.
 
 ## The rule, in plain words
 
 All bar logic uses 1-minute (M1) bars, whatever chart the EA sits on. Volume is tick volume. Times are server
-times (the same raw seconds as in the exported bars).
+times (raw epoch seconds, as in the exported bars). Only COMPLETED bars are used for a signal (index 1 and older
+when a new minute starts, never the forming bar).
 
-1. **New session.** On each new M1 bar, look at the previous M1 bar that exists. If the gap between the two bar
-   open times is at least `InpBreakMinutes` (45), a new session starts with the new bar; the previous bar is the
-   last bar of the previous session ("prev"). Weekends and holidays are covered because the rule only looks at gaps.
-   The time of day of prev is remembered.
-2. **Signal** (completed bars only, computed once at that moment):
-   * window = M1 bars with open time greater than prev minus `InpWindowMinutes` (15) minutes, up to and including
-     prev, belonging to the previous session;
-   * baseline = median tick volume of the `InpBaselineBars` (240) M1 bars immediately before the window (even count:
-     mean of the two middle values). If fewer than half of them exist, there is no signal;
-   * spike bar = window bar with tick volume at least `InpSpikeMult` (3.0) times the baseline. At least
-     `InpMinSpikes` (1) spike bars are needed;
-   * direction by `InpDirectionRule`: `DIR_SPIKE_NET` (default) sign of the sum over spike bars of
-     volume x sign(close - open); `DIR_BIGGEST_SPIKE` sign(close - open) of the spike bar with the highest volume
-     (the earliest on ties); `DIR_WINDOW_MOVE` sign(close of the last window bar - open of the first window bar).
-     Zero means no signal;
-   * `InpFollow` true trades in that direction, false trades against it. `InpAllowLong` / `InpAllowShort` can
-     switch a side off.
-3. **Entry** in the new session, at market:
-   * `InpConfirmMinutes` = 0: on the first tick of the new session (or `InpEntryDelayMinutes` minutes after the
-     session's first bar opened);
-   * `InpConfirmMinutes` = k > 0: wait k minutes after the first bar opened; enter only if (bid - open of the
-     session's first bar) has the sign of the trade direction, else skip the session. (`InpEntryDelayMinutes` is
-     then not used.)
-   * `InpMaxSpreadPoints` > 0: while the spread is above it, wait; give up after `InpEntryWaitMinutes` (30)
-     (counted from the earliest entry time).
-   * one position per symbol and magic number. A position of this EA still open at the first tick of a new session
-     is closed first (see exit), then the entry is evaluated.
-4. **Stop loss.** Distance = `InpStopAtrMult` (0.5) x ATR of the last `InpAtrDays` (14) completed D1 bars, or
-   `InpStopPoints` points if that is above 0. ATR = simple mean of the true range (true range computed from the D1
-   bars, no indicator). The stop price is sent with the order, normalised to the tick size and rounded away from
-   the entry. If the stop would be closer than the symbol's stops level, it is moved out to the minimum allowed.
-   If the distance is not positive or the D1 history is too short, the trade is skipped and the reason is logged.
-5. **Take profit.** `InpTakeProfitR` (0 = none) x the (effective) stop distance.
-6. **Exit.** Close at market on the first tick at or after the exit time of day: the time of day of prev
-   minus `InpExitMinutesBeforeClose` (5) minutes; or `InpExitTimeHHMM` ("HH:MM", server time) if set. Or earlier by
-   stop or target. The exit moment is the first such time of day after the entry. `InpMaxHoldSessions` (1): a
-   position still open when that many later sessions have started is closed at the first tick of that session.
-7. **Size.** `InpFixedLots` > 0 uses that volume. Otherwise risk `InpRiskPercent` (0.5) percent of the account
-   balance at entry: lots = risk money / loss of 1 lot from the entry price to the stop price (`OrderCalcProfit`),
-   rounded down to the volume step, capped at the maximum. Below the minimum volume the minimum is used and the
-   journal says "risk above target". The margin is checked with `OrderCalcMargin` against the free margin; if it is
-   not enough the session is skipped and logged.
-8. **Safety.** `OnInit` refuses to start unless the program runs in the Strategy Tester or the account is a demo or
-   contest account; the single function that sends orders checks again. It never trades a real account.
-   Optimisation in the tester is allowed.
-9. **Restart on demo.** On start an open position with this magic number and symbol is picked up: the entry time
-   comes from the position, the exit time of day and the number of later sessions are recomputed from the M1 history.
+1. **Session close, known in advance** (`InpCloseSource`):
+   * `CLOSE_FROM_SYMBOL_SESSIONS` (default): the trade sessions of the symbol are read with
+     `SymbolInfoSessionTrade` for the server day (and the day before and after, to join sessions across
+     midnight). Sessions separated by less than `InpBreakMinutes` (45) are merged. The end of a merged session is
+     a close. A session that ends at 24:00 and goes on at 00:00 has no close at midnight.
+   * `CLOSE_LEARNED`: time of day of the last M1 bar of the previous session plus one minute (as 1.0.0 did).
+   * `CLOSE_FIXED_HHMM`: `InpCloseTimeHHMM` ("HH:MM", server time).
+   If the close cannot be determined for a day, there is no trade that day and the reason is written to
+   `sessions.tsv` (`skipped_close_unknown_...`). If a day has several closes, each one is handled.
+2. **Entry window**: from `close - InpWindowMinutes` (15) to `close - InpLastEntryMinutes` (1). Every newly
+   completed M1 bar whose open time is in the window is checked.
+3. **Spike** (`InpSpikeRule`, a choice):
+   * `SPIKE_MULT_OF_NORMAL`: tick volume at least `InpSpikeMult` times the median tick volume of the
+     `InpBaselineBars` bars before the window (`InpBaselineSameSession`: same session only).
+   * `SPIKE_HIGHEST_OF_LOOKBACK`: tick volume strictly higher than each of the previous `InpSpikeLookbackBars`
+     (60) bars (equal is not enough). Needs that many earlier bars.
+   * `SPIKE_HIGHEST_OF_SESSION`: strictly higher than every earlier bar of the current session.
+   * Optional: `InpMinBodyFraction` (0.0): the candle body must be at least that fraction of its range.
+   * Direction of a spike candle: up if close > open, down if close < open. A candle with close = open has no
+     direction (it is counted as a spike but cannot decide).
+4. **When to enter** (`InpEntryTiming`, a choice):
+   * `ENTRY_AFTER_FIRST_SPIKE`: at the first tick after the first spike candle (with a direction) has completed,
+     in its direction. Only while the forming minute starts at or before `close - InpLastEntryMinutes`.
+   * `ENTRY_AT_WINDOW_END`: at the first tick at or after `close - InpLastEntryMinutes`; direction by
+     `InpDirectionRule` over all spike candles of the window (`DIR_SPIKE_NET`, `DIR_BIGGEST_SPIKE`,
+     `DIR_WINDOW_MOVE`; at least `InpMinSpikes` spikes needed).
+   * `ENTRY_NEXT_OPEN`: behaviour of 1.0.0: the signal is computed from the window before the session end and
+     the entry is made in the next session (`InpConfirmMinutes`, `InpEntryDelayMinutes`, `InpEntryWaitMinutes`
+     apply only here). Needs `STOP_ATR` or `STOP_POINTS`. The exit is the old one: time of day of the last bar of
+     the previous session minus `InpExitMinutesBeforeClose` (or `InpExitTimeHHMM` if set). `InpExitRule` is not used.
+   * `InpFollow` true trades with the spike, false against it. `InpAllowLong`, `InpAllowShort`,
+     `InpMaxSpreadPoints` (0 = no check) stay. One position per symbol and magic; at most one entry per session
+     close. `InpTradeOnFridays` false: no entry at the close on a Friday (the last close before a weekend).
+5. **Stop** (`InpStopRule`, a choice), sent with the order; the buffers `InpStopBufferPoints` and
+   `InpStopBufferAtrFrac` (x daily ATR of `InpAtrDays` completed D1 bars) add:
+   * `STOP_BEHIND_SPIKE_CANDLE`: beyond the low (long) / high (short) of the deciding spike candle;
+   * `STOP_BEHIND_WINDOW`: beyond the low / high of all bars of the window so far;
+   * `STOP_BEHIND_SESSION`: beyond the low / high of the session so far;
+   * `STOP_ATR`: `InpStopAtrMult` x daily ATR from the entry price; `STOP_POINTS`: `InpStopPoints` from the entry.
+   The deciding candle: the first spike with a direction (`ENTRY_AFTER_FIRST_SPIKE`), otherwise the highest-volume
+   spike with the direction of the signal. A stop is rounded away from the price and widened to the broker's
+   stops level. A long stop is hit by the bid, a short stop by the ask. If the price is already beyond the
+   reference level, the trade is skipped (`skipped_stop_on_wrong_side`). `InpTakeProfitR`: target in multiples
+   of the real stop distance (0 = none).
+6. **Size**: `InpFixedLots` > 0 fixed, otherwise `InpRiskPercent` of the balance at the stop. A stop behind a
+   1-minute candle is close, and the position is held over a break where price can gap past it, so for sizing
+   only the stop distance counts as at least `InpMinRiskDistanceAtrFrac` (0.10) x daily ATR. `InpMaxLots` (0 =
+   symbol maximum) caps the volume. The journal and `sessions.tsv` show the planned risk and both distances.
+   Margin is checked; below the minimum volume the minimum is used ("risk above target").
+7. **Exit next session** (`InpExitRule`, a choice). The next session starts with the first M1 bar after a gap of
+   at least `InpBreakMinutes`:
+   * `EXIT_AFTER_NEXT_OPEN`: `InpExitMinutesAfterOpen` minutes after that bar (0 = first tick of the session);
+   * `EXIT_BEFORE_NEXT_CLOSE`: `InpExitMinutesBeforeClose` (5) minutes before that session's close (found as in 1);
+   * `EXIT_FIXED_TIME`: at `InpExitTimeHHMM` on the day of that session (not before the session start).
+   Always also the stop, the optional target, and `InpMaxHoldSessions` (2) as the last safety: a position still
+   open at the start of that later session is closed at once. With value 1 the position is closed at the start
+   of the next session, before the exit rule can act (the EA prints a warning). If the exit time cannot be
+   determined the position is closed at the start of the next session.
+8. **Safety**: `OnInit` refuses to start unless the program runs in the Strategy Tester or the account is a demo
+   or contest account; the single function that sends orders checks again. There is no override input. Nothing
+   that identifies the account (login, name, server) or a file path is written anywhere.
+9. **Restart on demo**: an open position with this magic number and symbol is picked up; its exit time and the
+   number of later sessions are recomputed from the M1 history.
 
-## Inputs (defaults)
+## Inputs (defaults; the four choices are at the top of the list)
 
 | Input | Default | Meaning |
 |---|---|---|
-| InpBreakMinutes | 45 | gap between M1 bars that starts a new session |
-| InpWindowMinutes | 15 | length of the signal window at the end of a session |
-| InpBaselineBars | 240 | number of M1 bars before the window used for the median volume |
-| InpSpikeMult | 3.0 | spike bar: tick volume at least this times the baseline |
-| InpMinSpikes | 1 | minimum number of spike bars |
-| InpDirectionRule | DIR_SPIKE_NET | how the direction is derived (see rule 2) |
-| InpFollow | true | trade with the signal (true) or against it (false) |
+| InpSpikeRule | SPIKE_HIGHEST_OF_LOOKBACK | choice: what a spike is |
+| InpEntryTiming | ENTRY_AFTER_FIRST_SPIKE | choice: when to enter |
+| InpStopRule | STOP_BEHIND_WINDOW | choice: where the stop goes |
+| InpExitRule | EXIT_BEFORE_NEXT_CLOSE | choice: when to exit next day |
+| InpCloseSource | CLOSE_FROM_SYMBOL_SESSIONS | how the session close is found |
+| InpCloseTimeHHMM | "" | HH:MM server time, only for CLOSE_FIXED_HHMM |
+| InpBreakMinutes | 45 | break that separates two sessions |
+| InpWindowMinutes | 15 | the window starts this many minutes before the close |
+| InpLastEntryMinutes | 1 | the window ends this many minutes before the close |
+| InpBaselineBars | 240 | SPIKE_MULT_OF_NORMAL: bars for the median volume |
+| InpSpikeMult | 3.0 | SPIKE_MULT_OF_NORMAL: spike = volume >= this x median |
+| InpBaselineSameSession | true | SPIKE_MULT_OF_NORMAL: baseline from the same session only |
+| InpSpikeLookbackBars | 60 | SPIKE_HIGHEST_OF_LOOKBACK: number of previous bars |
+| InpMinBodyFraction | 0.0 | body of a spike candle as a fraction of its range |
+| InpMinSpikes | 1 | ENTRY_AT_WINDOW_END, ENTRY_NEXT_OPEN: minimum spikes |
+| InpDirectionRule | DIR_SPIKE_NET | ENTRY_AT_WINDOW_END, ENTRY_NEXT_OPEN: how the direction is derived |
+| InpFollow | true | with the spike (true) or against it (false) |
 | InpAllowLong / InpAllowShort | true / true | allow each side |
-| InpBaselineSameSession | true | baseline bars must belong to the same session as the window (see limits) |
-| InpConfirmMinutes | 0 | 0 = enter at once; k > 0 = confirmation after k minutes |
-| InpEntryDelayMinutes | 0 | wait this long after the first bar (only when InpConfirmMinutes = 0) |
-| InpMaxSpreadPoints | 0 | 0 = no check; else wait while the spread (points) is above it |
-| InpEntryWaitMinutes | 30 | give up entering after this many minutes of waiting |
-| InpStopAtrMult | 0.5 | stop distance in multiples of the D1 ATR |
-| InpAtrDays | 14 | number of completed D1 bars for the ATR |
-| InpStopPoints | 0 | if above 0: stop distance in points instead of ATR |
+| InpTradeOnFridays | true | false: no entry at the last close before a weekend |
+| InpMaxSpreadPoints | 0 | 0 = no check; else wait while the spread is above it |
+| InpConfirmMinutes / InpEntryDelayMinutes / InpEntryWaitMinutes | 0 / 0 / 30 | ENTRY_NEXT_OPEN only |
+| InpStopBufferPoints | 0 | buffer in points |
+| InpStopBufferAtrFrac | 0.0 | buffer as a fraction of the daily ATR |
+| InpAtrDays | 14 | completed D1 bars for the ATR |
+| InpStopAtrMult | 0.5 | STOP_ATR: multiple of the daily ATR (placeholder) |
+| InpStopPoints | 0 | STOP_POINTS: points |
 | InpTakeProfitR | 0.0 | target in multiples of the stop distance (0 = none) |
-| InpExitMinutesBeforeClose | 5 | exit this many minutes before the time of day of prev |
-| InpExitTimeHHMM | "" | empty = automatic; "HH:MM" overrides the exit time of day |
-| InpMaxHoldSessions | 1 | later sessions after which an open position is closed |
-| InpFixedLots | 0.0 | above 0: fixed volume; 0: risk based |
+| InpExitMinutesAfterOpen | 0 | EXIT_AFTER_NEXT_OPEN |
+| InpExitMinutesBeforeClose | 5 | EXIT_BEFORE_NEXT_CLOSE |
+| InpExitTimeHHMM | "" | EXIT_FIXED_TIME: HH:MM server time |
+| InpMaxHoldSessions | 2 | last safety exit (see 7) |
+| InpFixedLots | 0.0 | above 0: fixed volume |
 | InpRiskPercent | 0.5 | percent of the balance risked at the stop |
+| InpMinRiskDistanceAtrFrac | 0.10 | sizing only: stop distance counted as at least this x daily ATR |
+| InpMaxLots | 0.0 | 0 = symbol maximum |
 | InpMagic | 20261204 | magic number |
 | InpDeviation | 20 | maximum deviation in points (market execution ignores it) |
 
-`InpBaselineSameSession` is the only input that is not in the written specification; it makes explicit how the
-baseline behaves at a session start (see "Known limits").
+The numbers `InpSpikeMult` 3.0 and `InpStopAtrMult` 0.5 are placeholders, not the owner's numbers.
+`InpBaselineSameSession` and the buffers are not in the owner's rule; they only make the choices explicit.
 
 ## Output
 
-Folder `Common\Files\mt5bot_closevol\<symbol>\` (UTF-8, tab separated, LF, header line first). No files are written
-in optimisation passes.
+Folder `Common\Files\mt5bot_closevol\<symbol>\` (UTF-8, tab separated, LF, header line first). No files are
+written in optimisation passes.
 
-* `sessions.tsv`: one row per detected session: new_session_bar_time, prev_last_bar_time, gap_minutes,
-  n_window_bars, baseline_median, n_spikes, max_rel_volume, spike_net_signed_volume, biggest_spike_sign,
-  window_move_points, direction (-1/0/+1 after InpFollow), action (`enter_long`, `enter_short`, `no_signal`,
-  `skipped_<reason>`), d1_atr, stop_distance_points, spread_points_at_entry, lots, entry_price, stop_price,
-  position_ticket. Times are raw server-time epoch seconds. Fields that were never reached are empty.
-  Reasons used: `no_m1_history`, `prev_bar_missing`, `long_not_allowed`, `short_not_allowed`, `not_confirmed`,
-  `spread_wait_timeout`, `entry_timeout`, `position_open`, `d1_history_too_short`, `stop_distance_not_positive`,
-  `cannot_size`, `margin_calc_failed`, `insufficient_margin`, `order_failed`, `no_entry_before_next_session`;
-  `unresolved_at_end` marks a session still waiting when the test ended.
-* `deals.tsv`: the deals of this EA (this symbol and magic number); same columns as the bench. Balance operations
-  are not written.
-* `run_info.tsv`: key / value: symbol, symbol and account settings relevant to costs (currency, leverage,
-  margin mode, tick size and value, volume limits, stops level, swap, filling mode), counters, every input, and
-  start and end balance. No account number, name, server or file path is written.
+* `sessions.tsv`: one row per session close (or per session start with `ENTRY_NEXT_OPEN`). The first two
+  columns are epoch seconds of bars of that row (`first_bar_time`, `last_bar_time`); the Mac collect command reads
+  them. Then: close_time, close_source, window_start_time, n_window_bars, baseline_median, n_spikes,
+  max_rel_volume, spike_net_signed_volume, biggest_spike_sign, window_move_points, spike_rule, spike_bar_time,
+  spike_volume, spike_reference (median, or the highest earlier volume), direction (-1/0/+1 after InpFollow),
+  entry_timing, action (`enter_long`, `enter_short`, `no_signal`, `skipped_<reason>`), d1_atr, stop_rule,
+  stop_distance_points, sizing_distance_points, spread_points_at_entry, lots, planned_risk_money, entry_time,
+  entry_price, stop_price, position_ticket, skip_reason. Fields never reached are empty.
+  Reasons: `close_unknown_no_session_info`, `close_unknown_no_session_end_in_day`,
+  `close_unknown_nothing_learned_yet`, `no_bars_in_window`, `no_bar_before_window_end`,
+  `no_tick_at_window_end`, `friday`, `session_start_unknown`, `baseline_too_short`, `no_m1_history`,
+  `last_bar_missing`, `long_not_allowed`, `short_not_allowed`, `not_confirmed`, `spread_wait_timeout`,
+  `entry_timeout`, `entry_window_over`, `position_open`, `d1_history_too_short`, `stop_reference_missing`,
+  `stop_on_wrong_side`, `stop_distance_not_positive`, `cannot_size`, `margin_calc_failed`,
+  `insufficient_margin`, `order_failed`, `no_entry_before_close`, `no_entry_before_next_session`;
+  `unresolved_at_end` marks a row still open when the test ended.
+* `deals.tsv`: the deals of this EA (this symbol and magic number); same columns as the bench; deal time in
+  column 4. Balance operations are not written.
+* `run_info.tsv`: key / value: symbol, settings relevant to costs, counters, every input value, the EA version,
+  start and end balance. No account number, name, server or file path.
 
-`signal_ref.py` reproduces the signal columns of `sessions.tsv` from exported M1 bars so that they can be compared.
+`signal_ref.py` reproduces the window scan, the three spike rules, the direction rules, the entry timing, the
+stop rules, the exit times and the session closes on arrays of M1 bars, for comparison with `sessions.tsv`.
 
 ## Known limits
 
-* Tester ticks before about 2023 are generated from 1-minute bars; real ticks exist only for later dates. Entry and
-  exit prices before that come from a modelled tick path.
+* **The session close from the symbol sessions is a schedule.** Holidays and early closes are not in it: on such
+  a day the window lies where the market is already closed (no bars: `skipped_no_bars_in_window`, no trade) or the
+  real close is earlier than the schedule says. Late opens are not known either. Indices with a short daily break
+  (for example 15 to 60 minutes) are one session if the break is shorter than `InpBreakMinutes`, two sessions
+  (two closes a day) if it is at least that long. Set `InpBreakMinutes` accordingly.
+* It is not certain that `SymbolInfoSessionTrade` returns server time and that the Strategy Tester serves it
+  for the custom symbol. If a run shows `close_unknown_no_session_info`, use `CLOSE_FIXED_HHMM` or `CLOSE_LEARNED`.
+* `CLOSE_LEARNED` knows one close per day, taken from the last session break before; early closes and days
+  with several sessions are not covered.
+* Tester ticks before about 2023 are generated from 1-minute bars; real ticks exist only for later dates.
 * The spread stored in old 1-minute bars is partly a placeholder, so the spread set in the tester matters.
-  Use a realistic fixed value or real-tick mode where it exists.
-* The exit time is learned from the previous session. On a day when the previous session closed early, the exit
-  time of day is early; on a day when the new session ends earlier than the previous one, the position stays open
-  until the first tick of the next session (the session-count safety closes it there).
 * Tick volume is the number of price changes in the minute, not traded volume.
-* Sessions are detected only from gaps in the M1 bars. A quiet stretch of 45 minutes or more without any tick inside
-  one real session is treated as a session break by the rule and creates a spurious session.
-* The history used for the signal is limited to (window + baseline) x 8 minutes before prev. With
-  `InpBaselineSameSession` true the baseline stops at the session start, so a short session gives fewer baseline
-  bars, and below half of `InpBaselineBars` there is no signal. With false, the baseline may include bars of the
-  session before (within that limit).
-* After a restart on demo, a session that started while the EA was off is not traded (no entry is made late).
-  An open position is recovered, but if the M1 history cannot be read after 5 tries the exit falls back to 24 hours
-  after the entry.
+* The first `InpAtrDays` days of a test have no ATR: with the default `InpMinRiskDistanceAtrFrac` the entry is
+  skipped (`skipped_d1_history_too_short`).
+* A position is held over a break: price can gap past the stop and the loss is then larger than planned.
+* Sessions are detected from gaps in the M1 bars (for the next-session exit and `ENTRY_NEXT_OPEN`). A quiet
+  stretch of `InpBreakMinutes` or more inside one session counts as a break.
+* After a restart on demo, a session close that passed while the EA was off is not traded.
 * The output files of a symbol are overwritten by the next tester run; collect the results after each run.
 * The EA has not been compiled or run. Nothing here has been checked against MetaTrader.
 
 ## Owner steps (Strategy Tester)
 
-1. Double-click `6_install_closevol_ea.command` in `mt5_bot/export/mac`.
-2. In MetaTrader press F4 (MetaEditor), open Experts, double-click `Mt5BotCloseVolume.mq5`, press F7. It must say 0 errors.
-3. In MetaTrader open View > Strategy Tester (Ctrl+R).
-4. Expert: `Mt5BotCloseVolume`. Symbol: the cocoa symbol. Period: M1.
-5. Model: "Every tick based on real ticks" if the dates are in the period that has real ticks, otherwise "Every tick".
-6. Dates as agreed with the lead. Deposit 10000 USD, leverage as the account.
-7. Optimisation: Disabled. Visualisation off.
-8. Leave the inputs at their defaults. Click Start.
-9. When the test has finished, double-click `7_collect_closevol_results.command`, then commit and push in GitHub Desktop.
-10. Send the lead a screenshot of the tester Results and Journal tabs.
+See `owner_guide/03_closevol_bot_mac.md`.

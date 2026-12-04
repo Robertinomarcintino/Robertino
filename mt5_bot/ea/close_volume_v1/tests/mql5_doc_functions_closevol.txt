@@ -4,6 +4,7 @@ AccountInfoString
 Alert
 ArrayResize
 ArraySetAsSeries
+ArraySize
 ArraySort
 CopyRates
 DoubleToString
@@ -49,6 +50,7 @@ StringTrimLeft
 StringTrimRight
 SymbolInfoDouble
 SymbolInfoInteger
+SymbolInfoSessionTrade
 SymbolInfoString
 SymbolInfoTick
 TerminalInfoInteger

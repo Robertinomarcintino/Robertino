@@ -1,0 +1,17 @@
+{
+  "run_id": "P3-0175",
+  "started_utc": "2026-12-04T18:15:39Z",
+  "script": "research/p1_m1/volume_profile.py",
+  "arguments": [],
+  "data_hash": "ef36f95c383a861024abfca4be772708bba3750f698a1611df1a0e065f30fddf",
+  "export_name": "mt5bot_export_m1",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "f57a1916e9759695e134b780df13ebf196aa3a65",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p1_m1/tables/volprofile_P3-0175_by_minute.csv",
+    "/home/user/Robertino/mt5_bot/research/p1_m1/tables/volprofile_P3-0175_peak_minute.csv"
+  ],
+  "finished_utc": "2026-12-04T18:15:47Z",
+  "notes": "m1 rules: m1-rules-1: M1 bid bars from mt5bot_export_m1/local/bars/M1 (m1files.load_m1, parts joined in order); format checks of m1files.validate_m1 (non-empty, every bar time on a whole minute, no negative spread or tick volume) and barsbin (time strictly increasing, so no duplicate or out-of-order bar can exist); any sealed bar (time >= 1764547200) raises; periods and tracks exactly as dataloader.load_bars (discovery per track, locked periods need the gate marker); no bar is dropped, repaired, filled or resampled; zero tick volume bars are kept; the `spread` field is returned as stored (a placeholder in old years, see research/p1_m1/tables/spread_field_by_year.tsv)."
+}

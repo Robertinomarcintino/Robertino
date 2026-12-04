@@ -1,0 +1,4 @@
+# run P3-0133 | data 8c1cdac9326c644a | 2016-03-01 .. 2021-12-31 (discovery; recent track to 2021-12-31; D-046) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+exit,n_A,mean_r_A,t_weekly_A,share_inst_pos_A,n_B,mean_r_B,t_weekly_B,share_inst_pos_B,pct_mean_A,pct_t_A,pct_mean_B,pct_t_B
+P3,926,0.191456,3.11181,0.77686,681,0.129165,2.04299,0.603687,100,69.2,76.4,26
+N0,926,0.722746,3.01159,0.768595,588,1.35289,7.06252,0.900498,,,,

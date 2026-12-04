@@ -373,3 +373,4 @@ TRZ-S3Z:P3-0125,P3-0125,2026-12-04,3,s3z_trend_intraday,8045d568b4c4ecbc333755eb
 PAIRS-S3AB:P3-0127,P3-0127,2026-12-04,3,s3ab_pairs_fin_pct,980e38e0efe725cc9c5e3138140601934cc494e6f834f52b79c280abec727fd5,all,D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,130,,,,,,,,
 IMPULSE-S3Y:P3-0129,P3-0129,2026-12-04,3,s3y_impulse,3feea920ceb0e1fc224c975425e343f0e762fde2379df7127fd44dcc26847b7a,all,M15/H1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,256,,,,,,,,
 SEG-S3AC:P3-0132,P3-0132,2026-12-04,3,s3ac_time_of_day_drift,005670503f66e9ac9dd1c2415b69ff6aea69032c2b6fd0cab3dfde3ae8e7a470,all,H1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,32,,,,,,,,
+STOPAUDIT-S3AD:P3-0133,P3-0133,2026-12-04,3,s3ad_stopaudit_v5,233e89c6da8c1897ca3fd1a246f5fae99c5e299167cba923f285e99ca2c5668a,recent:share_us,D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,2,,,,,,,,

@@ -1,0 +1,20 @@
+# run P3-0133 | data 8c1cdac9326c644a | 2016-03-01 .. 2021-12-31 (discovery; recent track to 2021-12-31; D-046) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+variant_id,year,part,n,sum_r_net,n_zero,sum_r_zero
+I3-none-P3-D1-recent:share_us,2016,A,1,0.661643,1,0.666667
+I3-none-P3-D1-recent:share_us,2017,A,5,1.6516,5,1.66667
+I3-none-P3-D1-recent:share_us,2018,A,8,3.04481,8,3.06032
+I3-none-P3-D1-recent:share_us,2019,A,16,-3.70229,15,-2.61575
+I3-none-P3-D1-recent:share_us,2020,A,295,81.5746,297,76.5432
+I3-none-P3-D1-recent:share_us,2021,A+B,1281,183.035,1314,222.682
+I3-none-N0-D1-recent:share_us,2016,A,1,1.98493,1,2
+I3-none-N0-D1-recent:share_us,2017,A,5,-5.34698,5,-5.26376
+I3-none-N0-D1-recent:share_us,2018,A,8,8.4866,8,8.50317
+I3-none-N0-D1-recent:share_us,2019,A,16,-32.4913,15,-23.7936
+I3-none-N0-D1-recent:share_us,2020,A,295,244.018,297,255.322
+I3-none-N0-D1-recent:share_us,2021,A+B,1189,1248.11,1232,1393.06
+I3-none-E1-D1-recent:share_us,2016,A,1,-1.01507,1,-1
+I3-none-E1-D1-recent:share_us,2017,A,5,3.95479,5,4
+I3-none-E1-D1-recent:share_us,2018,A,8,3.32699,8,3.37734
+I3-none-E1-D1-recent:share_us,2019,A,16,-8.12498,15,-6.87925
+I3-none-E1-D1-recent:share_us,2020,A,295,20.9615,297,30.5764
+I3-none-E1-D1-recent:share_us,2021,A+B,1418,104.772,1444,241.519

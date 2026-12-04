@@ -1,0 +1,16 @@
+# run P3-0133 | data 8c1cdac9326c644a | 2016-03-01 .. 2021-12-31 (discovery; recent track to 2021-12-31; D-046) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+tf,track,group,cell,setup,filter,exit,variant_id,signals_before_filter,signals_after_filter,n_taken,n_blocked_one_position,n_no_entry_bar,n_bad_input,n_entry_hour_fails_spread_test,n_stop_beyond_4A,n_natural_target_behind_entry,n_no_natural_target,n_limit_not_filled,n_incomplete_at_data_end,n_cancelled_other_side_of_pair
+D1,recent,share_us,recent:share_us,I3,none,E1,I3-none-E1-D1-recent:share_us,3799,3799,1743,1937,6,0,0,5,0,0,0,108,0
+D1,recent,share_us,recent:share_us,I3,none,P1.5,I3-none-P1.5-D1-recent:share_us,3799,3799,1743,1937,6,0,0,5,0,0,0,157,0
+D1,recent,share_us,recent:share_us,I3,none,P2,I3-none-P2-D1-recent:share_us,3799,3799,1743,1937,6,0,0,5,0,0,0,192,0
+D1,recent,share_us,recent:share_us,I3,none,P3,I3-none-P3-D1-recent:share_us,3799,3799,1743,1937,6,0,0,5,0,0,0,245,0
+D1,recent,share_us,recent:share_us,I3,none,R2,I3-none-R2-D1-recent:share_us,3799,3799,1743,1937,6,0,0,5,0,0,0,283,0
+D1,recent,share_us,recent:share_us,I3,none,R3,I3-none-R3-D1-recent:share_us,3799,3799,1743,1937,6,0,0,5,0,0,0,402,0
+D1,recent,share_us,recent:share_us,I3,none,N0,I3-none-N0-D1-recent:share_us,3799,3799,1743,1937,6,0,0,5,0,0,0,337,0
+D1,recent,share_us,recent:share_us,I3,trend,E1,I3-trend-E1-D1-recent:share_us,3799,984,462,480,3,0,0,1,0,0,0,38,0
+D1,recent,share_us,recent:share_us,I3,trend,P1.5,I3-trend-P1.5-D1-recent:share_us,3799,984,462,480,3,0,0,1,0,0,0,52,0
+D1,recent,share_us,recent:share_us,I3,trend,P2,I3-trend-P2-D1-recent:share_us,3799,984,462,480,3,0,0,1,0,0,0,70,0
+D1,recent,share_us,recent:share_us,I3,trend,P3,I3-trend-P3-D1-recent:share_us,3799,984,462,480,3,0,0,1,0,0,0,94,0
+D1,recent,share_us,recent:share_us,I3,trend,R2,I3-trend-R2-D1-recent:share_us,3799,984,462,480,3,0,0,1,0,0,0,103,0
+D1,recent,share_us,recent:share_us,I3,trend,R3,I3-trend-R3-D1-recent:share_us,3799,984,462,480,3,0,0,1,0,0,0,156,0
+D1,recent,share_us,recent:share_us,I3,trend,N0,I3-trend-N0-D1-recent:share_us,3799,984,462,480,3,0,0,1,0,0,0,128,0

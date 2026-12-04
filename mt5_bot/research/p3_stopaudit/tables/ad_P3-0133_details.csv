@@ -1,0 +1,8 @@
+# run P3-0133 | data 8c1cdac9326c644a | 2016-03-01 .. 2021-12-31 (discovery; recent track to 2021-12-31; D-046) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+variant_id,part,n,win_rate,avg_win,avg_loss,mean_r_net,n_zero,mean_r_zero,win_rate_zero
+I3-none-P3-D1-recent:share_us,A,926,0.711663,0.619932,-0.866093,0.191456,938,0.195946,0.711087
+I3-none-P3-D1-recent:share_us,B,680,0.682353,0.651648,-0.987906,0.130848,702,0.168384,0.700855
+I3-none-N0-D1-recent:share_us,A,926,0.782937,1.83953,-3.30547,0.722746,938,0.790697,0.791045
+I3-none-N0-D1-recent:share_us,B,588,0.891156,1.92965,-3.36931,1.35289,620,1.4325,0.903226
+I3-none-E1-D1-recent:share_us,A,926,0.407127,1.93606,-1.06635,0.156015,938,0.214676,0.418977
+I3-none-E1-D1-recent:share_us,B,817,0.340269,1.98045,-1.05966,-0.025207,832,0.084408,0.370192

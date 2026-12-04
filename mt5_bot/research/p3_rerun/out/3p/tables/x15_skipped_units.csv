@@ -1,0 +1,250 @@
+# run P3-0168 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; M15 after the M15 history rule; D-046) | cost model cm-mt5-0.1 | 2026-12-04
+tf,track,group,symbol,error
+M15,none,crypto,AAVUSD,left out: not within the 15% M15 cost rule (no_data)
+M15,none,crypto,ADAUSD,left out: not within the 15% M15 cost rule (no)
+M15,none,crypto,APTUSD,left out: not within the 15% M15 cost rule (no_data)
+M15,none,crypto,ARBUSD,left out: not within the 15% M15 cost rule (no_data)
+M15,long,fx_major_minor,AUDCAD,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_major_minor,AUDCHF,left out: not within the 15% M15 cost rule (no)
+M15,none,fx_major_minor,AUDCNH,left out: not within the 15% M15 cost rule (no_data)
+M15,none,fx_exotic,AUDDKK,left out: not within the 15% M15 cost rule (no_data)
+M15,none,fx_exotic,AUDHUF,left out: not within the 15% M15 cost rule (no_data)
+M15,long,fx_major_minor,AUDJPY,left out: not within the 15% M15 cost rule (no)
+M15,none,fx_exotic,AUDNOK,left out: not within the 15% M15 cost rule (no_data)
+M15,long,fx_major_minor,AUDNZD,left out: not within the 15% M15 cost rule (no)
+M15,none,fx_exotic,AUDPLN,left out: not within the 15% M15 cost rule (no_data)
+M15,long,fx_exotic,AUDSGD,left out: not within the 15% M15 cost rule (no)
+M15,none,crypto,AVAXUSD,left out: not within the 15% M15 cost rule (no)
+M15,none,commodity,Aluminium,left out: not within the 15% M15 cost rule (no_data)
+M15,recent,crypto,BCHUSD,left out: not within the 15% M15 cost rule (no)
+M15,none,crypto,BNBUSD,left out: not within the 15% M15 cost rule (no)
+M15,none,crypto,BNKUSD,left out: not within the 15% M15 cost rule (no_data)
+M15,long,crypto,BTCAUD,left out: not within the 15% M15 cost rule (no)
+M15,long,crypto,BTCEUR,left out: not within the 15% M15 cost rule (no)
+M15,long,crypto,BTCGBP,left out: not within the 15% M15 cost rule (no)
+M15,long,crypto,BTCUSD,left out: not within the 15% M15 cost rule (no)
+M15,none,duplicate_contract,Brent-F,left out: not within the 15% M15 cost rule (no_data)
+M15,recent,index,CA60,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_cross,CADCHF,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_cross,CADJPY,left out: not within the 15% M15 cost rule (no)
+M15,none,fx_exotic,CADMXN,left out: not within the 15% M15 cost rule (no_data)
+M15,none,fx_exotic,CADSGD,left out: not within the 15% M15 cost rule (no_data)
+M15,none,fx_exotic,CHFDKK,left out: not within the 15% M15 cost rule (no_data)
+M15,none,fx_exotic,CHFHUF,left out: not within the 15% M15 cost rule (no_data)
+M15,long,fx_cross,CHFJPY,left out: not within the 15% M15 cost rule (no)
+M15,none,fx_exotic,CHFNOK,left out: not within the 15% M15 cost rule (no_data)
+M15,none,fx_exotic,CHFPLN,left out: not within the 15% M15 cost rule (no_data)
+M15,none,fx_exotic,CHFSEK,left out: not within the 15% M15 cost rule (no_data)
+M15,long,fx_exotic,CHFSGD,left out: not within the 15% M15 cost rule (no)
+M15,none,index,CHINAH,left out: not within the 15% M15 cost rule (no)
+M15,recent,index,CN50,left out: not within the 15% M15 cost rule (no)
+M15,none,fx_cross,CNHJPY,left out: not within the 15% M15 cost rule (no_data)
+M15,none,crypto,COMPUSD,left out: not within the 15% M15 cost rule (no)
+M15,none,commodity,Cattle,left out: not within the 15% M15 cost rule (no)
+M15,recent,commodity,Cocoa,left out: not within the 15% M15 cost rule (no)
+M15,recent,commodity,Coffee,left out: not within the 15% M15 cost rule (no)
+M15,long,commodity,Copper,left out: not within the 15% M15 cost rule (no)
+M15,none,commodity,Corn,left out: not within the 15% M15 cost rule (no)
+M15,recent,commodity,Cotton,left out: not within the 15% M15 cost rule (no)
+M15,none,duplicate_contract,Crude-F,left out: not within the 15% M15 cost rule (no_data)
+M15,none,crypto,DOGEUSD,left out: not within the 15% M15 cost rule (no)
+M15,none,crypto,DOTUSD,left out: not within the 15% M15 cost rule (no)
+M15,recent,crypto,ETHAUD,left out: not within the 15% M15 cost rule (no)
+M15,long,crypto,ETHEUR,left out: not within the 15% M15 cost rule (no)
+M15,long,crypto,ETHGBP,left out: not within the 15% M15 cost rule (no)
+M15,recent,crypto,ETHUSD,left out: not within the 15% M15 cost rule (no)
+M15,none,duplicate_contract,EUBobl-F,left out: not within the 15% M15 cost rule (no_data)
+M15,none,duplicate_contract,EUBund-F,left out: not within the 15% M15 cost rule (no_data)
+M15,long,fx_cross,EURCAD,left out: not within the 15% M15 cost rule (no)
+M15,none,fx_exotic,EURCNH,left out: not within the 15% M15 cost rule (no_data)
+M15,long,fx_exotic,EURCZK,left out: not within the 15% M15 cost rule (no)
+M15,none,fx_exotic,EURDKK,left out: not within the 15% M15 cost rule (no_data)
+M15,long,fx_exotic,EURHUF,left out: not within the 15% M15 cost rule (no)
+M15,none,fx_exotic,EURILS,left out: not within the 15% M15 cost rule (no_data)
+M15,long,fx_exotic,EURMXN,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_exotic,EURNOK,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_major_minor,EURNZD,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_exotic,EURPLN,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_exotic,EURSEK,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_exotic,EURSGD,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_exotic,EURTRY,left out: not within the 15% M15 cost rule (no)
+M15,recent,index,EURX,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_exotic,EURZAR,left out: not within the 15% M15 cost rule (no)
+M15,recent,duplicate_contract,EUSTX50-F,left out: not within the 15% M15 cost rule (no)
+M15,long,index,EUSTX50,left out: not within the 15% M15 cost rule (no)
+M15,none,crypto,FETUSD,left out: not within the 15% M15 cost rule (no_data)
+M15,none,crypto,FLOUSD,left out: not within the 15% M15 cost rule (no_data)
+M15,recent,duplicate_contract,FRA40-F,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_cross,GBPCAD,left out: not within the 15% M15 cost rule (no)
+M15,none,fx_exotic,GBPCNH,left out: not within the 15% M15 cost rule (no_data)
+M15,none,fx_exotic,GBPDKK,left out: not within the 15% M15 cost rule (no_data)
+M15,none,fx_exotic,GBPHUF,left out: not within the 15% M15 cost rule (no_data)
+M15,recent,fx_exotic,GBPMXN,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_exotic,GBPNOK,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_major_minor,GBPNZD,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_exotic,GBPSEK,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_exotic,GBPSGD,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_exotic,GBPTRY,left out: not within the 15% M15 cost rule (no)
+M15,long,duplicate_contract,GOLD-PERP,left out: not within the 15% M15 cost rule (no)
+M15,none,commodity,Gasoline,left out: not within the 15% M15 cost rule (no)
+M15,none,crypto,HBARUSD,left out: not within the 15% M15 cost rule (no_data)
+M15,recent,duplicate_contract,HK50-F,left out: not within the 15% M15 cost rule (no)
+M15,none,crypto,HYPEUSD,left out: not within the 15% M15 cost rule (no_data)
+M15,none,crypto,INJUSD,left out: not within the 15% M15 cost rule (no_data)
+M15,recent,duplicate_contract,JPN225-F,left out: not within the 15% M15 cost rule (no)
+M15,long,index,JPN225,left out: not within the 15% M15 cost rule (no)
+M15,recent,index,JPYX,left out: not within the 15% M15 cost rule (no)
+M15,none,crypto,JUPUSD,left out: not within the 15% M15 cost rule (no_data)
+M15,recent,commodity,LDSugar,left out: not within the 15% M15 cost rule (no)
+M15,none,crypto,LINKUSD,left out: not within the 15% M15 cost rule (no)
+M15,recent,crypto,LTCUSD,left out: not within the 15% M15 cost rule (no)
+M15,none,commodity,Lead,left out: not within the 15% M15 cost rule (no)
+M15,none,crypto,MANUSD,left out: not within the 15% M15 cost rule (no)
+M15,none,fx_exotic,MXNJPY,left out: not within the 15% M15 cost rule (no_data)
+M15,long,duplicate_contract,NAS100-F,left out: not within the 15% M15 cost rule (no)
+M15,long,duplicate_contract,NAS100-PERP,left out: not within the 15% M15 cost rule (no)
+M15,none,crypto,NERUSD,left out: not within the 15% M15 cost rule (no)
+M15,none,index,NETH25,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_exotic,NOKJPY,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_exotic,NOKSEK,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_major_minor,NZDCAD,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_major_minor,NZDCHF,left out: not within the 15% M15 cost rule (no)
+M15,none,fx_exotic,NZDCNH,left out: not within the 15% M15 cost rule (no_data)
+M15,none,fx_exotic,NZDHUF,left out: not within the 15% M15 cost rule (no_data)
+M15,long,fx_major_minor,NZDJPY,left out: not within the 15% M15 cost rule (no)
+M15,none,fx_exotic,NZDSGD,left out: not within the 15% M15 cost rule (no_data)
+M15,recent,commodity,NatGas,left out: not within the 15% M15 cost rule (no)
+M15,none,commodity,Nickel,left out: not within the 15% M15 cost rule (no_data)
+M15,none,crypto,ONDUSD,left out: not within the 15% M15 cost rule (no_data)
+M15,none,crypto,PAXGUSD,left out: not within the 15% M15 cost rule (no_data)
+M15,none,crypto,PEPUSD,left out: not within the 15% M15 cost rule (no_data)
+M15,none,crypto,POLUSD,left out: not within the 15% M15 cost rule (no_data)
+M15,none,crypto,RENDERUSD,left out: not within the 15% M15 cost rule (no_data)
+M15,long,index,SCI25,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_exotic,SEKJPY,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_exotic,SGDJPY,left out: not within the 15% M15 cost rule (no)
+M15,none,crypto,SHBUSD,left out: not within the 15% M15 cost rule (no)
+M15,none,crypto,SOLUSD,left out: not within the 15% M15 cost rule (no)
+M15,none,crypto,SONUSD,left out: not within the 15% M15 cost rule (no_data)
+M15,long,index,SPA35,left out: not within the 15% M15 cost rule (no)
+M15,none,crypto,SUIUSD,left out: not within the 15% M15 cost rule (no_data)
+M15,none,duplicate_contract,SWI20-F,left out: not within the 15% M15 cost rule (no)
+M15,none,index,SWI20,left out: not within the 15% M15 cost rule (no)
+M15,long,commodity,Soybeans,left out: not within the 15% M15 cost rule (no)
+M15,recent,commodity,SpotBrent,left out: not within the 15% M15 cost rule (no)
+M15,long,commodity,SpotCrude,left out: not within the 15% M15 cost rule (no)
+M15,recent,commodity,Sugar,left out: not within the 15% M15 cost rule (no)
+M15,none,crypto,TONUSD,left out: not within the 15% M15 cost rule (no_data)
+M15,none,crypto,TRUMPUSD,left out: not within the 15% M15 cost rule (no_data)
+M15,recent,crypto,TRXUSD,left out: not within the 15% M15 cost rule (no)
+M15,recent,duplicate_contract,UK100-F,left out: not within the 15% M15 cost rule (no)
+M15,long,index,UK100,left out: not within the 15% M15 cost rule (no)
+M15,none,duplicate_contract,UKGILT-F,left out: not within the 15% M15 cost rule (no_data)
+M15,none,crypto,UNIUSD,left out: not within the 15% M15 cost rule (no)
+M15,long,duplicate_contract,US30-F,left out: not within the 15% M15 cost rule (no)
+M15,long,duplicate_contract,US500-F,left out: not within the 15% M15 cost rule (no)
+M15,none,fx_exotic,USDBRL,left out: not within the 15% M15 cost rule (no_data)
+M15,none,fx_exotic,USDCLP,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_exotic,USDCNH,left out: not within the 15% M15 cost rule (no)
+M15,none,fx_exotic,USDCOP,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_exotic,USDCZK,left out: not within the 15% M15 cost rule (no)
+M15,none,fx_exotic,USDDKK,left out: not within the 15% M15 cost rule (no_data)
+M15,long,fx_exotic,USDHUF,left out: not within the 15% M15 cost rule (no)
+M15,none,fx_exotic,USDIDR,left out: not within the 15% M15 cost rule (no_data)
+M15,none,fx_exotic,USDILS,left out: not within the 15% M15 cost rule (no_data)
+M15,none,fx_exotic,USDINR,left out: not within the 15% M15 cost rule (no_data)
+M15,none,fx_exotic,USDKRW,left out: not within the 15% M15 cost rule (no_data)
+M15,long,fx_exotic,USDMXN,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_exotic,USDNOK,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_exotic,USDPLN,left out: not within the 15% M15 cost rule (no)
+M15,none,fx_exotic,USDRON,left out: not within the 15% M15 cost rule (no_data)
+M15,long,fx_exotic,USDSEK,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_exotic,USDSGD,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_exotic,USDTHB,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_exotic,USDTRY,left out: not within the 15% M15 cost rule (no)
+M15,none,fx_exotic,USDTWD,left out: not within the 15% M15 cost rule (no_data)
+M15,recent,duplicate_contract,USDX-F,left out: not within the 15% M15 cost rule (no)
+M15,long,index,USDX,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_exotic,USDZAR,left out: not within the 15% M15 cost rule (no)
+M15,none,duplicate_contract,USTN10YR-F,left out: not within the 15% M15 cost rule (no_data)
+M15,none,duplicate_contract,USTN2YR-F,left out: not within the 15% M15 cost rule (no_data)
+M15,none,duplicate_contract,USTN5YR-F,left out: not within the 15% M15 cost rule (no_data)
+M15,none,duplicate_contract,US_Tbond-F,left out: not within the 15% M15 cost rule (no_data)
+M15,recent,index,VIX,left out: not within the 15% M15 cost rule (no)
+M15,none,crypto,WIFUSD,left out: not within the 15% M15 cost rule (no_data)
+M15,long,commodity,Wheat,left out: not within the 15% M15 cost rule (no)
+M15,recent,commodity,XAGAUD,left out: not within the 15% M15 cost rule (no)
+M15,long,commodity,XAGEUR,left out: not within the 15% M15 cost rule (no)
+M15,none,commodity,XAGSGD,left out: not within the 15% M15 cost rule (no_data)
+M15,recent,duplicate_contract,XAGUSD-F,left out: not within the 15% M15 cost rule (no)
+M15,long,commodity,XAGUSD,left out: not within the 15% M15 cost rule (no)
+M15,long,commodity,XAUAUD,left out: not within the 15% M15 cost rule (no)
+M15,recent,commodity,XAUCHF,left out: not within the 15% M15 cost rule (no)
+M15,none,commodity,XAUCNH,left out: not within the 15% M15 cost rule (no_data)
+M15,long,commodity,XAUEUR,left out: not within the 15% M15 cost rule (no)
+M15,recent,commodity,XAUGBP,left out: not within the 15% M15 cost rule (no)
+M15,recent,commodity,XAUJPY,left out: not within the 15% M15 cost rule (no)
+M15,none,commodity,XAUSGD,left out: not within the 15% M15 cost rule (no_data)
+M15,none,commodity,XAUTHB,left out: not within the 15% M15 cost rule (no_data)
+M15,none,crypto,XAUTUSD,left out: not within the 15% M15 cost rule (no_data)
+M15,long,duplicate_contract,XAUUSD-F,left out: not within the 15% M15 cost rule (no)
+M15,none,crypto,XLMUSD,left out: not within the 15% M15 cost rule (no)
+M15,recent,commodity,XPDUSD,left out: not within the 15% M15 cost rule (no)
+M15,long,commodity,XPTUSD,left out: not within the 15% M15 cost rule (no)
+M15,none,crypto,XRPUSD,left out: not within the 15% M15 cost rule (no)
+M15,none,crypto,XTZUSD,left out: not within the 15% M15 cost rule (no)
+M15,long,fx_exotic,ZARJPY,left out: not within the 15% M15 cost rule (no)
+M15,none,commodity,Zinc,left out: not within the 15% M15 cost rule (no_data)
+M15,none,crypto,ATMUSD,left out: ValueError: ATMUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+M15,long,index,AUS200,left out: no M15 history in discovery: no qualifying year for AUS200 on M15
+M15,recent,crypto,ETCUSD,left out: no M15 history in discovery: no qualifying year for ETCUSD on M15
+M15,long,duplicate_contract,GER40-F,left out: no M15 history in discovery: no qualifying year for GER40-F on M15
+M15,long,index,GER40,left out: no M15 history in discovery: no qualifying year for GER40 on M15
+M15,none,crypto,GLMRUSD,left out: ValueError: GLMRUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+M15,none,crypto,KSMUSD,left out: ValueError: KSMUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+M15,none,crypto,SANUSD,left out: ValueError: SANUSD has track none: it has no discovery data (PLAN v1.2 section 4)
+M15,long,duplicate_contract,US500-PERP,left out: no M15 history in discovery: no qualifying year for US500-PERP on M15
+M15,long,index,US500,left out: no M15 history in discovery: no qualifying year for US500 on M15
+M15,long,commodity,XAUUSD,"left out: cell long:commodity has 1 instruments with M15 history, minimum 5 (listed, not run)"
+M15,long,duplicate_contract,WTOIL-PERP,"left out: cell long:duplicate_contract has 1 instruments with M15 history, minimum 5 (listed, not run)"
+M15,recent,duplicate_contract,BRENTOIL-PERP,"left out: cell recent:duplicate_contract has 1 instruments with M15 history, minimum 5 (listed, not run)"
+H4,recent,share_us,BABA.US-24,excluded (D-034): 24-hour copy of BABA.US in the same cell
+H4,recent,share_us,BIDU.US-24,excluded (D-034): 24-hour copy of BIDU.US in the same cell
+H4,recent,share_us,GME.US-24,excluded (D-034): 24-hour copy of GME.US in the same cell
+D1,long,share_us,PYPL.US-24,excluded (D-034): 24-hour copy of PYPL.US in the same cell
+D1,recent,share_us,ADBE.US-24,excluded (D-034): 24-hour copy of ADBE.US in the same cell
+D1,recent,share_us,BABA.US-24,excluded (D-034): 24-hour copy of BABA.US in the same cell
+D1,recent,share_us,BIDU.US-24,excluded (D-034): 24-hour copy of BIDU.US in the same cell
+D1,recent,share_us,GME.US-24,excluded (D-034): 24-hour copy of GME.US in the same cell
+D1,recent,share_us,GOOG.US-24,excluded (D-034): 24-hour copy of GOOG.US in the same cell
+D1,recent,share_us,INTC.US-24,excluded (D-034): 24-hour copy of INTC.US in the same cell
+D1,recent,share_us,JNJ.US-24,excluded (D-034): 24-hour copy of JNJ.US in the same cell
+D1,recent,share_us,KO.US-24,excluded (D-034): 24-hour copy of KO.US in the same cell
+D1,recent,share_us,MSFT.US-24,excluded (D-034): 24-hour copy of MSFT.US in the same cell
+D1,recent,share_us,UBER.US-24,excluded (D-034): 24-hour copy of UBER.US in the same cell
+D1,recent,share_us,UNH.US-24,excluded (D-034): 24-hour copy of UNH.US in the same cell
+H1,long,index,US500,NoHistory: no qualifying year for US500 on H1
+H1,long,index,US500,NoHistory: no qualifying year for US500 on H1
+H4,long,commodity,Copper,NoHistory: no qualifying year for Copper on H4
+H4,long,commodity,Copper,NoHistory: no qualifying year for Copper on H4
+H4,long,commodity,Soybeans,NoHistory: no qualifying year for Soybeans on H4
+H4,long,commodity,Soybeans,NoHistory: no qualifying year for Soybeans on H4
+H4,long,commodity,Wheat,NoHistory: no qualifying year for Wheat on H4
+H4,long,commodity,Wheat,NoHistory: no qualifying year for Wheat on H4
+H4,long,crypto,BTCAUD,NoHistory: no qualifying year for BTCAUD on H4
+H4,long,crypto,BTCAUD,NoHistory: no qualifying year for BTCAUD on H4
+H4,long,crypto,BTCEUR,NoHistory: no qualifying year for BTCEUR on H4
+H4,long,crypto,BTCEUR,NoHistory: no qualifying year for BTCEUR on H4
+H4,long,crypto,ETHEUR,NoHistory: no qualifying year for ETHEUR on H4
+H4,long,crypto,ETHEUR,NoHistory: no qualifying year for ETHEUR on H4
+H4,long,crypto,ETHGBP,NoHistory: no qualifying year for ETHGBP on H4
+H4,long,crypto,ETHGBP,NoHistory: no qualifying year for ETHGBP on H4
+H4,long,index,US500,NoHistory: no qualifying year for US500 on H4
+H4,long,index,US500,NoHistory: no qualifying year for US500 on H4
+H4,recent,crypto,ETCUSD,NoHistory: no qualifying year for ETCUSD on H4
+H4,recent,crypto,ETCUSD,NoHistory: no qualifying year for ETCUSD on H4
+H4,recent,crypto,ETHAUD,NoHistory: no qualifying year for ETHAUD on H4
+H4,recent,crypto,ETHAUD,NoHistory: no qualifying year for ETHAUD on H4
+H4,long,commodity,(cell),"cell dropped: 4 instruments left, minimum 5 (real / zero-cost passes: 4 / 4)"
+H4,long,crypto,(cell),"cell dropped: 1 instruments left, minimum 5 (real / zero-cost passes: 1 / 1)"
+H4,recent,crypto,(cell),"cell dropped: 3 instruments left, minimum 5 (real / zero-cost passes: 3 / 3)"

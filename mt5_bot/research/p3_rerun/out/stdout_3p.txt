@@ -1,0 +1,7 @@
+phase 1 done: 759 instruments, 90s
+phase 2 done: 3968 definition x cell rows, 12s
+phase 3 done: 0 part-A passers, 0 benchmarked, 0s
+RESULT P3-0168 definitions_x_cells=3968 partA_passers=0 survivors=0 wall=108s
+RR-DONE ['P3-0168'] registered 384 rows in registry_rerun_3p.csv.gz 108
+
+--- stderr ---

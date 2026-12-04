@@ -1,0 +1,24 @@
+{
+  "run_id": "P3-0169",
+  "started_utc": "2026-12-04T12:03:22Z",
+  "script": "research/p3_search/run_stage1.py",
+  "arguments": [
+    "--out",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/s1",
+    "--nproc",
+    "2",
+    "--tfs",
+    "H4,D1",
+    "--cells",
+    "D1|long|index,D1|recent|share_us,H4|recent|share_us",
+    "--registry",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/s1/registry_scratch.csv.gz"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "e24aef7e6332296486092a5b573be351bd8b1bbb",
+  "status": "failed",
+  "outputs": [],
+  "note_failed": "Stage-1 rerun stopped at its summary-row step: the rerun guard refused the summary row of the registry (by design: reruns write none); tables complete but the run record was never finished. Repeated as a new run with the summary step turned into a recorded no-op; no number from this run is used."
+}

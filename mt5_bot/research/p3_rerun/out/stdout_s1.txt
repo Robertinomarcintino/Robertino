@@ -1,0 +1,18 @@
+run P3-0169: 3 cells, 436 instruments
+
+--- stderr ---
+Traceback (most recent call last):
+  File "/home/user/Robertino/mt5_bot/research/p3_rerun/run_rr.py", line 174, in <module>
+    main()
+    ~~~~^^
+  File "/home/user/Robertino/mt5_bot/research/p3_rerun/run_rr.py", line 130, in main
+    ret = mod.main(args)
+  File "/home/user/Robertino/mt5_bot/research/p3_search/run_stage1.py", line 275, in main
+    registry_rows.append([summ])
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/home/user/Robertino/mt5_bot/research/p3_rerun/run_rr.py", line 100, in <lambda>
+    RR.append = lambda rows, path=None: (_ for _ in ()).throw(AssertionError("no summary row may be written by a rerun"))
+                                        ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/Robertino/mt5_bot/research/p3_rerun/run_rr.py", line 100, in <genexpr>
+    RR.append = lambda rows, path=None: (_ for _ in ()).throw(AssertionError("no summary row may be written by a rerun"))
+AssertionError: no summary row may be written by a rerun

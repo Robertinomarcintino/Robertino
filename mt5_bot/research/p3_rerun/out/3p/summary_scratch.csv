@@ -1,0 +1,2 @@
+variant_id,run_id,date,phase,family,rules_hash,instrument_group,timeframe,direction,period,data_hash,cost_model,n_trades,win_rate,profit_factor,reward_risk,max_dd_pct,ann_return_pct,profitable_months_pct,score,passes_gates
+EXHAUSTION-S3P:P3-0168,P3-0168,2026-12-04,3,s3p_exhaustion,711fa4a98d8c9f75060cd433d28fe719024ea2268e05f9970ee1a0d5b699a862,all,H1/H4/D1/M15,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,3968,,,,,,,,

@@ -6,3 +6,4 @@ Step 3 done: rows/run_info/TryEnter swing/ProcessEntry/DecideAtSessionEnd/Handle
 Step 4 done: CheckPreviousClose, OnInit validations. Next: update tests, run pytest, then signal_ref, docs
 Step 5 done: test_mq5_closevol.py updated (15 pass). Next: signal_ref.py new rules + tests, extra static tests, README, owner guide, self-review
 Step 6 done: signal_ref.py peak_signal/last_swing added. Next: tests for it
+Step 7 done: signal_ref tests + static tests added. Next: README, owner guide, self-review of .mq5

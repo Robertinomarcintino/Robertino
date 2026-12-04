@@ -509,7 +509,7 @@ def test_version_1_2_0_default_mode_text():
     hc = bodies["HandleCloseLogic"]
     assert "DecideAtSessionEnd(t1)" in hc and "bt >= we" in hc
     ds = bodies["DecideAtSessionEnd"]
-    assert "(long)now > (long)g_inst_we + 60" in ds and "skipped_no_tick_at_session_end" in ds
+    assert "(long)now > (long)g_inst_we + 60" in ds and 'ResolveRow("skipped_no_tick_at_session_end")' in read()
     assert "(long)now > (long)g_inst_we + 60" in bodies["ProcessEntry"]
     assert "g_last_m1 > g_inst_we" in bodies["ProcessEntry"]
     # one decision per close: the row is resolved, the instance ends (g_done_close)

@@ -1,0 +1,3 @@
+3au step0: addendum 12 sha asserted (0511991430...); addendum 10/11, 3at code, port (p3_cz34) read. readings_3au.txt written. Next: au_engine.py + tests.
+3au step1: common_au.py, au_engine.py written (M15, channel, ATR trail, CZ34 trail, swing targets, engine). Next: tests, then au_lib/run_au.
+3au step2: au_lib.py written. Next: smoke of simulate_symbol, tests, verify_independent_au, run_au.

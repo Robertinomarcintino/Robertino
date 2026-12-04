@@ -1,0 +1,58 @@
+# run P3-0177 | data ef36f95c383a8610 | 2017-07-14 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-04 | M1 rules v1 | cost model cm-mt5-0.1 | part 1, not counted
+unit,part,pair,n_both_defined,share_agree
+cocoa,A,sessions,600,
+cocoa,A,DC=DP,558,0.763441
+cocoa,A,DC=DH,515,0.706796
+cocoa,A,DC=DD,526,0.558935
+cocoa,A,DP=DH,493,0.659229
+cocoa,A,DP=DD,504,0.549603
+cocoa,A,DH=DD,519,0.587669
+cocoa,A,all four,485,0.342268
+soft,A,sessions,2222,
+soft,A,DC=DP,1942,0.802266
+soft,A,DC=DH,1921,0.63873
+soft,A,DC=DD,1952,0.561475
+soft,A,DP=DH,1841,0.595872
+soft,A,DP=DD,1873,0.535505
+soft,A,DH=DD,2005,0.614963
+soft,A,all four,1755,0.339601
+Cocoa,A,sessions,600,
+Cocoa,A,DC=DP,558,0.763441
+Cocoa,A,DC=DH,515,0.706796
+Cocoa,A,DC=DD,526,0.558935
+Cocoa,A,DP=DH,493,0.659229
+Cocoa,A,DP=DD,504,0.549603
+Cocoa,A,DH=DD,519,0.587669
+Cocoa,A,all four,485,0.342268
+Coffee,A,sessions,601,
+Coffee,A,DC=DP,504,0.831349
+Coffee,A,DC=DH,477,0.641509
+Coffee,A,DC=DD,491,0.551935
+Coffee,A,DP=DH,463,0.559395
+Coffee,A,DP=DD,478,0.525105
+Coffee,A,DH=DD,515,0.650485
+Coffee,A,all four,430,0.351163
+Sugar,A,sessions,419,
+Sugar,A,DC=DP,302,0.804636
+Sugar,A,DC=DH,346,0.615607
+Sugar,A,DC=DD,349,0.567335
+Sugar,A,DP=DH,313,0.5623
+Sugar,A,DP=DD,315,0.511111
+Sugar,A,DH=DD,383,0.605744
+Sugar,A,all four,275,0.338182
+Cotton,A,sessions,602,
+Cotton,A,DC=DP,578,0.813149
+Cotton,A,DC=DH,583,0.590051
+Cotton,A,DC=DD,586,0.568259
+Cotton,A,DP=DH,572,0.589161
+Cotton,A,DP=DD,576,0.545139
+Cotton,A,DH=DD,588,0.613946
+Cotton,A,all four,565,0.329204
+LDSugar,A,sessions,0,
+LDSugar,A,DC=DP,0,
+LDSugar,A,DC=DH,0,
+LDSugar,A,DC=DD,0,
+LDSugar,A,DP=DH,0,
+LDSugar,A,DP=DD,0,
+LDSugar,A,DH=DD,0,
+LDSugar,A,all four,0,

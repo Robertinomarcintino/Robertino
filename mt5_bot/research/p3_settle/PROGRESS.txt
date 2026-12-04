@@ -1,3 +1,5 @@
 step0: read addendum + framework; nothing built yet
 step1: readings.txt written; next: settle.py (lib) + tests
 step2: settle.py (lib) + tests/test_p3_settle.py written; 26 tests pass at this point; next: common_st.py (data prep, cost spread, financing), run_part1.py
+step3: part 1 run P3-0177 done (tables/st1_P3-0177_*). next: part 2 (run_part2.py), benchmark, ref trades
+step4: part2lib.py/run_part2.py written; smoke-testing (smoke runs go to p3_settle/smoke, runs/ ids burned)

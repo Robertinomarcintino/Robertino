@@ -1,12 +1,29 @@
-# Your bot in the Strategy Tester (Mac) — Mt5BotCloseVolume 1.1.0
+# Your bot in the Strategy Tester (Mac) — Mt5BotCloseVolume 1.2.0
 
-What the bot does: it watches the 1-minute candles in the last 15 minutes of the session. When a
-volume spike appears, the candle shows which side stepped in. The bot enters on that side before the
-session closes, keeps the trade over the break, and exits the next day.
-It works in the Strategy Tester and on demo accounts only.
+## Your rule, as the bot follows it
+In your words: "around 16:50 you can see spike all the time. then there is volume fade till end of the
+session and then next trading session mostly the trade goes as was big buys or sells session before (not
+always and therefore we can have stop loss above previous session last swing high + some buffer". The entry
+"is on close the session, after spike so we know which direction big buyers or sellers stepped in".
 
-Some parts of the rule are not defined yet. They are **choices** in the settings, and none of them is
-"your rule" until you decide: what counts as a spike, where the stop goes, and when the exit happens.
+Your 16:50 is UTC on your chart. On the broker's clock the cocoa spike is at 18:48 to 18:49, and one hour
+later in a few weeks of the year. So the bot does not use a clock time: it looks for the minute with the
+biggest volume in the last 2.5 hours before the close.
+
+The bot works in the Strategy Tester and on demo accounts only.
+
+## What is NOT in your words (you can change it)
+These numbers are my choices. Change one at a time and write down what you changed.
+
+| What | Value now | Setting |
+|---|---|---|
+| Where the bot looks for the spike | from 150 to 20 minutes before the close | InpSpikeSearchFromMin, InpSpikeSearchToMin |
+| Minutes around the spike used for the direction | 1 minute each side | InpClusterMinutes |
+| When the bot enters | 2 minutes before the close | InpLastEntryMinutes |
+| Swing for the stop | 5 candles each side | InpSwingBars |
+| Buffer behind the swing | 0.05 of a normal day's range | InpStopBufferAtrFrac |
+| When the bot exits next day | 5 minutes before the next close | InpExitMinutesBeforeClose |
+| Risk per trade | 0.5 % of the balance | InpRiskPercent |
 
 ## Install and compile (once)
 1. **GitHub Desktop** → repository **Robertino** → **Fetch origin** → **Pull origin**
@@ -31,39 +48,33 @@ Some parts of the rule are not defined yet. They are **choices** in the settings
     **Commit to main** → **Push origin**.
 12. Send me the numbers from the Backtest tab (a screenshot is fine for this run).
 
-## Run 2 (the last two years, as you wanted)
-13. Same as steps 6 to 9, with dates from `2024.12.01` to today.
-14. This result stays on your Mac: the collect command does not copy a run that has dates from
-    2025-12-01 on. Look at it in the tester. Please do not send me its screenshot. The months from
-    December 2025 on are the part kept unseen for the final proof of any bot.
+## Runs from 1 December 2025 on
+Any run that includes dates from `2025.12.01` on stays on your Mac: the collect command does not copy it.
+Look at it in the tester. Please do not send me its screenshot. These months are kept unseen for the
+final proof of any bot.
 
-## The settings (tab Inputs)
-The four choices are at the top. Change one at a time and write down what you changed.
+## The settings (tab Inputs, grouped by headings)
+Spike, Direction, Entry, Stop, Exit next day, Size, Session times, Other. The main choice of each group
+is its first line. The full list is in `ea/close_volume_v1/README.md`.
 
-| Setting | Choices | What it means |
-|---|---|---|
-| InpSpikeRule | `SPIKE_MULT_OF_NORMAL` / `SPIKE_HIGHEST_OF_LOOKBACK` / `SPIKE_HIGHEST_OF_SESSION` | A spike candle is: much more volume than normal (a multiple you set) / more volume than each of the last 60 candles / more volume than every earlier candle of the session |
-| InpEntryTiming | `ENTRY_AFTER_FIRST_SPIKE` / `ENTRY_AT_WINDOW_END` / `ENTRY_NEXT_OPEN` | Enter right after the first spike candle / one minute before the close, direction from all spikes / (old version) at the next session's open |
-| InpStopRule | `STOP_BEHIND_SPIKE_CANDLE` / `STOP_BEHIND_WINDOW` / `STOP_BEHIND_SESSION` / `STOP_ATR` / `STOP_POINTS` | Stop behind the spike candle / behind the last 15 minutes / behind the whole session / a part of a normal day's range / a fixed number of points |
-| InpExitRule | `EXIT_AFTER_NEXT_OPEN` / `EXIT_BEFORE_NEXT_CLOSE` / `EXIT_FIXED_TIME` | Exit some minutes after the next open / some minutes before the next close / at a clock time you type |
-| InpCloseSource | `CLOSE_FROM_SYMBOL_SESSIONS` / `CLOSE_LEARNED` / `CLOSE_FIXED_HHMM` | How the bot knows when the session closes: from the symbol's trading hours / from the day before / a clock time you type |
-| InpWindowMinutes | 15 | How many last minutes are watched |
-| InpLastEntryMinutes | 1 | Last minute in which the bot may enter (before the close) |
-| InpFollow | true | true = trade with the spike; false = against it |
-| InpTradeOnFridays | true | false = no entry before a weekend |
-| InpRiskPercent | 0.5 | Risk per trade in percent of the balance |
+| Group | Setting | Now | What it means |
+|---|---|---|---|
+| Spike | InpSpikeRule | SPIKE_PEAK_BEFORE_CLOSE | The spike is the minute with the highest volume in the search window |
+| Direction | InpDirectionRule | DIR_SPIKE_CLUSTER | Direction = price at the minute after the spike minus price at the minute before it (other choices: only the spike candle; or until 3 minutes before the close) |
+| Direction | InpFollow | true | true = trade with the spike; false = against it |
+| Entry | InpEntryTiming | ENTRY_AT_SESSION_END | One entry, 2 minutes before the close |
+| Stop | InpStopRule | STOP_BEHIND_LAST_SWING | Stop behind the last swing high (sell) or low (buy) of the session, plus the buffer |
+| Exit next day | InpExitRule | EXIT_BEFORE_NEXT_CLOSE | Exit some minutes before the next close |
+| Session times | InpCloseSource | CLOSE_FROM_SYMBOL_SESSIONS | The close comes from the symbol's trading hours. If they are wrong for a symbol: `CLOSE_LEARNED` (the close of the day before) |
 
 If the bot does not know the close of a day, it does not trade that day and writes the reason in its
-result file. Times are server times of the broker.
+result file. Times are server times of the broker. The older choices of version 1.1.0 are still in the
+lists; if you pick an old entry timing, also pick an old direction rule (the bot tells you at start).
 
 Each new run overwrites the bot's result files, so run the collect command after a run you want me to
 see.
 
 ## Known limits
-- The tester builds its ticks from the 1-minute bars before 2026, and the spread stored in old bars is
-  partly a fixed value. Real spreads can be wider.
-- "Volume" is the number of price changes, not traded contracts.
-- The close comes from the trading hours of the symbol. A holiday or an early close is not in them: on
-  such a day the bot finds no candles in the window and does not trade.
-- A trade held over the break can open with a gap past the stop; the loss can then be larger than
-  planned.
+- The tester builds its ticks from 1-minute bars before 2026, and old bars carry a partly fixed spread.
+- The real spread near the close and at the reopening can be wider than the tester's.
+- "Volume" is the number of price changes in the minute, not traded contracts.

@@ -72,12 +72,12 @@ def entry_index(t, S, E, Lt) -> int:
 
 
 # ------------------------------------------------------------------------------------------ stops
-def last_swing(x, S, e, ref, high=True) -> float:
-    """price of the last swing high (high=True: x = highs, strictly above the 5 bars before and the 5 after, all in the session and completed before the entry bar e, and above `ref`) or the last
-    swing low (high=False: strictly below, and below `ref`). nan when there is none."""
+def swing_index(x, S, e, ref, high=True) -> int:
+    """array index of the last swing high (high=True: x = highs, strictly above the 5 bars before and the 5 after, all in the session and completed before the entry bar e, and above `ref`)
+    or the last swing low (high=False: strictly below, and below `ref`). -1 when there is none."""
     seg = x[S:e]
     if len(seg) < 11:
-        return np.nan
+        return -1
     w = sliding_window_view(seg, 11)
     cen = w[:, 5]
     oth = np.concatenate([w[:, :5], w[:, 6:]], axis=1)
@@ -86,14 +86,21 @@ def last_swing(x, S, e, ref, high=True) -> float:
     else:
         ok = (cen < oth.min(axis=1)) & (cen < ref)
     j = np.flatnonzero(ok)
-    return float(cen[j[-1]]) if len(j) else np.nan
+    return int(S + j[-1] + 5) if len(j) else -1
+
+
+def last_swing(x, S, e, ref, high=True) -> float:
+    """price of the swing found by swing_index; nan when there is none."""
+    k = swing_index(x, S, e, ref, high)
+    return float(x[k]) if k >= 0 else np.nan
 
 
 def levels(h, l, o, S, e) -> dict:
     """everything the stop rules need, known at the open of the entry bar e: session extremes over [S, e) and the last swing high / low relative to the bid open of the entry bar."""
     ref = float(o[e])
+    kh, kl = swing_index(h, S, e, ref, True), swing_index(l, S, e, ref, False)
     return {"ses_hi": float(h[S:e].max()), "ses_lo": float(l[S:e].min()),
-            "sw_hi": last_swing(h, S, e, ref, True), "sw_lo": last_swing(l, S, e, ref, False)}
+            "sw_hi": float(h[kh]) if kh >= 0 else np.nan, "sw_lo": float(l[kl]) if kl >= 0 else np.nan, "sw_hi_k": kh, "sw_lo_k": kl}
 
 
 def stop_level(kind, side, fill, D, lv) -> float:
@@ -211,7 +218,7 @@ def build_sessions(t, o, h, l, c, v, atr14) -> pd.DataFrame:
 
 def add_levels(tab, h, l, o) -> pd.DataFrame:
     """ses_hi, ses_lo, sw_hi, sw_lo for every tradable session (nan elsewhere)."""
-    cols = {k: np.full(len(tab), np.nan) for k in ("ses_hi", "ses_lo", "sw_hi", "sw_lo")}
+    cols = {k: np.full(len(tab), np.nan) for k in ("ses_hi", "ses_lo", "sw_hi", "sw_lo", "sw_hi_k", "sw_lo_k")}
     for i, r in enumerate(tab.itertuples(index=False)):
         if r.status != "ok":
             continue

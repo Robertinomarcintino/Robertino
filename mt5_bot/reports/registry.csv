@@ -376,3 +376,8 @@ SEG-S3AC:P3-0132,P3-0132,2026-12-04,3,s3ac_time_of_day_drift,005670503f66e9ac9dd
 STOPAUDIT-S3AD:P3-0133,P3-0133,2026-12-04,3,s3ad_stopaudit_v5,233e89c6da8c1897ca3fd1a246f5fae99c5e299167cba923f285e99ca2c5668a,recent:share_us,D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,2,,,,,,,,
 BWD-S3AA:P3-0134,P3-0134,2026-12-04,3,s3aa_backward,536595497a2c6180976d3f7725e02e4ec7a3de5289ec8e6570d4e5fab857bb29,all,D1/H1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,32,,,,,,,,
 SLP-S3AE:P3-0136,P3-0136,2026-12-04,3,s3ae_sloped_structures,641259479f8b58e5856a0b5f110d49187c37d44c4d85cd302564c25e31262d64,all,H1/H4/D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,1200,,,,,,,,
+PBK-S3AI:P3-0138,P3-0138,2026-12-04,3,s3ai_pullback,7e2202835f62dba961bddc12c382cd02bedf2441db2950f78cda3da39c9f7a73,all,H1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,144,,,,,,,,
+TPL-S3AJ:P3-0139,P3-0139,2026-12-04,3,s3aj_template_breakout,11bbdc7de62c6fe8f070223125ffb6c6642c55bc5c0f0e0fb9739ce48e091fe9,all,D1,long,discovery,8c1cdac9326c644a,cm-mt5-0.1,20,,,,,,,,
+LSW-S3AF:P3-0140,P3-0140,2026-12-04,3,s3af_london_sweep,db0f80523a2a267d341bdcc152d7371235d49c1ce627be412793ba0f119c0cdd,all,M15,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,80,,,,,,,,
+IBO-S3AH:P3-0141,P3-0141,2026-12-04,3,s3ah_index_cash_open,1c327ae47e6a9b060ed28cf769e9aa9a1398fd98161bf27f2384ee52b2f7d851,index_cash_open,M15,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,8,,,,,,,,
+GOV-S3AG:P3-0142,P3-0142,2026-12-04,3,s3ag_gold_overnight,a594e926c68e0b8e4f1235b6804e53296a4b41767d82f649f13641391943a567,XAUUSD,H1,long,discovery,8c1cdac9326c644a,cm-mt5-0.1,2,,,,,,,,

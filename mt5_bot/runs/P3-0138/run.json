@@ -1,0 +1,50 @@
+{
+  "run_id": "P3-0138",
+  "started_utc": "2026-12-04T01:08:28Z",
+  "script": "research/p3_pullback/run_pb.py",
+  "arguments": [
+    "--section",
+    "ai"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "8373b5ab39e6c53df9b6832c71fabe32d99503ad",
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_pullback/tables/ai/r_results_long.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_pullback/tables/ai/r_results_zero_cost_long.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_pullback/tables/ai/r_definitions.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_pullback/tables/ai/r_counts.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pullback/tables/ai/r_survivors.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pullback/tables/ai/r_partA_passers_benchmark.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pullback/tables/ai/r_by_axis.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pullback/tables/ai/r_by_instrument.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_pullback/tables/ai/r_cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pullback/tables/ai/r_rules_text.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pullback/tables/ai/r_skipped_units.csv",
+    "/home/user/Robertino/mt5_bot/reports/registry_stage3ai.csv.gz"
+  ],
+  "study": "S3ai-pullback-depth",
+  "source": "real",
+  "programme_sha256": "38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca",
+  "addendum3_sha256": "bfa1481dba943f078058c70e58549205fd7539d4c4e9e3d3cef827d6cd4aca8b",
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "finished_utc": "2026-12-04T01:08:35Z",
+  "notes": {
+    "wall_seconds": 7.2,
+    "date_range": "1999-01-04 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; D-046)",
+    "smoke": false,
+    "programme_sha256": "38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca",
+    "addendum3_sha256": "bfa1481dba943f078058c70e58549205fd7539d4c4e9e3d3cef827d6cd4aca8b",
+    "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+    "n_definitions_x_cells_counted": 144,
+    "n_partA_passers": 0,
+    "n_survivors": 0,
+    "n_sets": 500,
+    "benchmark_seed": 20261207,
+    "n_unit_errors": 1,
+    "registry": "/home/user/Robertino/mt5_bot/reports/registry_stage3ai.csv.gz",
+    "counted": true
+  }
+}

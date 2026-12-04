@@ -1,0 +1,23 @@
+symbol	file_name	cash_tz	cash_session_local	affordable_M15	in_harness_M15_index_cell	included	reason
+AUS200	AUS200			yes	0	0	cash session not one of the two named (US 09:30-16:00 NY / European 09:00-17:30 Frankfurt)
+CA60	CA60			no	0	0	cash session not one of the two named (US 09:30-16:00 NY / European 09:00-17:30 Frankfurt)
+CHINAH	CHINAH			no	0	0	cash session not one of the two named (US 09:30-16:00 NY / European 09:00-17:30 Frankfurt)
+CN50	CN50			no	0	0	cash session not one of the two named (US 09:30-16:00 NY / European 09:00-17:30 Frankfurt)
+EURX	EURX			no	0	0	cash session not one of the two named (US 09:30-16:00 NY / European 09:00-17:30 Frankfurt)
+EUSTX50	EUSTX50	Europe/Berlin	09:00-17:30 Frankfurt	no	0	0	affordable_M15=no; no M15 history in discovery or outside the cost rule
+FRA40	FRA40	Europe/Berlin	09:00-17:30 Frankfurt	yes	1	1	M15 history and within the 15% M15 cost rule (member of the harness M15 index cell)
+GER40	GER40	Europe/Berlin	09:00-17:30 Frankfurt	yes	0	0	affordable_M15=yes; no M15 history in discovery or outside the cost rule
+HK50	HK50			yes	1	0	cash session not one of the two named (US 09:30-16:00 NY / European 09:00-17:30 Frankfurt)
+JPN225	JPN225			no	0	0	cash session not one of the two named (US 09:30-16:00 NY / European 09:00-17:30 Frankfurt)
+JPYX	JPYX			no	0	0	cash session not one of the two named (US 09:30-16:00 NY / European 09:00-17:30 Frankfurt)
+NAS100	NAS100	America/New_York	09:30-16:00 New York	yes	1	1	M15 history and within the 15% M15 cost rule (member of the harness M15 index cell)
+NETH25	NETH25	Europe/Berlin	09:00-17:30 Frankfurt	no	0	0	affordable_M15=no; no M15 history in discovery or outside the cost rule
+SCI25	SCI25			no	0	0	cash session not one of the two named (US 09:30-16:00 NY / European 09:00-17:30 Frankfurt)
+SPA35	SPA35	Europe/Berlin	09:00-17:30 Frankfurt	no	0	0	affordable_M15=no; no M15 history in discovery or outside the cost rule
+SWI20	SWI20	Europe/Berlin	09:00-17:30 Frankfurt	no	0	0	affordable_M15=no; no M15 history in discovery or outside the cost rule
+UK100	UK100			no	0	0	cash session not one of the two named (US 09:30-16:00 NY / European 09:00-17:30 Frankfurt)
+US2000	US2000	America/New_York	09:30-16:00 New York	yes	1	1	M15 history and within the 15% M15 cost rule (member of the harness M15 index cell)
+US30	US30	America/New_York	09:30-16:00 New York	yes	1	1	M15 history and within the 15% M15 cost rule (member of the harness M15 index cell)
+US500	US500	America/New_York	09:30-16:00 New York	yes	0	0	affordable_M15=yes; no M15 history in discovery or outside the cost rule
+USDX	USDX			no	0	0	cash session not one of the two named (US 09:30-16:00 NY / European 09:00-17:30 Frankfurt)
+VIX	VIX			no	0	0	cash session not one of the two named (US 09:30-16:00 NY / European 09:00-17:30 Frankfurt)

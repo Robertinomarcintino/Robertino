@@ -1,0 +1,14 @@
+# run P3-0142 | data 8c1cdac9326c644a | 2016-01-04 .. 2018-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; D-046) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1
+setup,filter,exit,part,side,n,mean_r_net,mean_cost_R,mean_days_held,mean_bars,share_open_at_rollover,share_stopped,share_target,share_time,mean_net_bp,n_zero,mean_r_zero_cost
+GOLD-NIGHT,MON-THU,OPEN,A,both,591,0.0161923,0.00338165,0.370558,9.8934,0,0,0,1,5.75156,591,0.0196398
+GOLD-NIGHT,MON-THU,OPEN,A,long,591,0.0161923,0.00338165,0.370558,9.8934,0,0,0,1,5.75156,591,0.0196398
+GOLD-NIGHT,MON-THU,OPEN,A,short,0,,,,,,,,,,0,
+GOLD-NIGHT,MON-THU,OPEN,B,both,0,,,,,,,,,,0,
+GOLD-NIGHT,MON-THU,OPEN,B,long,0,,,,,,,,,,0,
+GOLD-NIGHT,MON-THU,OPEN,B,short,0,,,,,,,,,,0,
+GOLD-NIGHT,SUN-THU,OPEN,A,both,736,0.0130485,0.00337737,0.370528,9.89266,0,0,0,1,4.77199,736,0.0164801
+GOLD-NIGHT,SUN-THU,OPEN,A,long,736,0.0130485,0.00337737,0.370528,9.89266,0,0,0,1,4.77199,736,0.0164801
+GOLD-NIGHT,SUN-THU,OPEN,A,short,0,,,,,,,,,,0,
+GOLD-NIGHT,SUN-THU,OPEN,B,both,0,,,,,,,,,,0,
+GOLD-NIGHT,SUN-THU,OPEN,B,long,0,,,,,,,,,,0,
+GOLD-NIGHT,SUN-THU,OPEN,B,short,0,,,,,,,,,,0,

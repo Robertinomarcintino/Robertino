@@ -1,0 +1,6 @@
+# run P3-0141 | data 8c1cdac9326c644a | 2017-01-02 .. 2018-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; D-046) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1
+tf,track,group,symbol,inst_idx,n_bars,t_first,t_last,n_trades_net,n_trades_zero,tz
+M15,long,index_cash_open,FRA40,0,24549,1483347600,1546268400,2344,2298,Europe/Berlin
+M15,long,index_cash_open,NAS100,1,39014,1483405200,1546299900,2024,2015,America/New_York
+M15,long,index_cash_open,US2000,2,36093,1483412400,1546297200,2103,2086,America/New_York
+M15,long,index_cash_open,US30,3,39098,1483405200,1546299900,2099,2095,America/New_York

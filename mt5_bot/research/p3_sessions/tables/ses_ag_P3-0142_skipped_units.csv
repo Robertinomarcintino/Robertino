@@ -1,0 +1,2 @@
+# run P3-0142 | data 8c1cdac9326c644a | 2016-01-04 .. 2018-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; D-046) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1
+tf,track,group,symbol,error

@@ -1,0 +1,3 @@
+# run P3-0142 | data 8c1cdac9326c644a | 2016-01-04 .. 2018-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; D-046) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1
+tf,track,group,cell,n_instruments,boundary_epoch,boundary_rule,share_bars_before_fixed_date,t_first,t_last,boundary_date
+H1,recent,gold_overnight,recent:gold_overnight,1,1577836800,fixed: boundary of the H1 commodity+metal list (2020-01-01),,1451865600,1546297200,2020-01-01

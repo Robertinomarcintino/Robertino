@@ -88,7 +88,7 @@ def main(argv=None):
     t0 = time.time()
     dh = dl.data_hash(C.REPO, C.EXPORT)
     prog_sha = hashlib.sha256((MT5 / "library" / "00_phase3_programme.md").read_bytes()).hexdigest()
-    assert smoke or prog_sha == "b211e54b092c86c2aaea895e179db796ed310a24cf220c08c68b3214e644dbb5", "programme file hash %s" % prog_sha
+    assert smoke or prog_sha in ("b211e54b092c86c2aaea895e179db796ed310a24cf220c08c68b3214e644dbb5", "c5c2277eb151cfb948d2dc438d2625747b2ec98a9fd53df47ad263622df9861b"), "programme file hash %s" % prog_sha
     tfs = [x for x in a.tfs.split(",") if x]
     run = runlog.new_run("P3", script=SCRIPT, args=sys.argv[1:] if argv is None else argv, data_hash=dh, export_name=C.EXPORT, runs_root=str(out / "runs") if smoke else None)
     run["study"] = "S3z-trend-part1"

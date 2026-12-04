@@ -1,0 +1,89 @@
+#!/bin/bash
+# Copies the Expert Advisor Mt5BotCloseVolume.mq5 into every MetaTrader 5 "Experts" folder found on this Mac.
+# Double-click this file. Nothing is changed except adding that one file.
+cd "$(dirname "$0")" || exit 1
+HERE="$(pwd)"
+SRC="$(cd "$HERE/../.." && pwd)/ea/close_volume_v1/Mt5BotCloseVolume.mq5"
+
+finish() {
+  echo
+  read -n 1 -s -r -p "Press any key to close" || true
+  echo
+  exit "$1"
+}
+
+echo "=== Install the close-volume Expert Advisor into MetaTrader 5 ==="
+echo
+
+if [ ! -f "$SRC" ]; then
+  echo "I cannot find Mt5BotCloseVolume.mq5 (expected in the folder ea/close_volume_v1)."
+  echo "PROBLEM: the file Mt5BotCloseVolume.mq5 is missing."
+  finish 1
+fi
+
+ROOTS=()
+if [ -n "${MT5BOT_SEARCH_ROOTS:-}" ]; then
+  IFS=':' read -r -a ROOTS <<< "$MT5BOT_SEARCH_ROOTS"
+else
+  ROOTS=("$HOME/Library/Application Support" "$HOME/Library/Containers" "$HOME/.wine")
+fi
+
+FOUND=()
+for root in "${ROOTS[@]}"; do
+  [ -n "$root" ] || continue
+  [ -d "$root" ] || continue
+  echo "Looking in: $root"
+  while IFS= read -r d; do
+    [ -n "$d" ] || continue
+    dup=0
+    for e in "${FOUND[@]}"; do
+      if [ "$e" = "$d" ]; then dup=1; fi
+    done
+    if [ "$dup" -eq 0 ]; then FOUND+=("$d"); fi
+  done < <(find "$root" -maxdepth 14 -type d -path '*/MQL5/Experts' 2>/dev/null)
+done
+
+echo
+if [ "${#FOUND[@]}" -eq 0 ]; then
+  echo "I did not find a MetaTrader 5 Experts folder."
+  echo "Please copy the file by hand:"
+  echo "  1. Open MetaTrader 5."
+  echo "  2. Menu: File > Open Data Folder."
+  echo "  3. Open the folder MQL5, then the folder Experts."
+  echo "  4. Drag the file Mt5BotCloseVolume.mq5 into it."
+  echo "     (It is in: $(dirname "$SRC"))"
+  echo
+  echo "PROBLEM: automatic copy was not possible (no Experts folder found)."
+  finish 1
+fi
+
+OK=0
+BAD=0
+for d in "${FOUND[@]}"; do
+  if cp -f "$SRC" "$d/Mt5BotCloseVolume.mq5"; then
+    echo "Copied the Expert Advisor into:"
+    echo "  $d"
+    OK=$((OK + 1))
+  else
+    echo "COULD NOT copy into:"
+    echo "  $d"
+    BAD=$((BAD + 1))
+  fi
+done
+
+echo
+echo "What to do next:"
+echo "  1. Open MetaTrader 5."
+echo "  2. Press F4 to open MetaEditor. In the left list open Experts,"
+echo "     double-click Mt5BotCloseVolume.mq5, then press F7 (Compile)."
+echo "     It must say 0 errors. If it shows errors, send me a screenshot."
+echo "  3. Back in MetaTrader: Navigator window > Expert Advisors > right click > Refresh."
+echo "  4. Then follow the steps in the guide for the Strategy Tester."
+
+echo
+if [ "$BAD" -gt 0 ] || [ "$OK" -eq 0 ]; then
+  echo "PROBLEM: copied to $OK place(s), failed in $BAD place(s)."
+  finish 1
+fi
+echo "DONE: the Expert Advisor was copied to $OK place(s)."
+finish 0

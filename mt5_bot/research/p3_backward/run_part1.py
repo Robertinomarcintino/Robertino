@@ -62,7 +62,7 @@ def main(argv=None):
         R3.write_table(df, p, footer())
         outputs.append(str(p))
 
-    results = {}
+    results, per_inst = {}, []
     tmin, tmax = None, None
     for tf in Ce.TFS:
         for cd in Ce.cell_defs(tf):
@@ -91,9 +91,21 @@ def main(argv=None):
                 X_by.append(arrs["X"][sl][mA])
                 lab_by.append(arrs["lab"][sl][mA])
                 val_by.append(arrs["valid"][sl][mA])
-            r = P1.run_part1(names, arrs["X"][inA], arrs["lab"][inA], tt[inA], arrs["inst"][inA], arrs["valid"][inA], M.week_index(tt[inA]), X_by, lab_by, val_by)
+            syms = [u.symbol for u in cell["units"]]
+            XA, LA, TA, IA, VA = arrs["X"][inA], arrs["lab"][inA], tt[inA], arrs["inst"][inA], arrs["valid"][inA]
+            r = P1.run_part1(names, XA, LA, TA, IA, VA, M.week_index(TA), X_by, lab_by, val_by)
             key = (tf, cname)
             results[key] = r
+            r["base"]["scope"] = ["pooled"] + [syms[int(x[4:])] for x in r["base"]["scope"][1:]]
+            per_inst.append(P1.per_instrument_counts(names, XA, LA, TA, IA, VA, syms).assign(tf=tf, cell=cname))
+            if cd["group"] == "index":                     # information only: the same without USDX and VIX (not a counted variant)
+                keep = np.array([s_ not in ("USDX", "VIX") for s_ in syms])
+                m_ = keep[IA]
+                kk = [k for k in range(len(syms)) if keep[k]]
+                r2 = P1.run_part1(names, XA[m_], LA[m_], TA[m_], IA[m_], VA[m_], M.week_index(TA[m_]), [X_by[k] for k in kk], [lab_by[k] for k in kk], [val_by[k] for k in kk])
+                r2["base"]["scope"] = ["pooled"] + [syms[int(x[4:])] for x in r2["base"]["scope"][1:]]
+                results[(tf, cname + " ex USDX+VIX (information only)")] = r2
+                print(tf, cname, "ex USDX+VIX", r2["single_counts"], flush=True)
             print(tf, cname, info["valid_partA"], r["single_counts"], r["pair_counts"], flush=True)
             del arrs, X_by, lab_by, val_by
     date_range = "%s .. %s (discovery; long track to 2018-12-31, recent track to 2021-12-31; D-046; part A only for every statistic)" % (dl.epoch_text(tmin, True), dl.epoch_text(tmax, True))
@@ -112,6 +124,7 @@ def main(argv=None):
     table(pd.concat(strongest, ignore_index=True), "p1_strongest5.csv")
     table(pd.concat(pairs, ignore_index=True), "p1_pairs.csv.gz")
     table(pd.concat(before, ignore_index=True), "p1_before_moves.csv")
+    table(pd.concat(per_inst, ignore_index=True), "p1_per_instrument_counts.csv")
     table(pd.DataFrame(cells_info), "p1_cells.csv")
     table(pd.DataFrame(errors, columns=["tf", "track", "group", "symbol", "error"]), "p1_skipped_units.csv")
     notes = {"wall_seconds": round(time.time() - t0, 1), "date_range": date_range, "smoke": smoke, "loader_rules": loader, "programme_sha256": prog_sha,

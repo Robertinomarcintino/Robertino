@@ -127,3 +127,21 @@ def run_part1(names, X, lab, t, inst, valid, week, X_by_inst, lab_by_inst, valid
     strongest = single.assign(abs_t=single["t_weekly"].abs()).sort_values("abs_t", ascending=False).head(5)
     return {"base": pd.DataFrame(base_rows), "single": single, "single_counts": cc, "top10": top, "pairs": pairs, "pair_counts": pc, "before": bm, "strongest": strongest,
             "base_rates": base}
+
+
+def per_instrument_counts(names, X, lab, t, inst, valid, syms) -> pd.DataFrame:
+    """Per instrument (part A only): base rates and the number of its own fifth cells beyond t 2 / t 3 (limits and base rate of the instrument itself)."""
+    rows = []
+    week = M.week_index(t)
+    for ii in np.unique(inst[valid]):
+        m = valid & (inst == ii)
+        if m.sum() < 200:
+            rows.append({"symbol": syms[int(ii)], "n": int(m.sum())})
+            continue
+        base = {k: float((lab[m] == c).mean()) for k, c in LABS.items()}
+        Xi = X[m]
+        bins = bins_per_instrument(Xi, np.zeros(len(Xi), np.int16), np.ones(len(Xi), bool))
+        s = single_effects(names, bins, lab[m], week[m], np.ones(int(m.sum()), bool), base)
+        cc = chance_counts(s["t_weekly"].to_numpy())
+        rows.append({"symbol": syms[int(ii)], "n": int(m.sum()), "UP": base["UP"], "DOWN": base["DOWN"], **cc})
+    return pd.DataFrame(rows)

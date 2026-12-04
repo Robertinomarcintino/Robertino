@@ -1,3 +1,7 @@
 # the owner's private bot files, if he puts them next to the install command
 Robertino_Hybrid_v1*.mq5
 regime_state.csv
+
+# ITRE_v5 private bot files and the calendar file, if he puts them next to the commands
+ITRE_v5*.mq5
+itre_calendar.csv

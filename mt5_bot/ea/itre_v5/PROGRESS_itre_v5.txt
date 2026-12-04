@@ -1,0 +1,3 @@
+2026-12-04T23:25:00Z part A+B written: ITRE_v5.mq5 and ITRE_v5_CalendarExport.mq5 (private folder); doc list written. Next: QUESTIONS, reference, tests, commands, self-review.
+2026-12-04T23:27:45Z reference + tests (static, reference) written and passing; next: Mac commands + tests, QUESTIONS, self-review
+2026-12-04 QUESTIONS_itre_v5.txt written (23 items); full suite 84 passed (itre_v5 + hybrid); compiler pass and rulebook pass done

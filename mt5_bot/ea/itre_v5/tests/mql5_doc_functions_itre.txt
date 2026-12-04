@@ -1,0 +1,111 @@
+# MQL5 functions and CTrade methods used by ITRE_v5.mq5 and ITRE_v5_CalendarExport.mq5.
+# name<TAB>docs URL on www.mql5.com (page fetched 2026-12-04; signature read, HTTP 200 and page title checked).
+CTrade.Buy	https://www.mql5.com/en/docs/standardlibrary/tradeclasses/ctrade/ctradebuy
+CTrade.BuyLimit	https://www.mql5.com/en/docs/standardlibrary/tradeclasses/ctrade/ctradebuylimit
+CTrade.Sell	https://www.mql5.com/en/docs/standardlibrary/tradeclasses/ctrade/ctradesell
+CTrade.SellLimit	https://www.mql5.com/en/docs/standardlibrary/tradeclasses/ctrade/ctradeselllimit
+CTrade.OrderDelete	https://www.mql5.com/en/docs/standardlibrary/tradeclasses/ctrade/ctradeorderdelete
+CTrade.PositionClose	https://www.mql5.com/en/docs/standardlibrary/tradeclasses/ctrade/ctradepositionclose
+CTrade.PositionClosePartial	https://www.mql5.com/en/docs/standardlibrary/tradeclasses/ctrade/ctradepositionclosepartial
+CTrade.PositionModify	https://www.mql5.com/en/docs/standardlibrary/tradeclasses/ctrade/ctradepositionmodify
+CTrade.ResultOrder	https://www.mql5.com/en/docs/standardlibrary/tradeclasses/ctrade/ctraderesultorder
+CTrade.ResultRetcode	https://www.mql5.com/en/docs/standardlibrary/tradeclasses/ctrade/ctraderesultretcode
+CTrade.ResultRetcodeDescription	https://www.mql5.com/en/docs/standardlibrary/tradeclasses/ctrade/ctraderesultretcodedescription
+CTrade.SetDeviationInPoints	https://www.mql5.com/en/docs/standardlibrary/tradeclasses/ctrade/ctradesetdeviationinpoints
+CTrade.SetExpertMagicNumber	https://www.mql5.com/en/docs/standardlibrary/tradeclasses/ctrade/ctradesetexpertmagicnumber
+CTrade.SetTypeFilling	https://www.mql5.com/en/docs/standardlibrary/tradeclasses/ctrade/ctradesettypefilling
+CTrade.SetTypeFillingBySymbol	https://www.mql5.com/en/docs/standardlibrary/tradeclasses/ctrade/ctradesettypefillingbysymbol
+AccountInfoDouble	https://www.mql5.com/en/docs/account/accountinfodouble
+AccountInfoInteger	https://www.mql5.com/en/docs/account/accountinfointeger
+ArrayInitialize	https://www.mql5.com/en/docs/array/arrayinitialize
+ArrayResize	https://www.mql5.com/en/docs/array/arrayresize
+ArraySetAsSeries	https://www.mql5.com/en/docs/array/arraysetasseries
+ArraySize	https://www.mql5.com/en/docs/array/arraysize
+ArraySort	https://www.mql5.com/en/docs/array/arraysort
+CalendarEventById	https://www.mql5.com/en/docs/calendar/calendareventbyid
+CalendarEventByCurrency	https://www.mql5.com/en/docs/calendar/calendareventbycurrency
+CalendarValueHistory	https://www.mql5.com/en/docs/calendar/calendarvaluehistory
+CopyBuffer	https://www.mql5.com/en/docs/series/copybuffer
+CopyRates	https://www.mql5.com/en/docs/series/copyrates
+iTime	https://www.mql5.com/en/docs/series/itime
+iBarShift	https://www.mql5.com/en/docs/series/ibarshift
+iClose	https://www.mql5.com/en/docs/series/iclose
+IndicatorRelease	https://www.mql5.com/en/docs/series/indicatorrelease
+iMA	https://www.mql5.com/en/docs/indicators/ima
+iATR	https://www.mql5.com/en/docs/indicators/iatr
+iADX	https://www.mql5.com/en/docs/indicators/iadx
+DoubleToString	https://www.mql5.com/en/docs/convert/doubletostring
+IntegerToString	https://www.mql5.com/en/docs/convert/integertostring
+StringToTime	https://www.mql5.com/en/docs/convert/stringtotime
+StringToInteger	https://www.mql5.com/en/docs/convert/stringtointeger
+ShortToString	https://www.mql5.com/en/docs/convert/shorttostring
+EnumToString	https://www.mql5.com/en/docs/convert/enumtostring
+TimeToString	https://www.mql5.com/en/docs/convert/timetostring
+StringFormat	https://www.mql5.com/en/docs/convert/stringformat
+NormalizeDouble	https://www.mql5.com/en/docs/convert/normalizedouble
+Print	https://www.mql5.com/en/docs/common/print
+PrintFormat	https://www.mql5.com/en/docs/common/printformat
+GetLastError	https://www.mql5.com/en/docs/check/getlasterror
+Sleep	https://www.mql5.com/en/docs/common/sleep
+FileClose	https://www.mql5.com/en/docs/files/fileclose
+FileIsEnding	https://www.mql5.com/en/docs/files/fileisending
+FileOpen	https://www.mql5.com/en/docs/files/fileopen
+FileReadString	https://www.mql5.com/en/docs/files/filereadstring
+FileWriteString	https://www.mql5.com/en/docs/files/filewritestring
+GlobalVariableCheck	https://www.mql5.com/en/docs/globals/globalvariablecheck
+GlobalVariableDel	https://www.mql5.com/en/docs/globals/globalvariabledel
+GlobalVariableGet	https://www.mql5.com/en/docs/globals/globalvariableget
+GlobalVariableSet	https://www.mql5.com/en/docs/globals/globalvariableset
+GlobalVariablesDeleteAll	https://www.mql5.com/en/docs/globals/globalvariablesdeleteall
+HistoryDealGetDouble	https://www.mql5.com/en/docs/trading/historydealgetdouble
+HistoryDealGetInteger	https://www.mql5.com/en/docs/trading/historydealgetinteger
+HistoryDealGetString	https://www.mql5.com/en/docs/trading/historydealgetstring
+HistoryDealGetTicket	https://www.mql5.com/en/docs/trading/historydealgetticket
+HistoryDealSelect	https://www.mql5.com/en/docs/trading/historydealselect
+HistoryDealsTotal	https://www.mql5.com/en/docs/trading/historydealstotal
+HistorySelect	https://www.mql5.com/en/docs/trading/historyselect
+HistorySelectByPosition	https://www.mql5.com/en/docs/trading/historyselectbyposition
+OrderCalcMargin	https://www.mql5.com/en/docs/trading/ordercalcmargin
+OrderGetInteger	https://www.mql5.com/en/docs/trading/ordergetinteger
+OrderGetString	https://www.mql5.com/en/docs/trading/ordergetstring
+OrderGetTicket	https://www.mql5.com/en/docs/trading/ordergetticket
+OrderSelect	https://www.mql5.com/en/docs/trading/orderselect
+OrdersTotal	https://www.mql5.com/en/docs/trading/orderstotal
+PositionGetDouble	https://www.mql5.com/en/docs/trading/positiongetdouble
+PositionGetInteger	https://www.mql5.com/en/docs/trading/positiongetinteger
+PositionGetString	https://www.mql5.com/en/docs/trading/positiongetstring
+PositionGetTicket	https://www.mql5.com/en/docs/trading/positiongetticket
+PositionSelectByTicket	https://www.mql5.com/en/docs/trading/positionselectbyticket
+PositionsTotal	https://www.mql5.com/en/docs/trading/positionstotal
+MathAbs	https://www.mql5.com/en/docs/math/mathabs
+MathFloor	https://www.mql5.com/en/docs/math/mathfloor
+MathMax	https://www.mql5.com/en/docs/math/mathmax
+MathMin	https://www.mql5.com/en/docs/math/mathmin
+MathRound	https://www.mql5.com/en/docs/math/mathround
+StringFind	https://www.mql5.com/en/docs/strings/stringfind
+StringGetCharacter	https://www.mql5.com/en/docs/strings/stringgetcharacter
+StringLen	https://www.mql5.com/en/docs/strings/stringlen
+StringSplit	https://www.mql5.com/en/docs/strings/stringsplit
+StringToUpper	https://www.mql5.com/en/docs/strings/stringtoupper
+StringTrimLeft	https://www.mql5.com/en/docs/strings/stringtrimleft
+StringTrimRight	https://www.mql5.com/en/docs/strings/stringtrimright
+StringReplace	https://www.mql5.com/en/docs/strings/stringreplace
+StringSubstr	https://www.mql5.com/en/docs/strings/stringsubstr
+SymbolInfoDouble	https://www.mql5.com/en/docs/marketinformation/symbolinfodouble
+SymbolInfoInteger	https://www.mql5.com/en/docs/marketinformation/symbolinfointeger
+SymbolSelect	https://www.mql5.com/en/docs/marketinformation/symbolselect
+TimeCurrent	https://www.mql5.com/en/docs/dateandtime/timecurrent
+TimeToStruct	https://www.mql5.com/en/docs/dateandtime/timetostruct
+StructToTime	https://www.mql5.com/en/docs/dateandtime/structtotime
+MQLInfoInteger	https://www.mql5.com/en/docs/check/mqlinfointeger
+# Constants and enumerations used (checked by text search on the page that defines them):
+# DEAL_REASON_SL, DEAL_REASON_TP, DEAL_ENTRY_OUT, DEAL_ENTRY_INOUT, DEAL_ENTRY_OUT_BY, DEAL_TYPE_BUY, DEAL_TYPE_SELL, DEAL_POSITION_ID: https://www.mql5.com/en/docs/constants/tradingconstants/dealproperties
+# ACCOUNT_MARGIN_MODE_RETAIL_HEDGING, ACCOUNT_TRADE_MODE_REAL, ACCOUNT_MARGIN_FREE: https://www.mql5.com/en/docs/constants/environment_state/accountinformation
+# SYMBOL_EXPIRATION_SPECIFIED, SYMBOL_TRADE_STOPS_LEVEL, SYMBOL_TRADE_FREEZE_LEVEL, SYMBOL_TRADE_TICK_VALUE: https://www.mql5.com/en/docs/constants/environment_state/marketinfoconstants
+# POSITION_IDENTIFIER: https://www.mql5.com/en/docs/constants/tradingconstants/positionproperties
+# ORDER_TIME_SPECIFIED, ORDER_FILLING_RETURN: https://www.mql5.com/en/docs/constants/tradingconstants/orderproperties
+# TRADE_TRANSACTION_DEAL_ADD, TRADE_TRANSACTION_POSITION: https://www.mql5.com/en/docs/constants/tradingconstants/enum_trade_transaction_type
+# TRADE_RETCODE_DONE, TRADE_RETCODE_PLACED, TRADE_RETCODE_DONE_PARTIAL, TRADE_RETCODE_NO_CHANGES: https://www.mql5.com/en/docs/constants/errorswarnings/enum_trade_return_codes
+# CALENDAR_IMPORTANCE_HIGH, CALENDAR_TIMEMODE_DATETIME, MqlCalendarValue, MqlCalendarEvent: https://www.mql5.com/en/docs/constants/structures/mqlcalendar
+# FILE_READ, FILE_WRITE, FILE_TXT, FILE_ANSI, FILE_COMMON: https://www.mql5.com/en/docs/files/fileopen
+# Time zone of calendar times (trade server time): https://www.mql5.com/en/docs/calendar/calendarvaluehistory

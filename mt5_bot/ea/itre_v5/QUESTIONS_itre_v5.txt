@@ -1,0 +1,31 @@
+ITRE-v5 - further gaps found while coding (in addition to Q1-Q5 and M1-M25 in READINGS.md)
+Every item below is "mine, not the owner's" until he confirms it. Format: place in the rulebook / what is missing / what was built.
+
+1. Step 0.1, throttle value. The text says "cut ActiveRiskPercent in half (0.50% -> 0.25%)".
+   Built: two separate inputs, InpRiskPct = 0.50 and InpThrottleRiskPct = 0.25. If the owner changes the first, the second does not follow.
+2. Step 0.1, "lock EA permanently until manual audit". How the lock is released is not said.
+   Built: the lock is saved; it is released only when the owner sets InpReleaseLock = true by hand and restarts the bot. At that moment the peak equity is reset to the current equity (otherwise it would lock again at once).
+3. Step 0.2, "Day-Start Balance" when the bot is started in the middle of a server day.
+   Built: day-start balance = balance now minus the realized result of today (all deals since 00:00 server time). Without a restart it is the balance at the first tick of the day, as written.
+4. Step 0.2, "tomorrow 00:05": built as the next server calendar day at 00:05, whichever way the breaker was hit (loss limit or two losses in a row). The two conditions and the day-start balance use the scope InpSupervisorScope (reading M1).
+5. Step 0.3, "Rollover Blackout (23:45 - 01:15)": the text gives the window but no action other than the 22:45 / 21:45 flat close.
+   Built: no entries in it (killzones already exclude it), and as a safety net a position or pending order of this bot that is still open inside it (for example because a close was refused at 22:45) is closed or deleted, also between 00:00 and 01:15.
+6. Step 0.4, news. Window ends inclusive: an event at 14:30 blocks entries from 14:00 to 14:50 including both minutes. Only events of high importance WITH an exact time (calendar time mode "exact time") count, live and in the file. Open positions are not touched by news (the text says entries and pending orders only).
+   Live calendar read failure: entries are blocked until the calendar can be read again (InpNewsFailClosed = true). The text does not say.
+7. Step 0.4, Strategy Tester: the file ends at the date the script was run. After the last event plus 30 days the bot prints one [NEWS] warning that the rest of the test has no news shield.
+8. Step 0.6, "Monday >= 10:00 ST, Friday <= 17:30 ST" are also applied when the order is sent, not only when the trap is armed (reading M4). Saturday and Sunday: no entries.
+9. Step 2, scan depth: the text says "k = 3 ... 40" and the fractal formula says 3 <= k <= 38. Built: fractal candidates 3..38; bars 39 and 40 are only neighbours of k = 37 and 38 (the formula needs k+2).
+10. Step 2, pool B integrity check: "Close > Low[k]" is built as strictly greater; pool A: "closed below it" voids it (equal does not).
+11. Step 3, time of arming: Armed_Expiry_Time = TimeCurrent() + 15 minutes is taken at the first tick of the new M5 bar, not at the bar's nominal close time.
+12. Step 3 and 4, invalidation by an M1 bar: only M1 bars that close after the arming moment are tested (same rule as the trigger, reading M15). The M5 invalidation tests only M5 bars that close after arming.
+13. Step 4, Case B limit order: the limit price is rounded to the tick size. If it is not beyond the market by the stops level and freeze level, the order is not sent and the trap is disarmed (reading M17).
+14. Step 5.1, clamp: for Case B the entry is the limit price (reading M18). The clamp abort (RiskDist > 1.40 ATR) can only happen in Case B (see report: Case A gives at most 0.90 ATR + spread). Broker stops level: RiskDist is raised to it if smaller. The pad "RiskDist == 0.35 ATR" does not add the spread for shorts.
+15. Step 5.2, free margin: if OrderCalcMargin shows more margin than free margin, the entry is aborted and the trap disarmed. The text gives no fallback (such as a smaller lot).
+16. Step 5.3 point 1, take profit: sent with the order at planned entry +/- 4.5 R; after the fill it is moved to real open price +/- 4.5 R (R from the real open price, reading M18). Stop is not changed.
+17. Step 5.3, Stage 1 / Stage 2 profit measure: live Bid for a long, Ask for a short (the price at which the position would be closed). Stage 2 level = the earlier of "Opposing target if it is at least 2.2 R away" and "+3.0 R".
+18. Step 5.3 point 4, "profit exceeds +2.0 R" for the runner is read on the live price (latched, reading M22), the ratchet itself only on closed M5 bars. The search for the latest confirmed M5 fractal looks back at most InpTrailFractalLookback = 60 M5 bars (the text gives no depth). A candidate must also lie at least the broker stops level away from the price.
+19. Step 5.3 point 5, stagnation: "floating profit < +0.50 R" is read on the live price at the M5 close; "M5_Close[1] falls back beyond Armed_Pool_Level" = close below the pool for a long, above it for a short. Needs stage 1 not triggered (flag), 40 minutes counted from the position open time.
+20. Restart: a Stage 1 or Stage 2 that was triggered but not yet done at the restart is finished after the restart (the volume is checked first, so nothing is closed twice).
+21. Law 3 lists SYMBOL_SPREAD: the spread gate uses Ask - Bid in price units as Step 0.6 says; SYMBOL_SPREAD in points is only written to the [ENTRY] line.
+22. Section 2.1: hedging margin mode is required (the bot refuses to start otherwise; switch InpRequireHedging). The tester account must be set to hedging.
+23. Journal volume: [NEWS] is written once per event window (also outside killzones); [SKIP] bulkhead lines only inside killzones.

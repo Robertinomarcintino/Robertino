@@ -1,0 +1,24 @@
+{
+  "run_id": "P3-0137",
+  "started_utc": "2026-12-04T00:50:50Z",
+  "script": "research/p3_backward/diag_fitlog.py",
+  "arguments": [],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "c285c6f188f9967826e89cd0ec89775e6c3930f8",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_backward/tables/part2/p2_fit_log.csv"
+  ],
+  "study": "S3aa-backward-part2-fitlog-uncounted",
+  "source": "real",
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "programme_sha256": "38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca",
+  "finished_utc": "2026-12-04T00:51:42Z",
+  "notes": {
+    "counted": false,
+    "diagnostic": true,
+    "wall": 1796345502.73122
+  }
+}

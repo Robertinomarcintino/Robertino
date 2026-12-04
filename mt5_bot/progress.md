@@ -24,16 +24,16 @@ Updated: 2026-12-04 · Plan: v1.3 frozen 2026-12-03 (sha256 a5e008a8…)
 | 0 Setup | done: plan v1.0 frozen, Mac owner guide, MQL5 export script, data repository |
 | 1 Data and cost map | done: export accepted, inventory, cost map, holding-cost sheet; forex commission confirmed by measurement (7 USD per lot round trip) |
 | 2 Test bench | simulator reproduces the Strategy Tester bench run position by position (final balance identical); remaining: a second bench for intrabar stops and targets |
-| 3 Market behaviour study | tests done on M15/H1/H4/D1 (N = 63,846; 3 rule survivors, none a candidate). Newest: the owner's CZ-3.4 beta exactly as written on all four timeframes and on gold/silver/energy intraday (192 tested, 0 passed); indices and commodities with the daily trend, intraday entry, held up to five days (144 tested, 0 passed; large days go against the daily trend as often as with it); gaps on 15-minute bars (192, 0 survivors); location map from the owner's indicators (522 classes, none qualifies). Found: the bench misstates overnight financing on old prices (I-027). Pair trades rerun after the financing fault: 130 tested, 0 passed, also with financing set to zero. Running: working backward from large moves (3aa, owner instruction O-039); Time-of-day drift on indices, commodities and metals: 32 tested, 0 passed (a small real pattern, smaller than the cost). Impulse and retrace on M15/H1 incl. commodities and metals: 256 tested, 0 passed (runs return to their origin 5 to 11 points more often than chance, but price first goes beyond the run's high). |
+| 3 Market behaviour study | tests done on M15/H1/H4/D1 (N = 63,878; 3 rule survivors, none a candidate). Newest: the owner's CZ-3.4 beta exactly as written on all four timeframes and on gold/silver/energy intraday (192 tested, 0 passed); indices and commodities with the daily trend, intraday entry, held up to five days (144 tested, 0 passed; large days go against the daily trend as often as with it); gaps on 15-minute bars (192, 0 survivors); location map from the owner's indicators (522 classes, none qualifies). Found: the bench misstates overnight financing on old prices (I-027). Pair trades rerun after the financing fault: 130 tested, 0 passed, also with financing set to zero. Working backward from large moves (owner instruction O-039): 32 tested, 0 passed; the models find a few points more large moves than chance on unseen data, too few to pay for the trade. Running: channels, triangles and wedges (3ae); Time-of-day drift on indices, commodities and metals: 32 tested, 0 passed (a small real pattern, smaller than the cost). Impulse and retrace on M15/H1 incl. commodities and metals: 256 tested, 0 passed (runs return to their origin 5 to 11 points more often than chance, but price first goes beyond the run's high). |
 
 ## Testing so far
 
 | Item | Count |
 |---|---|
-| Variants tested (N) | 375 |
-| Strategy families touched | 32 |
+| Variants tested (N) | 377 |
+| Strategy families touched | 34 |
 | Instrument groups tested | 21 |
-| Logged runs in registry | 375 |
+| Logged runs in registry | 377 |
 
 ## Best result so far (development data, gate-passing only)
 

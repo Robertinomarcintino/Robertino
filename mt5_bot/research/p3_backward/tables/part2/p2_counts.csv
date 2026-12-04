@@ -1,0 +1,11 @@
+# run P3-0134 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; D-046) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+scope,tested,passed_A,survivors,expected_passed_A_by_chance,expected_survivors_by_chance,defs_with_no_trade
+all,32,0,0,0.0432,0.0009936,0
+tf=D1,16,0,0,0.0216,0.0004968,0
+tf=H1,16,0,0,0.0216,0.0004968,0
+setup=G,16,0,0,0.0216,0.0004968,0
+setup=L,16,0,0,0.0216,0.0004968,0
+tf=D1 setup=G,8,0,0,0.0108,0.0002484,0
+tf=D1 setup=L,8,0,0,0.0108,0.0002484,0
+tf=H1 setup=G,8,0,0,0.0108,0.0002484,0
+tf=H1 setup=L,8,0,0,0.0108,0.0002484,0

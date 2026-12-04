@@ -1,0 +1,43 @@
+{
+  "run_id": "P3-0135",
+  "started_utc": "2026-12-04T00:46:50Z",
+  "script": "research/p3_sloped/run_part1.py",
+  "arguments": [
+    "--nproc",
+    "2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "c285c6f188f9967826e89cd0ec89775e6c3930f8",
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_sloped/tables/p1_P3-0135_counts_endings.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_sloped/tables/p1_P3-0135_measured_move.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_sloped/tables/p1_P3-0135_measured_move_by_direction.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_sloped/tables/p1_P3-0135_break_direction.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_sloped/tables/p1_P3-0135_touches.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_sloped/tables/p1_P3-0135_structures_by_year.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_sloped/tables/p1_P3-0135_instruments.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_sloped/tables/p1_P3-0135_boundaries.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_sloped/tables/p1_P3-0135_skipped_units.csv"
+  ],
+  "study": "S3ae-part1",
+  "source": "real",
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "programme_sha256": "38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca",
+  "addendum2_sha256": "edada2e0eed9d13abadb5be32ad3507f23b703a00abaf3090c278d7d2a49e2fa",
+  "cells_list_sha256": "378f3dbaea62d5f4a567191fa77d32346a7719d4bd6e2386d6202a5382205b18",
+  "finished_utc": "2026-12-04T00:47:13Z",
+  "notes": {
+    "wall_seconds": 23.6,
+    "date_range": "1987-03-20 .. 2021-07-16 (part A only; boundaries per cell in boundaries.csv)",
+    "smoke": false,
+    "n_structures": 28665,
+    "n_touches": 35871,
+    "counted": false,
+    "programme_sha256": "38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca",
+    "addendum2_sha256": "edada2e0eed9d13abadb5be32ad3507f23b703a00abaf3090c278d7d2a49e2fa",
+    "cells_list_sha256": "378f3dbaea62d5f4a567191fa77d32346a7719d4bd6e2386d6202a5382205b18"
+  }
+}

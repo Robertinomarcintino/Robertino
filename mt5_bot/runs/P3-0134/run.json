@@ -1,0 +1,56 @@
+{
+  "run_id": "P3-0134",
+  "started_utc": "2026-12-04T00:40:05Z",
+  "script": "research/p3_backward/run_part2.py",
+  "arguments": [],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "c285c6f188f9967826e89cd0ec89775e6c3930f8",
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_backward/tables/part2/p2_results_long.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_backward/tables/part2/p2_results_zero_cost_long.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_backward/tables/part2/p2_definitions.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_backward/tables/part2/p2_counts.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_backward/tables/part2/p2_survivors.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_backward/tables/part2/p2_partA_passers_benchmark.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_backward/tables/part2/p2_financing.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_backward/tables/part2/p2_by_instrument.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_backward/tables/part2/p2_features_used.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_backward/tables/part2/p2_walkforward.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_backward/tables/part2/p2_cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_backward/tables/part2/p2_index_ex_usdx_vix_info_only.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_backward/tables/part2/p2_rules_text.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_backward/tables/part2/p2_skipped_units.csv",
+    "/home/user/Robertino/mt5_bot/reports/registry_stage3aa.csv.gz"
+  ],
+  "study": "S3aa-backward-part2",
+  "source": "real",
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "programme_sha256": "38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca",
+  "instrument_lists_sha256": {
+    "D1": "6bfff528b096539e8968234aa0cdbcf6fac61809a9c137bfd18001018f426382",
+    "H1": "1ae33f98c204e704c8a3de825d26c8831c0fe5778310d125ec65b78c2fae0444"
+  },
+  "finished_utc": "2026-12-04T00:41:28Z",
+  "notes": {
+    "wall_seconds": 82.5,
+    "date_range": "1999-01-04 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; D-046)",
+    "smoke": false,
+    "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+    "programme_sha256": "38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca",
+    "instrument_lists_sha256": {
+      "D1": "6bfff528b096539e8968234aa0cdbcf6fac61809a9c137bfd18001018f426382",
+      "H1": "1ae33f98c204e704c8a3de825d26c8831c0fe5778310d125ec65b78c2fae0444"
+    },
+    "n_definitions_x_cells_counted": 32,
+    "n_partA_passers": 0,
+    "n_survivors": 0,
+    "n_sets": 500,
+    "benchmark_seed": 20261207,
+    "n_unit_errors": 1,
+    "registry": "/home/user/Robertino/mt5_bot/reports/registry_stage3aa.csv.gz",
+    "counted": true
+  }
+}

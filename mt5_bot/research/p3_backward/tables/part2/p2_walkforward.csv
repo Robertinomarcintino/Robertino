@@ -1,0 +1,18 @@
+# run P3-0134 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; D-046) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+tf,cell,model,side,label,rule,n_fits,n_wf_predictions,n_with_T5,n_with_T1,not_converged_fits,fits_without_model,final_n_train,final_n_pos,final_thr_T5,final_thr_T1,n_B_predictions,mean_wf_pred
+D1,long:index,L,long,UP,"text rule: first fit after max(3 years, 30%) of part A, then calendar-year ends",9,7219,6215,6215,0,5,9423,294,0.25148,0.615151,15325,0.0516091
+D1,long:index,L,short,DOWN,"text rule: first fit after max(3 years, 30%) of part A, then calendar-year ends",9,7219,6215,6215,0,5,9423,486,0.21701,0.42199,15325,0.052828
+D1,long:index,G,long,UP,"text rule: first fit after max(3 years, 30%) of part A, then calendar-year ends",9,7219,6215,6215,0,5,9423,294,0.139017,0.279774,15325,0.0359727
+D1,long:index,G,short,DOWN,"text rule: first fit after max(3 years, 30%) of part A, then calendar-year ends",9,7219,6215,6215,0,5,9423,486,0.156093,0.309532,15325,0.0503316
+D1,mixed:commodity_metal,L,long,UP,"text rule: first fit after max(3 years, 30%) of part A, then calendar-year ends",13,11844,10844,10844,0,3,14231,661,0.140489,0.3233,2513,0.0439301
+D1,mixed:commodity_metal,L,short,DOWN,"text rule: first fit after max(3 years, 30%) of part A, then calendar-year ends",13,11844,10844,10844,0,3,14231,620,0.191967,0.408499,2513,0.0571078
+D1,mixed:commodity_metal,G,long,UP,"text rule: first fit after max(3 years, 30%) of part A, then calendar-year ends",13,11844,10844,10844,0,3,14231,661,0.11553,0.229857,2513,0.0405466
+D1,mixed:commodity_metal,G,short,DOWN,"text rule: first fit after max(3 years, 30%) of part A, then calendar-year ends",13,11844,10844,10844,0,3,14231,620,0.139254,0.256971,2513,0.0489188
+H1,long:index,L,long,UP,"D-070 short rule: first fit after 12 months, then calendar half-year ends",3,51202,50201,50201,0,0,66932,16890,0.356667,0.426365,37924,0.233981
+H1,long:index,L,short,DOWN,"D-070 short rule: first fit after 12 months, then calendar half-year ends",3,51202,50201,50201,0,0,66932,13796,0.35875,0.4537,37924,0.22276
+H1,long:index,G,long,UP,"D-070 short rule: first fit after 12 months, then calendar half-year ends",3,51202,50201,50201,0,0,66932,16890,0.335812,0.39983,37924,0.233411
+H1,long:index,G,short,DOWN,"D-070 short rule: first fit after 12 months, then calendar half-year ends",3,51202,50201,50201,0,0,66932,13796,0.328353,0.394543,37924,0.22137
+H1,mixed:commodity_metal,L,long,UP,"D-070 short rule: first fit after 12 months, then calendar half-year ends",5,116192,115189,115189,0,0,180094,38560,0.28764,0.329322,55660,0.210726
+H1,mixed:commodity_metal,L,short,DOWN,"D-070 short rule: first fit after 12 months, then calendar half-year ends",5,116192,115189,115189,0,0,180094,40785,0.304873,0.345366,55660,0.22553
+H1,mixed:commodity_metal,G,long,UP,"D-070 short rule: first fit after 12 months, then calendar half-year ends",5,116192,115189,115189,0,0,180094,38560,0.277835,0.321509,55660,0.212335
+H1,mixed:commodity_metal,G,short,DOWN,"D-070 short rule: first fit after 12 months, then calendar half-year ends",5,116192,115189,115189,0,0,180094,40785,0.282793,0.327747,55660,0.223555

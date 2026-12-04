@@ -1,0 +1,594 @@
+# run P3-0134 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; D-046) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+feature,importance,rank,tf,cell,model,side,importance_basis
+ema20_d,1.52383,7,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+ema50_d,1.33407,12,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+ema200_d,1.54211,6,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+ema50_chg10,1.61677,4,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+ret20,0.56571,32,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+ret60,0.585194,30,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+adx14,0.389838,35,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+pos20,1.05931,19,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+pos60,1.09281,18,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+pos250,1.76593,2,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+dist_hi20,0.914569,20,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+dist_lo20,1.29904,15,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+prev_hi,0.865479,23,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+prev_lo,1.43643,10,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+prev_cl,1.42759,11,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+atr_ratio,1.3059,14,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+range5,0.891956,22,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+bbw_pct250,0.576625,31,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+inside5,0.389841,34,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+nr7,0.389787,36,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+rsi14,1.46229,9,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+rsi2,0.698402,28,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+willr21,0.73404,26,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+willr112,1.63032,3,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+macd_hist,1.47945,8,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+stoch14_3,0.837792,24,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+body_range,0.727718,27,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+close_pos,1.57373,5,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+upper_wick,0.81686,25,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+lower_wick,0.593855,29,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+run,1.78977,1,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+gap,0.545836,33,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+tickvol_ratio,1.13419,17,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+dow,0.899022,21,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+last3,0.389787,37,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+other5,1.33083,13,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+usdx20,1.26421,16,D1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+ema20_d,1.13801,14,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+ema50_d,0.557443,31,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+ema200_d,2.28919,3,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+ema50_chg10,2.57673,1,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+ret20,1.39364,7,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+ret60,0.890277,20,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+adx14,0.413618,34,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+pos20,0.789842,23,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+pos60,1.18841,11,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+pos250,1.16808,12,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+dist_hi20,2.44297,2,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+dist_lo20,1.18903,10,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+prev_hi,0.774405,24,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+prev_lo,1.87181,6,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+prev_cl,1.14712,13,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+atr_ratio,1.38909,8,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+range5,0.58712,28,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+bbw_pct250,1.97788,5,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+inside5,0.318633,35,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+nr7,0.318629,36,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+rsi14,1.12077,15,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+rsi2,0.531592,32,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+willr21,0.922412,19,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+willr112,1.08843,17,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+macd_hist,2.17978,4,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+stoch14_3,0.986548,18,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+body_range,0.818259,22,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+close_pos,0.585394,29,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+upper_wick,0.613109,26,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+lower_wick,0.483189,33,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+run,0.646849,25,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+gap,0.591374,27,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+tickvol_ratio,1.09144,16,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+dow,0.58132,30,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+last3,0.318629,37,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+other5,0.820147,21,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+usdx20,1.27115,9,D1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+ema20_d,0.000625712,28,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+ema50_d,0.000962756,24,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+ema200_d,0.00123086,18,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+ema50_chg10,0.0031391,8,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+ret20,0.00121387,19,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+ret60,0.0020666,11,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+adx14,0.00278083,10,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+pos20,0.000228723,33,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+pos60,0.000322119,32,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+pos250,0.0124541,1,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+dist_hi20,0.00112728,22,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+dist_lo20,0.0012385,17,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+prev_hi,0.000879948,25,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+prev_lo,0.00197813,12,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+prev_cl,0.000727333,27,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+atr_ratio,0.00420492,6,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+range5,0.00284777,9,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+bbw_pct250,0.00517851,4,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+inside5,0.000553103,29,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+nr7,0,37,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+rsi14,0.000394907,31,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+rsi2,0.000733812,26,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+willr21,5.669e-05,35,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+willr112,0.00189019,14,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+macd_hist,0.0109232,2,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+stoch14_3,0.00173841,15,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+body_range,0.000110316,34,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+close_pos,0.000482158,30,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+upper_wick,0.00116607,20,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+lower_wick,0.00190929,13,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+run,1.78348e-05,36,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+gap,0.00152014,16,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+tickvol_ratio,0.0037878,7,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+dow,0.00113795,21,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+last3,0.0011079,23,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+other5,0.00481664,5,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+usdx20,0.00616668,3,D1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+ema20_d,8.7755e-05,34,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+ema50_d,0.000197685,32,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+ema200_d,0.00951527,2,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+ema50_chg10,0.00708654,3,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+ret20,0.00364054,11,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+ret60,0.000808125,26,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+adx14,0.00688056,4,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+pos20,0.000149606,33,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+pos60,0.00104009,21,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+pos250,0.00412945,10,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+dist_hi20,0.000564309,29,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+dist_lo20,0.00107136,20,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+prev_hi,0.00100356,22,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+prev_lo,0.00186705,17,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+prev_cl,0.000578181,28,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+atr_ratio,0.00556841,7,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+range5,0.00271409,12,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+bbw_pct250,0.00653895,5,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+inside5,0,36,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+nr7,0.0003019,31,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+rsi14,0.00220254,14,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+rsi2,0.000985471,23,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+willr21,0.000600758,27,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+willr112,0.00228102,13,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+macd_hist,0.00609608,6,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+stoch14_3,0.00158104,18,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+body_range,0.000950429,25,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+close_pos,0.000377183,30,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+upper_wick,7.79033e-05,35,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+lower_wick,0.000953649,24,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+run,0.0018823,16,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+gap,0.00193522,15,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+tickvol_ratio,0.00436896,8,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+dow,0.00125634,19,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+last3,0,37,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+other5,0.00424256,9,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+usdx20,0.0147164,1,D1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+ema20_d,1.07273,6,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+ema50_d,1.55113,2,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+ema200_d,0.381006,32,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+ema50_chg10,0.811514,14,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+ret20,1.31795,3,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+ret60,0.903042,10,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+adx14,0.90739,9,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+pos20,0.826102,13,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+pos60,2.45016,1,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+pos250,0.70812,19,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+dist_hi20,0.38667,31,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+dist_lo20,1.18942,4,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+prev_hi,0.709154,18,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+prev_lo,0.78053,16,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+prev_cl,0.42618,30,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+atr_ratio,0.833746,12,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+range5,0.522508,25,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+bbw_pct250,0.807499,15,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+inside5,0.506344,26,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+nr7,0.318914,35,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+rsi14,0.976252,7,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+rsi2,0.601014,22,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+willr21,0.866771,11,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+willr112,0.946473,8,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+macd_hist,1.09563,5,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+stoch14_3,0.745025,17,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+body_range,0.345197,34,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+close_pos,0.44654,29,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+upper_wick,0.380536,33,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+lower_wick,0.487125,28,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+run,0.657409,20,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+gap,0.318906,37,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+tickvol_ratio,0.617481,21,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+dow,0.499714,27,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+last3,0.318914,36,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+other5,0.543579,24,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+usdx20,0.600407,23,D1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+ema20_d,1.23338,6,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+ema50_d,0.599378,22,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+ema200_d,1.31651,5,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+ema50_chg10,0.676067,21,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+ret20,0.805784,11,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+ret60,2.82851,1,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+adx14,1.53216,3,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+pos20,0.453413,28,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+pos60,0.678831,20,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+pos250,0.338773,33,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+dist_hi20,0.773086,14,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+dist_lo20,0.730797,18,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+prev_hi,0.433654,29,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+prev_lo,0.556423,25,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+prev_cl,0.921636,10,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+atr_ratio,1.42753,4,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+range5,1.06427,8,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+bbw_pct250,0.749216,16,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+inside5,0.33877,37,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+nr7,0.338772,35,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+rsi14,1.19891,7,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+rsi2,0.782199,12,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+willr21,0.488774,27,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+willr112,0.987003,9,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+macd_hist,0.411481,30,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+stoch14_3,1.60837,2,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+body_range,0.340863,31,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+close_pos,0.782105,13,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+upper_wick,0.52993,26,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+lower_wick,0.338774,32,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+run,0.558751,24,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+gap,0.742261,17,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+tickvol_ratio,0.722488,19,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+dow,0.338773,34,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+last3,0.338772,36,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+other5,0.597893,23,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+usdx20,0.752535,15,D1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+ema20_d,0.000222571,33,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+ema50_d,0.000666729,23,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+ema200_d,0.00180178,17,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+ema50_chg10,0.00222993,14,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+ret20,0.00258836,13,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+ret60,0.00262212,12,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+adx14,0.0053104,3,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+pos20,9.50872e-05,34,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+pos60,0.00611089,2,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+pos250,0.00382349,5,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+dist_hi20,0.000336464,30,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+dist_lo20,0.000679167,22,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+prev_hi,0.000347477,28,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+prev_lo,0.000467016,25,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+prev_cl,0.000737698,21,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+atr_ratio,0.00655466,1,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+range5,0.00278164,11,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+bbw_pct250,0.002844,10,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+inside5,0.00309543,7,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+nr7,0,36,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+rsi14,0.00102045,18,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+rsi2,0.000922077,20,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+willr21,0.000599058,24,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+willr112,0.00336123,6,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+macd_hist,0.00197181,15,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+stoch14_3,0.000336929,29,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+body_range,7.25472e-05,35,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+close_pos,0.000245209,32,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+upper_wick,0.000418044,27,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+lower_wick,0.000442934,26,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+run,0.000287689,31,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+gap,0.000999488,19,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+tickvol_ratio,0.00193539,16,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+dow,0,37,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+last3,0.00308296,8,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+other5,0.00386629,4,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+usdx20,0.00301849,9,D1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+ema20_d,0.000525342,22,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+ema50_d,8.45188e-05,31,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+ema200_d,0.00393351,8,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+ema50_chg10,0.00174446,14,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+ret20,0.00410459,7,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+ret60,0.0250922,1,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+adx14,0.00487371,6,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+pos20,0.000694056,20,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+pos60,0.0005027,23,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+pos250,0.00293773,9,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+dist_hi20,8.01365e-05,32,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+dist_lo20,0.00104361,17,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+prev_hi,0.000209524,27,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+prev_lo,0.000771052,19,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+prev_cl,0.00206759,13,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+atr_ratio,0.00745619,2,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+range5,0.00261951,10,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+bbw_pct250,0.00702509,3,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+inside5,0,35,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+nr7,0,36,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+rsi14,0.000240677,26,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+rsi2,0.000798652,18,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+willr21,6.63787e-05,33,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+willr112,0.00514687,5,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+macd_hist,0.00126122,16,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+stoch14_3,0.0017397,15,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+body_range,0.000168928,29,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+close_pos,0.000395202,24,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+upper_wick,0.000164835,30,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+lower_wick,0.00019113,28,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+run,2.8563e-05,34,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+gap,0.000649521,21,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+tickvol_ratio,0.00217849,12,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+dow,0,37,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+last3,0.000328632,25,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+other5,0.00236915,11,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+usdx20,0.00585343,4,D1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+ema20_d,0.322606,5,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+ema50_d,0.103615,33,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+ema200_d,0.205232,17,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+ema50_chg10,0.188904,23,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+ret20,0.357414,3,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+ret60,0.236856,10,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+adx14,0.204266,18,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+pos20,0.19914,21,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+pos60,0.184415,24,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+pos250,0.39006,2,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+dist_hi20,0.112821,32,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+dist_lo20,0.200728,19,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+prev_hi,0.209739,16,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+prev_lo,0.497603,1,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+prev_cl,0.322633,4,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+atr_ratio,0.236244,11,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+range5,0.212531,15,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+bbw_pct250,0.255295,7,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+inside5,0.233311,12,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+nr7,0.103608,36,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+rsi14,0.192174,22,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+rsi2,0.154126,27,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+willr21,0.309113,6,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+willr112,0.250109,8,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+macd_hist,0.243562,9,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+stoch14_3,0.182757,25,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+body_range,0.157947,26,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+close_pos,0.135817,30,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+upper_wick,0.128613,31,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+lower_wick,0.136146,29,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+run,0.199492,20,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+gap,0.223142,14,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+tickvol_ratio,0.103613,35,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+dow,0.14294,28,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+hour_utc,0.103614,34,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+last3,0.103608,37,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+other5,0.231546,13,H1,long:index,L,long,sum |coef| of the 5 fifths (frozen model)
+ema20_d,0.13477,33,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+ema50_d,0.24743,15,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+ema200_d,0.365093,5,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+ema50_chg10,0.165722,27,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+ret20,0.351644,8,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+ret60,0.139179,31,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+adx14,0.223144,18,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+pos20,0.291745,10,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+pos60,0.358751,7,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+pos250,0.283696,12,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+dist_hi20,0.185824,21,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+dist_lo20,0.230844,16,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+prev_hi,0.322586,9,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+prev_lo,0.431992,2,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+prev_cl,0.262256,14,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+atr_ratio,0.396696,3,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+range5,0.179569,23,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+bbw_pct250,0.137041,32,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+inside5,0.155501,29,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+nr7,0.133446,36,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+rsi14,0.228727,17,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+rsi2,0.199734,19,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+willr21,0.188074,20,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+willr112,0.150854,30,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+macd_hist,0.363529,6,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+stoch14_3,0.446564,1,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+body_range,0.133448,35,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+close_pos,0.181027,22,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+upper_wick,0.2881,11,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+lower_wick,0.173987,24,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+run,0.134705,34,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+gap,0.172203,25,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+tickvol_ratio,0.162072,28,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+dow,0.365793,4,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+hour_utc,0.165853,26,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+last3,0.133446,37,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+other5,0.282247,13,H1,long:index,L,short,sum |coef| of the 5 fifths (frozen model)
+ema20_d,0.00134583,14,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+ema50_d,0.000550349,23,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+ema200_d,0.00214371,8,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+ema50_chg10,0.00093898,18,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+ret20,0.00275831,5,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+ret60,0.00128419,15,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+adx14,0.0014812,12,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+pos20,0.000333752,25,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+pos60,0.000784521,19,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+pos250,0.00661873,1,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+dist_hi20,0.00122884,16,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+dist_lo20,0.00078232,20,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+prev_hi,0.000714524,21,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+prev_lo,0.00637608,2,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+prev_cl,0.00312232,3,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+atr_ratio,0.00253183,6,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+range5,0.00231884,7,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+bbw_pct250,0.00160509,10,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+inside5,0.00022788,31,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+nr7,0,35,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+rsi14,0.000289779,26,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+rsi2,0.000228386,30,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+willr21,0.000157473,32,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+willr112,0.00156979,11,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+macd_hist,0.00176718,9,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+stoch14_3,0.000445111,24,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+body_range,0,36,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+close_pos,0.000240007,29,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+upper_wick,6.32888e-06,34,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+lower_wick,0,37,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+run,0.000146866,33,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+gap,0.000280792,28,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+tickvol_ratio,0.00028964,27,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+dow,0.00280529,4,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+hour_utc,0.000632425,22,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+last3,0.00140756,13,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+other5,0.000961344,17,H1,long:index,G,long,"permutation, rise in log loss (frozen model, in sample)"
+ema20_d,0.000124967,29,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+ema50_d,0.000483893,22,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+ema200_d,0.00662024,1,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+ema50_chg10,0.00107367,14,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+ret20,0.00111204,13,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+ret60,0.0022832,6,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+adx14,0.00120172,12,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+pos20,2.44881e-05,33,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+pos60,0.000786193,19,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+pos250,0.0035419,4,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+dist_hi20,0.00129889,11,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+dist_lo20,0.000432848,25,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+prev_hi,0.00321571,5,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+prev_lo,0.00192819,7,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+prev_cl,0.000928199,17,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+atr_ratio,0.00411947,3,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+range5,0.000442722,24,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+bbw_pct250,0.00165631,8,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+inside5,0.000817878,18,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+nr7,0,37,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+rsi14,0.00104554,15,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+rsi2,0.00011962,30,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+willr21,4.1523e-05,31,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+willr112,0.000944317,16,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+macd_hist,0.000363286,27,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+stoch14_3,0.000631378,21,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+body_range,3.63817e-06,36,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+close_pos,1.80289e-05,34,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+upper_wick,0.000198541,28,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+lower_wick,1.5736e-05,35,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+run,3.04355e-05,32,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+gap,0.000451456,23,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+tickvol_ratio,0.000725324,20,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+dow,0.00420316,2,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+hour_utc,0.0014064,9,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+last3,0.000394289,26,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+other5,0.00140386,10,H1,long:index,G,short,"permutation, rise in log loss (frozen model, in sample)"
+ema20_d,0.28662,6,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+ema50_d,0.169944,18,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+ema200_d,0.288442,5,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+ema50_chg10,0.222322,9,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+ret20,0.124728,33,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+ret60,0.124729,32,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+adx14,0.213998,10,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+pos20,0.206486,11,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+pos60,0.309883,3,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+pos250,0.178039,14,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+dist_hi20,0.124729,29,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+dist_lo20,0.137617,26,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+prev_hi,0.151429,23,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+prev_lo,0.159721,20,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+prev_cl,0.2932,4,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+atr_ratio,0.229356,8,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+range5,0.12473,27,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+bbw_pct250,0.314979,2,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+inside5,0.141862,25,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+nr7,0.178385,13,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+rsi14,0.154326,21,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+rsi2,0.124727,36,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+willr21,0.152424,22,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+willr112,0.124729,28,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+macd_hist,0.124727,35,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+stoch14_3,0.149738,24,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+body_range,0.176247,16,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+close_pos,0.124729,31,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+upper_wick,0.124728,34,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+lower_wick,0.17629,15,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+run,0.164831,19,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+gap,0.264843,7,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+tickvol_ratio,0.124729,30,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+dow,0.47442,1,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+hour_utc,0.204004,12,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+last3,0.124679,37,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+other5,0.170415,17,H1,mixed:commodity_metal,L,long,sum |coef| of the 5 fifths (frozen model)
+ema20_d,0.1196,33,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+ema50_d,0.180851,21,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+ema200_d,0.293664,4,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+ema50_chg10,0.139424,30,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+ret20,0.167215,24,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+ret60,0.16755,23,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+adx14,0.114991,34,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+pos20,0.331511,3,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+pos60,0.225465,8,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+pos250,0.33216,2,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+dist_hi20,0.113168,36,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+dist_lo20,0.183772,20,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+prev_hi,0.214942,12,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+prev_lo,0.210797,13,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+prev_cl,0.219032,11,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+atr_ratio,0.365757,1,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+range5,0.157477,27,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+bbw_pct250,0.202148,16,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+inside5,0.152118,28,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+nr7,0.200688,17,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+rsi14,0.209096,15,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+rsi2,0.132281,32,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+willr21,0.230088,7,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+willr112,0.159805,26,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+macd_hist,0.193581,18,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+stoch14_3,0.232281,6,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+body_range,0.190792,19,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+close_pos,0.219136,10,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+upper_wick,0.136565,31,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+lower_wick,0.172837,22,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+run,0.161349,25,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+gap,0.113183,35,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+tickvol_ratio,0.209251,14,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+dow,0.278685,5,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+hour_utc,0.224725,9,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+last3,0.11313,37,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+other5,0.140338,29,H1,mixed:commodity_metal,L,short,sum |coef| of the 5 fifths (frozen model)
+ema20_d,7.23949e-05,28,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+ema50_d,0.000388506,15,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+ema200_d,0.000870294,10,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+ema50_chg10,0.000240403,20,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+ret20,0.000215601,22,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+ret60,0.000271053,19,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+adx14,0.0015782,4,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+pos20,0.000290022,17,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+pos60,0.00113116,7,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+pos250,0.00192613,2,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+dist_hi20,0.000521616,14,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+dist_lo20,0.000286656,18,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+prev_hi,0.000664566,12,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+prev_lo,0.000379607,16,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+prev_cl,0.00154059,5,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+atr_ratio,0.00236379,1,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+range5,0.000156855,24,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+bbw_pct250,0.00174414,3,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+inside5,-3.52557e-06,37,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+nr7,0,36,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+rsi14,4.21865e-05,32,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+rsi2,9.24449e-05,27,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+willr21,5.17921e-05,30,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+willr112,0.000578674,13,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+macd_hist,0.000171249,23,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+stoch14_3,0.000142462,26,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+body_range,1.52157e-05,34,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+close_pos,5.02337e-05,31,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+upper_wick,3.02143e-05,33,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+lower_wick,0.000151202,25,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+run,8.66571e-06,35,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+gap,0.000905966,9,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+tickvol_ratio,6.5631e-05,29,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+dow,0.00132981,6,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+hour_utc,0.000669478,11,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+last3,0.00023196,21,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+other5,0.00110174,8,H1,mixed:commodity_metal,G,long,"permutation, rise in log loss (frozen model, in sample)"
+ema20_d,0.000236686,23,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+ema50_d,0.000496052,16,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+ema200_d,0.00242918,1,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+ema50_chg10,0.000468945,17,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+ret20,0.000504949,15,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+ret60,0.000665478,10,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+adx14,0.000323585,20,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+pos20,5.94159e-06,35,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+pos60,0.00120864,7,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+pos250,0.00172283,5,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+dist_hi20,0.000152935,28,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+dist_lo20,0.000561487,13,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+prev_hi,0.00046632,18,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+prev_lo,0.00129364,6,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+prev_cl,0.00185132,4,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+atr_ratio,0.00238015,2,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+range5,0.000274409,21,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+bbw_pct250,0.000740389,9,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+inside5,0.000116394,30,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+nr7,0,37,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+rsi14,0.00020002,25,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+rsi2,6.1871e-05,31,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+willr21,1.43183e-05,33,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+willr112,0.000412952,19,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+macd_hist,0.000822548,8,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+stoch14_3,0.000135107,29,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+body_range,2.50328e-05,32,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+close_pos,8.37377e-06,34,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+upper_wick,0.000245901,22,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+lower_wick,0.000157749,27,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+run,3.98227e-06,36,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+gap,0.000187691,26,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+tickvol_ratio,0.000213235,24,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+dow,0.000598227,12,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+hour_utc,0.00210528,3,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+last3,0.000646125,11,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"
+other5,0.00055526,14,H1,mixed:commodity_metal,G,short,"permutation, rise in log loss (frozen model, in sample)"

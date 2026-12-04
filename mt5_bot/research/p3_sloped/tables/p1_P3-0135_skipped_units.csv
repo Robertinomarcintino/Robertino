@@ -1,0 +1,249 @@
+# run P3-0135 | data 8c1cdac9326c644a | 1987-03-20 .. 2021-07-16 (part A only; boundaries per cell in boundaries.csv) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+symbol,error
+BABA.US-24 H4,excluded (D-034): 24-hour copy of BABA.US in the same cell
+BIDU.US-24 H4,excluded (D-034): 24-hour copy of BIDU.US in the same cell
+GME.US-24 H4,excluded (D-034): 24-hour copy of GME.US in the same cell
+PYPL.US-24 D1,excluded (D-034): 24-hour copy of PYPL.US in the same cell
+ADBE.US-24 D1,excluded (D-034): 24-hour copy of ADBE.US in the same cell
+BABA.US-24 D1,excluded (D-034): 24-hour copy of BABA.US in the same cell
+BIDU.US-24 D1,excluded (D-034): 24-hour copy of BIDU.US in the same cell
+GME.US-24 D1,excluded (D-034): 24-hour copy of GME.US in the same cell
+GOOG.US-24 D1,excluded (D-034): 24-hour copy of GOOG.US in the same cell
+INTC.US-24 D1,excluded (D-034): 24-hour copy of INTC.US in the same cell
+JNJ.US-24 D1,excluded (D-034): 24-hour copy of JNJ.US in the same cell
+KO.US-24 D1,excluded (D-034): 24-hour copy of KO.US in the same cell
+MSFT.US-24 D1,excluded (D-034): 24-hour copy of MSFT.US in the same cell
+UBER.US-24 D1,excluded (D-034): 24-hour copy of UBER.US in the same cell
+UNH.US-24 D1,excluded (D-034): 24-hour copy of UNH.US in the same cell
+US500,phase 0: NoHistory: no qualifying year for US500 on H1
+Copper,phase 0: NoHistory: no qualifying year for Copper on H4
+Soybeans,phase 0: NoHistory: no qualifying year for Soybeans on H4
+Wheat,phase 0: NoHistory: no qualifying year for Wheat on H4
+BTCAUD,phase 0: NoHistory: no qualifying year for BTCAUD on H4
+BTCEUR,phase 0: NoHistory: no qualifying year for BTCEUR on H4
+ETHEUR,phase 0: NoHistory: no qualifying year for ETHEUR on H4
+ETHGBP,phase 0: NoHistory: no qualifying year for ETHGBP on H4
+US500,phase 0: NoHistory: no qualifying year for US500 on H4
+ETCUSD,phase 0: NoHistory: no qualifying year for ETCUSD on H4
+ETHAUD,phase 0: NoHistory: no qualifying year for ETHAUD on H4
+(cell H4 commodity),fewer than the minimum instruments: not run
+(cell H4 crypto),fewer than the minimum instruments: not run
+(cell H4 crypto),fewer than the minimum instruments: not run
+AUS200 H1,no part-A bars: H1 AUS200 has 0 bars before the boundary
+GER40 H1,no part-A bars: H1 GER40 has 0 bars before the boundary
+US500 H1,NoHistory: no qualifying year for US500 on H1
+AUS200 H4,no part-A bars: H4 AUS200 has 0 bars before the boundary
+GER40 H4,no part-A bars: H4 GER40 has 0 bars before the boundary
+US500 H4,NoHistory: no qualifying year for US500 on H4
+AMC.US H4,no part-A bars: H4 AMC.US has 0 bars before the boundary
+C.US H4,no part-A bars: H4 C.US has 0 bars before the boundary
+NKE.US-24 H4,no part-A bars: H4 NKE.US-24 has 0 bars before the boundary
+PYPL.US H4,no part-A bars: H4 PYPL.US has 0 bars before the boundary
+SOXX.US H4,no part-A bars: H4 SOXX.US has 76 bars before the boundary
+NOKIA.FI H4,no part-A bars: H4 NOKIA.FI has 0 bars before the boundary
+CSX.US H4,no part-A bars: H4 CSX.US has 0 bars before the boundary
+ISRG.US H4,no part-A bars: H4 ISRG.US has 0 bars before the boundary
+MSTR.US H4,no part-A bars: H4 MSTR.US has 99 bars before the boundary
+Copper D1,no part-A bars: D1 Copper has 171 bars before the boundary
+EURZAR D1,no part-A bars: D1 EURZAR has 24 bars before the boundary
+USDCNH D1,no part-A bars: D1 USDCNH has 24 bars before the boundary
+EUSTX50 D1,no part-A bars: D1 EUSTX50 has 0 bars before the boundary
+SCI25 D1,no part-A bars: D1 SCI25 has 0 bars before the boundary
+US2000 D1,no part-A bars: D1 US2000 has 0 bars before the boundary
+US500 D1,no part-A bars: D1 US500 has 0 bars before the boundary
+AMC.US D1,no part-A bars: D1 AMC.US has 0 bars before the boundary
+PYPL.US D1,no part-A bars: D1 PYPL.US has 0 bars before the boundary
+XAGAUD D1,no part-A bars: D1 XAGAUD has 0 bars before the boundary
+XAUCHF D1,no part-A bars: D1 XAUCHF has 0 bars before the boundary
+XAUGBP D1,no part-A bars: D1 XAUGBP has 0 bars before the boundary
+ETHAUD D1,no part-A bars: D1 ETHAUD has 0 bars before the boundary
+FXI.US D1,no part-A bars: D1 FXI.US has 19 bars before the boundary
+IUSG.US D1,no part-A bars: D1 IUSG.US has 19 bars before the boundary
+SIL.US D1,no part-A bars: D1 SIL.US has 19 bars before the boundary
+SOXX.US D1,no part-A bars: D1 SOXX.US has 19 bars before the boundary
+AFXd.DE D1,no part-A bars: D1 AFXd.DE has 103 bars before the boundary
+DUEd.DE D1,no part-A bars: D1 DUEd.DE has 103 bars before the boundary
+GXId.DE D1,no part-A bars: D1 GXId.DE has 103 bars before the boundary
+RAAd.DE D1,no part-A bars: D1 RAAd.DE has 103 bars before the boundary
+SY1d.DE D1,no part-A bars: D1 SY1d.DE has 103 bars before the boundary
+UTDId.DE D1,no part-A bars: D1 UTDId.DE has 103 bars before the boundary
+ABF.GB D1,no part-A bars: D1 ABF.GB has 146 bars before the boundary
+ASHM.GB D1,no part-A bars: D1 ASHM.GB has 146 bars before the boundary
+BLND.GB D1,no part-A bars: D1 BLND.GB has 146 bars before the boundary
+BRBY.GB D1,no part-A bars: D1 BRBY.GB has 146 bars before the boundary
+BT.A.GB D1,no part-A bars: D1 BT.A.GB has 146 bars before the boundary
+BWY.GB D1,no part-A bars: D1 BWY.GB has 146 bars before the boundary
+DCC.GB D1,no part-A bars: D1 DCC.GB has 146 bars before the boundary
+EXPN.GB D1,no part-A bars: D1 EXPN.GB has 146 bars before the boundary
+EZJ.GB D1,no part-A bars: D1 EZJ.GB has 146 bars before the boundary
+HIK.GB D1,no part-A bars: D1 HIK.GB has 146 bars before the boundary
+ITRK.GB D1,no part-A bars: D1 ITRK.GB has 146 bars before the boundary
+ITV.GB D1,no part-A bars: D1 ITV.GB has 146 bars before the boundary
+JMAT.GB D1,no part-A bars: D1 JMAT.GB has 146 bars before the boundary
+LAND.GB D1,no part-A bars: D1 LAND.GB has 146 bars before the boundary
+LGEN.GB D1,no part-A bars: D1 LGEN.GB has 146 bars before the boundary
+MNDI.GB D1,no part-A bars: D1 MNDI.GB has 146 bars before the boundary
+OCDO.GB D1,no part-A bars: D1 OCDO.GB has 146 bars before the boundary
+PNN.GB D1,no part-A bars: D1 PNN.GB has 146 bars before the boundary
+PRU.GB D1,no part-A bars: D1 PRU.GB has 146 bars before the boundary
+PSN.GB D1,no part-A bars: D1 PSN.GB has 146 bars before the boundary
+RKT.GB D1,no part-A bars: D1 RKT.GB has 146 bars before the boundary
+SMWH.GB D1,no part-A bars: D1 SMWH.GB has 146 bars before the boundary
+SN.GB D1,no part-A bars: D1 SN.GB has 146 bars before the boundary
+SPX.GB D1,no part-A bars: D1 SPX.GB has 146 bars before the boundary
+TPK.GB D1,no part-A bars: D1 TPK.GB has 146 bars before the boundary
+TW.GB D1,no part-A bars: D1 TW.GB has 146 bars before the boundary
+VTY.GB D1,no part-A bars: D1 VTY.GB has 146 bars before the boundary
+WPP.GB D1,no part-A bars: D1 WPP.GB has 146 bars before the boundary
+WTB.GB D1,no part-A bars: D1 WTB.GB has 146 bars before the boundary
+AAL.US D1,no part-A bars: D1 AAL.US has 124 bars before the boundary
+AAP.US D1,no part-A bars: D1 AAP.US has 124 bars before the boundary
+ACB.US D1,no part-A bars: D1 ACB.US has 124 bars before the boundary
+ADM.US D1,no part-A bars: D1 ADM.US has 124 bars before the boundary
+ADP.US D1,no part-A bars: D1 ADP.US has 124 bars before the boundary
+AEE.US D1,no part-A bars: D1 AEE.US has 124 bars before the boundary
+AEP.US D1,no part-A bars: D1 AEP.US has 124 bars before the boundary
+AES.US D1,no part-A bars: D1 AES.US has 124 bars before the boundary
+AIG.US D1,no part-A bars: D1 AIG.US has 124 bars before the boundary
+AKAM.US D1,no part-A bars: D1 AKAM.US has 124 bars before the boundary
+ALB.US D1,no part-A bars: D1 ALB.US has 124 bars before the boundary
+ALGN.US D1,no part-A bars: D1 ALGN.US has 124 bars before the boundary
+ALK.US D1,no part-A bars: D1 ALK.US has 124 bars before the boundary
+AMCR.US D1,no part-A bars: D1 AMCR.US has 124 bars before the boundary
+AMT.US D1,no part-A bars: D1 AMT.US has 124 bars before the boundary
+AON.US D1,no part-A bars: D1 AON.US has 124 bars before the boundary
+AOS.US D1,no part-A bars: D1 AOS.US has 124 bars before the boundary
+APA.US D1,no part-A bars: D1 APA.US has 124 bars before the boundary
+APD.US D1,no part-A bars: D1 APD.US has 124 bars before the boundary
+APTV.US D1,no part-A bars: D1 APTV.US has 124 bars before the boundary
+ARE.US D1,no part-A bars: D1 ARE.US has 124 bars before the boundary
+ATO.US D1,no part-A bars: D1 ATO.US has 124 bars before the boundary
+AVY.US D1,no part-A bars: D1 AVY.US has 124 bars before the boundary
+AWK.US D1,no part-A bars: D1 AWK.US has 124 bars before the boundary
+BALL.US D1,no part-A bars: D1 BALL.US has 124 bars before the boundary
+BAX.US D1,no part-A bars: D1 BAX.US has 124 bars before the boundary
+BBY.US D1,no part-A bars: D1 BBY.US has 124 bars before the boundary
+BDX.US D1,no part-A bars: D1 BDX.US has 124 bars before the boundary
+BEN.US D1,no part-A bars: D1 BEN.US has 124 bars before the boundary
+BF-B.US D1,no part-A bars: D1 BF-B.US has 124 bars before the boundary
+BIIB.US D1,no part-A bars: D1 BIIB.US has 124 bars before the boundary
+BKR.US D1,no part-A bars: D1 BKR.US has 124 bars before the boundary
+BLK.US D1,no part-A bars: D1 BLK.US has 124 bars before the boundary
+BRK.B.US D1,no part-A bars: D1 BRK.B.US has 124 bars before the boundary
+BSX.US D1,no part-A bars: D1 BSX.US has 124 bars before the boundary
+BWA.US D1,no part-A bars: D1 BWA.US has 124 bars before the boundary
+BXP.US D1,no part-A bars: D1 BXP.US has 124 bars before the boundary
+CAG.US D1,no part-A bars: D1 CAG.US has 124 bars before the boundary
+CB.US D1,no part-A bars: D1 CB.US has 124 bars before the boundary
+CCI.US D1,no part-A bars: D1 CCI.US has 124 bars before the boundary
+CCL.US D1,no part-A bars: D1 CCL.US has 124 bars before the boundary
+CE.US D1,no part-A bars: D1 CE.US has 124 bars before the boundary
+CF.US D1,no part-A bars: D1 CF.US has 124 bars before the boundary
+CFG.US D1,no part-A bars: D1 CFG.US has 124 bars before the boundary
+CGC.US D1,no part-A bars: D1 CGC.US has 124 bars before the boundary
+CHD.US D1,no part-A bars: D1 CHD.US has 124 bars before the boundary
+CHTR.US D1,no part-A bars: D1 CHTR.US has 124 bars before the boundary
+CI.US D1,no part-A bars: D1 CI.US has 124 bars before the boundary
+CL.US D1,no part-A bars: D1 CL.US has 124 bars before the boundary
+CME.US D1,no part-A bars: D1 CME.US has 124 bars before the boundary
+CMG.US D1,no part-A bars: D1 CMG.US has 124 bars before the boundary
+CMS.US D1,no part-A bars: D1 CMS.US has 124 bars before the boundary
+CNC.US D1,no part-A bars: D1 CNC.US has 124 bars before the boundary
+CNP.US D1,no part-A bars: D1 CNP.US has 124 bars before the boundary
+COF.US D1,no part-A bars: D1 COF.US has 124 bars before the boundary
+COP.US D1,no part-A bars: D1 COP.US has 124 bars before the boundary
+COST.US D1,no part-A bars: D1 COST.US has 124 bars before the boundary
+CPB.US D1,no part-A bars: D1 CPB.US has 124 bars before the boundary
+CPRT.US D1,no part-A bars: D1 CPRT.US has 124 bars before the boundary
+CSX.US D1,no part-A bars: D1 CSX.US has 1 bars before the boundary
+CTSH.US D1,no part-A bars: D1 CTSH.US has 124 bars before the boundary
+CTVA.US D1,no part-A bars: D1 CTVA.US has 124 bars before the boundary
+CVS.US D1,no part-A bars: D1 CVS.US has 124 bars before the boundary
+D.US D1,no part-A bars: D1 D.US has 124 bars before the boundary
+DAL.US D1,no part-A bars: D1 DAL.US has 124 bars before the boundary
+DEO.US D1,no part-A bars: D1 DEO.US has 124 bars before the boundary
+DG.US D1,no part-A bars: D1 DG.US has 124 bars before the boundary
+DHI.US D1,no part-A bars: D1 DHI.US has 124 bars before the boundary
+DHR.US D1,no part-A bars: D1 DHR.US has 124 bars before the boundary
+DLTR.US D1,no part-A bars: D1 DLTR.US has 124 bars before the boundary
+DOW.US D1,no part-A bars: D1 DOW.US has 124 bars before the boundary
+DPZ.US D1,no part-A bars: D1 DPZ.US has 124 bars before the boundary
+DRI.US D1,no part-A bars: D1 DRI.US has 124 bars before the boundary
+DTE.US D1,no part-A bars: D1 DTE.US has 124 bars before the boundary
+DUK.US D1,no part-A bars: D1 DUK.US has 124 bars before the boundary
+DVN.US D1,no part-A bars: D1 DVN.US has 124 bars before the boundary
+DXC.US D1,no part-A bars: D1 DXC.US has 124 bars before the boundary
+ECL.US D1,no part-A bars: D1 ECL.US has 124 bars before the boundary
+ED.US D1,no part-A bars: D1 ED.US has 124 bars before the boundary
+EFX.US D1,no part-A bars: D1 EFX.US has 124 bars before the boundary
+EIX.US D1,no part-A bars: D1 EIX.US has 124 bars before the boundary
+EL.US D1,no part-A bars: D1 EL.US has 124 bars before the boundary
+EMN.US D1,no part-A bars: D1 EMN.US has 124 bars before the boundary
+EOG.US D1,no part-A bars: D1 EOG.US has 124 bars before the boundary
+ES.US D1,no part-A bars: D1 ES.US has 124 bars before the boundary
+ESS.US D1,no part-A bars: D1 ESS.US has 124 bars before the boundary
+ETR.US D1,no part-A bars: D1 ETR.US has 124 bars before the boundary
+EVRG.US D1,no part-A bars: D1 EVRG.US has 124 bars before the boundary
+EW.US D1,no part-A bars: D1 EW.US has 124 bars before the boundary
+EXC.US D1,no part-A bars: D1 EXC.US has 124 bars before the boundary
+EXR.US D1,no part-A bars: D1 EXR.US has 124 bars before the boundary
+FCX.US D1,no part-A bars: D1 FCX.US has 124 bars before the boundary
+FDX.US D1,no part-A bars: D1 FDX.US has 124 bars before the boundary
+FE.US D1,no part-A bars: D1 FE.US has 124 bars before the boundary
+FIS.US D1,no part-A bars: D1 FIS.US has 124 bars before the boundary
+FITB.US D1,no part-A bars: D1 FITB.US has 124 bars before the boundary
+FMC.US D1,no part-A bars: D1 FMC.US has 124 bars before the boundary
+FRT.US D1,no part-A bars: D1 FRT.US has 124 bars before the boundary
+GAP.US D1,no part-A bars: D1 GAP.US has 124 bars before the boundary
+GD.US D1,no part-A bars: D1 GD.US has 124 bars before the boundary
+GIS.US D1,no part-A bars: D1 GIS.US has 124 bars before the boundary
+GM.US D1,no part-A bars: D1 GM.US has 124 bars before the boundary
+GPN.US D1,no part-A bars: D1 GPN.US has 124 bars before the boundary
+HAL.US D1,no part-A bars: D1 HAL.US has 124 bars before the boundary
+HAS.US D1,no part-A bars: D1 HAS.US has 102 bars before the boundary
+HIG.US D1,no part-A bars: D1 HIG.US has 124 bars before the boundary
+HPQ.US D1,no part-A bars: D1 HPQ.US has 124 bars before the boundary
+HRL.US D1,no part-A bars: D1 HRL.US has 124 bars before the boundary
+HUM.US D1,no part-A bars: D1 HUM.US has 124 bars before the boundary
+ICE.US D1,no part-A bars: D1 ICE.US has 124 bars before the boundary
+IDXX.US D1,no part-A bars: D1 IDXX.US has 124 bars before the boundary
+IFF.US D1,no part-A bars: D1 IFF.US has 124 bars before the boundary
+INTU.US D1,no part-A bars: D1 INTU.US has 124 bars before the boundary
+ISRG.US D1,no part-A bars: D1 ISRG.US has 0 bars before the boundary
+IT.US D1,no part-A bars: D1 IT.US has 124 bars before the boundary
+ITW.US D1,no part-A bars: D1 ITW.US has 124 bars before the boundary
+KEY.US D1,no part-A bars: D1 KEY.US has 124 bars before the boundary
+KHC.US D1,no part-A bars: D1 KHC.US has 124 bars before the boundary
+KIM.US D1,no part-A bars: D1 KIM.US has 124 bars before the boundary
+KMB.US D1,no part-A bars: D1 KMB.US has 124 bars before the boundary
+KMI.US D1,no part-A bars: D1 KMI.US has 124 bars before the boundary
+KMX.US D1,no part-A bars: D1 KMX.US has 124 bars before the boundary
+KR.US D1,no part-A bars: D1 KR.US has 124 bars before the boundary
+LEN.US D1,no part-A bars: D1 LEN.US has 124 bars before the boundary
+LH.US D1,no part-A bars: D1 LH.US has 124 bars before the boundary
+LIN.US D1,no part-A bars: D1 LIN.US has 124 bars before the boundary
+LNC.US D1,no part-A bars: D1 LNC.US has 124 bars before the boundary
+LNT.US D1,no part-A bars: D1 LNT.US has 124 bars before the boundary
+LOW.US D1,no part-A bars: D1 LOW.US has 124 bars before the boundary
+LVS.US D1,no part-A bars: D1 LVS.US has 124 bars before the boundary
+LW.US D1,no part-A bars: D1 LW.US has 124 bars before the boundary
+LYFT.US-24 D1,no part-A bars: D1 LYFT.US-24 has 123 bars before the boundary
+MSTR.US D1,no part-A bars: D1 MSTR.US has 91 bars before the boundary
+PTON.US D1,no part-A bars: D1 PTON.US has 124 bars before the boundary
+SCHW.US D1,no part-A bars: D1 SCHW.US has 124 bars before the boundary
+SJM.US D1,no part-A bars: D1 SJM.US has 124 bars before the boundary
+SLB.US D1,no part-A bars: D1 SLB.US has 124 bars before the boundary
+STZ.US D1,no part-A bars: D1 STZ.US has 124 bars before the boundary
+VMRK.US D1,no part-A bars: D1 VMRK.US has 124 bars before the boundary
+WMG.US D1,no part-A bars: D1 WMG.US has 124 bars before the boundary
+XRAY.US D1,no part-A bars: D1 XRAY.US has 124 bars before the boundary
+LDSugar H1,no part-A bars: H1 LDSugar has 0 bars before the boundary
+XAUCHF H1,no part-A bars: H1 XAUCHF has 0 bars before the boundary
+XAUGBP H1,no part-A bars: H1 XAUGBP has 0 bars before the boundary
+XAUJPY H1,no part-A bars: H1 XAUJPY has 0 bars before the boundary
+XAGAUD H1,no part-A bars: H1 XAGAUD has 0 bars before the boundary
+LDSugar H4,no part-A bars: H4 LDSugar has 0 bars before the boundary
+XAUCHF H4,no part-A bars: H4 XAUCHF has 0 bars before the boundary
+XAUGBP H4,no part-A bars: H4 XAUGBP has 0 bars before the boundary
+XAUJPY H4,no part-A bars: H4 XAUJPY has 0 bars before the boundary
+XAGAUD H4,no part-A bars: H4 XAGAUD has 0 bars before the boundary

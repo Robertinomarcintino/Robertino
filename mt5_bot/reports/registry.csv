@@ -374,3 +374,5 @@ PAIRS-S3AB:P3-0127,P3-0127,2026-12-04,3,s3ab_pairs_fin_pct,980e38e0efe725cc9c5e3
 IMPULSE-S3Y:P3-0129,P3-0129,2026-12-04,3,s3y_impulse,3feea920ceb0e1fc224c975425e343f0e762fde2379df7127fd44dcc26847b7a,all,M15/H1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,256,,,,,,,,
 SEG-S3AC:P3-0132,P3-0132,2026-12-04,3,s3ac_time_of_day_drift,005670503f66e9ac9dd1c2415b69ff6aea69032c2b6fd0cab3dfde3ae8e7a470,all,H1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,32,,,,,,,,
 STOPAUDIT-S3AD:P3-0133,P3-0133,2026-12-04,3,s3ad_stopaudit_v5,233e89c6da8c1897ca3fd1a246f5fae99c5e299167cba923f285e99ca2c5668a,recent:share_us,D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,2,,,,,,,,
+BWD-S3AA:P3-0134,P3-0134,2026-12-04,3,s3aa_backward,536595497a2c6180976d3f7725e02e4ec7a3de5289ec8e6570d4e5fab857bb29,all,D1/H1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,32,,,,,,,,
+SLP-S3AE:P3-0136,P3-0136,2026-12-04,3,s3ae_sloped_structures,641259479f8b58e5856a0b5f110d49187c37d44c4d85cd302564c25e31262d64,all,H1/H4/D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,1200,,,,,,,,

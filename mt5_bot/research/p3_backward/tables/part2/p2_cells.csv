@@ -1,0 +1,6 @@
+# run P3-0134 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; D-046) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+tf,cell,n_instruments,boundary_date,boundary_epoch,years_partA,walk_forward_rule,n_fits,first_fit,last_fit,valid_rows_A,valid_rows_B,base_UP_A,base_DOWN_A,base_UP_B,base_DOWN_B
+D1,long:index,14,2013-01-01,1356998400,12.9966,"text rule: first fit after max(3 years, 30%) of part A, then calendar-year ends",9,2004-01-01,2012-01-01,9472,19638,0.032728,0.0513091,0.0313678,0.0666565
+D1,mixed:commodity_metal,22,2018-01-01,1514764800,18.9925,"text rule: first fit after max(3 years, 30%) of part A, then calendar-year ends",13,2005-01-01,2017-01-01,14280,2513,0.0467787,0.0434174,0.04616,0.0354158
+H1,long:index,9,2017-12-01,1512086400,2.91307,"D-070 short rule: first fit after 12 months, then calendar half-year ends",3,2016-07-01,2017-07-01,67099,42121,0.252627,0.206307,0.223831,0.241613
+H1,mixed:commodity_metal,19,2020-01-01,1577836800,3.99179,"D-070 short rule: first fit after 12 months, then calendar half-year ends",5,2017-07-01,2019-07-01,180262,98485,0.214116,0.226481,0.230289,0.216074

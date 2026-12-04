@@ -85,6 +85,7 @@ def main(argv=None):
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--n-sets", type=int, default=randbench.N_SETS)
     ap.add_argument("--no-registry", action="store_true")
+    ap.add_argument("--bench-all", action="store_true", help="smoke only: run the benchmark code path for every definition with part-A trades (tests the code, judges nothing)")
     a = ap.parse_args(argv)
     smoke = bool(a.limit)
     if smoke and not a.out:
@@ -231,7 +232,7 @@ def main(argv=None):
                         extra.append({**head, "n_wf_predictions": int(len(w["preds"])), "n_B_predictions": int(len(pB)), "n_signals_A": n_sig["A"], "n_signals_B": n_sig["B"],
                                       "n_trades_A": int(mA_.sum()), "n_trades_B": int(mB_.sum()), "hit_signals_A": hit_sig["A"], "hit_signals_B": hit_sig["B"],
                                       "hit_traded_A": float(tn["hit"][mA_].mean()) if mA_.any() else np.nan, "hit_traded_B": float(tn["hit"][mB_].mean()) if mB_.any() else np.nan,
-                                      "base_rate_A": base_A[sname], "base_rate_B": base_B[sname], "thr_final": thB, "win_rate_all": float((rr_ > 0).mean()) if len(rr_) else np.nan,
+                                      "base_rate_A": base_A[sname], "base_rate_B": base_B[sname], "thr_final": thB, "win_rate_pooled": float((rr_ > 0).mean()) if len(rr_) else np.nan,
                                       "n_trades_all": int(len(rr_)), "profit_factor": stats_pf(rr_), "reward_risk": stats.reward_risk(rr_) if len(rr_) else np.nan,
                                       "share_target": float((tn["reason"] == 3).mean()) if len(rr_) else np.nan, "share_stopped": float(np.isin(tn["reason"], (1, 2)).mean()) if len(rr_) else np.nan,
                                       "share_time": float((tn["reason"] == 4).mean()) if len(rr_) else np.nan, **{"status_%s_%s" % (pn, nm): int(st_tot[pn][q]) for pn in ("A", "B")
@@ -274,6 +275,9 @@ def main(argv=None):
     # ---- random benchmark of part-A passers
     brows = []
     passers = wide[wide["pass_A"]]
+    if a.bench_all:
+        assert smoke, "--bench-all is for smoke runs only"
+        passers = wide[wide["n_A"].fillna(0) > 0]
     for r in passers.itertuples(index=False):
         bi = next(b for b in bench_in if b["vid"] == r.variant_id)
         tn = bi["tn"]
@@ -319,7 +323,7 @@ def main(argv=None):
     for r in wide.itertuples(index=False):
         reg.append({"variant_id": r.variant_id, "run_id": run.run_id, "date": date, "phase": "3", "family": FAMILY, "rules_hash": hashlib.sha256(rt[r.variant_id].encode()).hexdigest(),
                     "instrument_group": r.cell, "timeframe": r.tf, "direction": r.side_name, "period": "discovery", "data_hash": dh[:16], "cost_model": COST_MODEL,
-                    "n_trades": int(r.n_trades_all), "win_rate": f(r.win_rate_all), "profit_factor": f(r.profit_factor), "reward_risk": f(r.reward_risk), "max_dd_pct": "", "ann_return_pct": "",
+                    "n_trades": int(r.n_trades_all), "win_rate": f(r.win_rate_pooled), "profit_factor": f(r.profit_factor), "reward_risk": f(r.reward_risk), "max_dd_pct": "", "ann_return_pct": "",
                     "profitable_months_pct": "", "score": "", "passes_gates": ""})
     reg = pd.DataFrame(reg, columns=REG_COLS)
     assert reg["variant_id"].is_unique and len(reg) == len(wide) and reg["variant_id"].str.startswith("BWD-").all()

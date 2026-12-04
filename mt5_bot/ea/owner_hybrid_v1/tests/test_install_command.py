@@ -5,13 +5,16 @@ from pathlib import Path
 SCRIPT = str(Path(__file__).resolve().parents[3] / "export" / "mac" / "8_install_hybrid_bot.command")
 
 
-def run(tmp_path, with_files=True, with_mt5=True):
+def run(tmp_path, with_files=True, with_mt5=True, with_old=True, with_new=True):
     dl = tmp_path / "Downloads"
     dl.mkdir()
     sup = tmp_path / "Support"
     sup.mkdir()
     if with_files:
-        (dl / "Robertino_Hybrid_v1.mq5").write_bytes(b"// owner code \xe2\x80\x94 unchanged\r\n")
+        if with_old:
+            (dl / "Robertino_Hybrid_v1.mq5").write_bytes(b"// owner code \xe2\x80\x94 unchanged\r\n")
+        if with_new:
+            (dl / "Robertino_Hybrid_v1_1.mq5").write_bytes(b"// owner code v1.1 \xe2\x80\x94 unchanged\r\n")
         (dl / "regime_state.csv").write_bytes(b"date_utc,valid_until_utc,vix_ratio,dfii10_chg20d,cot\r\n")
     exp = sup / "wine" / "drive_c" / "Program Files" / "MetaTrader 5" / "MQL5" / "Experts"
     com = sup / "wine" / "drive_c" / "users" / "u" / "AppData" / "Roaming" / "MetaQuotes" / "Terminal" / "Common" / "Files"
@@ -29,14 +32,34 @@ def test_syntax_and_executable():
     assert subprocess.run(["bash", "-n", SCRIPT]).returncode == 0
 
 
-def test_copies_both_files_unchanged(tmp_path):
+def test_copies_files_unchanged_including_old_version(tmp_path):
     r, dl, exp, com = run(tmp_path)
     assert r.returncode == 0 and "ALL DONE" in r.stdout, r.stdout
-    assert (exp / "Robertino_Hybrid_v1.mq5").read_bytes() == (dl / "Robertino_Hybrid_v1.mq5").read_bytes()
+    for n in ("Robertino_Hybrid_v1_1.mq5", "Robertino_Hybrid_v1.mq5"):
+        assert (exp / n).read_bytes() == (dl / n).read_bytes()
     assert (com / "regime_state.csv").read_bytes() == (dl / "regime_state.csv").read_bytes()
-    assert sorted(p.name for p in exp.iterdir()) == ["Robertino_Hybrid_v1.mq5"]
+    assert sorted(p.name for p in exp.iterdir()) == ["Robertino_Hybrid_v1.mq5", "Robertino_Hybrid_v1_1.mq5"]
     assert sorted(p.name for p in com.iterdir()) == ["regime_state.csv"]
-    assert sorted(p.name for p in dl.iterdir()) == ["Robertino_Hybrid_v1.mq5", "regime_state.csv"]
+    assert sorted(p.name for p in dl.iterdir()) == ["Robertino_Hybrid_v1.mq5", "Robertino_Hybrid_v1_1.mq5",
+                                                    "regime_state.csv"]
+
+
+def test_old_version_is_optional(tmp_path):
+    r, dl, exp, com = run(tmp_path, with_old=False)
+    assert r.returncode == 0 and "ALL DONE" in r.stdout, r.stdout
+    assert sorted(p.name for p in exp.iterdir()) == ["Robertino_Hybrid_v1_1.mq5"]
+
+
+def test_new_version_is_required(tmp_path):
+    r, dl, exp, com = run(tmp_path, with_new=False)
+    assert r.returncode == 1 and "PROBLEM" in r.stdout and "ALL DONE" not in r.stdout
+    assert "Robertino_Hybrid_v1_1.mq5" in r.stdout
+    assert list(exp.iterdir()) == [] and list(com.iterdir()) == []
+
+
+def test_next_steps_name_the_new_file(tmp_path):
+    r, dl, exp, com = run(tmp_path)
+    assert "double-click Robertino_Hybrid_v1_1.mq5" in r.stdout
 
 
 def test_missing_file_copies_nothing(tmp_path):

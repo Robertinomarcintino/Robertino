@@ -1,0 +1,25 @@
+# MQL5 library functions / CTrade / COrderInfo methods that are NEW in Robertino_Hybrid_v1_1.mq5 compared with v1.00.
+# name<TAB>docs URL (page fetched 2026-12-04, signature read).
+CTrade.SetTypeFilling	https://www.mql5.com/en/docs/standardlibrary/tradeclasses/ctrade/ctradesettypefilling
+CTrade.SetTypeFillingBySymbol	https://www.mql5.com/en/docs/standardlibrary/tradeclasses/ctrade/ctradesettypefillingbysymbol
+CTrade.ResultRetcode	https://www.mql5.com/en/docs/standardlibrary/tradeclasses/ctrade/ctraderesultretcode
+CTrade.ResultRetcodeDescription	https://www.mql5.com/en/docs/standardlibrary/tradeclasses/ctrade/ctraderesultretcodedescription
+COrderInfo.Select	https://www.mql5.com/en/docs/standardlibrary/tradeclasses/corderinfo/corderinfoselect
+COrderInfo.TimeSetup	https://www.mql5.com/en/docs/standardlibrary/tradeclasses/corderinfo/corderinfotimesetup
+AccountInfoInteger	https://www.mql5.com/en/docs/account/accountinfointeger
+ArraySize	https://www.mql5.com/en/docs/array/arraysize
+GlobalVariableCheck	https://www.mql5.com/en/docs/globals/globalvariablecheck
+GlobalVariableDel	https://www.mql5.com/en/docs/globals/globalvariabledel
+GlobalVariableGet	https://www.mql5.com/en/docs/globals/globalvariableget
+GlobalVariableName	https://www.mql5.com/en/docs/globals/globalvariablename
+GlobalVariableSet	https://www.mql5.com/en/docs/globals/globalvariableset
+GlobalVariablesDeleteAll	https://www.mql5.com/en/docs/globals/globalvariablesdeleteall
+GlobalVariablesTotal	https://www.mql5.com/en/docs/globals/globalvariablestotal
+MathRound	https://www.mql5.com/en/docs/math/mathround
+Print	https://www.mql5.com/en/docs/common/print
+StringFind	https://www.mql5.com/en/docs/strings/stringfind
+StringFormat	https://www.mql5.com/en/docs/convert/stringformat
+StringSubstr	https://www.mql5.com/en/docs/strings/stringsubstr
+StringToInteger	https://www.mql5.com/en/docs/convert/stringtointeger
+TimeToString	https://www.mql5.com/en/docs/convert/timetostring
+iBarShift	https://www.mql5.com/en/docs/series/ibarshift

@@ -1,7 +1,8 @@
 #!/bin/bash
-# Copies the owner's own Expert Advisor Robertino_Hybrid_v1.mq5 and its data file regime_state.csv from the
-# Downloads folder into MetaTrader 5. Double-click this file. Nothing else is changed. The two files are copied
-# exactly as they are; this command never edits them.
+# Copies the owner's own Expert Advisor Robertino_Hybrid_v1_1.mq5 (version 1.1, required) and its data file
+# regime_state.csv (required) from the Downloads folder into MetaTrader 5. If Robertino_Hybrid_v1.mq5 (his original
+# version 1.0) is also in Downloads it is copied too. Double-click this file. Nothing else is changed. The files are
+# copied exactly as they are; this command never edits them.
 finish() {
   echo
   read -n 1 -s -r -p "Press any key to close" || true
@@ -9,10 +10,11 @@ finish() {
   exit "$1"
 }
 
-echo "=== Install Robertino_Hybrid_v1 and regime_state.csv into MetaTrader 5 ==="
+echo "=== Install Robertino_Hybrid_v1_1 and regime_state.csv into MetaTrader 5 ==="
 echo
 DL="${MT5BOT_DOWNLOADS:-$HOME/Downloads}"
-EA="$DL/Robertino_Hybrid_v1.mq5"
+EA="$DL/Robertino_Hybrid_v1_1.mq5"
+EA_OLD="$DL/Robertino_Hybrid_v1.mq5"
 CSV="$DL/regime_state.csv"
 MISSING=0
 for f in "$EA" "$CSV"; do
@@ -24,7 +26,7 @@ done
 if [ "$MISSING" -eq 1 ]; then
   echo
   echo "Save both files from the chat into your Downloads folder with exactly these names:"
-  echo "  Robertino_Hybrid_v1.mq5"
+  echo "  Robertino_Hybrid_v1_1.mq5"
   echo "  regime_state.csv"
   echo "(If the Mac added \" (1)\" or \".txt\" to a name, rename the file first.)"
   echo
@@ -57,17 +59,26 @@ echo
 BAD=0
 if [ "${#EXPERTS[@]}" -eq 0 ]; then
   echo "I did not find a MetaTrader 5 Experts folder."
-  echo "By hand: MetaTrader 5 > File > Open Data Folder > MQL5 > Experts, drag Robertino_Hybrid_v1.mq5 into it."
+  echo "By hand: MetaTrader 5 > File > Open Data Folder > MQL5 > Experts, drag Robertino_Hybrid_v1_1.mq5 into it."
   BAD=1
 fi
 for d in "${EXPERTS[@]}"; do
-  if cp -f "$EA" "$d/Robertino_Hybrid_v1.mq5" && cmp -s "$EA" "$d/Robertino_Hybrid_v1.mq5"; then
-    echo "Copied the Expert Advisor into:"
+  if cp -f "$EA" "$d/Robertino_Hybrid_v1_1.mq5" && cmp -s "$EA" "$d/Robertino_Hybrid_v1_1.mq5"; then
+    echo "Copied the Expert Advisor (version 1.1) into:"
     echo "  $d"
   else
-    echo "COULD NOT copy the Expert Advisor into:"
+    echo "COULD NOT copy the Expert Advisor (version 1.1) into:"
     echo "  $d"
     BAD=1
+  fi
+  if [ -f "$EA_OLD" ]; then
+    if cp -f "$EA_OLD" "$d/Robertino_Hybrid_v1.mq5" && cmp -s "$EA_OLD" "$d/Robertino_Hybrid_v1.mq5"; then
+      echo "Also copied your original Robertino_Hybrid_v1.mq5 into the same folder."
+    else
+      echo "COULD NOT copy your original Robertino_Hybrid_v1.mq5 into:"
+      echo "  $d"
+      BAD=1
+    fi
   fi
 done
 
@@ -94,7 +105,7 @@ if [ "$BAD" -ne 0 ]; then
 fi
 echo "What to do next:"
 echo "  1. Open MetaTrader 5 and press F4 (MetaEditor)."
-echo "  2. In the left list open Experts, double-click Robertino_Hybrid_v1.mq5, press F7 (Compile)."
+echo "  2. In the left list open Experts, double-click Robertino_Hybrid_v1_1.mq5, press F7 (Compile)."
 echo "  3. Send me a screenshot of the bottom panel (errors and warnings)."
 echo
 echo "ALL DONE"

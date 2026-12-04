@@ -1,0 +1,149 @@
+ROBERTINO_HYBRID VERSION 1.1 - WHAT WAS CHANGED, AND WHY
+=========================================================
+Your file Robertino_Hybrid_v1.mq5 (version 1.0) is kept unchanged.
+Version 1.1 is a copy, Robertino_Hybrid_v1_1.mq5. Every changed block in it is
+marked with a comment that starts with "v1.1:".
+Not compiled and not run here (no MetaTrader in this environment).
+Your first compile in MetaEditor is the first real test. Send me the error list.
+
+Nothing else was touched: all your numbers (0.95, 0.65, 0.35, 0.05, 0.15, 1.5,
+1.75, 0.382, 1.20, 2.5, the 20-bar window, the macro limits), your magic numbers
+and your inputs are as they were.
+
+PART A - EXECUTION (the rules stay the same, the robot just executes reliably)
+------------------------------------------------------------------------------
+A1  Order filling type
+    What: pending orders are sent with filling "return". Market closes use the
+          filling type the symbol allows (US30 and gold: immediate-or-cancel).
+    Why:  your code never set it. The broker could refuse the orders (error 10030).
+    Restore v1.0: no input.
+
+A2  True UTC time
+    What: one function gives UTC. Live it uses the terminal's GMT clock. In the
+          Strategy Tester (where that clock equals server time) it takes server time
+          minus 3 h in US summer time, minus 2 h in US winter time.
+    Why:  in the tester your 07:00-18:00 UTC window was really 07:00-18:00 server time.
+    Restore v1.0: no input.
+
+A3  Data file read once
+    What: regime_state.csv is read into memory once (live: again every 5 minutes;
+          tester: only at start). Each day's row is looked up by time, same rule as
+          yours: row start <= now <= row valid-until, the last such row wins.
+    Why:  speed in long tests. The bypass input works as before.
+    Restore v1.0: no input.
+
+A4  Results of orders are checked
+    What: every order, close, stop change and deletion is checked. A failure is
+          printed with symbol, action and error code. The daily breaker repeats
+          closes and deletions that failed, once per second, until nothing is left.
+    Why:  v1.0 never looked at the result, and a failed close was never repeated.
+    Restore v1.0: no input.
+
+A5  Reasons are printed
+    What: when a signal is not traded, one line says why (lot below minimum, heat
+          cap, spread, break guard, busy window, no regime data, pending order
+          exists, position rules, price rules). Once per signal or bar.
+    Why:  v1.0 skipped silently. Lines start with [SKIP] in the Experts tab.
+    Restore v1.0: no input.
+
+A6  State survives a restart
+    What: day-start equity (with its UTC day), the breaker flag, the US30 breakout
+          watch and the first stop distance of each robot position are saved in
+          the terminal's global variables, names start with "RH_". In the tester they
+          are deleted at start, so one run never sees the previous one.
+    Why:  v1.0 forgot all of this when restarted.
+    Restore v1.0: no input.
+
+A7  No order on an old bar
+    What: at start the robot only notes the current bar times. It does not evaluate
+          a bar that closed before it started.
+    Why:  v1.0 could order on an H4 bar that had closed up to 4 hours earlier.
+    Restore v1.0: no input.
+
+A8  Works from the timer too
+    What: the sleeves are processed from the 1-second timer as well as from ticks.
+          The US30 breakout trigger is checked at least once a second.
+    Why:  v1.0 worked only on ticks of the chart symbol.
+    Restore v1.0: no input.
+
+A9  Time exit checked all the time
+    What: the hard time stop is checked every second while the symbol's market is
+          open. The chandelier trail is still updated at the new H4 / D1 bar only.
+    Why:  v1.0 checked the time exit only at a new bar.
+    Restore v1.0: no input.
+
+A10 Governor keeps working after the daily breaker
+    What: the breaker still flattens once per trip. After that the per-position
+          rules (stop attach, 0.50% ticket cap, no adding to a loser) keep running.
+    Why:  v1.0 stopped all of them for the rest of the day.
+    Restore v1.0: no input.
+
+A11 Daily ATR for other symbols
+    What: one ATR handle per symbol is kept and reused. Released when the robot stops.
+    Why:  v1.0 created and released a handle at every call, so the value was
+          probably never ready for symbols other than US30 and gold.
+    Restore v1.0: no input.
+
+A12 Pending orders expire for sure
+    What: the robot also deletes its own pending orders older than 3 h (US30) or
+          16 h (gold) by the server clock. If the symbol does not allow an expiry
+          time, the order is sent without one and this deletion does the job.
+    Why:  backup in case the broker ignores the expiry.
+    Restore v1.0: no input.
+
+A13 Price rules
+    What: limit and stop prices are rounded to the symbol's tick size. If a limit
+          price is not beyond the market, or violates the stops level or freeze
+          level, the order is skipped and the reason is printed.
+    Why:  avoids refused orders. At this broker both levels are 0.
+    Restore v1.0: no input.
+
+A14 Real account protection
+    What: new input InpAllowRealAccount = false (group 1). On a real account the
+          robot refuses to start and prints why. Demo, contest and tester run.
+    Why:  v1.0 had no demo/real check.
+    Restore v1.0: set InpAllowRealAccount = true to trade a real account.
+
+PART B - WHERE v1.0 DIFFERED FROM YOUR WRITTEN SETUP (new group "6. SETUP ALIGNMENT")
+-------------------------------------------------------------------------------------
+B1  US30 trigger window
+    Setup: breakout within the next 2 H1 bars. v1.0 watched 3.
+    Now:   InpUS30TriggerBars = 2.   Original behaviour: set it to 3.
+
+B2  4.00% account-wide heat cap
+    Setup: 4.00% account-wide. v1.0 had only the 2.00% cap for the robot's own trades.
+    Now:   InpMaxAccountHeatPct = 4.00. No new order if the open risk of ALL
+           positions and pending orders of the account (any magic, any symbol,
+           a position without a stop counts as full equity) plus the new risk is
+           above it. The 2.00% robot cap stays.   Original behaviour: set it to 0.
+
+B3  Add needs a fresh H4 structure break
+    Setup: add only on a fresh 10-bar H4 structure break.
+    Now:   InpPyramidNeedsH4Break = true, InpPyramidBreakBars = 10. The add also
+           needs the last completed H4 bar of that symbol to close above the highest
+           high (long) / below the lowest low (short) of the 10 H4 bars before it.
+           The add is still entered through the normal entry signal, as in v1.0.
+           The setup does not say what a "structure break" is: the definition above
+           is MINE, NOT YOURS. Please confirm or give yours.
+    Original behaviour: InpPyramidNeedsH4Break = false.
+
+B4  1R of the add test
+    Setup: +1.5R and stop at +0.25R, R = the risk the trade started with.
+    Now:   InpPyramidUseInitialRisk = true. 1R = the stop distance the position had
+           when the robot first saw it (saved per position). If none is saved, the
+           ATR estimate of v1.0 is used.   Original behaviour: false.
+
+B5  Time exit: clock hours or trading days
+    Setup: gives both ("10 trading days (240 hours)", "15 trading days (360 hours)").
+    Now:   InpTimeExitTradingDays = false: 240 / 360 clock hours as in v1.0.
+           true: 10 (US30) / 15 (gold) trading days = completed D1 bars of the symbol
+           since the entry. The entry day's bar counts when it completes. That
+           counting is MINE, NOT YOURS. You choose which one to use.
+    Default false because the setup gives both.
+
+NOT CHANGED ON PURPOSE (still as in v1.0, listed in AUDIT.md)
+-------------------------------------------------------------
+- Orders expire after 3 / 16 clock hours (setup says 3 H1 bars / 4 H4 bars).
+- Gold is judged only at the first moment of a new H4 bar.
+- Smallest lot: if it risks more than 0.50% the trade is skipped (now with a printed reason).
+- The governor still acts on every position of the account, whoever opened it.

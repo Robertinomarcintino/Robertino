@@ -1,0 +1,4 @@
+v1.1: A and B written to Robertino_Hybrid_v1_1.mq5 (A1-A14, B1-B5 implemented in code; not compiled, no MetaTrader here). Next: tests.
+B done 2026-12-04T20:30:37Z
+tests written (test_hybrid_v1_1.py, mql5_doc_functions_hybrid.txt) 2026-12-04T20:32:01Z
+CHANGES_v1_1.txt, install command + test done; final pytest run 2026-12-04T20:32:47Z

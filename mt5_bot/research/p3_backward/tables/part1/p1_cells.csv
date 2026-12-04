@@ -1,0 +1,6 @@
+# run P3-0128 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; D-046; part A only for every statistic) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+tf,cell,n_instruments,boundary_epoch,boundary_date,boundary_rule,share_bars_before_fixed_date,bars_all,bars_partA,valid_partA,years_partA
+D1,long:index,14,1356998400,2013-01-01,fixed,0.402086,34806,13995,9472,12.9938
+D1,mixed:commodity_metal,22,1514764800,2018-01-01,quantile,0.82936,31417,18926,14280,18.9843
+H1,long:index,9,1512086400,2017-12-01,quantile,0,114834,71716,67099,2.91296
+H1,mixed:commodity_metal,19,1577836800,2020-01-01,fixed,0.648261,284822,184639,180262,3.99167

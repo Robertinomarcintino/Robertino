@@ -1,0 +1,44 @@
+{
+  "run_id": "P3-0128",
+  "started_utc": "2026-12-04T00:17:51Z",
+  "script": "research/p3_backward/run_part1.py",
+  "arguments": [],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "f7e444378a6cb7a2b293076fadf6d40ee586ff37",
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_backward/tables/part1/p1_base_rates.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_backward/tables/part1/p1_fifths.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_backward/tables/part1/p1_counts_vs_chance.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_backward/tables/part1/p1_strongest5.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_backward/tables/part1/p1_pairs.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_backward/tables/part1/p1_before_moves.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_backward/tables/part1/p1_per_instrument_counts.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_backward/tables/part1/p1_cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_backward/tables/part1/p1_skipped_units.csv"
+  ],
+  "study": "S3aa-backward-part1",
+  "source": "real",
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "programme_sha256": "38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca",
+  "instrument_lists_sha256": {
+    "D1": "6bfff528b096539e8968234aa0cdbcf6fac61809a9c137bfd18001018f426382",
+    "H1": "1ae33f98c204e704c8a3de825d26c8831c0fe5778310d125ec65b78c2fae0444"
+  },
+  "finished_utc": "2026-12-04T00:18:10Z",
+  "notes": {
+    "wall_seconds": 19.6,
+    "date_range": "1999-01-04 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; D-046; part A only for every statistic)",
+    "smoke": false,
+    "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+    "programme_sha256": "38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca",
+    "instrument_lists_sha256": {
+      "D1": "6bfff528b096539e8968234aa0cdbcf6fac61809a9c137bfd18001018f426382",
+      "H1": "1ae33f98c204e704c8a3de825d26c8831c0fe5778310d125ec65b78c2fae0444"
+    },
+    "counted": false,
+    "n_unit_errors": 1
+  }
+}

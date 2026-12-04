@@ -1,0 +1,65 @@
+# run P3-0128 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; D-046; part A only for every statistic) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+scope,n,UP,DOWN,NONE,tf,cell
+pooled,9472,0.032728,0.0513091,0.915963,D1,long:index
+AUS200,843,0.0237248,0.0498221,0.926453,D1,long:index
+FRA40,717,0.0251046,0.0655509,0.909344,D1,long:index
+GER40,973,0.0184995,0.049332,0.932169,D1,long:index
+HK50,965,0.0466321,0.0663212,0.887047,D1,long:index
+JPN225,998,0.0541082,0.0531062,0.892786,D1,long:index
+NAS100,912,0.0197368,0.0635965,0.916667,D1,long:index
+SPA35,971,0.0339856,0.0494336,0.916581,D1,long:index
+UK100,960,0.0177083,0.0447917,0.9375,D1,long:index
+US30,912,0.0328947,0.0559211,0.911184,D1,long:index
+USDX,1221,0.046683,0.026208,0.927109,D1,long:index
+pooled,8251,0.0306629,0.0550236,0.914313,D1,long:index ex USDX+VIX (information only)
+AUS200,843,0.0237248,0.0498221,0.926453,D1,long:index ex USDX+VIX (information only)
+FRA40,717,0.0251046,0.0655509,0.909344,D1,long:index ex USDX+VIX (information only)
+GER40,973,0.0184995,0.049332,0.932169,D1,long:index ex USDX+VIX (information only)
+HK50,965,0.0466321,0.0663212,0.887047,D1,long:index ex USDX+VIX (information only)
+JPN225,998,0.0541082,0.0531062,0.892786,D1,long:index ex USDX+VIX (information only)
+NAS100,912,0.0197368,0.0635965,0.916667,D1,long:index ex USDX+VIX (information only)
+SPA35,971,0.0339856,0.0494336,0.916581,D1,long:index ex USDX+VIX (information only)
+UK100,960,0.0177083,0.0447917,0.9375,D1,long:index ex USDX+VIX (information only)
+US30,912,0.0328947,0.0559211,0.911184,D1,long:index ex USDX+VIX (information only)
+pooled,14280,0.0467787,0.0434174,0.909804,D1,mixed:commodity_metal
+XAUAUD,1267,0.0434096,0.0410418,0.915549,D1,mixed:commodity_metal
+XAUEUR,979,0.0490296,0.0500511,0.900919,D1,mixed:commodity_metal
+XAUUSD,2868,0.0446304,0.0477685,0.907601,D1,mixed:commodity_metal
+Soybeans,994,0.0593561,0.0311871,0.909457,D1,mixed:commodity_metal
+Wheat,1245,0.0674699,0.0248996,0.907631,D1,mixed:commodity_metal
+SpotCrude,1767,0.0260328,0.0509338,0.923033,D1,mixed:commodity_metal
+XPTUSD,1062,0.0367232,0.0461394,0.917137,D1,mixed:commodity_metal
+Copper,504,0.0674603,0.0198413,0.912698,D1,mixed:commodity_metal
+XAGEUR,978,0.0439673,0.0501022,0.90593,D1,mixed:commodity_metal
+XAGUSD,2616,0.0504587,0.0466361,0.902905,D1,mixed:commodity_metal
+pooled,67099,0.252627,0.206307,0.541066,H1,long:index
+FRA40,8340,0.235971,0.223981,0.540048,H1,long:index
+HK50,8063,0.273595,0.22101,0.505395,H1,long:index
+JPN225,10272,0.235495,0.202298,0.562208,H1,long:index
+NAS100,10201,0.251544,0.191942,0.556514,H1,long:index
+UK100,10132,0.243881,0.201638,0.554481,H1,long:index
+US2000,9927,0.266647,0.207313,0.52604,H1,long:index
+US30,10164,0.263085,0.202283,0.534632,H1,long:index
+pooled,67099,0.252627,0.206307,0.541066,H1,long:index ex USDX+VIX (information only)
+FRA40,8340,0.235971,0.223981,0.540048,H1,long:index ex USDX+VIX (information only)
+HK50,8063,0.273595,0.22101,0.505395,H1,long:index ex USDX+VIX (information only)
+JPN225,10272,0.235495,0.202298,0.562208,H1,long:index ex USDX+VIX (information only)
+NAS100,10201,0.251544,0.191942,0.556514,H1,long:index ex USDX+VIX (information only)
+UK100,10132,0.243881,0.201638,0.554481,H1,long:index ex USDX+VIX (information only)
+US2000,9927,0.266647,0.207313,0.52604,H1,long:index ex USDX+VIX (information only)
+US30,10164,0.263085,0.202283,0.534632,H1,long:index ex USDX+VIX (information only)
+pooled,180262,0.214116,0.226481,0.559402,H1,mixed:commodity_metal
+XAUAUD,16527,0.199794,0.209052,0.591154,H1,mixed:commodity_metal
+XAUEUR,16526,0.196357,0.207915,0.595728,H1,mixed:commodity_metal
+XAUUSD,16536,0.210752,0.234398,0.55485,H1,mixed:commodity_metal
+Cocoa,5788,0.264513,0.224603,0.510885,H1,mixed:commodity_metal
+Coffee,5782,0.228987,0.261155,0.509858,H1,mixed:commodity_metal
+Cotton,7719,0.250421,0.219329,0.53025,H1,mixed:commodity_metal
+Sugar,5791,0.210326,0.262649,0.527025,H1,mixed:commodity_metal
+SpotBrent,12279,0.22966,0.217119,0.553221,H1,mixed:commodity_metal
+SpotCrude,16543,0.23448,0.231578,0.533942,H1,mixed:commodity_metal
+XPDUSD,13782,0.177115,0.213249,0.609636,H1,mixed:commodity_metal
+XPTUSD,16528,0.210794,0.241711,0.547495,H1,mixed:commodity_metal
+XAGEUR,16524,0.198983,0.209816,0.591201,H1,mixed:commodity_metal
+XAGUSD,16492,0.213134,0.225018,0.561848,H1,mixed:commodity_metal
+NatGas,13445,0.232949,0.254816,0.512235,H1,mixed:commodity_metal

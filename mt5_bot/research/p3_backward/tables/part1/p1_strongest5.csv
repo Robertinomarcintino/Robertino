@@ -1,0 +1,32 @@
+# run P3-0128 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; D-046; part A only for every statistic) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+feature,bin,side,n,rate,base,diff,t_weekly,n_weeks,abs_t,tf,cell
+other5,4,UP,1899,0.0136914,0.032728,-0.0190366,-5.16098,145,5.16098,D1,long:index
+stoch14_3,3,UP,1891,0.0142782,0.032728,-0.0184499,-4.68231,215,4.68231,D1,long:index
+dist_lo20,3,UP,1891,0.014807,0.032728,-0.0179211,-4.48722,209,4.48722,D1,long:index
+ema20_d,3,UP,1891,0.0158646,0.032728,-0.0168634,-4.20832,211,4.20832,D1,long:index
+pos20,3,UP,1893,0.0174326,0.032728,-0.0152954,-4.08247,217,4.08247,D1,long:index
+rsi2,4,UP,1655,0.0102719,0.0306629,-0.020391,-5.90096,166,5.90096,D1,long:index ex USDX+VIX (information only)
+other5,4,UP,1654,0.00967352,0.0306629,-0.0209894,-5.83534,122,5.83534,D1,long:index ex USDX+VIX (information only)
+prev_lo,4,UP,1654,0.0108827,0.0306629,-0.0197802,-5.45999,135,5.45999,D1,long:index ex USDX+VIX (information only)
+macd_hist,4,UP,1654,0.00906892,0.0306629,-0.021594,-5.25337,141,5.25337,D1,long:index ex USDX+VIX (information only)
+prev_hi,4,UP,1654,0.0108827,0.0306629,-0.0197802,-5.18642,146,5.18642,D1,long:index ex USDX+VIX (information only)
+ret60,3,DOWN,2854,0.0252278,0.0434174,-0.0181896,-3.98635,411,3.98635,D1,mixed:commodity_metal
+pos20,0,UP,2859,0.0283316,0.0467787,-0.0184471,-3.59956,347,3.59956,D1,mixed:commodity_metal
+other5,0,UP,2859,0.0290311,0.0467787,-0.0177476,-3.55851,304,3.55851,D1,mixed:commodity_metal
+willr21,0,UP,2859,0.0286814,0.0467787,-0.0180974,-3.51805,348,3.51805,D1,mixed:commodity_metal
+dist_lo20,0,UP,2859,0.0300804,0.0467787,-0.0166983,-3.28853,360,3.28853,D1,mixed:commodity_metal
+pos250,0,UP,13421,0.29357,0.252627,0.0409431,2.91034,105,2.91034,H1,long:index
+ema200_d,2,DOWN,13418,0.244448,0.206307,0.0381407,2.84376,116,2.84376,H1,long:index
+ema200_d,4,DOWN,13423,0.16956,0.206307,-0.0367474,-2.50943,96,2.50943,H1,long:index
+ret60,2,UP,13418,0.229393,0.252627,-0.0232334,-2.49712,122,2.49712,H1,long:index
+ema200_d,0,UP,13422,0.289897,0.252627,0.0372705,2.41823,110,2.41823,H1,long:index
+pos250,0,UP,13421,0.29357,0.252627,0.0409431,2.91034,105,2.91034,H1,long:index ex USDX+VIX (information only)
+ema200_d,2,DOWN,13418,0.244448,0.206307,0.0381407,2.84376,116,2.84376,H1,long:index ex USDX+VIX (information only)
+ema200_d,4,DOWN,13423,0.16956,0.206307,-0.0367474,-2.50943,96,2.50943,H1,long:index ex USDX+VIX (information only)
+ret60,2,UP,13418,0.229393,0.252627,-0.0232334,-2.49712,122,2.49712,H1,long:index ex USDX+VIX (information only)
+ema200_d,0,UP,13422,0.289897,0.252627,0.0372705,2.41823,110,2.41823,H1,long:index ex USDX+VIX (information only)
+atr_ratio,4,DOWN,36059,0.190077,0.226481,-0.0364041,-5.40901,200,5.40901,H1,mixed:commodity_metal
+hour_utc,4,DOWN,38740,0.201084,0.226481,-0.0253973,-4.44636,201,4.44636,H1,mixed:commodity_metal
+macd_hist,0,DOWN,36056,0.203323,0.226481,-0.0231588,-3.31738,200,3.31738,H1,mixed:commodity_metal
+bbw_pct250,4,UP,36419,0.190752,0.214116,-0.023364,-3.16918,200,3.16918,H1,mixed:commodity_metal
+gap,4,UP,14089,0.237916,0.214116,0.0238,3.12451,200,3.12451,H1,mixed:commodity_metal

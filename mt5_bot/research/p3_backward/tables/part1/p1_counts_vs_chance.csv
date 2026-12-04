@@ -1,0 +1,14 @@
+# run P3-0128 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; D-046; part A only for every statistic) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+tf,cell,kind,n_cells,beyond_t2,beyond_t3,expected_t2,expected_t3,top10
+D1,long:index,single_fifths,348,64,19,15.8341,0.939529,
+D1,long:index,pairs_of_top10,1897,432,211,86.314,5.12151,"other5,stoch14_3,dist_lo20,ema20_d,pos20,willr21,dist_hi20,rsi2,prev_lo,ret20"
+D1,long:index ex USDX+VIX (information only),single_fifths,348,62,24,15.8341,0.939529,
+D1,long:index ex USDX+VIX (information only),pairs_of_top10,1934,473,258,87.9975,5.22141,"rsi2,other5,prev_lo,macd_hist,prev_hi,ema20_d,dist_lo20,stoch14_3,dist_hi20,pos20"
+D1,mixed:commodity_metal,single_fifths,350,49,8,15.9251,0.944929,
+D1,mixed:commodity_metal,pairs_of_top10,2081,363,135,94.686,5.61828,"ret60,pos20,other5,willr21,dist_lo20,rsi2,prev_hi,pos60,rsi14,usdx20"
+H1,long:index,single_fifths,348,14,0,15.8341,0.939529,
+H1,long:index,pairs_of_top10,2140,206,24,97.3706,5.77756,"pos250,ema200_d,ret60,willr112,prev_lo,pos60,adx14,ema50_chg10,atr_ratio,ret20"
+H1,long:index ex USDX+VIX (information only),single_fifths,348,14,0,15.8341,0.939529,
+H1,long:index ex USDX+VIX (information only),pairs_of_top10,2140,206,24,97.3706,5.77756,"pos250,ema200_d,ret60,willr112,prev_lo,pos60,adx14,ema50_chg10,atr_ratio,ret20"
+H1,mixed:commodity_metal,single_fifths,352,22,6,16.0161,0.950328,
+H1,mixed:commodity_metal,pairs_of_top10,2250,442,139,102.376,6.07454,"atr_ratio,hour_utc,macd_hist,bbw_pct250,gap,dow,prev_cl,range5,ema200_d,lower_wick"

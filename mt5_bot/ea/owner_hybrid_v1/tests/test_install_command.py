@@ -1,0 +1,50 @@
+import os
+import subprocess
+from pathlib import Path
+
+SCRIPT = str(Path(__file__).resolve().parents[3] / "export" / "mac" / "8_install_hybrid_bot.command")
+
+
+def run(tmp_path, with_files=True, with_mt5=True):
+    dl = tmp_path / "Downloads"
+    dl.mkdir()
+    sup = tmp_path / "Support"
+    sup.mkdir()
+    if with_files:
+        (dl / "Robertino_Hybrid_v1.mq5").write_bytes(b"// owner code \xe2\x80\x94 unchanged\r\n")
+        (dl / "regime_state.csv").write_bytes(b"date_utc,valid_until_utc,vix_ratio,dfii10_chg20d,cot\r\n")
+    exp = sup / "wine" / "drive_c" / "Program Files" / "MetaTrader 5" / "MQL5" / "Experts"
+    com = sup / "wine" / "drive_c" / "users" / "u" / "AppData" / "Roaming" / "MetaQuotes" / "Terminal" / "Common" / "Files"
+    if with_mt5:
+        exp.mkdir(parents=True)
+        com.mkdir(parents=True)
+    env = dict(os.environ, MT5BOT_DOWNLOADS=str(dl), MT5BOT_SEARCH_ROOTS=str(sup), HOME=str(tmp_path))
+    r = subprocess.run(["bash", SCRIPT], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                       text=True, env=env, timeout=60)
+    return r, dl, exp, com
+
+
+def test_syntax_and_executable():
+    assert os.access(SCRIPT, os.X_OK)
+    assert subprocess.run(["bash", "-n", SCRIPT]).returncode == 0
+
+
+def test_copies_both_files_unchanged(tmp_path):
+    r, dl, exp, com = run(tmp_path)
+    assert r.returncode == 0 and "ALL DONE" in r.stdout, r.stdout
+    assert (exp / "Robertino_Hybrid_v1.mq5").read_bytes() == (dl / "Robertino_Hybrid_v1.mq5").read_bytes()
+    assert (com / "regime_state.csv").read_bytes() == (dl / "regime_state.csv").read_bytes()
+    assert sorted(p.name for p in exp.iterdir()) == ["Robertino_Hybrid_v1.mq5"]
+    assert sorted(p.name for p in com.iterdir()) == ["regime_state.csv"]
+    assert sorted(p.name for p in dl.iterdir()) == ["Robertino_Hybrid_v1.mq5", "regime_state.csv"]
+
+
+def test_missing_file_copies_nothing(tmp_path):
+    r, dl, exp, com = run(tmp_path, with_files=False)
+    assert r.returncode == 1 and "PROBLEM" in r.stdout and "ALL DONE" not in r.stdout
+    assert list(exp.iterdir()) == [] and list(com.iterdir()) == []
+
+
+def test_no_metatrader_reports_problem(tmp_path):
+    r, dl, exp, com = run(tmp_path, with_mt5=False)
+    assert r.returncode == 1 and "PROBLEM" in r.stdout and "ALL DONE" not in r.stdout

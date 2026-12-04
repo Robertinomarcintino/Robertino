@@ -13,3 +13,8 @@ Step 10 done: final pytest run. Only report left.
 
 1.3.0 work log (instance 3)
 Step 0 done: read everything; 1.2.0 backed up in scratchpad v120. Plan: .mq5 edits (enum, inputs, EASend sltp, tracking/BE/positions.tsv, TryEnter, logging), then signal_ref, tests, collect cmd, README + guide.
+Step 1 done: .mq5 edits applied (enum, inputs, EASend sltp, tracking, TryEnter, logging, OnInit, run_info). Next: review mq5, tests update, signal_ref, collect cmd, README, guide, pytest
+Step 2 done: signal_ref trade_path + tests; test_mq5 updated for enum/inputs/identifiers. Next: 1.3.0 static tests, collect cmd+test, README, guide, self-review, final pytest
+Step 3 done: collect cmd positions guard + tests, 1.3.0 static tests. Next: self-review mq5 as compiler, README, guide, final pytest
+Step 4 done: README + owner guide. Next: final pytest, report
+Step 5 done: final pytest 182 passed, 1 skipped. Only the report is left (1.3.0 not compiled).

@@ -57,5 +57,8 @@ TerminalInfoInteger
 TesterStatistics
 TimeCurrent
 TimeToString
+iClose
+iHigh
+iLow
 iOpen
 iTime

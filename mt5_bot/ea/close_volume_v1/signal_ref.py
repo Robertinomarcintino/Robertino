@@ -18,6 +18,11 @@ What is mirrored line by line (function in the EA in brackets):
     STOP_BEHIND_LAST_SWING; ScanSpikePeak, DecideAtSessionEnd, PickSwingLevel): `peak_signal`, `last_swing`.
     Written to the frozen definition of section 3as of library/00_phase3_programme_addendum10.md.
 
+  * 1.3.0 options: stop without buffer (`stop_price(..., atr_uses_buffer=False)`), minimum stop distance in spreads
+    (`min_stop_distance`), target in fractions of the day's range (`target_distance`), the risk guard
+    (`risk_guard_skips`), and the path of one trade over the following M1 bars with stop, target, the two
+    break-even triggers and the gap fill (`trade_path`, mirror of TrackBar / TryBreakEven / the server).
+
 Conventions that must match the EA (MQL5):
   * entry window = [close - window_minutes*60, close - last_entry_minutes*60). A completed bar is evaluated when
     its open time t1 is inside it; the evaluation happens at the first tick of the NEXT existing bar (bt = open
@@ -396,7 +401,7 @@ def _ceil_tick(price, tick):
 
 def stop_price(stop_rule, direction, entry, scan=None, cand=None, atr=0.0, buffer_points=0,
                buffer_atr_frac=0.0, stop_atr_mult=0.5, stop_points=0, point=1.0, tick=None, bid=None, ask=None,
-               stops_level_points=0, swing_level=None):
+               stops_level_points=0, swing_level=None, atr_uses_buffer=True):
     """Stop price like TryEnter. `swing_level` = the level found by `last_swing` (rule "last_swing"). Returns None when the EA skips the trade (reference missing, price already
     beyond the reference level, distance not positive)."""
     if stop_rule not in STOP_RULES:
@@ -412,7 +417,8 @@ def stop_price(stop_rule, direction, entry, scan=None, cand=None, atr=0.0, buffe
             dist = stop_atr_mult * atr
         if dist <= 0:
             return None
-        dist += buf
+        if stop_rule != "atr" or atr_uses_buffer:
+            dist += buf          # STOP_ATR with InpAtrStopUsesBuffer = false: exactly stop_atr_mult x ATR
         raw = entry - dist if is_buy else entry + dist
     else:
         if stop_rule == "spike_candle":
@@ -701,3 +707,105 @@ def sessions_table(times, opens, highs, lows, closes, vols, allow_long=True, all
                 row["action"] = "enter_short" if allow_short else "skipped_short_not_allowed"
         rows.append(row)
     return rows
+
+
+# --------------------------------------------------------------------------------------------- 1.3.0 options
+def min_stop_distance(eff, spread, min_stop_spreads, action="skip"):
+    """InpMinStopSpreads / InpTightStopAction (TryEnter). eff = stop distance (price), spread = ask - bid.
+    Returns (distance, action_taken) with action_taken in "none" / "widened" / "skipped" (distance None)."""
+    if min_stop_spreads > 0.0 and spread > 0.0 and eff < min_stop_spreads * spread - 1e-9:
+        if action == "skip":
+            return None, "skipped"
+        return min_stop_spreads * spread, "widened"
+    return eff, "none"
+
+
+def target_distance(eff, atr, take_profit_r=0.0, take_profit_atr_frac=0.0):
+    """InpTakeProfitR x stop distance and InpTakeProfitAtrFrac x ATR; the nearer one. 0.0 = no target."""
+    d = 0.0
+    if take_profit_r > 0.0:
+        d = take_profit_r * eff
+    if take_profit_atr_frac > 0.0:
+        a = take_profit_atr_frac * atr
+        if d <= 0.0 or a < d:
+            d = a
+    return d
+
+
+def risk_guard_skips(max_risk_overrun, vmin, loss_per_lot_at_stop, risk_money):
+    """InpMaxRiskOverrun: True = skipped_risk_above_limit (0 = guard off)."""
+    return max_risk_overrun > 0.0 and vmin * loss_per_lot_at_stop > max_risk_overrun * risk_money
+
+
+def trade_path(is_buy, entry, sl, bars, tp=None, atr=0.0, be_atr_frac=0.0, be_r=0.0, lock=0.0, stops_level=0.0,
+               tick=0.0, time_exit_index=None):
+    """Path of one trade over the M1 bars that follow the entry (mirror of TrackBar / TryBreakEven in the EA and
+    of the trade server). bars = [(open, high, low, close), ...] of the EXISTING bars from the bar that was
+    forming at the entry on; bar 0 starts at the entry. The prices are the ones that trigger the orders (bid for a
+    long; the caller supplies the ask-based series for a short when it wants the spread in).
+
+    Rules (per bar k, in this order):
+      1. gap: if the open of bar k is at or beyond the current stop, the position closes AT THE OPEN (worse than
+         the stop). Kind "stop", or "break-even stop" when the stop has been moved to break-even.
+      2. the break-even stop armed at the close of an earlier completed bar is set now, at the first tick of
+         bar k (price = the open): only if it tightens the stop, lies on the right side of the open and is at
+         least stops_level away from it; otherwise it is tried again at the next bar.
+      3. time exit: bar k = time_exit_index closes at the open ("time").
+      4. inside the bar: the stop is hit first (price = the stop), then the target (price = tp), also when both
+         lie inside the same bar.
+      5. the bar completed with the position open: largest favourable / adverse move (from its high / low), and
+         the break-even trigger on its CLOSE: profit >= min(be_atr_frac x atr, be_r x |entry - sl0|) arms the
+         break-even stop (the first reached of the two); a bar in which the position closed is not counted.
+    The new stop is entry + lock (long) / entry - lock (short), rounded toward the entry to `tick` (0 = none).
+    Returns a dict: kind ("stop", "break-even stop", "target", "time", "open"), exit_price, exit_index, be_index
+    (bar at whose open the break-even stop was set, None), stop (stop at the end), mfe, mae (price units).
+    """
+    sign = 1.0 if is_buy else -1.0
+    sl0 = float(sl)
+    cur = float(sl)
+    r_dist = abs(entry - sl0)
+    be_dist = 0.0
+    if be_atr_frac > 0.0:
+        be_dist = be_atr_frac * atr
+    if be_r > 0.0:
+        d = be_r * r_dist
+        if be_dist <= 0.0 or d < be_dist:
+            be_dist = d
+    armed = False
+    done = False
+    be_index = None
+    mfe = 0.0
+    mae = 0.0
+
+    def _out(kind, price, k):
+        return {"kind": kind, "exit_price": price, "exit_index": k, "be_index": be_index, "stop": cur,
+                "mfe": mfe, "mae": mae}
+
+    for k, (o, h, l, c) in enumerate(bars):
+        stop_kind = "break-even stop" if be_index is not None else "stop"
+        if sign * (o - cur) <= 0.0:
+            return _out(stop_kind, o, k)
+        if armed and not done:
+            nsl = entry + sign * lock
+            if tick:
+                nsl = _floor_tick(nsl, tick) if is_buy else _ceil_tick(nsl, tick)
+            if not (sign * (nsl - cur) > 0.0):
+                done = True                      # does not tighten: nothing to do, ever
+            elif sign * (o - nsl) > 0.0 and sign * (o - nsl) >= stops_level:
+                cur = nsl
+                done = True
+                be_index = k
+                stop_kind = "break-even stop"
+        if time_exit_index is not None and k == time_exit_index:
+            return _out("time", o, k)
+        if sign * (l if is_buy else h) <= sign * cur:
+            return _out(stop_kind, cur, k)
+        if tp is not None and sign * ((h if is_buy else l) - tp) >= 0.0:
+            return _out("target", tp, k)
+        fav = sign * ((h if is_buy else l) - entry)
+        adv = -sign * ((l if is_buy else h) - entry)
+        mfe = max(mfe, fav)
+        mae = max(mae, adv)
+        if not done and be_dist > 0.0 and not armed and sign * (c - entry) + 1e-10 >= be_dist:
+            armed = True
+    return _out("open", None, None)

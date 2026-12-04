@@ -1,0 +1,26 @@
+# run P3-0185 | data ef36f95c383a8610 | 2017-07-14 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-04 | M1 rules v1 | cost model cm-mt5-0.1 | 3at part 2, 672 counted definitions
+unit,kind,sessions,part,cells,mean_n_per_cell,cells_n_ge_60,mean_R_net_avg_cells,mean_R_zero_avg_cells,mean_D_net_avg_cells,mean_D_zero_avg_cells,cells_mean_R_net_positive,cells_mean_R_net_positive_n_ge_60,cells_mean_R_zero_positive,cells_mean_D_net_positive
+cocoa,against,all,A,84,592,84,-0.311625,0.050352,-0.119027,0.000573963,0,0,52,0
+cocoa,against,all,B,84,492,84,-0.29808,0.11506,-0.105897,0.0218662,0,0,82,0
+cocoa,against,all,A&B,84,,,,,,,0,0,52,0
+cocoa,against,large,A,84,84,84,-0.268357,0.163889,-0.0988833,0.0279905,0,0,74,0
+cocoa,against,large,B,84,61,84,-0.0361624,0.560044,0.0527318,0.183182,48,48,84,69
+cocoa,against,large,A&B,84,,,,,,,0,0,74,0
+cocoa,with,all,A,84,592,84,-0.27232,0.0729014,-0.109349,0.0100169,0,0,76,0
+cocoa,with,all,B,84,492,84,-0.280249,0.0750116,-0.111595,0.00718378,0,0,60,0
+cocoa,with,all,A&B,84,,,,,,,0,0,58,0
+cocoa,with,large,A,84,84,84,-0.305805,-0.0439901,-0.132997,-0.0222773,0,0,16,0
+cocoa,with,large,B,84,61,84,-0.463773,-0.25088,-0.235434,-0.13853,0,0,1,0
+cocoa,with,large,A&B,84,,,,,,,0,0,1,0
+soft,against,all,A,84,2114,84,-0.325076,0.0670538,-0.126913,0.0102609,0,0,76,0
+soft,against,all,B,84,2251,84,-0.245279,0.0595184,-0.091219,0.00956971,0,0,75,0
+soft,against,all,A&B,84,,,,,,,0,0,72,0
+soft,against,large,A,84,274,84,-0.2725,0.137332,-0.098687,0.041314,0,0,84,0
+soft,against,large,B,84,233,84,-0.0984904,0.262038,-0.00792212,0.0971741,34,34,84,34
+soft,against,large,A&B,84,,,,,,,0,0,84,0
+soft,with,all,A,84,2114,84,-0.317612,0.0412395,-0.134538,-0.000745776,0,0,42,0
+soft,with,all,B,84,2250.71,84,-0.245517,0.0336249,-0.10007,0.00280664,0,0,61,0
+soft,with,all,A&B,84,,,,,,,0,0,42,0
+soft,with,large,A,84,274,84,-0.32511,-0.0320886,-0.159086,-0.0345065,0,0,13,0
+soft,with,large,B,84,233,84,-0.410064,-0.20543,-0.211136,-0.110267,0,0,0,0
+soft,with,large,A&B,84,,,,,,,0,0,0,0

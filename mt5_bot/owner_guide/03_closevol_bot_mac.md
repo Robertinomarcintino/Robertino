@@ -1,4 +1,4 @@
-# Your bot in the Strategy Tester (Mac) — Mt5BotCloseVolume 1.2.0
+# Your bot in the Strategy Tester (Mac) — Mt5BotCloseVolume 1.3.0
 
 ## Your rule, as the bot follows it
 In your words: "around 16:50 you can see spike all the time. then there is volume fade till end of the
@@ -73,6 +73,25 @@ lists; if you pick an old entry timing, also pick an old direction rule (the bot
 
 Each new run overwrites the bot's result files, so run the collect command after a run you want me to
 see.
+
+## New in 1.3.0
+Version 1.3.0 adds some settings for the stop, a break-even stop, a target and two safety checks. The values
+below are my proposals for a study, **not your rule**. All of them are off, or work as before, with one
+exception: the risk check (last line) is on.
+- **Stop in fractions of the day's range** (`InpStopRule` = STOP_ATR, `InpStopAtrMult`): now also works with the
+  entry before the close. `InpAtrStopUsesBuffer` = false makes the stop exactly that fraction, with no buffer.
+- **Minimum stop distance** (`InpMinStopSpreads`, off at 0): a stop that is closer than this many spreads is
+  either not traded (`InpTightStopAction` = TIGHT_SKIP) or moved out to that distance (TIGHT_WIDEN).
+- **Break-even stop** (`InpBreakEvenAtrFrac`, `InpBreakEvenR`, off at 0; `InpBreakEvenLockPoints`): when a
+  finished 1-minute candle closes far enough in profit, the stop moves to the entry price (plus the lock). Once per trade.
+- **Target** (`InpTakeProfitAtrFrac`, off at 0): a profit target as a fraction of the day's range. If
+  `InpTakeProfitR` is also set, the nearer target counts.
+- **Risk check** (`InpMaxRiskOverrun`, now 2.0; 0 = off): no trade if the smallest possible volume would risk
+  more than 2 times your 0.5 %. This changes the trades compared with 1.2.0 on purpose.
+- The bot now also writes `positions.tsv` (one row per finished trade). The collect command in step 11 copies it
+  together with the other files.
+- To test all years with a small account, set **Deposit** to `100000` in the tester (the first run ran out of
+  money in 2022).
 
 ## Known limits
 - The tester builds its ticks from 1-minute bars before 2026, and old bars carry a partly fixed spread.

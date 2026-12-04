@@ -90,6 +90,9 @@ for sub in "$SRC_PATH"/*; do
   if [ "$late" -eq 0 ] && [ -f "$sub/deals.tsv" ]; then
     late=$(awk -F '\t' -v cut="$SEALED_EPOCH" 'NR > 1 && $4 + 0 >= cut { n++ } END { print n + 0 }' "$sub/deals.tsv")
   fi
+  if [ "$late" -eq 0 ] && [ -f "$sub/positions.tsv" ]; then
+    late=$(awk -F '\t' -v cut="$SEALED_EPOCH" 'NR > 1 && ($2 + 0 >= cut || $3 + 0 >= cut) { n++ } END { print n + 0 }' "$sub/positions.tsv")
+  fi
   if [ "$late" -gt 0 ]; then
     N_KEPT_BACK=$((N_KEPT_BACK + 1))
     echo "  $subname: NOT copied. This run includes dates from 1 December 2025 on."
@@ -118,7 +121,7 @@ if [ "$N_FILES" -eq 0 ] && [ "$N_KEPT_BACK" -gt 0 ]; then
 fi
 if [ "$N_FILES" -eq 0 ]; then
   echo
-  echo "PROBLEM: the folder mt5bot_closevol has no result files (sessions.tsv, deals.tsv, run_info.tsv)."
+  echo "PROBLEM: the folder mt5bot_closevol has no result files (sessions.tsv, deals.tsv, positions.tsv, run_info.tsv)."
   finish 1
 fi
 

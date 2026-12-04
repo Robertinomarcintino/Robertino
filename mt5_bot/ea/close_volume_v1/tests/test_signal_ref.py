@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Unit tests of signal_ref.py (version 1.2.0 logic) on small hand-made arrays.
+"""Unit tests of signal_ref.py (version 1.2.0 logic and the 1.3.0 trade options) on small hand-made arrays.
 The numbers are code-test fixtures, NOT market data."""
 import os
 import sys
@@ -797,3 +797,125 @@ def test_last_swing_helper_and_stop_price_branch():
                          point=0.01) == pytest.approx(1.9)
     assert sr.stop_price("last_swing", -1, 5.0, tick=0.01, point=0.01) is None          # no level given
     assert sr.stop_price("last_swing", -1, 10.0, swing_level=9.0, tick=0.01, point=0.01) is None   # wrong side
+
+
+# ------------------------------------------------------------------------------------------ 1.3.0 options
+def B(o, h, l, c):
+    return (o, h, l, c)
+
+
+def test_stop_without_buffer_is_exactly_the_atr_distance():
+    kw = dict(atr=4.0, buffer_points=0, buffer_atr_frac=0.05, stop_atr_mult=0.5, point=0.01, tick=0.01)
+    assert sr.stop_price("atr", +1, 100.0, **kw) == pytest.approx(100.0 - 2.0 - 0.2)           # 1.2.0 behaviour
+    assert sr.stop_price("atr", +1, 100.0, atr_uses_buffer=False, **kw) == pytest.approx(98.0)
+    assert sr.stop_price("atr", -1, 100.0, atr_uses_buffer=False, **kw) == pytest.approx(102.0)
+    # the other rules keep their buffer
+    assert sr.stop_price("points", +1, 100.0, atr_uses_buffer=False, stop_points=100, **kw) == pytest.approx(98.8)
+
+
+def test_min_stop_distance_skip_and_widen():
+    assert sr.min_stop_distance(0.05, 0.04, 0.0) == (0.05, "none")                  # off
+    assert sr.min_stop_distance(0.05, 0.04, 2.0, "skip") == (None, "skipped")        # 1.25 spreads < 2
+    d, a = sr.min_stop_distance(0.05, 0.04, 2.0, "widen")
+    assert a == "widened" and d == pytest.approx(0.08)
+    assert sr.min_stop_distance(0.08, 0.04, 2.0, "skip") == (0.08, "none")           # exactly 2 spreads is enough
+    assert sr.min_stop_distance(0.05, 0.0, 2.0, "skip") == (0.05, "none")            # no spread known
+
+
+def test_target_distance_nearer_of_two_and_guard():
+    assert sr.target_distance(2.0, 8.0) == 0.0
+    assert sr.target_distance(2.0, 8.0, take_profit_r=3.0) == pytest.approx(6.0)
+    assert sr.target_distance(2.0, 8.0, take_profit_atr_frac=0.5) == pytest.approx(4.0)
+    assert sr.target_distance(2.0, 8.0, take_profit_r=3.0, take_profit_atr_frac=0.5) == pytest.approx(4.0)
+    assert sr.target_distance(2.0, 8.0, take_profit_r=1.0, take_profit_atr_frac=0.5) == pytest.approx(2.0)
+    assert not sr.risk_guard_skips(0.0, 1.0, 1000.0, 10.0)              # off
+    assert sr.risk_guard_skips(2.0, 1.0, 21.0, 10.0)                    # 21 > 2 x 10
+    assert not sr.risk_guard_skips(2.0, 1.0, 20.0, 10.0)                # exactly 2 x is allowed
+
+
+def test_trade_path_stop_target_time_and_gap():
+    # long from 100, stop 98, target 104
+    p = sr.trade_path(True, 100.0, 98.0, [B(100, 101, 99, 100.5), B(100.5, 101, 97.5, 98.5)], tp=104.0)
+    assert (p["kind"], p["exit_price"], p["exit_index"]) == ("stop", 98.0, 1)
+    p = sr.trade_path(True, 100.0, 98.0, [B(100, 101, 99, 100.5), B(100.5, 104.5, 100, 104)], tp=104.0)
+    assert (p["kind"], p["exit_price"]) == ("target", 104.0)
+    # stop BEFORE target inside one bar
+    p = sr.trade_path(True, 100.0, 98.0, [B(100, 105, 97, 101)], tp=104.0)
+    assert (p["kind"], p["exit_price"]) == ("stop", 98.0)
+    # gap through the stop: filled at the open, below the stop
+    p = sr.trade_path(True, 100.0, 98.0, [B(100, 101, 99, 100), B(96.5, 97, 96, 96.8)])
+    assert (p["kind"], p["exit_price"], p["exit_index"]) == ("stop", 96.5, 1)
+    # time exit at the open of bar 2; a bar that opens at the exit time is not counted for the excursions
+    p = sr.trade_path(True, 100.0, 98.0, [B(100, 101, 99.5, 100.5), B(100.5, 102, 100, 101), B(101.5, 110, 90, 100)],
+                      time_exit_index=2)
+    assert (p["kind"], p["exit_price"], p["exit_index"]) == ("time", 101.5, 2)
+    assert p["mfe"] == pytest.approx(2.0) and p["mae"] == pytest.approx(0.5)
+    # short: mirrored
+    p = sr.trade_path(False, 100.0, 102.0, [B(100, 101, 99, 99.5), B(99.5, 102.5, 99, 101)], tp=96.0)
+    assert (p["kind"], p["exit_price"]) == ("stop", 102.0)
+    p = sr.trade_path(False, 100.0, 102.0, [B(100, 101, 95.5, 96), B(96, 97, 95, 96)], tp=96.0)
+    assert (p["kind"], p["exit_price"], p["exit_index"]) == ("target", 96.0, 0)
+    p = sr.trade_path(False, 100.0, 102.0, [B(103, 104, 102.5, 103)])
+    assert (p["kind"], p["exit_price"]) == ("stop", 103.0)                       # gap against a short
+    assert sr.trade_path(True, 100.0, 98.0, [B(100, 101, 99, 100)])["kind"] == "open"
+
+
+def test_trade_path_break_even_activates_on_a_completed_bars_close_not_on_the_high():
+    # trigger = 1.0 x R = 2.0 (R = 2). Bar 0 reaches +3 but CLOSES at +1: not armed, the old stop stays.
+    bars = [B(100, 103, 99.5, 101), B(101, 101.5, 99, 100), B(100, 100.5, 97.9, 99)]
+    p = sr.trade_path(True, 100.0, 98.0, bars, be_r=1.0)
+    assert p["be_index"] is None and (p["kind"], p["exit_price"]) == ("stop", 98.0)
+    # bar 0 CLOSES at +2: armed at the close, the stop moves at the OPEN of bar 1 (not before), not inside bar 0
+    bars = [B(100, 102.5, 98.5, 102), B(102, 102.5, 99.5, 100.2), B(100.2, 100.5, 99.9, 100.1)]
+    p = sr.trade_path(True, 100.0, 98.0, bars, be_r=1.0)
+    assert p["be_index"] == 1 and p["stop"] == pytest.approx(100.0)
+    assert (p["kind"], p["exit_price"], p["exit_index"]) == ("break-even stop", 100.0, 1)
+    # lock in profit
+    p = sr.trade_path(True, 100.0, 98.0, bars, be_r=1.0, lock=0.3)
+    assert p["stop"] == pytest.approx(100.3) and p["kind"] == "break-even stop" and p["exit_price"] == pytest.approx(100.3)
+    # the bar that arms the stop cannot also stop the trade at the new level (it only applies from the next bar)
+    p = sr.trade_path(True, 100.0, 98.0, [B(100, 102.5, 99.0, 102), B(102, 102.2, 101.0, 101.5)], be_r=1.0)
+    assert p["kind"] == "open" and p["be_index"] == 1
+    # short mirror
+    p = sr.trade_path(False, 100.0, 102.0, [B(100, 100.5, 97.5, 98), B(98, 100.5, 97.5, 99)], be_r=1.0)
+    assert p["be_index"] == 1 and (p["kind"], p["exit_price"]) == ("break-even stop", 100.0)
+
+
+def test_trade_path_break_even_first_of_the_two_triggers_and_never_loosens():
+    # atr frac 0.25 x atr 8 = 2.0 vs 1.5 R = 3.0 -> the ATR trigger is reached first
+    bars = [B(100, 102.5, 99.8, 102.2), B(102.2, 102.5, 99.9, 100.0)]
+    p = sr.trade_path(True, 100.0, 98.0, bars, atr=8.0, be_atr_frac=0.25, be_r=1.5)
+    assert p["be_index"] == 1 and p["kind"] == "break-even stop" and p["exit_price"] == pytest.approx(100.0)
+    # R trigger alone at 3.0 is not reached by a +2.2 close
+    p = sr.trade_path(True, 100.0, 98.0, bars, be_r=1.5)
+    assert p["be_index"] is None and p["kind"] == "open"
+    # the R trigger is the nearer one when atr is large: 0.5 x 20 = 10 vs 1.0 R = 2
+    p = sr.trade_path(True, 100.0, 98.0, bars, atr=20.0, be_atr_frac=0.5, be_r=1.0)
+    assert p["be_index"] == 1
+    # never loosening: a stop that is already tighter than entry + lock is left alone
+    p = sr.trade_path(True, 100.0, 100.4, [B(100.5, 103, 100.45, 102.5), B(102.5, 103, 102, 102.5)], be_r=1.0, lock=0.2)
+    assert p["be_index"] is None and p["stop"] == pytest.approx(100.4)
+    # a stop with no break-even settings is never touched
+    p = sr.trade_path(True, 100.0, 98.0, bars)
+    assert p["be_index"] is None and p["stop"] == 98.0
+
+
+def test_trade_path_gap_through_the_break_even_stop_and_retry_rules():
+    arm = B(100, 102.5, 99.9, 102)
+    # gap below the break-even stop: filled at the open (a loss against the break-even level)
+    p = sr.trade_path(True, 100.0, 98.0, [arm, B(102, 102.4, 101.5, 102), B(99.2, 99.5, 98.9, 99.0)], be_r=1.0)
+    assert p["be_index"] == 1
+    assert (p["kind"], p["exit_price"], p["exit_index"]) == ("break-even stop", 99.2, 2)
+    assert p["exit_price"] < 100.0
+    # the new stop would be at or above the open (price already back below it): not set, tried at the next bar
+    p = sr.trade_path(True, 100.0, 98.0, [arm, B(99.9, 100.5, 99.0, 100.2), B(100.2, 101, 100.1, 100.8)], be_r=1.0)
+    assert p["be_index"] == 2 and p["stop"] == pytest.approx(100.0)
+    # stops level: the new stop must be at least that far below the price at the bar's first tick
+    p = sr.trade_path(True, 100.0, 98.0, [arm, B(100.3, 100.9, 100.1, 100.8), B(101.0, 101.5, 100.8, 101.2)], be_r=1.0,
+                      stops_level=0.5)
+    assert p["be_index"] == 2
+    # a gap beyond the ORIGINAL stop wins over a pending break-even move
+    p = sr.trade_path(True, 100.0, 98.0, [arm, B(97.0, 98.0, 96.0, 97.5)], be_r=1.0)
+    assert (p["kind"], p["exit_price"]) == ("stop", 97.0) and p["be_index"] is None
+    # excursions use the completed bars while open
+    assert sr.trade_path(True, 100.0, 98.0, [arm], be_r=1.0)["mfe"] == pytest.approx(2.5)

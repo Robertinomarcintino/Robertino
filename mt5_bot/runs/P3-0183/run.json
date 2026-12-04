@@ -1,0 +1,16 @@
+{
+  "run_id": "P3-0183",
+  "started_utc": "2026-12-04T19:54:36Z",
+  "script": "research/p3_settle/run_at_part2.py",
+  "arguments": [
+    "--smoke",
+    "--n-sets",
+    "20"
+  ],
+  "data_hash": "ef36f95c383a861024abfca4be772708bba3750f698a1611df1a0e065f30fddf",
+  "export_name": "mt5bot_export_m1",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "aa7c72a04d556d29daffcd88774402193b553434",
+  "status": "running",
+  "outputs": []
+}

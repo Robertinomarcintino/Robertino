@@ -1,0 +1,7 @@
+# run P3-0185 | data ef36f95c383a8610 | 2017-07-14 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-04 | M1 rules v1 | cost model cm-mt5-0.1 | 3at part 2, 672 counted definitions
+symbol,sessions_with_DC,sessions_large,part_A,part_B,large_A,large_B
+Cocoa,1084,145,592,492,84,61
+Coffee,1051,114,556,495,58,56
+Sugar,789,96,371,418,50,46
+Cotton,1090,121,595,495,82,39
+LDSugar,351,31,0,351,0,31

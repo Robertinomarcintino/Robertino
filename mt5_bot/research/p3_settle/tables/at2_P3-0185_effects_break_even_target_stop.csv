@@ -1,0 +1,706 @@
+# run P3-0185 | data ef36f95c383a8610 | 2017-07-14 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-04 | M1 rules v1 | cost model cm-mt5-0.1 | 3at part 2, 672 counted definitions
+unit,kind,sessions,part,factor,level,versus,unit_of_result,cost,n_pairs,mean_difference,share_pairs_positive
+cocoa,against,all,A,break-even,B025,B0,R,net,28,-0.00617714,0.5
+cocoa,against,all,A,break-even,B025,B0,R,zero,28,0.0187099,0.964286
+cocoa,against,all,A,break-even,B025,B0,D,net,28,0.00104341,0.642857
+cocoa,against,all,A,break-even,B025,B0,D,zero,28,0.0109395,1
+cocoa,against,all,A,break-even,B050,B0,R,net,28,0.00258613,0.75
+cocoa,against,all,A,break-even,B050,B0,R,zero,28,-0.00518848,0
+cocoa,against,all,A,break-even,B050,B0,D,net,28,0.00177858,0.75
+cocoa,against,all,A,break-even,B050,B0,D,zero,28,-0.00128608,0
+cocoa,against,all,A,target,T050,T0,R,net,21,-0.0272878,0
+cocoa,against,all,A,target,T050,T0,R,zero,21,-0.0467265,0
+cocoa,against,all,A,target,T050,T0,D,net,21,-0.0146315,0
+cocoa,against,all,A,target,T050,T0,D,zero,21,-0.017372,0
+cocoa,against,all,A,target,T100,T0,R,net,21,0.00276078,0.714286
+cocoa,against,all,A,target,T100,T0,R,zero,21,0.00803898,1
+cocoa,against,all,A,target,T100,T0,D,net,21,0.00116552,0.714286
+cocoa,against,all,A,target,T100,T0,D,zero,21,0.00131093,1
+cocoa,against,all,A,target,T200,T0,R,net,21,0.000159522,1
+cocoa,against,all,A,target,T200,T0,R,zero,21,0.00616917,1
+cocoa,against,all,A,target,T200,T0,D,net,21,6.81393e-05,1
+cocoa,against,all,A,target,T200,T0,D,zero,21,0.00211281,1
+cocoa,against,all,A,stop width (fixed),F050,F025,R,net,12,0.22616,1
+cocoa,against,all,A,stop width (fixed),F050,F025,R,zero,12,-0.0311542,0.166667
+cocoa,against,all,A,stop width (fixed),F050,F025,D,net,12,-0.000761371,0.666667
+cocoa,against,all,A,stop width (fixed),F050,F025,D,zero,12,-0.0039159,0
+cocoa,against,all,A,stop width (fixed),F075,F050,R,net,12,0.0612499,1
+cocoa,against,all,A,stop width (fixed),F075,F050,R,zero,12,-0.0295943,0
+cocoa,against,all,A,stop width (fixed),F075,F050,D,net,12,-0.0113638,0
+cocoa,against,all,A,stop width (fixed),F075,F050,D,zero,12,-0.018323,0
+cocoa,against,all,A,stop width (fixed),F100,F075,R,net,12,0.0332859,1
+cocoa,against,all,A,stop width (fixed),F100,F075,R,zero,12,0.00216517,0.75
+cocoa,against,all,A,stop width (fixed),F100,F075,D,net,12,-0.00870293,0
+cocoa,against,all,A,stop width (fixed),F100,F075,D,zero,12,-0.00136074,0
+cocoa,against,all,A,stop width (fixed),F150,F100,R,net,12,0.0475527,1
+cocoa,against,all,A,stop width (fixed),F150,F100,R,zero,12,0.00469343,0.75
+cocoa,against,all,A,stop width (fixed),F150,F100,D,net,12,0.00399444,1
+cocoa,against,all,A,stop width (fixed),F150,F100,D,zero,12,0.0010709,0.666667
+cocoa,against,all,A,stop width (fixed),F150,F025,R,net,12,0.368248,1
+cocoa,against,all,A,stop width (fixed),F150,F025,R,zero,12,-0.0538899,0.166667
+cocoa,against,all,A,stop width (fixed),F150,F025,D,net,12,-0.0168337,0
+cocoa,against,all,A,stop width (fixed),F150,F025,D,zero,12,-0.0225288,0
+cocoa,against,all,A,stop type,SW,SS,R,net,12,-0.477624,0
+cocoa,against,all,A,stop type,SW,SS,R,zero,12,-0.00383799,0.333333
+cocoa,against,all,A,stop type,SW,SS,D,net,12,-0.00654263,0
+cocoa,against,all,A,stop type,SW,SS,D,zero,12,-0.00350666,0.166667
+cocoa,against,all,B,break-even,B025,B0,R,net,28,0.0224136,1
+cocoa,against,all,B,break-even,B025,B0,R,zero,28,0.0207281,1
+cocoa,against,all,B,break-even,B025,B0,D,net,28,0.0144199,1
+cocoa,against,all,B,break-even,B025,B0,D,zero,28,0.0117002,0.928571
+cocoa,against,all,B,break-even,B050,B0,R,net,28,0.00233202,0.5
+cocoa,against,all,B,break-even,B050,B0,R,zero,28,0.010146,0.75
+cocoa,against,all,B,break-even,B050,B0,D,net,28,0.000960339,0.5
+cocoa,against,all,B,break-even,B050,B0,D,zero,28,0.00401905,0.75
+cocoa,against,all,B,target,T050,T0,R,net,21,-0.0335448,0
+cocoa,against,all,B,target,T050,T0,R,zero,21,-0.0495593,0
+cocoa,against,all,B,target,T050,T0,D,net,21,-0.0180931,0
+cocoa,against,all,B,target,T050,T0,D,zero,21,-0.0168558,0
+cocoa,against,all,B,target,T100,T0,R,net,21,-0.00876068,0
+cocoa,against,all,B,target,T100,T0,R,zero,21,-0.0404126,0
+cocoa,against,all,B,target,T100,T0,D,net,21,-0.00431529,0
+cocoa,against,all,B,target,T100,T0,D,zero,21,-0.00984193,0
+cocoa,against,all,B,target,T200,T0,R,net,21,0.00159693,0.857143
+cocoa,against,all,B,target,T200,T0,R,zero,21,0.00011307,0.714286
+cocoa,against,all,B,target,T200,T0,D,net,21,0.00124104,0.857143
+cocoa,against,all,B,target,T200,T0,D,zero,21,0.000765933,0.714286
+cocoa,against,all,B,stop width (fixed),F050,F025,R,net,12,0.20778,1
+cocoa,against,all,B,stop width (fixed),F050,F025,R,zero,12,-0.124065,0
+cocoa,against,all,B,stop width (fixed),F050,F025,D,net,12,0.00450492,0.666667
+cocoa,against,all,B,stop width (fixed),F050,F025,D,zero,12,-0.0225951,0
+cocoa,against,all,B,stop width (fixed),F075,F050,R,net,12,0.0343577,1
+cocoa,against,all,B,stop width (fixed),F075,F050,R,zero,12,-0.00557851,0.25
+cocoa,against,all,B,stop width (fixed),F075,F050,D,net,12,-0.0216718,0
+cocoa,against,all,B,stop width (fixed),F075,F050,D,zero,12,0.00423723,1
+cocoa,against,all,B,stop width (fixed),F100,F075,R,net,12,0.04873,1
+cocoa,against,all,B,stop width (fixed),F100,F075,R,zero,12,-0.00715064,0
+cocoa,against,all,B,stop width (fixed),F100,F075,D,net,12,0.00987931,1
+cocoa,against,all,B,stop width (fixed),F100,F075,D,zero,12,-0.000124151,0.666667
+cocoa,against,all,B,stop width (fixed),F150,F100,R,net,12,0.0314696,1
+cocoa,against,all,B,stop width (fixed),F150,F100,R,zero,12,-0.0126628,0
+cocoa,against,all,B,stop width (fixed),F150,F100,D,net,12,-0.00613201,0
+cocoa,against,all,B,stop width (fixed),F150,F100,D,zero,12,-0.00851654,0
+cocoa,against,all,B,stop width (fixed),F150,F025,R,net,12,0.322337,1
+cocoa,against,all,B,stop width (fixed),F150,F025,R,zero,12,-0.149457,0
+cocoa,against,all,B,stop width (fixed),F150,F025,D,net,12,-0.0134196,0.166667
+cocoa,against,all,B,stop width (fixed),F150,F025,D,zero,12,-0.0269985,0
+cocoa,against,all,B,stop type,SW,SS,R,net,12,-0.427108,0
+cocoa,against,all,B,stop type,SW,SS,R,zero,12,0.138189,1
+cocoa,against,all,B,stop type,SW,SS,D,net,12,-0.00755147,0
+cocoa,against,all,B,stop type,SW,SS,D,zero,12,-0.00222025,0.25
+cocoa,against,large,A,break-even,B025,B0,R,net,28,0.0273578,0.571429
+cocoa,against,large,A,break-even,B025,B0,R,zero,28,0.0426535,1
+cocoa,against,large,A,break-even,B025,B0,D,net,28,0.00741711,0.571429
+cocoa,against,large,A,break-even,B025,B0,D,zero,28,0.0167917,1
+cocoa,against,large,A,break-even,B050,B0,R,net,28,-0.0116669,0.214286
+cocoa,against,large,A,break-even,B050,B0,R,zero,28,-0.0110075,0.428571
+cocoa,against,large,A,break-even,B050,B0,D,net,28,-0.00348616,0.357143
+cocoa,against,large,A,break-even,B050,B0,D,zero,28,-3.32825e-06,0.428571
+cocoa,against,large,A,target,T050,T0,R,net,21,-0.0345981,0
+cocoa,against,large,A,target,T050,T0,R,zero,21,-0.0860891,0.142857
+cocoa,against,large,A,target,T050,T0,D,net,21,-0.0164975,0
+cocoa,against,large,A,target,T050,T0,D,zero,21,-0.0260488,0
+cocoa,against,large,A,target,T100,T0,R,net,21,-0.0251332,0
+cocoa,against,large,A,target,T100,T0,R,zero,21,-0.0497167,0
+cocoa,against,large,A,target,T100,T0,D,net,21,-0.00998648,0
+cocoa,against,large,A,target,T100,T0,D,zero,21,-0.0109713,0
+cocoa,against,large,A,target,T200,T0,R,net,21,0.00112425,1
+cocoa,against,large,A,target,T200,T0,R,zero,21,-0.00438355,0
+cocoa,against,large,A,target,T200,T0,D,net,21,0.00048022,1
+cocoa,against,large,A,target,T200,T0,D,zero,21,-0.00100572,0
+cocoa,against,large,A,stop width (fixed),F050,F025,R,net,12,0.134556,1
+cocoa,against,large,A,stop width (fixed),F050,F025,R,zero,12,-0.18157,0
+cocoa,against,large,A,stop width (fixed),F050,F025,D,net,12,-0.0127406,0
+cocoa,against,large,A,stop width (fixed),F050,F025,D,zero,12,-0.0344484,0
+cocoa,against,large,A,stop width (fixed),F075,F050,R,net,12,0.0279258,1
+cocoa,against,large,A,stop width (fixed),F075,F050,R,zero,12,-0.036939,0
+cocoa,against,large,A,stop width (fixed),F075,F050,D,net,12,-0.0254353,0
+cocoa,against,large,A,stop width (fixed),F075,F050,D,zero,12,-0.0167602,0
+cocoa,against,large,A,stop width (fixed),F100,F075,R,net,12,0.0463576,1
+cocoa,against,large,A,stop width (fixed),F100,F075,R,zero,12,0.0120786,1
+cocoa,against,large,A,stop width (fixed),F100,F075,D,net,12,0.00695936,1
+cocoa,against,large,A,stop width (fixed),F100,F075,D,zero,12,0.0137879,1
+cocoa,against,large,A,stop width (fixed),F150,F100,R,net,12,0.0327655,1
+cocoa,against,large,A,stop width (fixed),F150,F100,R,zero,12,-0.0157413,0
+cocoa,against,large,A,stop width (fixed),F150,F100,D,net,12,-0.00646941,0
+cocoa,against,large,A,stop width (fixed),F150,F100,D,zero,12,-0.0141541,0
+cocoa,against,large,A,stop width (fixed),F150,F025,R,net,12,0.241605,1
+cocoa,against,large,A,stop width (fixed),F150,F025,R,zero,12,-0.222171,0
+cocoa,against,large,A,stop width (fixed),F150,F025,D,net,12,-0.037686,0
+cocoa,against,large,A,stop width (fixed),F150,F025,D,zero,12,-0.0515748,0
+cocoa,against,large,A,stop type,SW,SS,R,net,12,-0.292778,0
+cocoa,against,large,A,stop type,SW,SS,R,zero,12,0.684024,1
+cocoa,against,large,A,stop type,SW,SS,D,net,12,-0.00168446,0.416667
+cocoa,against,large,A,stop type,SW,SS,D,zero,12,0.0311937,1
+cocoa,against,large,B,break-even,B025,B0,R,net,28,-0.0198728,0.5
+cocoa,against,large,B,break-even,B025,B0,R,zero,28,-0.0986499,0.178571
+cocoa,against,large,B,break-even,B025,B0,D,net,28,0.000967057,0.5
+cocoa,against,large,B,break-even,B025,B0,D,zero,28,-0.0279133,0.178571
+cocoa,against,large,B,break-even,B050,B0,R,net,28,-0.0136962,0.25
+cocoa,against,large,B,break-even,B050,B0,R,zero,28,-0.00365681,0.107143
+cocoa,against,large,B,break-even,B050,B0,D,net,28,-0.002719,0.25
+cocoa,against,large,B,break-even,B050,B0,D,zero,28,-0.00255005,0
+cocoa,against,large,B,target,T050,T0,R,net,21,-0.109914,0
+cocoa,against,large,B,target,T050,T0,R,zero,21,-0.360368,0
+cocoa,against,large,B,target,T050,T0,D,net,21,-0.0672071,0
+cocoa,against,large,B,target,T050,T0,D,zero,21,-0.111801,0
+cocoa,against,large,B,target,T100,T0,R,net,21,-0.01946,0.285714
+cocoa,against,large,B,target,T100,T0,R,zero,21,-0.124662,0
+cocoa,against,large,B,target,T100,T0,D,net,21,-0.0151387,0.285714
+cocoa,against,large,B,target,T100,T0,D,zero,21,-0.0397838,0
+cocoa,against,large,B,target,T200,T0,R,net,21,0,0
+cocoa,against,large,B,target,T200,T0,R,zero,21,0,0
+cocoa,against,large,B,target,T200,T0,D,net,21,0,0
+cocoa,against,large,B,target,T200,T0,D,zero,21,0,0
+cocoa,against,large,B,stop width (fixed),F050,F025,R,net,12,0.0478011,0.75
+cocoa,against,large,B,stop width (fixed),F050,F025,R,zero,12,-0.337295,0
+cocoa,against,large,B,stop width (fixed),F050,F025,D,net,12,0.0310552,0.833333
+cocoa,against,large,B,stop width (fixed),F050,F025,D,zero,12,-0.0077606,0.333333
+cocoa,against,large,B,stop width (fixed),F075,F050,R,net,12,-0.0537775,0.0833333
+cocoa,against,large,B,stop width (fixed),F075,F050,R,zero,12,-0.0623637,0
+cocoa,against,large,B,stop width (fixed),F075,F050,D,net,12,-0.0212282,0
+cocoa,against,large,B,stop width (fixed),F075,F050,D,zero,12,0.0297905,1
+cocoa,against,large,B,stop width (fixed),F100,F075,R,net,12,0.107912,1
+cocoa,against,large,B,stop width (fixed),F100,F075,R,zero,12,-0.0118681,0.333333
+cocoa,against,large,B,stop width (fixed),F100,F075,D,net,12,0.113573,1
+cocoa,against,large,B,stop width (fixed),F100,F075,D,zero,12,0.0491042,1
+cocoa,against,large,B,stop width (fixed),F150,F100,R,net,12,-0.0570233,0
+cocoa,against,large,B,stop width (fixed),F150,F100,R,zero,12,-0.0883608,0
+cocoa,against,large,B,stop width (fixed),F150,F100,D,net,12,-0.0202577,0
+cocoa,against,large,B,stop width (fixed),F150,F100,D,zero,12,-0.0165307,0
+cocoa,against,large,B,stop width (fixed),F150,F025,R,net,12,0.0449128,0.583333
+cocoa,against,large,B,stop width (fixed),F150,F025,R,zero,12,-0.499888,0
+cocoa,against,large,B,stop width (fixed),F150,F025,D,net,12,0.103142,1
+cocoa,against,large,B,stop width (fixed),F150,F025,D,zero,12,0.0546033,1
+cocoa,against,large,B,stop type,SW,SS,R,net,12,-0.229243,0
+cocoa,against,large,B,stop type,SW,SS,R,zero,12,0.37998,1
+cocoa,against,large,B,stop type,SW,SS,D,net,12,-0.0406176,0
+cocoa,against,large,B,stop type,SW,SS,D,zero,12,-0.0563708,0
+cocoa,with,all,A,break-even,B025,B0,R,net,28,-0.0138735,0.0714286
+cocoa,with,all,A,break-even,B025,B0,R,zero,28,0.00329732,0.464286
+cocoa,with,all,A,break-even,B025,B0,D,net,28,-0.00616945,0.0714286
+cocoa,with,all,A,break-even,B025,B0,D,zero,28,-0.00177133,0.357143
+cocoa,with,all,A,break-even,B050,B0,R,net,28,-0.00234173,0.25
+cocoa,with,all,A,break-even,B050,B0,R,zero,28,-0.0113045,0
+cocoa,with,all,A,break-even,B050,B0,D,net,28,-0.00146398,0.321429
+cocoa,with,all,A,break-even,B050,B0,D,zero,28,-0.00544401,0
+cocoa,with,all,A,target,T050,T0,R,net,21,-0.0143318,0.047619
+cocoa,with,all,A,target,T050,T0,R,zero,21,-0.0335107,0
+cocoa,with,all,A,target,T050,T0,D,net,21,-0.00792751,0.047619
+cocoa,with,all,A,target,T050,T0,D,zero,21,-0.0117289,0
+cocoa,with,all,A,target,T100,T0,R,net,21,0.00134832,0.809524
+cocoa,with,all,A,target,T100,T0,R,zero,21,-0.00892657,0.190476
+cocoa,with,all,A,target,T100,T0,D,net,21,0.00119358,0.904762
+cocoa,with,all,A,target,T100,T0,D,zero,21,-0.000886769,0.238095
+cocoa,with,all,A,target,T200,T0,R,net,21,0.000757183,0.857143
+cocoa,with,all,A,target,T200,T0,R,zero,21,0.00925496,1
+cocoa,with,all,A,target,T200,T0,D,net,21,0.000641185,0.857143
+cocoa,with,all,A,target,T200,T0,D,zero,21,0.00292449,1
+cocoa,with,all,A,stop width (fixed),F050,F025,R,net,12,0.261922,1
+cocoa,with,all,A,stop width (fixed),F050,F025,R,zero,12,-0.0202934,0.25
+cocoa,with,all,A,stop width (fixed),F050,F025,D,net,12,0.012884,1
+cocoa,with,all,A,stop width (fixed),F050,F025,D,zero,12,0.00547283,1
+cocoa,with,all,A,stop width (fixed),F075,F050,R,net,12,0.0807309,1
+cocoa,with,all,A,stop width (fixed),F075,F050,R,zero,12,-0.0317024,0
+cocoa,with,all,A,stop width (fixed),F075,F050,D,net,12,0.00795156,1
+cocoa,with,all,A,stop width (fixed),F075,F050,D,zero,12,-0.0132306,0
+cocoa,with,all,A,stop width (fixed),F100,F075,R,net,12,0.0202359,1
+cocoa,with,all,A,stop width (fixed),F100,F075,R,zero,12,-0.00763409,0
+cocoa,with,all,A,stop width (fixed),F100,F075,D,net,12,-0.012178,0
+cocoa,with,all,A,stop width (fixed),F100,F075,D,zero,12,-0.00501353,0
+cocoa,with,all,A,stop width (fixed),F150,F100,R,net,12,0.0332485,1
+cocoa,with,all,A,stop width (fixed),F150,F100,R,zero,12,-0.000268966,0.333333
+cocoa,with,all,A,stop width (fixed),F150,F100,D,net,12,-0.00483707,0
+cocoa,with,all,A,stop width (fixed),F150,F100,D,zero,12,0.00102064,1
+cocoa,with,all,A,stop width (fixed),F150,F025,R,net,12,0.396137,1
+cocoa,with,all,A,stop width (fixed),F150,F025,R,zero,12,-0.0598988,0
+cocoa,with,all,A,stop width (fixed),F150,F025,D,net,12,0.00382043,0.833333
+cocoa,with,all,A,stop width (fixed),F150,F025,D,zero,12,-0.0117507,0
+cocoa,with,all,A,stop type,SW,SS,R,net,12,-0.520499,0
+cocoa,with,all,A,stop type,SW,SS,R,zero,12,0.0758995,1
+cocoa,with,all,A,stop type,SW,SS,D,net,12,-0.00197072,0.166667
+cocoa,with,all,A,stop type,SW,SS,D,zero,12,-0.000645892,0.5
+cocoa,with,all,B,break-even,B025,B0,R,net,28,-0.00303768,0.5
+cocoa,with,all,B,break-even,B025,B0,R,zero,28,0.00894119,0.678571
+cocoa,with,all,B,break-even,B025,B0,D,net,28,-0.00171809,0.5
+cocoa,with,all,B,break-even,B025,B0,D,zero,28,0.0021005,0.642857
+cocoa,with,all,B,break-even,B050,B0,R,net,28,0.0058963,0.892857
+cocoa,with,all,B,break-even,B050,B0,R,zero,28,0.00468301,0.75
+cocoa,with,all,B,break-even,B050,B0,D,net,28,0.00216622,0.857143
+cocoa,with,all,B,break-even,B050,B0,D,zero,28,0.00177724,0.75
+cocoa,with,all,B,target,T050,T0,R,net,21,-0.0122602,0.190476
+cocoa,with,all,B,target,T050,T0,R,zero,21,-0.0118911,0.142857
+cocoa,with,all,B,target,T050,T0,D,net,21,-0.00437082,0.190476
+cocoa,with,all,B,target,T050,T0,D,zero,21,-0.00838785,0
+cocoa,with,all,B,target,T100,T0,R,net,21,-0.021518,0
+cocoa,with,all,B,target,T100,T0,R,zero,21,-0.0239406,0
+cocoa,with,all,B,target,T100,T0,D,net,21,-0.0109386,0
+cocoa,with,all,B,target,T100,T0,D,zero,21,-0.0105614,0
+cocoa,with,all,B,target,T200,T0,R,net,21,-0.00226726,0
+cocoa,with,all,B,target,T200,T0,R,zero,21,-0.0035357,0
+cocoa,with,all,B,target,T200,T0,D,net,21,-0.00113242,0
+cocoa,with,all,B,target,T200,T0,D,zero,21,-0.0017663,0
+cocoa,with,all,B,stop width (fixed),F050,F025,R,net,12,0.162698,1
+cocoa,with,all,B,stop width (fixed),F050,F025,R,zero,12,-0.0572013,0
+cocoa,with,all,B,stop width (fixed),F050,F025,D,net,12,-0.010848,0.0833333
+cocoa,with,all,B,stop width (fixed),F050,F025,D,zero,12,-0.0134282,0
+cocoa,with,all,B,stop width (fixed),F075,F050,R,net,12,0.0534103,1
+cocoa,with,all,B,stop width (fixed),F075,F050,R,zero,12,0.00814471,1
+cocoa,with,all,B,stop width (fixed),F075,F050,D,net,12,-0.0114647,0
+cocoa,with,all,B,stop width (fixed),F075,F050,D,zero,12,0.00698064,1
+cocoa,with,all,B,stop width (fixed),F100,F075,R,net,12,0.0325933,1
+cocoa,with,all,B,stop width (fixed),F100,F075,R,zero,12,-0.0137556,0
+cocoa,with,all,B,stop width (fixed),F100,F075,D,net,12,-0.00557648,0
+cocoa,with,all,B,stop width (fixed),F100,F075,D,zero,12,-0.0108473,0
+cocoa,with,all,B,stop width (fixed),F150,F100,R,net,12,0.0336457,1
+cocoa,with,all,B,stop width (fixed),F150,F100,R,zero,12,-0.00431032,0
+cocoa,with,all,B,stop width (fixed),F150,F100,D,net,12,-0.00957434,0
+cocoa,with,all,B,stop width (fixed),F150,F100,D,zero,12,-0.0075267,0
+cocoa,with,all,B,stop width (fixed),F150,F025,R,net,12,0.282347,1
+cocoa,with,all,B,stop width (fixed),F150,F025,R,zero,12,-0.0671225,0
+cocoa,with,all,B,stop width (fixed),F150,F025,D,net,12,-0.0374634,0
+cocoa,with,all,B,stop width (fixed),F150,F025,D,zero,12,-0.0248216,0
+cocoa,with,all,B,stop type,SW,SS,R,net,12,-0.477428,0
+cocoa,with,all,B,stop type,SW,SS,R,zero,12,0.134789,1
+cocoa,with,all,B,stop type,SW,SS,D,net,12,0.00144146,0.583333
+cocoa,with,all,B,stop type,SW,SS,D,zero,12,0.00747366,1
+cocoa,with,large,A,break-even,B025,B0,R,net,28,0.00506181,0.392857
+cocoa,with,large,A,break-even,B025,B0,R,zero,28,-0.0197025,0.214286
+cocoa,with,large,A,break-even,B025,B0,D,net,28,-0.00961111,0.285714
+cocoa,with,large,A,break-even,B025,B0,D,zero,28,-0.0251451,0.0357143
+cocoa,with,large,A,break-even,B050,B0,R,net,28,0.00519933,0.678571
+cocoa,with,large,A,break-even,B050,B0,R,zero,28,-0.0098456,0.107143
+cocoa,with,large,A,break-even,B050,B0,D,net,28,0.000745746,0.678571
+cocoa,with,large,A,break-even,B050,B0,D,zero,28,-0.00767555,0
+cocoa,with,large,A,target,T050,T0,R,net,21,-0.0204766,0.047619
+cocoa,with,large,A,target,T050,T0,R,zero,21,0.0037402,0.333333
+cocoa,with,large,A,target,T050,T0,D,net,21,-0.0121363,0.047619
+cocoa,with,large,A,target,T050,T0,D,zero,21,-0.0106039,0.047619
+cocoa,with,large,A,target,T100,T0,R,net,21,-0.0154378,0
+cocoa,with,large,A,target,T100,T0,R,zero,21,-0.0334301,0
+cocoa,with,large,A,target,T100,T0,D,net,21,-0.00859351,0
+cocoa,with,large,A,target,T100,T0,D,zero,21,-0.0169293,0
+cocoa,with,large,A,target,T200,T0,R,net,21,0.0052746,0.857143
+cocoa,with,large,A,target,T200,T0,R,zero,21,0.0113871,1
+cocoa,with,large,A,target,T200,T0,D,net,21,0.0044679,0.857143
+cocoa,with,large,A,target,T200,T0,D,zero,21,0.00585904,1
+cocoa,with,large,A,stop width (fixed),F050,F025,R,net,12,0.229562,1
+cocoa,with,large,A,stop width (fixed),F050,F025,R,zero,12,0.0815487,1
+cocoa,with,large,A,stop width (fixed),F050,F025,D,net,12,-0.019066,0.0833333
+cocoa,with,large,A,stop width (fixed),F050,F025,D,zero,12,0.0192273,1
+cocoa,with,large,A,stop width (fixed),F075,F050,R,net,12,0.169677,1
+cocoa,with,large,A,stop width (fixed),F075,F050,R,zero,12,-0.0214674,0
+cocoa,with,large,A,stop width (fixed),F075,F050,D,net,12,0.0508011,1
+cocoa,with,large,A,stop width (fixed),F075,F050,D,zero,12,-0.0172604,0
+cocoa,with,large,A,stop width (fixed),F100,F075,R,net,12,0.00814781,1
+cocoa,with,large,A,stop width (fixed),F100,F075,R,zero,12,0.00796077,1
+cocoa,with,large,A,stop width (fixed),F100,F075,D,net,12,-0.0258895,0
+cocoa,with,large,A,stop width (fixed),F100,F075,D,zero,12,0.00143403,0.666667
+cocoa,with,large,A,stop width (fixed),F150,F100,R,net,12,0.039372,1
+cocoa,with,large,A,stop width (fixed),F150,F100,R,zero,12,0.00337402,0.666667
+cocoa,with,large,A,stop width (fixed),F150,F100,D,net,12,-0.00494271,0
+cocoa,with,large,A,stop width (fixed),F150,F100,D,zero,12,-0.00401206,0
+cocoa,with,large,A,stop width (fixed),F150,F025,R,net,12,0.446759,1
+cocoa,with,large,A,stop width (fixed),F150,F025,R,zero,12,0.0714161,1
+cocoa,with,large,A,stop width (fixed),F150,F025,D,net,12,0.000902798,0.583333
+cocoa,with,large,A,stop width (fixed),F150,F025,D,zero,12,-0.000611199,0.666667
+cocoa,with,large,A,stop type,SW,SS,R,net,12,-0.53409,0
+cocoa,with,large,A,stop type,SW,SS,R,zero,12,-0.122749,0
+cocoa,with,large,A,stop type,SW,SS,D,net,12,0.0445624,1
+cocoa,with,large,A,stop type,SW,SS,D,zero,12,0.0275429,1
+cocoa,with,large,B,break-even,B025,B0,R,net,28,0.0750353,0.857143
+cocoa,with,large,B,break-even,B025,B0,R,zero,28,0.096085,1
+cocoa,with,large,B,break-even,B025,B0,D,net,28,0.0376411,0.857143
+cocoa,with,large,B,break-even,B025,B0,D,zero,28,0.0372046,1
+cocoa,with,large,B,break-even,B050,B0,R,net,28,0.0339704,0.75
+cocoa,with,large,B,break-even,B050,B0,R,zero,28,0.0423816,0.75
+cocoa,with,large,B,break-even,B050,B0,D,net,28,0.0181026,0.75
+cocoa,with,large,B,break-even,B050,B0,D,zero,28,0.0201268,0.75
+cocoa,with,large,B,target,T050,T0,R,net,21,0.131943,1
+cocoa,with,large,B,target,T050,T0,R,zero,21,0.148748,1
+cocoa,with,large,B,target,T050,T0,D,net,21,0.0612987,1
+cocoa,with,large,B,target,T050,T0,D,zero,21,0.0381236,1
+cocoa,with,large,B,target,T100,T0,R,net,21,-0.00734002,0
+cocoa,with,large,B,target,T100,T0,R,zero,21,-0.0200631,0
+cocoa,with,large,B,target,T100,T0,D,net,21,-0.00601185,0
+cocoa,with,large,B,target,T100,T0,D,zero,21,-0.0125404,0
+cocoa,with,large,B,target,T200,T0,R,net,21,0,0
+cocoa,with,large,B,target,T200,T0,R,zero,21,0,0
+cocoa,with,large,B,target,T200,T0,D,net,21,0,0
+cocoa,with,large,B,target,T200,T0,D,zero,21,0,0
+cocoa,with,large,B,stop width (fixed),F050,F025,R,net,12,0.327972,1
+cocoa,with,large,B,stop width (fixed),F050,F025,R,zero,12,0.188309,1
+cocoa,with,large,B,stop width (fixed),F050,F025,D,net,12,-0.0198764,0
+cocoa,with,large,B,stop width (fixed),F050,F025,D,zero,12,-0.00363965,0.5
+cocoa,with,large,B,stop width (fixed),F075,F050,R,net,12,0.0793066,1
+cocoa,with,large,B,stop width (fixed),F075,F050,R,zero,12,-0.00301515,0.416667
+cocoa,with,large,B,stop width (fixed),F075,F050,D,net,12,-0.0423895,0
+cocoa,with,large,B,stop width (fixed),F075,F050,D,zero,12,-0.0529784,0
+cocoa,with,large,B,stop width (fixed),F100,F075,R,net,12,0.0599054,1
+cocoa,with,large,B,stop width (fixed),F100,F075,R,zero,12,0.0214024,1
+cocoa,with,large,B,stop width (fixed),F100,F075,D,net,12,-0.0221374,0
+cocoa,with,large,B,stop width (fixed),F100,F075,D,zero,12,-0.0300684,0
+cocoa,with,large,B,stop width (fixed),F150,F100,R,net,12,0.042295,1
+cocoa,with,large,B,stop width (fixed),F150,F100,R,zero,12,0.0329666,1
+cocoa,with,large,B,stop width (fixed),F150,F100,D,net,12,-0.0706904,0
+cocoa,with,large,B,stop width (fixed),F150,F100,D,zero,12,-0.0427904,0
+cocoa,with,large,B,stop width (fixed),F150,F025,R,net,12,0.509479,1
+cocoa,with,large,B,stop width (fixed),F150,F025,R,zero,12,0.239663,1
+cocoa,with,large,B,stop width (fixed),F150,F025,D,net,12,-0.155094,0
+cocoa,with,large,B,stop width (fixed),F150,F025,D,zero,12,-0.129477,0
+cocoa,with,large,B,stop type,SW,SS,R,net,12,-0.497223,0
+cocoa,with,large,B,stop type,SW,SS,R,zero,12,-0.306093,0
+cocoa,with,large,B,stop type,SW,SS,D,net,12,0.0423312,1
+cocoa,with,large,B,stop type,SW,SS,D,zero,12,0.0208728,0.833333
+soft,against,all,A,break-even,B025,B0,R,net,28,-0.010737,0.0357143
+soft,against,all,A,break-even,B025,B0,R,zero,28,0.000959579,0.75
+soft,against,all,A,break-even,B025,B0,D,net,28,-0.00455315,0
+soft,against,all,A,break-even,B025,B0,D,zero,28,0.00381546,0.964286
+soft,against,all,A,break-even,B050,B0,R,net,28,-0.00460315,0
+soft,against,all,A,break-even,B050,B0,R,zero,28,-0.00749364,0
+soft,against,all,A,break-even,B050,B0,D,net,28,-0.00152228,0.0714286
+soft,against,all,A,break-even,B050,B0,D,zero,28,-0.00230347,0
+soft,against,all,A,target,T050,T0,R,net,21,-0.0184239,0
+soft,against,all,A,target,T050,T0,R,zero,21,-0.0368223,0
+soft,against,all,A,target,T050,T0,D,net,21,-0.00989589,0
+soft,against,all,A,target,T050,T0,D,zero,21,-0.013211,0
+soft,against,all,A,target,T100,T0,R,net,21,-0.00433975,0
+soft,against,all,A,target,T100,T0,R,zero,21,-8.36856e-05,0.333333
+soft,against,all,A,target,T100,T0,D,net,21,-0.00236936,0
+soft,against,all,A,target,T100,T0,D,zero,21,-0.000827395,0.190476
+soft,against,all,A,target,T200,T0,R,net,21,-0.000877084,0.285714
+soft,against,all,A,target,T200,T0,R,zero,21,0.00331737,1
+soft,against,all,A,target,T200,T0,D,net,21,-0.000318164,0.285714
+soft,against,all,A,target,T200,T0,D,zero,21,0.00107604,1
+soft,against,all,A,stop width (fixed),F050,F025,R,net,12,0.242911,1
+soft,against,all,A,stop width (fixed),F050,F025,R,zero,12,-0.0406517,0
+soft,against,all,A,stop width (fixed),F050,F025,D,net,12,-0.00159706,0
+soft,against,all,A,stop width (fixed),F050,F025,D,zero,12,-0.00388074,0
+soft,against,all,A,stop width (fixed),F075,F050,R,net,12,0.0759541,1
+soft,against,all,A,stop width (fixed),F075,F050,R,zero,12,-0.0186885,0
+soft,against,all,A,stop width (fixed),F075,F050,D,net,12,-0.00535908,0
+soft,against,all,A,stop width (fixed),F075,F050,D,zero,12,-0.00773415,0
+soft,against,all,A,stop width (fixed),F100,F075,R,net,12,0.0426981,1
+soft,against,all,A,stop width (fixed),F100,F075,R,zero,12,0.00117224,0.75
+soft,against,all,A,stop width (fixed),F100,F075,D,net,12,-0.000638002,0.25
+soft,against,all,A,stop width (fixed),F100,F075,D,zero,12,0.00278232,1
+soft,against,all,A,stop width (fixed),F150,F100,R,net,12,0.0427276,1
+soft,against,all,A,stop width (fixed),F150,F100,R,zero,12,-0.00577588,0
+soft,against,all,A,stop width (fixed),F150,F100,D,net,12,-0.00123183,0.0833333
+soft,against,all,A,stop width (fixed),F150,F100,D,zero,12,-0.00485755,0
+soft,against,all,A,stop width (fixed),F150,F025,R,net,12,0.40429,1
+soft,against,all,A,stop width (fixed),F150,F025,R,zero,12,-0.0639438,0
+soft,against,all,A,stop width (fixed),F150,F025,D,net,12,-0.00882597,0
+soft,against,all,A,stop width (fixed),F150,F025,D,zero,12,-0.0136901,0
+soft,against,all,A,stop type,SW,SS,R,net,12,-0.452107,0
+soft,against,all,A,stop type,SW,SS,R,zero,12,-0.00568598,0.333333
+soft,against,all,A,stop type,SW,SS,D,net,12,-0.00919509,0
+soft,against,all,A,stop type,SW,SS,D,zero,12,-0.00396717,0
+soft,against,all,B,break-even,B025,B0,R,net,28,0.0054751,0.785714
+soft,against,all,B,break-even,B025,B0,R,zero,28,0.00296856,0.75
+soft,against,all,B,break-even,B025,B0,D,net,28,0.00542288,0.892857
+soft,against,all,B,break-even,B025,B0,D,zero,28,0.00295449,0.892857
+soft,against,all,B,break-even,B050,B0,R,net,28,-0.00380289,0.0357143
+soft,against,all,B,break-even,B050,B0,R,zero,28,0.000234958,0.357143
+soft,against,all,B,break-even,B050,B0,D,net,28,-0.00210882,0.0714286
+soft,against,all,B,break-even,B050,B0,D,zero,28,-0.000187764,0.285714
+soft,against,all,B,target,T050,T0,R,net,21,-0.0146993,0.047619
+soft,against,all,B,target,T050,T0,R,zero,21,-0.0333189,0
+soft,against,all,B,target,T050,T0,D,net,21,-0.00833557,0
+soft,against,all,B,target,T050,T0,D,zero,21,-0.0129004,0
+soft,against,all,B,target,T100,T0,R,net,21,-0.00221436,0.190476
+soft,against,all,B,target,T100,T0,R,zero,21,-0.00919263,0
+soft,against,all,B,target,T100,T0,D,net,21,-0.00186725,0
+soft,against,all,B,target,T100,T0,D,zero,21,-0.00501681,0
+soft,against,all,B,target,T200,T0,R,net,21,0.00446836,1
+soft,against,all,B,target,T200,T0,R,zero,21,0.00498611,1
+soft,against,all,B,target,T200,T0,D,net,21,0.00238675,1
+soft,against,all,B,target,T200,T0,D,zero,21,0.0017568,1
+soft,against,all,B,stop width (fixed),F050,F025,R,net,12,0.152575,1
+soft,against,all,B,stop width (fixed),F050,F025,R,zero,12,-0.0539298,0
+soft,against,all,B,stop width (fixed),F050,F025,D,net,12,-0.00806218,0
+soft,against,all,B,stop width (fixed),F050,F025,D,zero,12,-0.00940274,0
+soft,against,all,B,stop width (fixed),F075,F050,R,net,12,0.0636081,1
+soft,against,all,B,stop width (fixed),F075,F050,R,zero,12,0.00259756,0.666667
+soft,against,all,B,stop width (fixed),F075,F050,D,net,12,0.00150026,0.833333
+soft,against,all,B,stop width (fixed),F075,F050,D,zero,12,0.00602787,1
+soft,against,all,B,stop width (fixed),F100,F075,R,net,12,0.0268438,1
+soft,against,all,B,stop width (fixed),F100,F075,R,zero,12,-0.0127305,0
+soft,against,all,B,stop width (fixed),F100,F075,D,net,12,-0.00345999,0
+soft,against,all,B,stop width (fixed),F100,F075,D,zero,12,-0.0080014,0
+soft,against,all,B,stop width (fixed),F150,F100,R,net,12,0.02518,1
+soft,against,all,B,stop width (fixed),F150,F100,R,zero,12,-0.00735348,0
+soft,against,all,B,stop width (fixed),F150,F100,D,net,12,-0.00941561,0
+soft,against,all,B,stop width (fixed),F150,F100,D,zero,12,-0.00793729,0
+soft,against,all,B,stop width (fixed),F150,F025,R,net,12,0.268206,1
+soft,against,all,B,stop width (fixed),F150,F025,R,zero,12,-0.0714162,0
+soft,against,all,B,stop width (fixed),F150,F025,D,net,12,-0.0194375,0
+soft,against,all,B,stop width (fixed),F150,F025,D,zero,12,-0.0193136,0
+soft,against,all,B,stop type,SW,SS,R,net,12,-0.348597,0
+soft,against,all,B,stop type,SW,SS,R,zero,12,0.0547804,1
+soft,against,all,B,stop type,SW,SS,D,net,12,-0.00488395,0
+soft,against,all,B,stop type,SW,SS,D,zero,12,-0.00365274,0
+soft,against,large,A,break-even,B025,B0,R,net,28,-0.0225898,0.107143
+soft,against,large,A,break-even,B025,B0,R,zero,28,-0.0147488,0.178571
+soft,against,large,A,break-even,B025,B0,D,net,28,-0.014587,0.0714286
+soft,against,large,A,break-even,B025,B0,D,zero,28,-0.00907677,0.285714
+soft,against,large,A,break-even,B050,B0,R,net,28,-0.0168391,0.0357143
+soft,against,large,A,break-even,B050,B0,R,zero,28,-0.00533215,0.107143
+soft,against,large,A,break-even,B050,B0,D,net,28,-0.00818575,0.0357143
+soft,against,large,A,break-even,B050,B0,D,zero,28,-0.00301381,0.178571
+soft,against,large,A,target,T050,T0,R,net,21,-0.0138367,0.190476
+soft,against,large,A,target,T050,T0,R,zero,21,-0.0524944,0.047619
+soft,against,large,A,target,T050,T0,D,net,21,-0.0116333,0.0952381
+soft,against,large,A,target,T050,T0,D,zero,21,-0.0276445,0
+soft,against,large,A,target,T100,T0,R,net,21,-0.0253571,0
+soft,against,large,A,target,T100,T0,R,zero,21,-0.0235149,0
+soft,against,large,A,target,T100,T0,D,net,21,-0.0112398,0
+soft,against,large,A,target,T100,T0,D,zero,21,-0.0114415,0
+soft,against,large,A,target,T200,T0,R,net,21,-0.00539439,0
+soft,against,large,A,target,T200,T0,R,zero,21,-0.00849465,0
+soft,against,large,A,target,T200,T0,D,net,21,-0.00231275,0
+soft,against,large,A,target,T200,T0,D,zero,21,-0.00187635,0
+soft,against,large,A,stop width (fixed),F050,F025,R,net,12,0.201273,1
+soft,against,large,A,stop width (fixed),F050,F025,R,zero,12,-0.0687015,0
+soft,against,large,A,stop width (fixed),F050,F025,D,net,12,-0.0054064,0.25
+soft,against,large,A,stop width (fixed),F050,F025,D,zero,12,-0.00163076,0.333333
+soft,against,large,A,stop width (fixed),F075,F050,R,net,12,0.0650212,1
+soft,against,large,A,stop width (fixed),F075,F050,R,zero,12,-0.0296046,0
+soft,against,large,A,stop width (fixed),F075,F050,D,net,12,-0.00695868,0
+soft,against,large,A,stop width (fixed),F075,F050,D,zero,12,-0.00665883,0
+soft,against,large,A,stop width (fixed),F100,F075,R,net,12,0.0778337,1
+soft,against,large,A,stop width (fixed),F100,F075,R,zero,12,0.0270228,1
+soft,against,large,A,stop width (fixed),F100,F075,D,net,12,0.0383644,1
+soft,against,large,A,stop width (fixed),F100,F075,D,zero,12,0.0351662,1
+soft,against,large,A,stop width (fixed),F150,F100,R,net,12,0.0297988,1
+soft,against,large,A,stop width (fixed),F150,F100,R,zero,12,-0.0238061,0
+soft,against,large,A,stop width (fixed),F150,F100,D,net,12,0.00467655,1
+soft,against,large,A,stop width (fixed),F150,F100,D,zero,12,-0.00591076,0
+soft,against,large,A,stop width (fixed),F150,F025,R,net,12,0.373927,1
+soft,against,large,A,stop width (fixed),F150,F025,R,zero,12,-0.0950894,0
+soft,against,large,A,stop width (fixed),F150,F025,D,net,12,0.0306759,1
+soft,against,large,A,stop width (fixed),F150,F025,D,zero,12,0.0209659,1
+soft,against,large,A,stop type,SW,SS,R,net,12,-0.3496,0
+soft,against,large,A,stop type,SW,SS,R,zero,12,0.308335,1
+soft,against,large,A,stop type,SW,SS,D,net,12,-0.037504,0
+soft,against,large,A,stop type,SW,SS,D,zero,12,-0.0184589,0
+soft,against,large,B,break-even,B025,B0,R,net,28,-0.00409372,0.642857
+soft,against,large,B,break-even,B025,B0,R,zero,28,-0.0373441,0.178571
+soft,against,large,B,break-even,B025,B0,D,net,28,0.00050686,0.571429
+soft,against,large,B,break-even,B025,B0,D,zero,28,-0.0133858,0.142857
+soft,against,large,B,break-even,B050,B0,R,net,28,-0.015903,0
+soft,against,large,B,break-even,B050,B0,R,zero,28,-0.00689172,0.107143
+soft,against,large,B,break-even,B050,B0,D,net,28,-0.00702886,0
+soft,against,large,B,break-even,B050,B0,D,zero,28,-0.00328322,0.0357143
+soft,against,large,B,target,T050,T0,R,net,21,-0.0145255,0.333333
+soft,against,large,B,target,T050,T0,R,zero,21,-0.0866209,0
+soft,against,large,B,target,T050,T0,D,net,21,-0.00666835,0.380952
+soft,against,large,B,target,T050,T0,D,zero,21,-0.0219961,0
+soft,against,large,B,target,T100,T0,R,net,21,0.00364132,0.333333
+soft,against,large,B,target,T100,T0,R,zero,21,-0.000645195,0.285714
+soft,against,large,B,target,T100,T0,D,net,21,-0.00401098,0.333333
+soft,against,large,B,target,T100,T0,D,zero,21,-0.010522,0
+soft,against,large,B,target,T200,T0,R,net,21,-0.00138247,0.142857
+soft,against,large,B,target,T200,T0,R,zero,21,-0.00343374,0
+soft,against,large,B,target,T200,T0,D,net,21,-0.00121902,0
+soft,against,large,B,target,T200,T0,D,zero,21,-0.00237166,0
+soft,against,large,B,stop width (fixed),F050,F025,R,net,12,0.054692,1
+soft,against,large,B,stop width (fixed),F050,F025,R,zero,12,-0.101322,0
+soft,against,large,B,stop width (fixed),F050,F025,D,net,12,0.00673232,0.916667
+soft,against,large,B,stop width (fixed),F050,F025,D,zero,12,0.0251481,1
+soft,against,large,B,stop width (fixed),F075,F050,R,net,12,0.0342112,1
+soft,against,large,B,stop width (fixed),F075,F050,R,zero,12,-0.0310359,0
+soft,against,large,B,stop width (fixed),F075,F050,D,net,12,0.0187177,1
+soft,against,large,B,stop width (fixed),F075,F050,D,zero,12,0.0272016,1
+soft,against,large,B,stop width (fixed),F100,F075,R,net,12,0.0241653,1
+soft,against,large,B,stop width (fixed),F100,F075,R,zero,12,-0.0360307,0
+soft,against,large,B,stop width (fixed),F100,F075,D,net,12,0.0257774,1
+soft,against,large,B,stop width (fixed),F100,F075,D,zero,12,0.00668882,1
+soft,against,large,B,stop width (fixed),F150,F100,R,net,12,-0.0204332,0
+soft,against,large,B,stop width (fixed),F150,F100,R,zero,12,-0.0509131,0
+soft,against,large,B,stop width (fixed),F150,F100,D,net,12,-0.0153429,0
+soft,against,large,B,stop width (fixed),F150,F100,D,zero,12,-0.00894591,0
+soft,against,large,B,stop width (fixed),F150,F025,R,net,12,0.0926353,1
+soft,against,large,B,stop width (fixed),F150,F025,R,zero,12,-0.219302,0
+soft,against,large,B,stop width (fixed),F150,F025,D,net,12,0.0358845,1
+soft,against,large,B,stop width (fixed),F150,F025,D,zero,12,0.0500926,1
+soft,against,large,B,stop type,SW,SS,R,net,12,-0.271559,0
+soft,against,large,B,stop type,SW,SS,R,zero,12,0.114441,1
+soft,against,large,B,stop type,SW,SS,D,net,12,-0.0184446,0
+soft,against,large,B,stop type,SW,SS,D,zero,12,-0.0241518,0
+soft,with,all,A,break-even,B025,B0,R,net,28,-0.0136864,0
+soft,with,all,A,break-even,B025,B0,R,zero,28,-0.00809199,0.107143
+soft,with,all,A,break-even,B025,B0,D,net,28,-0.00639193,0
+soft,with,all,A,break-even,B025,B0,D,zero,28,-0.00252747,0.214286
+soft,with,all,A,break-even,B050,B0,R,net,28,-0.0007236,0.392857
+soft,with,all,A,break-even,B050,B0,R,zero,28,-0.00213511,0.178571
+soft,with,all,A,break-even,B050,B0,D,net,28,-6.9265e-05,0.607143
+soft,with,all,A,break-even,B050,B0,D,zero,28,-0.0011178,0.178571
+soft,with,all,A,target,T050,T0,R,net,21,-0.016968,0
+soft,with,all,A,target,T050,T0,R,zero,21,-0.035826,0
+soft,with,all,A,target,T050,T0,D,net,21,-0.00858813,0
+soft,with,all,A,target,T050,T0,D,zero,21,-0.0108584,0
+soft,with,all,A,target,T100,T0,R,net,21,-0.0100828,0
+soft,with,all,A,target,T100,T0,R,zero,21,-0.0212199,0
+soft,with,all,A,target,T100,T0,D,net,21,-0.00457877,0
+soft,with,all,A,target,T100,T0,D,zero,21,-0.0075471,0
+soft,with,all,A,target,T200,T0,R,net,21,-0.00247208,0
+soft,with,all,A,target,T200,T0,R,zero,21,-0.00375299,0
+soft,with,all,A,target,T200,T0,D,net,21,-0.00119463,0
+soft,with,all,A,target,T200,T0,D,zero,21,-0.00135766,0
+soft,with,all,A,stop width (fixed),F050,F025,R,net,12,0.269425,1
+soft,with,all,A,stop width (fixed),F050,F025,R,zero,12,-0.000679359,0.5
+soft,with,all,A,stop width (fixed),F050,F025,D,net,12,0.0030931,0.833333
+soft,with,all,A,stop width (fixed),F050,F025,D,zero,12,0.00188521,0.666667
+soft,with,all,A,stop width (fixed),F075,F050,R,net,12,0.0775195,1
+soft,with,all,A,stop width (fixed),F075,F050,R,zero,12,-0.0135916,0
+soft,with,all,A,stop width (fixed),F075,F050,D,net,12,-0.00612348,0
+soft,with,all,A,stop width (fixed),F075,F050,D,zero,12,-0.00813863,0
+soft,with,all,A,stop width (fixed),F100,F075,R,net,12,0.0387536,1
+soft,with,all,A,stop width (fixed),F100,F075,R,zero,12,-0.00467279,0
+soft,with,all,A,stop width (fixed),F100,F075,D,net,12,-0.00612965,0
+soft,with,all,A,stop width (fixed),F100,F075,D,zero,12,-0.00601563,0
+soft,with,all,A,stop width (fixed),F150,F100,R,net,12,0.0465775,1
+soft,with,all,A,stop width (fixed),F150,F100,R,zero,12,0.00526232,1
+soft,with,all,A,stop width (fixed),F150,F100,D,net,12,-0.000523317,0.0833333
+soft,with,all,A,stop width (fixed),F150,F100,D,zero,12,0.00287141,1
+soft,with,all,A,stop width (fixed),F150,F025,R,net,12,0.432275,1
+soft,with,all,A,stop width (fixed),F150,F025,R,zero,12,-0.0136814,0.416667
+soft,with,all,A,stop width (fixed),F150,F025,D,net,12,-0.00968335,0
+soft,with,all,A,stop width (fixed),F150,F025,D,zero,12,-0.00939764,0
+soft,with,all,A,stop type,SW,SS,R,net,12,-0.441493,0
+soft,with,all,A,stop type,SW,SS,R,zero,12,0.0437871,1
+soft,with,all,A,stop type,SW,SS,D,net,12,0.00479376,1
+soft,with,all,A,stop type,SW,SS,D,zero,12,0.00354798,0.916667
+soft,with,all,B,break-even,B025,B0,R,net,28,0.000529236,0.464286
+soft,with,all,B,break-even,B025,B0,R,zero,28,0.00415254,0.392857
+soft,with,all,B,break-even,B025,B0,D,net,28,-0.000502922,0.464286
+soft,with,all,B,break-even,B025,B0,D,zero,28,-0.000410492,0.321429
+soft,with,all,B,break-even,B050,B0,R,net,28,0.00463893,0.928571
+soft,with,all,B,break-even,B050,B0,R,zero,28,0.00250189,0.357143
+soft,with,all,B,break-even,B050,B0,D,net,28,0.00116293,0.857143
+soft,with,all,B,break-even,B050,B0,D,zero,28,-0.000162965,0.25
+soft,with,all,B,target,T050,T0,R,net,21,-0.0240824,0
+soft,with,all,B,target,T050,T0,R,zero,21,-0.0215357,0
+soft,with,all,B,target,T050,T0,D,net,21,-0.0112135,0
+soft,with,all,B,target,T050,T0,D,zero,21,-0.00892227,0
+soft,with,all,B,target,T100,T0,R,net,21,-0.0103461,0
+soft,with,all,B,target,T100,T0,R,zero,21,-0.0198301,0
+soft,with,all,B,target,T100,T0,D,net,21,-0.00434041,0
+soft,with,all,B,target,T100,T0,D,zero,21,-0.00637185,0
+soft,with,all,B,target,T200,T0,R,net,21,0.000492871,0.857143
+soft,with,all,B,target,T200,T0,R,zero,21,5.55565e-05,0.714286
+soft,with,all,B,target,T200,T0,D,net,21,0.000462447,0.857143
+soft,with,all,B,target,T200,T0,D,zero,21,0.000192048,0.857143
+soft,with,all,B,stop width (fixed),F050,F025,R,net,12,0.179757,1
+soft,with,all,B,stop width (fixed),F050,F025,R,zero,12,-0.0253826,0
+soft,with,all,B,stop width (fixed),F050,F025,D,net,12,-0.00178475,0.166667
+soft,with,all,B,stop width (fixed),F050,F025,D,zero,12,-0.00273313,0
+soft,with,all,B,stop width (fixed),F075,F050,R,net,12,0.0498567,1
+soft,with,all,B,stop width (fixed),F075,F050,R,zero,12,-0.0112054,0
+soft,with,all,B,stop width (fixed),F075,F050,D,net,12,-0.00933146,0
+soft,with,all,B,stop width (fixed),F075,F050,D,zero,12,-0.00479155,0
+soft,with,all,B,stop width (fixed),F100,F075,R,net,12,0.0301776,1
+soft,with,all,B,stop width (fixed),F100,F075,R,zero,12,-0.00444442,0
+soft,with,all,B,stop width (fixed),F100,F075,D,net,12,-0.00408217,0
+soft,with,all,B,stop width (fixed),F100,F075,D,zero,12,-0.00363326,0
+soft,with,all,B,stop width (fixed),F150,F100,R,net,12,0.0340399,1
+soft,with,all,B,stop width (fixed),F150,F100,R,zero,12,-0.00338026,0
+soft,with,all,B,stop width (fixed),F150,F100,D,net,12,-0.002371,0
+soft,with,all,B,stop width (fixed),F150,F100,D,zero,12,-0.00567028,0
+soft,with,all,B,stop width (fixed),F150,F025,R,net,12,0.293831,1
+soft,with,all,B,stop width (fixed),F150,F025,R,zero,12,-0.0444127,0
+soft,with,all,B,stop width (fixed),F150,F025,D,net,12,-0.0175694,0
+soft,with,all,B,stop width (fixed),F150,F025,D,zero,12,-0.0168282,0
+soft,with,all,B,stop type,SW,SS,R,net,12,-0.348323,0
+soft,with,all,B,stop type,SW,SS,R,zero,12,0.0684172,1
+soft,with,all,B,stop type,SW,SS,D,net,12,0.0038208,1
+soft,with,all,B,stop type,SW,SS,D,zero,12,0.00676529,1
+soft,with,large,A,break-even,B025,B0,R,net,28,0.0270146,1
+soft,with,large,A,break-even,B025,B0,R,zero,28,0.0317183,1
+soft,with,large,A,break-even,B025,B0,D,net,28,0.0177086,1
+soft,with,large,A,break-even,B025,B0,D,zero,28,0.0157715,0.964286
+soft,with,large,A,break-even,B050,B0,R,net,28,0.0136454,0.964286
+soft,with,large,A,break-even,B050,B0,R,zero,28,0.00603417,0.642857
+soft,with,large,A,break-even,B050,B0,D,net,28,0.00926288,1
+soft,with,large,A,break-even,B050,B0,D,zero,28,0.00288835,0.642857
+soft,with,large,A,target,T050,T0,R,net,21,0.0330087,1
+soft,with,large,A,target,T050,T0,R,zero,21,0.0435032,1
+soft,with,large,A,target,T050,T0,D,net,21,0.0190062,1
+soft,with,large,A,target,T050,T0,D,zero,21,0.0210936,1
+soft,with,large,A,target,T100,T0,R,net,21,-0.0160091,0
+soft,with,large,A,target,T100,T0,R,zero,21,-0.0130962,0.142857
+soft,with,large,A,target,T100,T0,D,net,21,-0.00782618,0
+soft,with,large,A,target,T100,T0,D,zero,21,-0.00646004,0
+soft,with,large,A,target,T200,T0,R,net,21,-0.00154442,0.571429
+soft,with,large,A,target,T200,T0,R,zero,21,-0.00496053,0.142857
+soft,with,large,A,target,T200,T0,D,net,21,0.000737236,0.571429
+soft,with,large,A,target,T200,T0,D,zero,21,-0.000679409,0
+soft,with,large,A,stop width (fixed),F050,F025,R,net,12,0.128078,1
+soft,with,large,A,stop width (fixed),F050,F025,R,zero,12,0.00776631,0.666667
+soft,with,large,A,stop width (fixed),F050,F025,D,net,12,-0.0527544,0
+soft,with,large,A,stop width (fixed),F050,F025,D,zero,12,-0.0135288,0
+soft,with,large,A,stop width (fixed),F075,F050,R,net,12,0.112671,1
+soft,with,large,A,stop width (fixed),F075,F050,R,zero,12,-0.00157139,0.5
+soft,with,large,A,stop width (fixed),F075,F050,D,net,12,-0.000270548,0.416667
+soft,with,large,A,stop width (fixed),F075,F050,D,zero,12,-0.0166489,0
+soft,with,large,A,stop width (fixed),F100,F075,R,net,12,0.0477975,1
+soft,with,large,A,stop width (fixed),F100,F075,R,zero,12,0.0121795,1
+soft,with,large,A,stop width (fixed),F100,F075,D,net,12,-0.00880868,0
+soft,with,large,A,stop width (fixed),F100,F075,D,zero,12,-0.00368368,0
+soft,with,large,A,stop width (fixed),F150,F100,R,net,12,0.0626989,1
+soft,with,large,A,stop width (fixed),F150,F100,R,zero,12,0.0190042,1
+soft,with,large,A,stop width (fixed),F150,F100,D,net,12,0.00473475,1
+soft,with,large,A,stop width (fixed),F150,F100,D,zero,12,0.00286963,0.833333
+soft,with,large,A,stop width (fixed),F150,F025,R,net,12,0.351246,1
+soft,with,large,A,stop width (fixed),F150,F025,R,zero,12,0.0373787,0.916667
+soft,with,large,A,stop width (fixed),F150,F025,D,net,12,-0.0570989,0
+soft,with,large,A,stop width (fixed),F150,F025,D,zero,12,-0.0309918,0
+soft,with,large,A,stop type,SW,SS,R,net,12,-0.452754,0
+soft,with,large,A,stop type,SW,SS,R,zero,12,0.178028,1
+soft,with,large,A,stop type,SW,SS,D,net,12,0.0494628,1
+soft,with,large,A,stop type,SW,SS,D,zero,12,0.0548247,1
+soft,with,large,B,break-even,B025,B0,R,net,28,0.0243391,0.75
+soft,with,large,B,break-even,B025,B0,R,zero,28,0.0374776,1
+soft,with,large,B,break-even,B025,B0,D,net,28,0.00765475,0.75
+soft,with,large,B,break-even,B025,B0,D,zero,28,0.010458,0.928571
+soft,with,large,B,break-even,B050,B0,R,net,28,0.00885876,0.857143
+soft,with,large,B,break-even,B050,B0,R,zero,28,0.00168627,0.321429
+soft,with,large,B,break-even,B050,B0,D,net,28,0.0028077,0.821429
+soft,with,large,B,break-even,B050,B0,D,zero,28,-0.00224496,0.214286
+soft,with,large,B,target,T050,T0,R,net,21,0.0417277,1
+soft,with,large,B,target,T050,T0,R,zero,21,0.0804804,1
+soft,with,large,B,target,T050,T0,D,net,21,0.0261742,1
+soft,with,large,B,target,T050,T0,D,zero,21,0.0290814,1
+soft,with,large,B,target,T100,T0,R,net,21,-0.00746749,0.47619
+soft,with,large,B,target,T100,T0,R,zero,21,-0.0198454,0.238095
+soft,with,large,B,target,T100,T0,D,net,21,0.000196538,0.52381
+soft,with,large,B,target,T100,T0,D,zero,21,-0.00353629,0.238095
+soft,with,large,B,target,T200,T0,R,net,21,-0.000143498,0.142857
+soft,with,large,B,target,T200,T0,R,zero,21,-0.00204646,0
+soft,with,large,B,target,T200,T0,D,net,21,-0.000188254,0.142857
+soft,with,large,B,target,T200,T0,D,zero,21,-0.000957394,0
+soft,with,large,B,stop width (fixed),F050,F025,R,net,12,0.302847,1
+soft,with,large,B,stop width (fixed),F050,F025,R,zero,12,0.125048,1
+soft,with,large,B,stop width (fixed),F050,F025,D,net,12,-0.0284403,0
+soft,with,large,B,stop width (fixed),F050,F025,D,zero,12,-0.0218951,0
+soft,with,large,B,stop width (fixed),F075,F050,R,net,12,0.107293,1
+soft,with,large,B,stop width (fixed),F075,F050,R,zero,12,0.0501269,1
+soft,with,large,B,stop width (fixed),F075,F050,D,net,12,-0.0236824,0
+soft,with,large,B,stop width (fixed),F075,F050,D,zero,12,-0.015562,0
+soft,with,large,B,stop width (fixed),F100,F075,R,net,12,0.0768859,1
+soft,with,large,B,stop width (fixed),F100,F075,R,zero,12,0.0356256,1
+soft,with,large,B,stop width (fixed),F100,F075,D,net,12,-0.000442913,0.25
+soft,with,large,B,stop width (fixed),F100,F075,D,zero,12,-0.00499987,0
+soft,with,large,B,stop width (fixed),F150,F100,R,net,12,0.0691109,1
+soft,with,large,B,stop width (fixed),F150,F100,R,zero,12,0.0337698,1
+soft,with,large,B,stop width (fixed),F150,F100,D,net,12,-0.0125484,0
+soft,with,large,B,stop width (fixed),F150,F100,D,zero,12,-0.0127834,0
+soft,with,large,B,stop width (fixed),F150,F025,R,net,12,0.556137,1
+soft,with,large,B,stop width (fixed),F150,F025,R,zero,12,0.24457,1
+soft,with,large,B,stop width (fixed),F150,F025,D,net,12,-0.065114,0
+soft,with,large,B,stop width (fixed),F150,F025,D,zero,12,-0.0552404,0
+soft,with,large,B,stop type,SW,SS,R,net,12,-0.38336,0
+soft,with,large,B,stop type,SW,SS,R,zero,12,-0.192011,0.0833333
+soft,with,large,B,stop type,SW,SS,D,net,12,0.053193,1
+soft,with,large,B,stop type,SW,SS,D,zero,12,0.0317527,1

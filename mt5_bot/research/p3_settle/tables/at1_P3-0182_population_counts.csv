@@ -1,0 +1,26 @@
+# run P3-0182 | data ef36f95c383a8610 | 2017-07-14 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-04 | M1 rules v1 | cost model cm-mt5-0.1 | 3at part 1, not counted
+unit,part,sessions,n_sessions_with_DC,n_with_exit_after_entry,share_up_DC
+cocoa,A,all,592,592,0.489865
+cocoa,A,large,84,84,0.416667
+soft,A,all,2114,2114,0.507569
+soft,A,large,274,274,0.489051
+Coffee,A,all,556,556,0.52518
+Coffee,A,large,58,58,0.603448
+Sugar,A,all,371,371,0.487871
+Sugar,A,large,50,50,0.42
+Cotton,A,all,595,595,0.521008
+Cotton,A,large,82,82,0.52439
+LDSugar,A,all,0,0,
+LDSugar,A,large,0,0,
+cocoa,B,all,492,492,0.49187
+cocoa,B,large,61,61,0.508197
+soft,B,all,2251,2251,0.522879
+soft,B,large,233,233,0.515021
+Coffee,B,all,495,495,0.490909
+Coffee,B,large,56,56,0.446429
+Sugar,B,all,418,418,0.547847
+Sugar,B,large,46,46,0.521739
+Cotton,B,all,495,495,0.531313
+Cotton,B,large,39,39,0.589744
+LDSugar,B,all,351,351,0.569801
+LDSugar,B,large,31,31,0.548387

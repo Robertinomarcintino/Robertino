@@ -1,0 +1,9 @@
+# run P3-0185 | data ef36f95c383a8610 | 2017-07-14 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-04 | M1 rules v1 | cost model cm-mt5-0.1 | 3at part 2, 672 counted definitions
+scope,tested,passed_A,survivors,expected_passed_A_by_chance,expected_survivors_by_chance,positive_net_A,positive_net_B,positive_net_A_and_B,positive_zero_cost_A_and_B,n_ge_200_A,t_ge_3_A,beats_random
+all 672 counted definitions,672,0,0,0.9072,0.0208656,0,82,0,383,504,0,0
+unit=cocoa,336,0,0,,,0,48,0,185,,,
+unit=soft,336,0,0,,,0,34,0,198,,,
+kind=against,336,0,0,,,0,82,0,282,,,
+kind=with,336,0,0,,,0,0,0,101,,,
+sessions=all,336,0,0,,,0,0,0,224,,,
+sessions=large,336,0,0,,,0,82,0,159,,,

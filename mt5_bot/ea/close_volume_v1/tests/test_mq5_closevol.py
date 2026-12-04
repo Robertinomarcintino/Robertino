@@ -28,6 +28,7 @@ ENUM_MEMBERS = {
                        "STOP_POINTS", "STOP_BEHIND_LAST_SWING"],
     "ENUM_EXIT_RULE": ["EXIT_AFTER_NEXT_OPEN", "EXIT_BEFORE_NEXT_CLOSE", "EXIT_FIXED_TIME"],
     "ENUM_CLOSE_SOURCE": ["CLOSE_FROM_SYMBOL_SESSIONS", "CLOSE_LEARNED", "CLOSE_FIXED_HHMM"],
+    "ENUM_TIGHT_ACTION": ["TIGHT_SKIP", "TIGHT_WIDEN"],
 }
 ALL_ENUM_MEMBERS = set(m for v in ENUM_MEMBERS.values() for m in v)
 
@@ -111,7 +112,7 @@ def test_file_is_plain_ascii_without_include_or_class():
     assert "#include" not in code
     assert not re.search(r"\b(class|template|struct|virtual|new|delete|import)\b", code)
     assert "#property strict" not in code
-    assert '#property version     "1.20"' in src and 'SCRIPT_VERSION  "Mt5BotCloseVolume 1.2.0"' in src
+    assert '#property version     "1.30"' in src and 'SCRIPT_VERSION  "Mt5BotCloseVolume 1.3.0"' in src
 
 
 def test_brackets_balanced_overall_and_per_function():
@@ -187,7 +188,7 @@ def test_every_constant_is_documented_and_none_is_stale():
     # enumeration types used
     enums = set(re.findall(r"\b(ENUM_[A-Z_]+)\b", code))
     assert enums == {"ENUM_DIR_RULE", "ENUM_SPIKE_RULE", "ENUM_ENTRY_TIMING", "ENUM_STOP_RULE", "ENUM_EXIT_RULE",
-                     "ENUM_CLOSE_SOURCE", "ENUM_DAY_OF_WEEK", "ENUM_ORDER_TYPE_FILLING", "ENUM_SYMBOL_CALC_MODE",
+                     "ENUM_CLOSE_SOURCE", "ENUM_TIGHT_ACTION", "ENUM_DAY_OF_WEEK", "ENUM_ORDER_TYPE_FILLING", "ENUM_SYMBOL_CALC_MODE",
                      "ENUM_SYMBOL_SWAP_MODE", "ENUM_ACCOUNT_MARGIN_MODE", "ENUM_TIMEFRAMES"}
 
 
@@ -255,8 +256,17 @@ def test_single_ordersend_inside_guarded_function():
     guard = re.search(r"if\s*\(\s*!\s*TradingAllowed\s*\(\s*\)\s*\)\s*\{[^}]*return\s+false\s*;", body)
     assert guard, "EASend must refuse when TradingAllowed() is false"
     assert guard.start() < body.index("OrderSend"), "the guard must come before OrderSend"
-    # only plain deal requests: no pending orders, modifications or removals
-    assert set(re.findall(r"\bTRADE_ACTION_\w+", code)) == {"TRADE_ACTION_DEAL"}
+    # only market deals and the stop / target change of an open position (1.3.0): no pending orders or removals
+    assert set(re.findall(r"\bTRADE_ACTION_\w+", code)) == {"TRADE_ACTION_DEAL", "TRADE_ACTION_SLTP"}
+    assert code.count("OrderSend(") == 1
+    # every EASend call passes the sltp_only flag; only TryBreakEven passes true
+    users = [n for n, _, b in funcs if re.search(r"\bEASend\s*\(", b) and n != "EASend"]
+    assert sorted(users) == ["ClosePosition", "TryBreakEven", "TryEnter"]
+    for n, _, b in funcs:
+        if n == "TryBreakEven":
+            assert re.search(r"EASend\([^;]*,\s*true\)", b)
+        elif n in ("ClosePosition", "TryEnter"):
+            assert re.search(r"EASend\([^;]*,\s*false\)", b) and not re.search(r"EASend\([^;]*,\s*true\)", b)
     assert not re.search(r"\bORDER_TYPE_(BUY|SELL)_(LIMIT|STOP)", code)
 
 
@@ -350,6 +360,10 @@ def test_inputs_and_defaults_as_specified():
         "InpEntryWaitMinutes": ("int", "30"),
         "InpStopBufferPoints": ("int", "0"), "InpStopBufferAtrFrac": ("double", "0.05"), "InpAtrDays": ("int", "14"),
         "InpStopAtrMult": ("double", "0.5"), "InpStopPoints": ("int", "0"), "InpTakeProfitR": ("double", "0.0"),
+        "InpAtrStopUsesBuffer": ("bool", "true"), "InpTakeProfitAtrFrac": ("double", "0.0"),
+        "InpMinStopSpreads": ("double", "0.0"), "InpTightStopAction": ("ENUM_TIGHT_ACTION", "TIGHT_SKIP"),
+        "InpBreakEvenAtrFrac": ("double", "0.0"), "InpBreakEvenR": ("double", "0.0"),
+        "InpBreakEvenLockPoints": ("int", "0"), "InpMaxRiskOverrun": ("double", "2.0"),
         "InpExitMinutesAfterOpen": ("int", "60"), "InpExitMinutesBeforeClose": ("int", "5"),
         "InpExitTimeHHMM": ("string", '""'), "InpMaxHoldSessions": ("int", "2"),
         "InpFixedLots": ("double", "0.0"), "InpRiskPercent": ("double", "0.5"),
@@ -364,7 +378,7 @@ def test_inputs_and_defaults_as_specified():
     assert order[0] == "InpSpikeRule"
     # groups with plain headings, every input has a comment
     heads = re.findall(r'^input\s+group\s+"([^"]+)"', strip(read(), keep_strings=True), re.M)
-    assert [h.split(":")[0] for h in heads] == ["Spike", "Direction", "Entry", "Stop", "Exit next day", "Size",
+    assert [h.split(":")[0] for h in heads] == ["Spike", "Direction", "Entry", "Stop", "Break-even", "Exit next day", "Size",
                                                  "Session times", "Other"]
     for ln in read().split("\n"):
         if re.match(r"^input\s+(?!group)", ln):
@@ -392,7 +406,11 @@ SESSIONS_COLUMNS = [
     "entry_timing", "action", "d1_atr", "stop_rule", "stop_distance_points", "sizing_distance_points",
     "spread_points_at_entry", "lots", "planned_risk_money", "entry_time", "entry_price", "stop_price",
     "position_ticket", "skip_reason", "spike_ratio", "cluster_move_points", "direction_rule", "swing_bar_time",
-    "swing_price", "session_high", "session_low", "close_symbol_time", "close_learned_time", "close_check"]
+    "swing_price", "session_high", "session_low", "close_symbol_time", "close_learned_time", "close_check",
+    "stop_in_spreads", "min_stop_action", "target_price", "breakeven_rule"]
+POSITIONS_COLUMNS = [
+    "position_ticket", "entry_time", "exit_time", "side", "volume", "entry_price", "stop_at_entry", "stop_at_exit",
+    "exit_price", "exit_kind", "breakeven_time", "max_favourable_points", "max_adverse_points", "net_money"]
 
 
 def test_tsv_headers_and_row_widths():
@@ -414,6 +432,14 @@ def test_tsv_headers_and_row_widths():
     first_two = [x for x in wr.split("\n") if x.strip().startswith("r = r +")][:2]
     assert "g_row_t1" in first_two[0] and "g_row_t2" in first_two[1]
     assert bodies["WriteDeals"].count('"\\t"') == 16
+    # 1.3.0: the new session columns are at the END; the old 41 columns keep their places
+    assert sess[:41] == SESSIONS_COLUMNS[:41] and sess[41:] == SESSIONS_COLUMNS[41:] and len(sess) == 45
+    pos = re.search(r'#define POSITIONS_HEADER\s+"([^"]+)"', src).group(1).replace("\\n", "").split("\\t")
+    assert pos == POSITIONS_COLUMNS
+    fr = bodies["FinishTracked"]
+    assert fr.count('"\\t"') + fr.count('"\\t";') >= 10 and fr.count('"\\n"') == 1
+    # no account identity in the positions file (only ticket, times, prices, money of this EA's own position)
+    assert "ACCOUNT_" not in fr and "AccountInfo" not in fr
 
 
 def test_folder_and_encoding_conventions():
@@ -421,14 +447,14 @@ def test_folder_and_encoding_conventions():
     assert '#define OUT_DIR         "mt5bot_closevol"' in read()
     assert 'g_dir = OUT_DIR + "\\\\" + SafeName(_Symbol);' in code
     assert "FILE_COMMON" in code and "CP_UTF8" in code
-    for f in ("sessions.tsv", "deals.tsv", "run_info.tsv"):
+    for f in ("sessions.tsv", "deals.tsv", "positions.tsv", "run_info.tsv"):
         assert f in code
 
 
 def test_all_bar_logic_is_on_m1_and_d1_only():
     code = strip(read())
     assert "PERIOD_CURRENT" not in code and "_Period" not in re.sub(r"\(ENUM_TIMEFRAMES\)_Period", "", code)
-    for m in re.finditer(r"(iTime|iOpen|CopyRates)\s*\(\s*_Symbol\s*,\s*(\w+)", code):
+    for m in re.finditer(r"(iTime|iOpen|iClose|iHigh|iLow|CopyRates)\s*\(\s*_Symbol\s*,\s*(\w+)", code):
         assert m.group(2) in ("PERIOD_M1", "PERIOD_D1"), m.group(0)
     assert "iATR" not in code and "iMA" not in code
 
@@ -535,3 +561,77 @@ def test_version_1_2_0_default_mode_text():
         assert name in read()
     # exit after the next open uses the new input
     assert "InpExitMinutesAfterOpen" in bodies["ExitTimeForSession"]
+
+
+def test_version_1_3_0_options_are_off_by_default_and_wired():
+    src = read()
+    code = code_no_preproc()
+    funcs, _ = split_top(code)
+    bodies = dict((n, b) for n, _, b in funcs)
+    sb = dict((n, b) for n, _, b in split_top(code_no_preproc(keep_strings=True))[0])     # with string literals
+    te = bodies["TryEnter"]
+    # 1. stop usable with ENTRY_AT_SESSION_END: OnInit has no refusal that mixes it with these stop rules
+    oi = bodies["OnInit"]
+    for m in re.finditer(r"if\s*\(([^{]*)\)\s*\{", oi):
+        cond = m.group(1)
+        if "new_timing" in cond or "ENTRY_AT_SESSION_END" in cond:
+            assert not re.search(r"STOP_ATR|STOP_POINTS|STOP_BEHIND_SESSION", cond), cond
+    assert "InpStopRule != STOP_ATR || InpAtrStopUsesBuffer" in te
+    assert "g_ref_ses_low = g_sc_ses_low;" in bodies["ApplyDecision"]            # session extremes reach the stop
+    # 2. minimum stop distance: off at 0, both actions, both logged
+    assert "InpMinStopSpreads > 0.0 && spr > 0.0" in te
+    assert "InpTightStopAction == TIGHT_SKIP" in te and 'ResolveRow("skipped_stop_below_min_spreads")' in sb["TryEnter"]
+    assert "InpMinStopSpreads * spr" in te and 'g_r_minact = "widened";' in sb["TryEnter"]
+    assert 'g_r_minact = "skipped";' in sb["TryEnter"]
+    # 3. break-even: off at 0, completed bar (index 1) only, once, tightening only, stops level, one send function
+    tb = bodies["TrackBar"]
+    assert "iClose(_Symbol, PERIOD_M1, 1)" in tb and "iHigh(_Symbol, PERIOD_M1, 1)" in tb
+    assert "g_trk_be_done || g_trk_be_dist <= 0.0" in tb
+    assert not re.search(r"i(Time|Open|Close|High|Low)\(_Symbol, PERIOD_M1, 0\)", tb)
+    ts = bodies["TrackStart"]
+    assert "InpBreakEvenAtrFrac > 0.0" in ts and "InpBreakEvenR > 0.0" in ts and "dr < g_trk_be_dist" in ts
+    assert "MathAbs(fill - sl)" in ts
+    bk = bodies["TryBreakEven"]
+    assert "InpBreakEvenLockPoints" in bk and "POSITION_SL" in bk and "POSITION_TP" in bk
+    assert "nsl > cur_sl" in bk and "nsl < cur_sl" in bk                           # only tightens
+    assert "nsl >= tk.bid || tk.bid - nsl < minlvl" in bk and "nsl <= tk.ask || nsl - tk.ask < minlvl" in bk
+    assert "SYMBOL_TRADE_STOPS_LEVEL" in bk and "g_trk_be_done = true;" in bk
+    assert re.search(r'EASend\(g_trk_buy, g_trk_ticket, 0\.0, nsl, cur_tp, "closevol breakeven", true\)', sb["TryBreakEven"])
+    assert "TrackBar()" in bodies["HandleNewM1"]
+    ea = bodies["EASend"]
+    assert "TRADE_ACTION_SLTP" in ea and ea.count("OrderSend(") == 1 and "req.position = position_ticket;" in ea
+    assert ea.index("TradingAllowed") < ea.index("TRADE_ACTION_SLTP") < ea.index("OrderSend(")
+    # 4. target in fractions of the day's range, nearer of the two, sent with the order
+    assert "InpTakeProfitAtrFrac > 0.0" in te and "tpa < tpd" in te and "InpTakeProfitR * eff" in te
+    assert 'EASend(is_buy, 0, lots, sl, tp, "closevol entry", false)' in sb["TryEnter"]
+    assert "InpTakeProfitAtrFrac > 0.0" in te.split("need_atr =")[1].split(";")[0]
+    # 5a. risk guard: off at 0; real stop distance; logged reason; 5b. margin check kept before the order
+    assert "if(InpMaxRiskOverrun > 0.0)" in te and 'ResolveRow("skipped_risk_above_limit")' in sb["TryEnter"]
+    assert "vmin * loss_real > InpMaxRiskOverrun * risk_money" in te
+    st = sb["TryEnter"]
+    assert st.index("skipped_risk_above_limit") < st.index("g_risk_above_target++")
+    assert st.index("OrderCalcMargin") < st.index("skipped_insufficient_margin") < st.index('"closevol entry", false')
+    assert "margin > AccountInfoDouble(ACCOUNT_MARGIN_FREE)" in te
+    assert "InpMaxRiskOverrun < 1.0" in oi
+    # 6. logging: new session columns at the end, positions.tsv written by one function, exit kinds
+    wr = sb["WriteSessionRow"]
+    assert [x.strip() for x in wr.split("\n") if "g_r_" in x][-4:] == [
+        'r = r + g_r_stopspr + "\\t";', 'r = r + g_r_minact + "\\t";', 'r = r + g_r_tp + "\\t";',
+        'r = r + g_r_be + "\\n";']
+    fr = sb["FinishTracked"]
+    for kind in ('"stop"', '"break-even stop"', '"target"', '"time"', '"safety"'):
+        assert kind in fr, kind
+    for w in ("DEAL_REASON_SL", "DEAL_REASON_TP", "DEAL_REASON_EXPERT", "g_trk_be_time", "g_trk_fav", "g_trk_adv"):
+        assert w in fr, w
+    assert [n for n, b in bodies.items() if "TxtWrite(g_pos_h, r)" in b] == ["FinishTracked"]
+    assert "FinishTracked(" in bodies["ManagePosition"] and "g_trk_exit_req = 2;" in bodies["ManagePosition"]
+    assert "TrackStart(is_buy, g_pos_ticket, fill, sl, atr)" in te
+    # deals.tsv is unchanged: 17 columns, still written by WriteDeals only
+    assert read().count("DEALS_HEADER") >= 3
+    # defaults: every new option is off, the guard is 2.0, the old behaviour is the default
+    for name, val in (("InpAtrStopUsesBuffer", "true"), ("InpMinStopSpreads", "0.0"), ("InpBreakEvenAtrFrac", "0.0"),
+                      ("InpBreakEvenR", "0.0"), ("InpBreakEvenLockPoints", "0"), ("InpTakeProfitAtrFrac", "0.0"),
+                      ("InpTightStopAction", "TIGHT_SKIP"), ("InpMaxRiskOverrun", "2.0")):
+        assert re.search(r"\b%s\s*=\s*%s;" % (name, re.escape(val)), src), name
+    assert "skipped_risk_above_limit" in src and "skipped_stop_below_min_spreads" in src
+    assert "skipped_insufficient_margin" in src

@@ -1,8 +1,54 @@
 # close_volume_v1: big volume spike before the close, trade at the close, exit next day
 
-Files: `Mt5BotCloseVolume.mq5` (Expert Advisor, version 1.2.0), `signal_ref.py` (Python reference of the decision
+Files: `Mt5BotCloseVolume.mq5` (Expert Advisor, version 1.3.0), `signal_ref.py` (Python reference of the decision
 logic), `tests/` (static checks of the MQL5 text, tests of the reference and of the Mac commands).
-Status: **not compiled and not run** (no MetaTrader here). The first compile happens on the owner's Mac.
+Status: version 1.2.0 compiled with 0 errors on the owner's Mac and ran in the Strategy Tester. **Version 1.3.0 is not
+compiled and not run yet** (no MetaTrader here); its first compile happens on the owner's Mac.
+
+## New in 1.3.0 (trade management options and two guards)
+
+These are the lead's proposals for a research study, **not the owner's rule**. Every option is off, or has the
+1.2.0 behaviour, by default; the only change of behaviour on purpose is the risk guard (`InpMaxRiskOverrun`). With
+the default inputs and `InpMaxRiskOverrun = 0` the EA decides trade for trade as 1.2.0 did.
+
+| Setting | Default | What it does |
+|---|---|---|
+| InpAtrStopUsesBuffer | true | `STOP_ATR` only: true = distance plus the buffers (1.2.0); false = exactly `InpStopAtrMult` x normal day's range from the entry price |
+| InpMinStopSpreads | 0 (off) | When the stop is closer than this many spreads to the entry price, do what `InpTightStopAction` says |
+| InpTightStopAction | TIGHT_SKIP | `TIGHT_SKIP`: no trade, logged `skipped_stop_below_min_spreads`. `TIGHT_WIDEN`: the stop is moved out to that many spreads (the broker's stops level still applies) |
+| InpBreakEvenAtrFrac | 0 (off) | Break-even trigger: a completed M1 bar closes at least this fraction of the normal day's range (known at the entry) in profit |
+| InpBreakEvenR | 0 (off) | Break-even trigger: a completed M1 bar closes at least this many times the real stop distance in profit. With both set, the first reached counts |
+| InpBreakEvenLockPoints | 0 | The new stop is the entry price plus this many points of profit |
+| InpTakeProfitAtrFrac | 0 (off) | Target = this fraction of the normal day's range from the entry price, sent with the order; with `InpTakeProfitR` also set, the nearer target is used |
+| InpMaxRiskOverrun | 2.0 | **Guard, changes behaviour.** No trade (`skipped_risk_above_limit`) when the smallest allowed volume risks more than this many times the target risk (`InpRiskPercent` of the balance) at the real stop. 0 = off (1.2.0). Only with risk-percent sizing, not with `InpFixedLots`. Allowed values: 0 or at least 1 |
+
+* **Stops with `ENTRY_AT_SESSION_END`.** `STOP_ATR`, `STOP_POINTS`, `STOP_BEHIND_SESSION` (and `STOP_BEHIND_SPIKE_CANDLE`,
+  `STOP_BEHIND_WINDOW`) work with `ENTRY_AT_SESSION_END`. The 1.2.0 `OnInit` never refused them; it refuses only the
+  pairs spike rule / entry timing, direction rule / entry timing and `STOP_BEHIND_LAST_SWING` without
+  `ENTRY_AT_SESSION_END` (checked by a static test; no run has shown it).
+* **Break-even.** Looked at once per new M1 bar, on the bar that has just been completed (its close, not its high).
+  When armed, one `TRADE_ACTION_SLTP` request moves the stop to the entry price (fill price) plus the lock, only if
+  that tightens the stop and the new stop is on the right side of the current bid / ask and at least the broker's
+  stops level away; otherwise it is tried again at the next bar. Once per position. The target is kept. The trigger
+  stays armed (a later bar does not have to close in profit again). The request goes through the same single
+  guarded send function as every other request (`EASend`, the only `OrderSend` in the file). The freeze level is not
+  checked. After a restart on demo the EA does not manage break-even for the position it recovers.
+* **Margin check (guard b).** 1.2.0 already did this: `OrderCalcMargin` for the planned volume against
+  `ACCOUNT_MARGIN_FREE` before any order is sent; if the margin is not enough the session is skipped without sending
+  (`skipped_insufficient_margin`). Unchanged.
+* **What `risk_above_target_count` counted in 1.2.0.** The counter went up every time `TryEnter` computed a volume
+  below the symbol minimum (`want < SYMBOL_VOLUME_MIN`) with risk-percent sizing, and it did so BEFORE the margin check
+  and before the order was sent. So it counted evaluations, not positions: entries later skipped for
+  `skipped_insufficient_margin`, and entries repeated on the next tick after a failed order (up to 3), were counted
+  too, and positions opened with a volume at or above the minimum were not. That is why it can exceed the number of
+  positions. It also does not say by how much the risk was above the target. 1.3.0 keeps that counter as it was and
+  adds `risk_above_target_opened` (positions opened at the minimum volume although it risks more than the target),
+  `skipped_risk_above_limit`, `skipped_stop_below_min_spreads`, `stops_widened`, `breakeven_stops_set`,
+  `stop_modifications_sent` and `stop_modifications_failed` to `run_info.tsv`.
+* **Python reference.** `signal_ref.py` has `trade_path` (stop, target, both break-even triggers, the gap fill),
+  `min_stop_distance`, `target_distance`, `risk_guard_skips` and the `atr_uses_buffer` switch of `stop_price`.
+  The path rules: a bar opening at or beyond the stop fills at the open; the break-even stop applies from the open of
+  the bar after the arming bar; inside one bar the stop comes before the target.
 
 ## The owner's rule (version 1.2.0 default)
 
@@ -153,7 +199,7 @@ bar, never bar index 0).
 | Other | InpMagic / InpDeviation | 20261204 / 20 | magic number; maximum deviation |
 
 `InpSpikeMult`, `InpStopAtrMult` are placeholders of the 1.1.0 choices, not the owner's numbers. With
-`STOP_ATR` the buffer is added to the distance (as in 1.1.0).
+`STOP_ATR` the buffer is added to the distance (as in 1.1.0) unless `InpAtrStopUsesBuffer` is false (1.3.0).
 
 ## Output
 
@@ -168,11 +214,14 @@ written in optimisation passes.
   spike_bar_time (P), spike_volume, spike_reference (the median), direction (-1/0/+1 after InpFollow),
   entry_timing, action (`enter_long`, `enter_short`, `no_signal`, `skipped_<reason>`), d1_atr, stop_rule,
   stop_distance_points, sizing_distance_points, spread_points_at_entry, lots, planned_risk_money, entry_time,
-  entry_price, stop_price, position_ticket, skip_reason. **New in 1.2.0, at the end:** spike_ratio,
+  entry_price, stop_price, position_ticket, skip_reason. **New in 1.2.0:** spike_ratio,
   cluster_move_points (close of P+k minus open of P-k, in points), direction_rule, swing_bar_time and swing_price
   (the swing used for the stop; swing_bar_time empty and swing_price = the session extreme when none was found),
   session_high, session_low (completed bars of the session before the entry), close_symbol_time,
-  close_learned_time, close_check (`ok`, `mismatch`, `n_a`). Fields never reached are empty.
+  close_learned_time, close_check (`ok`, `mismatch`, `n_a`). **New in 1.3.0, at the very end:** stop_in_spreads
+  (stop distance divided by the spread at the entry; for a skipped trade the stop that was rejected),
+  min_stop_action (`none`, `widened`, `skipped`), target_price (empty when none), breakeven_rule (`none`, or the
+  settings, for example `atr0.2500+r1.0000,lock0`; empty on rows without an entry). Fields never reached are empty.
   Reasons: `close_unknown_no_session_info`, `close_unknown_no_session_end_in_day`,
   `close_unknown_nothing_learned_yet`, `no_bars_in_window`, `no_bar_before_window_end`,
   `no_tick_at_window_end`, `no_tick_at_session_end`, `no_bars_in_search_window`, `no_bars_near_close`,
@@ -181,10 +230,18 @@ written in optimisation passes.
   `short_not_allowed`, `not_confirmed`, `spread_wait_timeout`, `entry_timeout`, `entry_window_over`,
   `position_open`, `d1_history_too_short`, `stop_reference_missing`, `stop_on_wrong_side`,
   `stop_distance_not_positive`, `cannot_size`, `margin_calc_failed`, `insufficient_margin`, `order_failed`,
-  `no_entry_before_close`, `no_entry_before_next_session`; `unresolved_at_end` marks a row still open when the
+  `no_entry_before_close`, `no_entry_before_next_session`, `risk_above_limit`, `stop_below_min_spreads`; `unresolved_at_end` marks a row still open when the
   test ended.
 * `deals.tsv`: the deals of this EA (this symbol and magic number); same columns as the bench; deal time in
   column 4. Balance operations are not written.
+* `positions.tsv` (new in 1.3.0): one row per closed position of this EA: position_ticket, entry_time, exit_time
+  (epoch seconds), side (`long` / `short`), volume, entry_price, stop_at_entry, stop_at_exit, exit_price, exit_kind
+  (`stop`, `break-even stop`, `target`, `time` = the EA's exit at the exit time, `safety` = the EA's last-safety close,
+  `other`), breakeven_time (0 = never), max_favourable_points and max_adverse_points (largest move from the entry
+  price seen on the highs / lows of completed M1 bars while the position was open; the bar in which it closed is not
+  counted), net_money (profit + commission + swap + fee of the position's deals). No account identity. The Mac
+  collect command copies it with the other `*.tsv` files and also holds a run back when its entry or exit time
+  is from 1 December 2025 on.
 * `run_info.tsv`: key / value: symbol, settings relevant to costs, counters, every input value, the EA version,
   start and end balance. No account number, name, server or file path.
 

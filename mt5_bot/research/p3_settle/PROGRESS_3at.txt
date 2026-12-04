@@ -1,1 +1,7 @@
 3at step0: addendum 11 (sha efac667d...) + addendum 10 + s3as code read; df -h: 13G free. Next: readings_3at.txt, settle_at.py (engine), tests.
+3at step1: readings_3at.txt, settle_at.py (engine) + tests/test_p3_settle_at.py written; 18 at-tests + 26 old pass. Next: at_part1lib/run_at_part1, at_part2lib/run_at_part2.
+3at step2: at_part1lib.py, run_at_part1.py written (smoke on cocoa ok). Next: run part 1, then at_part2lib/run_at_part2.
+3at step3: part 1 run P3-0182 done (at1 tables); verify_independent_at.py 0 mismatches; at_part2lib.py + run_at_part2.py written. Next: smoke part 2, final run.
+3at step4: smoke part 2 ok (P3-0183/0184 smoke ids burned; smoke dir removed); 47 tests pass; 3as results reproduced exactly (SW,SS,SA vs F050). Next: FINAL part 2 run, then analysis/report.
+3at step5: FINAL runs: part1 P3-0182, part2 P3-0185 (registry_stage3at.csv.gz). Next: read tables, break-it checks, report.
+3at step6: analysis done, 47 tests pass (26 s3as + 21 s3at), raw dirs deleted. Report handed back. Burned run ids: P3-0183 (smoke, crashed, status running), P3-0184 (smoke).

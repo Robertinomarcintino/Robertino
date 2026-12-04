@@ -44,7 +44,7 @@ class World(object):
     def make_results(self):
         d = os.path.join(self.files, "mt5bot_closevol", "COCOA")
         os.makedirs(d)
-        for fn in ("sessions.tsv", "deals.tsv", "run_info.tsv"):
+        for fn in ("sessions.tsv", "deals.tsv", "positions.tsv", "run_info.tsv"):
             with open(os.path.join(d, fn), "w") as f:
                 f.write("key\tvalue\nx\ty\n")
         with open(os.path.join(d, "notes.txt"), "w") as f:
@@ -86,11 +86,14 @@ def test_collect_copies_tsv_files_only_into_repo(world):
     out = os.path.join(world.repo, "mt5bot_closevol", "COCOA")
     stamps = os.listdir(out)          # one sub-folder per collect run (date_time)
     assert len(stamps) == 1
-    assert sorted(os.listdir(os.path.join(out, stamps[0]))) == ["deals.tsv", "run_info.tsv", "sessions.tsv"]
+    assert sorted(os.listdir(os.path.join(out, stamps[0]))) == ["deals.tsv", "positions.tsv", "run_info.tsv", "sessions.tsv"]
     assert "DONE" in r.stdout
 
 
-def _write_run(world, sess_time, deal_time):
+POS_HEAD = "position_ticket\tentry_time\texit_time\tside\n"
+
+
+def _write_run(world, sess_time, deal_time, pos_times=None):
     d = os.path.join(world.files, "mt5bot_closevol", "COCOA")
     os.makedirs(d, exist_ok=True)
     with open(os.path.join(d, "sessions.tsv"), "w") as f:
@@ -99,6 +102,11 @@ def _write_run(world, sess_time, deal_time):
         f.write("ticket\torder\tposition_id\ttime\ttime_msc\n1\t1\t1\t%d\t%d\n" % (deal_time, deal_time * 1000))
     with open(os.path.join(d, "run_info.tsv"), "w") as f:
         f.write("key\tvalue\n")
+    if os.path.exists(os.path.join(d, "positions.tsv")):
+        os.remove(os.path.join(d, "positions.tsv"))
+    if pos_times is not None:
+        with open(os.path.join(d, "positions.tsv"), "w") as f:
+            f.write(POS_HEAD + "7\t%d\t%d\tlong\n" % pos_times)
 
 
 def test_collect_keeps_back_a_run_with_dates_from_the_sealed_period(world):
@@ -138,3 +146,22 @@ def test_collect_ignores_copy_inside_repo(world):
     world.env()  # repo lives outside the search root anyway
     r = world.run(COLLECT)
     assert r.returncode == 1
+
+
+def test_collect_keeps_back_a_run_whose_positions_file_reaches_the_sealed_period(world):
+    cut = 1764547200
+    # sessions and deals are before the cut, but positions.tsv (e.g. left over from another run) is not
+    _write_run(world, cut - 86400, cut - 1, pos_times=(cut - 100, cut))
+    r = world.run(COLLECT)
+    assert "NOT copied" in r.stdout and "Nothing was copied" in r.stdout
+    assert not os.path.exists(os.path.join(world.repo, "mt5bot_closevol", "COCOA"))
+    _write_run(world, cut - 86400, cut - 1, pos_times=(cut, cut + 60))
+    r = world.run(COLLECT)
+    assert "NOT copied" in r.stdout
+    # positions.tsv before the cut: the run is copied, including positions.tsv
+    _write_run(world, cut - 86400, cut - 1, pos_times=(cut - 200, cut - 100))
+    r = world.run(COLLECT)
+    assert r.returncode == 0 and "DONE" in r.stdout
+    out = os.path.join(world.repo, "mt5bot_closevol", "COCOA")
+    stamps = os.listdir(out)
+    assert len(stamps) == 1 and "positions.tsv" in os.listdir(os.path.join(out, stamps[0]))

@@ -1,0 +1,10 @@
+# run P3-0185 | data ef36f95c383a8610 | 2017-07-14 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-04 | M1 rules v1 | cost model cm-mt5-0.1 | 3at part 2, 672 counted definitions
+unit,kind,sessions,best_cell_A,n_A,mean_R_A,t_A,n_B,mean_R_B,t_B,mean_D_net_A,mean_D_net_B,avg_all_cells_mean_R_A,avg_all_cells_mean_R_B,avg_all_cells_mean_D_net_A,avg_all_cells_mean_D_net_B,cells,cells_with_n_ge_nmin_A,rank_of_this_cell_in_B_among_cells
+cocoa,against,all,SAT-against-all-F150-T100-B050-M1-cocoa,592,-0.082337,-5.22726,492,-0.0796783,-4.33147,-0.123505,-0.119517,-0.311625,-0.29808,-0.119027,-0.105897,84,84,9
+cocoa,against,large,SAT-against-large-F150-T200-B0-M1-cocoa,84,-0.072781,-1.50479,61,0.0908147,1.53875,-0.109171,0.136222,-0.268357,-0.0361624,-0.0988833,0.0527318,84,84,23
+cocoa,with,all,SAT-with-all-F150-T100-B050-M1-cocoa,592,-0.0716894,-4.49681,492,-0.0896884,-4.67215,-0.107534,-0.134533,-0.27232,-0.280249,-0.109349,-0.111595,84,84,10
+cocoa,with,large,SAT-with-large-F150-T200-B050-M1-cocoa,84,-0.075814,-1.48278,61,-0.231716,-4.08278,-0.113721,-0.347574,-0.305805,-0.463773,-0.132997,-0.235434,84,84,10
+soft,against,all,SAT-against-all-F150-T0-B0-M1-soft,2114,-0.0833235,-8.94183,2251,-0.0689911,-7.03127,-0.124985,-0.103487,-0.325076,-0.245279,-0.126913,-0.091219,84,84,6
+soft,against,large,SAT-against-large-F150-T0-B0-M1-soft,274,-0.0355785,-1.19878,233,0.0146467,0.484634,-0.0533677,0.0219701,-0.2725,-0.0984904,-0.098687,-0.00792212,84,84,20
+soft,with,all,SAT-with-all-F150-T0-B050-M1-soft,2114,-0.0892765,-9.88318,2251,-0.0691529,-7.04727,-0.133915,-0.103729,-0.317612,-0.245517,-0.134538,-0.10007,84,84,3
+soft,with,large,SAT-with-large-F150-T050-B025-M1-soft,274,-0.0976718,-4.08111,233,-0.148718,-5.33164,-0.146508,-0.223077,-0.32511,-0.410064,-0.159086,-0.211136,84,84,3

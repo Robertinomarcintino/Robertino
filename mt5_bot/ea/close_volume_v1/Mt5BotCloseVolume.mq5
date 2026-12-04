@@ -533,10 +533,13 @@ ENUM_ORDER_TYPE_FILLING FillingMode()
    return ORDER_FILLING_RETURN;
   }
 
-// position_ticket = 0: open a new position (with stop / target when > 0).
-// Otherwise close that position by sending the opposite deal with request.position = ticket.
+// The ONLY function that sends a trade request (one OrderSend call), after TradingAllowed().
+// sltp_only = false: position_ticket = 0 opens a new position (with stop / target when > 0); otherwise the
+// opposite deal with request.position = ticket closes that position.
+// sltp_only = true: changes the stop and target of the position position_ticket to price_sl / price_tp
+// (volume and is_buy are not used; a price of 0 means none).
 bool EASend(const bool is_buy, const ulong position_ticket, const double volume,
-            const double price_sl, const double price_tp, const string cmt)
+            const double price_sl, const double price_tp, const string cmt, const bool sltp_only)
   {
    if(!TradingAllowed())
      {
@@ -544,51 +547,73 @@ bool EASend(const bool is_buy, const ulong position_ticket, const double volume,
       return false;
      }
    MqlTick tk;
-   if(!SymbolInfoTick(_Symbol, tk))
+   if(!sltp_only)
      {
-      g_orders_failed++;
-      g_last_error = "SymbolInfoTick failed, error " + IntegerToString(GetLastError());
-      Print(g_last_error);
-      return false;
-     }
-   MqlTradeRequest req = {};
-   MqlTradeResult  res = {};
-   req.action       = TRADE_ACTION_DEAL;
-   req.symbol       = _Symbol;
-   req.volume       = volume;
-   req.magic        = InpMagic;
-   req.deviation    = (ulong)InpDeviation;
-   req.type_filling = FillingMode();
-   req.comment      = cmt;
-   if(is_buy)
-     {
-      req.type  = ORDER_TYPE_BUY;
-      req.price = tk.ask;
+      if(!SymbolInfoTick(_Symbol, tk))
+        {
+         g_orders_failed++;
+         g_last_error = "SymbolInfoTick failed, error " + IntegerToString(GetLastError());
+         Print(g_last_error);
+         return false;
+        }
      }
    else
      {
-      req.type  = ORDER_TYPE_SELL;
-      req.price = tk.bid;
+      if(position_ticket == 0)
+         return false;
      }
-   if(position_ticket != 0)
+   MqlTradeRequest req = {};
+   MqlTradeResult  res = {};
+   req.symbol = _Symbol;
+   req.magic  = InpMagic;
+   if(sltp_only)
+     {
+      req.action   = TRADE_ACTION_SLTP;
       req.position = position_ticket;
-   if(price_sl > 0.0)
-      req.sl = price_sl;
-   if(price_tp > 0.0)
-      req.tp = price_tp;
-   g_orders_sent++;
+      req.sl       = price_sl;
+      req.tp       = price_tp;
+      g_sltp_sent++;
+     }
+   else
+     {
+      req.action       = TRADE_ACTION_DEAL;
+      req.volume       = volume;
+      req.deviation    = (ulong)InpDeviation;
+      req.type_filling = FillingMode();
+      req.comment      = cmt;
+      if(is_buy)
+        {
+         req.type  = ORDER_TYPE_BUY;
+         req.price = tk.ask;
+        }
+      else
+        {
+         req.type  = ORDER_TYPE_SELL;
+         req.price = tk.bid;
+        }
+      if(position_ticket != 0)
+         req.position = position_ticket;
+      if(price_sl > 0.0)
+         req.sl = price_sl;
+      if(price_tp > 0.0)
+         req.tp = price_tp;
+      g_orders_sent++;
+     }
    ResetLastError();
    bool sent = OrderSend(req, res);
    int rc = (int)res.retcode;
    if(!sent || (rc != RC_DONE && rc != RC_DONE_PARTIAL))
      {
-      g_orders_failed++;
+      if(sltp_only)
+         g_sltp_failed++;
+      else
+         g_orders_failed++;
       g_last_error = "OrderSend failed: sent=" + IntegerToString((long)sent) + " retcode=" + IntegerToString(rc) +
                      " lasterror=" + IntegerToString(GetLastError()) + " comment=" + res.comment;
       Print(g_last_error);
       return false;
      }
-   if(rc == RC_DONE_PARTIAL)
+   if(rc == RC_DONE_PARTIAL && !sltp_only)
       Print("WARNING partial fill: volume ", DoubleToString(res.volume, 8), " of ", DoubleToString(volume, 8));
    return true;
   }
@@ -624,7 +649,7 @@ bool ClosePosition(const ulong ticket)
    double vol = PositionGetDouble(POSITION_VOLUME);
    long ptype = PositionGetInteger(POSITION_TYPE);
    bool close_with_buy = (ptype == (long)POSITION_TYPE_SELL);
-   return EASend(close_with_buy, ticket, vol, 0.0, 0.0, "closevol exit");
+   return EASend(close_with_buy, ticket, vol, 0.0, 0.0, "closevol exit", false);
   }
 
 // Finds the session that contains time t: first bar of that session and the last bar of the session before.
@@ -975,6 +1000,208 @@ void RecoverPosition(const ulong pt)
      }
   }
 
+//+------------------------------------------------------------------+
+//| tracked position: break-even stop and positions.tsv              |
+//+------------------------------------------------------------------+
+// Starts tracking the position that has just been opened. fill = its open price, sl = the stop sent with the
+// order, atr = the daily range known at the entry (0 when not computed).
+void TrackStart(const bool is_buy, const ulong ticket, const double fill, const double sl, const double atr)
+  {
+   g_trk_on = true;
+   g_trk_ticket = ticket;
+   g_trk_buy = is_buy;
+   g_trk_entry = fill;
+   g_trk_sl0 = sl;
+   g_trk_sl = sl;
+   g_trk_be_dist = 0.0;
+   if(InpBreakEvenAtrFrac > 0.0)
+      g_trk_be_dist = InpBreakEvenAtrFrac * atr;
+   if(InpBreakEvenR > 0.0)
+     {
+      double dr = InpBreakEvenR * MathAbs(fill - sl);
+      if(g_trk_be_dist <= 0.0 || dr < g_trk_be_dist)
+         g_trk_be_dist = dr;
+     }
+   g_trk_first_bar = g_last_m1;
+   g_trk_last_bar = 0;
+   g_trk_armed = false;
+   g_trk_be_done = false;
+   g_trk_be_time = 0;
+   g_trk_fav = 0.0;
+   g_trk_adv = 0.0;
+   g_trk_exit_req = 0;
+   g_trk_open_time = TimeCurrent();
+   g_trk_fin_tries = 0;
+  }
+
+// Moves the stop to the entry price plus InpBreakEvenLockPoints, once. Only when that tightens the stop and the
+// new stop is on the right side of the current price and not closer than the broker's stops level; otherwise
+// nothing is sent and the next completed bar tries again. The request goes through EASend.
+void TryBreakEven()
+  {
+   if(!PositionSelectByTicket(g_trk_ticket))
+      return;
+   double cur_sl = PositionGetDouble(POSITION_SL);
+   double cur_tp = PositionGetDouble(POSITION_TP);
+   double lock_px = (double)InpBreakEvenLockPoints * _Point;
+   double nsl = 0.0;
+   if(g_trk_buy)
+      nsl = RoundTick(g_trk_entry + lock_px, -1);
+   else
+      nsl = RoundTick(g_trk_entry - lock_px, 1);
+   bool tighter = (cur_sl <= 0.0);
+   if(g_trk_buy && nsl > cur_sl)
+      tighter = true;
+   if(!g_trk_buy && nsl < cur_sl)
+      tighter = true;
+   if(!tighter)
+     {
+      g_trk_be_done = true;
+      return;
+     }
+   MqlTick tk;
+   if(!SymbolInfoTick(_Symbol, tk))
+      return;
+   double minlvl = (double)SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL) * _Point;
+   if(g_trk_buy)
+     {
+      if(nsl >= tk.bid || tk.bid - nsl < minlvl)
+         return;
+     }
+   else
+     {
+      if(nsl <= tk.ask || nsl - tk.ask < minlvl)
+         return;
+     }
+   if(!EASend(g_trk_buy, g_trk_ticket, 0.0, nsl, cur_tp, "closevol breakeven", true))
+      return;
+   g_trk_sl = nsl;
+   g_trk_be_done = true;
+   g_trk_be_time = TimeCurrent();
+   g_be_set++;
+  }
+
+// Called at every new M1 bar: looks at the bar that has just been completed (index 1) while the position is
+// open: largest favourable / adverse move, and the break-even trigger (the close of the completed bar).
+void TrackBar()
+  {
+   if(!g_trk_on)
+      return;
+   datetime bt1 = iTime(_Symbol, PERIOD_M1, 1);
+   if(bt1 == 0 || bt1 < g_trk_first_bar || bt1 <= g_trk_last_bar)
+      return;
+   if(FindPosition() != g_trk_ticket)
+      return;
+   g_trk_last_bar = bt1;
+   double hi = iHigh(_Symbol, PERIOD_M1, 1);
+   double lo = iLow(_Symbol, PERIOD_M1, 1);
+   double cl = iClose(_Symbol, PERIOD_M1, 1);
+   double fav = hi - g_trk_entry;
+   double adv = g_trk_entry - lo;
+   double prof = cl - g_trk_entry;
+   if(!g_trk_buy)
+     {
+      fav = g_trk_entry - lo;
+      adv = hi - g_trk_entry;
+      prof = g_trk_entry - cl;
+     }
+   if(fav > g_trk_fav)
+      g_trk_fav = fav;
+   if(adv > g_trk_adv)
+      g_trk_adv = adv;
+   if(g_trk_be_done || g_trk_be_dist <= 0.0)
+      return;
+   if(!g_trk_armed && prof + 0.0000000001 >= g_trk_be_dist)
+      g_trk_armed = true;
+   if(g_trk_armed)
+      TryBreakEven();
+  }
+
+// Writes the positions.tsv row of the tracked position once its deals are in the history (force = write what is
+// known). Returns true when the row has been written (or there was nothing to write).
+bool FinishTracked(const bool force)
+  {
+   if(!g_trk_on)
+      return true;
+   int n_deals = 0;
+   ulong d_first = 0;
+   ulong d_last = 0;
+   double net = 0.0;
+   if(HistorySelect((datetime)((long)g_trk_open_time - 60), (datetime)((long)TimeCurrent() + 86400)))
+     {
+      int total = HistoryDealsTotal();
+      for(int i = 0; i < total; i++)
+        {
+         ulong tk = HistoryDealGetTicket(i);
+         if(tk == 0)
+            continue;
+         if((ulong)HistoryDealGetInteger(tk, DEAL_POSITION_ID) != g_trk_ticket)
+            continue;
+         if(HistoryDealGetString(tk, DEAL_SYMBOL) != _Symbol)
+            continue;
+         net += HistoryDealGetDouble(tk, DEAL_PROFIT) + HistoryDealGetDouble(tk, DEAL_COMMISSION) +
+                HistoryDealGetDouble(tk, DEAL_SWAP) + HistoryDealGetDouble(tk, DEAL_FEE);
+         if(d_first == 0)
+            d_first = tk;
+         d_last = tk;
+         n_deals++;
+        }
+     }
+   if(n_deals < 2 && !force)
+      return false;
+   string side = "short";
+   if(g_trk_buy)
+      side = "long";
+   string t_in = IntegerToString((long)g_trk_open_time);
+   string vol = "";
+   string p_in = DoubleToString(g_trk_entry, _Digits);
+   if(d_first != 0)
+     {
+      t_in = IntegerToString(HistoryDealGetInteger(d_first, DEAL_TIME));
+      vol = DoubleToString(HistoryDealGetDouble(d_first, DEAL_VOLUME), 8);
+      p_in = DoubleToString(HistoryDealGetDouble(d_first, DEAL_PRICE), _Digits);
+     }
+   string t_out = "";
+   string p_out = "";
+   string kind = "unknown";
+   if(n_deals >= 2)
+     {
+      t_out = IntegerToString(HistoryDealGetInteger(d_last, DEAL_TIME));
+      p_out = DoubleToString(HistoryDealGetDouble(d_last, DEAL_PRICE), _Digits);
+      long reason = HistoryDealGetInteger(d_last, DEAL_REASON);
+      kind = "other";
+      if(reason == (long)DEAL_REASON_SL)
+        {
+         kind = "stop";
+         if(g_trk_be_time > 0)
+            kind = "break-even stop";
+        }
+      if(reason == (long)DEAL_REASON_TP)
+         kind = "target";
+      if(reason == (long)DEAL_REASON_EXPERT)
+        {
+         kind = "time";
+         if(g_trk_exit_req == 2)
+            kind = "safety";
+        }
+     }
+   if(g_pos_h != INVALID_HANDLE)
+     {
+      string r = IntegerToString((long)g_trk_ticket) + "\t" + t_in + "\t" + t_out + "\t" + side + "\t" + vol + "\t" +
+                 p_in + "\t" + DoubleToString(g_trk_sl0, _Digits) + "\t" + DoubleToString(g_trk_sl, _Digits) + "\t" +
+                 p_out + "\t" + kind + "\t" + IntegerToString((long)g_trk_be_time) + "\t";
+      if(_Point > 0.0)
+         r = r + DoubleToString(g_trk_fav / _Point, 1) + "\t" + DoubleToString(g_trk_adv / _Point, 1) + "\t";
+      else
+         r = r + "\t\t";
+      r = r + DoubleToString(net, 2) + "\n";
+      TxtWrite(g_pos_h, r);
+      FileFlush(g_pos_h);
+     }
+   g_trk_on = false;
+   return true;
+  }
+
 void ManagePosition()
   {
    ulong pt = FindPosition();
@@ -982,6 +1209,11 @@ void ManagePosition()
      {
       g_pos_ticket = 0;
       g_force_close = false;
+      if(g_trk_on)
+        {
+         g_trk_fin_tries++;
+         FinishTracked(g_trk_fin_tries >= 50);
+        }
       return;
      }
    if(pt != g_pos_ticket)
@@ -999,6 +1231,12 @@ void ManagePosition()
    if(now == g_last_close_try)
       return;
    g_last_close_try = now;
+   if(g_trk_on && g_trk_exit_req == 0)
+     {
+      g_trk_exit_req = 1;
+      if(g_pos_later >= InpMaxHoldSessions)
+         g_trk_exit_req = 2;
+     }
    if(ClosePosition(pt))
      {
       g_closed++;
@@ -1612,6 +1850,10 @@ void InitRow(const datetime t1, const datetime t2, const datetime ws, const date
    g_r_entry = "";
    g_r_stop = "";
    g_r_ticket = "";
+   g_r_stopspr = "";
+   g_r_minact = "none";
+   g_r_tp = "";
+   g_r_be = "";
    g_row_open = true;
   }
 
@@ -1690,7 +1932,11 @@ void WriteSessionRow(const string action)
    r = r + s_sl + "\t";
    r = r + s_csym + "\t";
    r = r + s_clrn + "\t";
-   r = r + g_chk_text + "\n";
+   r = r + g_chk_text + "\t";
+   r = r + g_r_stopspr + "\t";
+   r = r + g_r_minact + "\t";
+   r = r + g_r_tp + "\t";
+   r = r + g_r_be + "\n";
    TxtWrite(g_sess_h, r);
    FileFlush(g_sess_h);
   }
@@ -1816,6 +2062,13 @@ void WriteRunInfo(const string stage)
    s = s + KVI("positions_opened", g_opened);
    s = s + KVI("positions_closed_by_ea", g_closed);
    s = s + KVI("risk_above_target_count", g_risk_above_target);
+   s = s + KVI("risk_above_target_opened", g_risk_above_opened);
+   s = s + KVI("skipped_risk_above_limit", g_risk_skipped);
+   s = s + KVI("skipped_stop_below_min_spreads", g_tight_skipped);
+   s = s + KVI("stops_widened", g_widened);
+   s = s + KVI("breakeven_stops_set", g_be_set);
+   s = s + KVI("stop_modifications_sent", g_sltp_sent);
+   s = s + KVI("stop_modifications_failed", g_sltp_failed);
    s = s + KV("last_error", g_last_error);
    s = s + KVI("open_position_ticket", (long)FindPosition());
    s = s + KV("InpSpikeRule", EnumToString(InpSpikeRule));
@@ -1853,6 +2106,13 @@ void WriteRunInfo(const string stage)
    s = s + KVD("InpStopAtrMult", InpStopAtrMult);
    s = s + KVI("InpStopPoints", (long)InpStopPoints);
    s = s + KVD("InpTakeProfitR", InpTakeProfitR);
+   s = s + KVI("InpAtrStopUsesBuffer", (long)InpAtrStopUsesBuffer);
+   s = s + KVD("InpTakeProfitAtrFrac", InpTakeProfitAtrFrac);
+   s = s + KVD("InpMinStopSpreads", InpMinStopSpreads);
+   s = s + KV("InpTightStopAction", EnumToString(InpTightStopAction));
+   s = s + KVD("InpBreakEvenAtrFrac", InpBreakEvenAtrFrac);
+   s = s + KVD("InpBreakEvenR", InpBreakEvenR);
+   s = s + KVI("InpBreakEvenLockPoints", (long)InpBreakEvenLockPoints);
    s = s + KVI("InpExitMinutesAfterOpen", (long)InpExitMinutesAfterOpen);
    s = s + KVI("InpExitMinutesBeforeClose", (long)InpExitMinutesBeforeClose);
    s = s + KV("InpExitTimeHHMM", InpExitTimeHHMM);
@@ -1861,6 +2121,7 @@ void WriteRunInfo(const string stage)
    s = s + KVD("InpRiskPercent", InpRiskPercent);
    s = s + KVD("InpMinRiskDistanceAtrFrac", InpMinRiskDistanceAtrFrac);
    s = s + KVD("InpMaxLots", InpMaxLots);
+   s = s + KVD("InpMaxRiskOverrun", InpMaxRiskOverrun);
    s = s + KVI("InpMagic", (long)InpMagic);
    s = s + KVI("InpDeviation", (long)InpDeviation);
    s = s + KVD("start_balance", g_start_balance);
@@ -1891,6 +2152,23 @@ double NormalizeLots(const double want)
    if(v < vmin)
       v = vmin;
    return NormalizeDouble(v, 8);
+  }
+
+// the break-even rule as logged in sessions.tsv
+string BreakEvenText()
+  {
+   if(InpBreakEvenAtrFrac <= 0.0 && InpBreakEvenR <= 0.0)
+      return "none";
+   string t = "";
+   if(InpBreakEvenAtrFrac > 0.0)
+      t = t + "atr" + DoubleToString(InpBreakEvenAtrFrac, 4);
+   if(InpBreakEvenR > 0.0)
+     {
+      if(t != "")
+         t = t + "+";
+      t = t + "r" + DoubleToString(InpBreakEvenR, 4);
+     }
+   return t + ",lock" + IntegerToString((long)InpBreakEvenLockPoints);
   }
 
 void TryEnter()
@@ -1925,7 +2203,8 @@ void TryEnter()
 
    // daily ATR, only when a rule needs it
    double atr = 0.0;
-   bool need_atr = (InpStopRule == STOP_ATR || InpStopBufferAtrFrac > 0.0 || InpMinRiskDistanceAtrFrac > 0.0);
+   bool need_atr = (InpStopRule == STOP_ATR || InpStopBufferAtrFrac > 0.0 || InpMinRiskDistanceAtrFrac > 0.0 ||
+                    InpBreakEvenAtrFrac > 0.0 || InpTakeProfitAtrFrac > 0.0);
    if(need_atr)
      {
       if(!ComputeAtr(atr))
@@ -1959,7 +2238,8 @@ void TryEnter()
          ResolveRow("skipped_stop_distance_not_positive");
          return;
         }
-      dist += buf;
+      if(InpStopRule != STOP_ATR || InpAtrStopUsesBuffer)
+         dist += buf;                     // STOP_ATR without the buffers: exactly InpStopAtrMult x ATR
       if(is_buy)
          raw = entry - dist;
       else
@@ -2036,19 +2316,68 @@ void TryEnter()
       return;
      }
 
-   // optional target
+   // stop in spreads, and the minimum stop distance (InpMinStopSpreads)
+   double spr = tk.ask - tk.bid;
+   if(spr > 0.0)
+      g_r_stopspr = DoubleToString(eff / spr, 4);
+   if(InpMinStopSpreads > 0.0 && spr > 0.0 && eff < InpMinStopSpreads * spr - 0.000000001)
+     {
+      if(InpTightStopAction == TIGHT_SKIP)
+        {
+         g_tight_skipped++;
+         g_r_minact = "skipped";
+         Print("Skip: stop is ", DoubleToString(eff / spr, 2), " spreads from the entry, below the minimum of ",
+               DoubleToString(InpMinStopSpreads, 2));
+         ResolveRow("skipped_stop_below_min_spreads");
+         return;
+        }
+      double wd = InpMinStopSpreads * spr;
+      if(is_buy)
+        {
+         sl = RoundTick(entry - wd, -1);
+         if(tk.bid - sl < minlvl)
+            sl = RoundTick(tk.bid - minlvl - ts, -1);
+        }
+      else
+        {
+         sl = RoundTick(entry + wd, 1);
+         if(sl - tk.ask < minlvl)
+            sl = RoundTick(tk.ask + minlvl + ts, 1);
+        }
+      if(sl <= 0.0)
+        {
+         Print("Skip: stop price not positive");
+         ResolveRow("skipped_stop_distance_not_positive");
+         return;
+        }
+      eff = MathAbs(entry - sl);
+      g_widened++;
+      g_r_minact = "widened";
+      g_r_stopspr = DoubleToString(eff / spr, 4);
+     }
+
+   // optional target: InpTakeProfitR x stop distance and / or InpTakeProfitAtrFrac x daily range, the nearer one
    double tp = 0.0;
+   double tpd = 0.0;
    if(InpTakeProfitR > 0.0)
+      tpd = InpTakeProfitR * eff;
+   if(InpTakeProfitAtrFrac > 0.0)
+     {
+      double tpa = InpTakeProfitAtrFrac * atr;
+      if(tpd <= 0.0 || tpa < tpd)
+         tpd = tpa;
+     }
+   if(tpd > 0.0)
      {
       if(is_buy)
         {
-         tp = RoundTick(entry + InpTakeProfitR * eff, 1);
+         tp = RoundTick(entry + tpd, 1);
          if(tp - tk.bid < minlvl)
             tp = RoundTick(tk.bid + minlvl + ts, 1);
         }
       else
         {
-         tp = RoundTick(entry - InpTakeProfitR * eff, -1);
+         tp = RoundTick(entry - tpd, -1);
          if(tk.ask - tp < minlvl)
             tp = RoundTick(tk.ask - minlvl - ts, -1);
         }
@@ -2077,6 +2406,7 @@ void TryEnter()
 
    // volume
    double lots = 0.0;
+   bool below_min = false;
    if(InpFixedLots > 0.0)
       lots = NormalizeLots(InpFixedLots);
    else
@@ -2089,10 +2419,35 @@ void TryEnter()
         }
       double risk_money = AccountInfoDouble(ACCOUNT_BALANCE) * InpRiskPercent / 100.0;
       double want = risk_money / loss1;
-      lots = NormalizeLots(want);
       double vmin = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MIN);
+      if(InpMaxRiskOverrun > 0.0)
+        {
+         // loss of the smallest volume at the REAL stop (not at the larger sizing distance)
+         double loss_real = loss1;
+         if(sdist > eff)
+           {
+            double pr_real = 0.0;
+            bool okr = false;
+            if(is_buy)
+               okr = OrderCalcProfit(ORDER_TYPE_BUY, _Symbol, 1.0, entry, sl, pr_real);
+            else
+               okr = OrderCalcProfit(ORDER_TYPE_SELL, _Symbol, 1.0, entry, sl, pr_real);
+            if(okr && -pr_real > 0.0)
+               loss_real = -pr_real;
+           }
+         if(vmin * loss_real > InpMaxRiskOverrun * risk_money)
+           {
+            g_risk_skipped++;
+            Print("Skip: the smallest volume ", DoubleToString(vmin, 8), " risks ", DoubleToString(vmin * loss_real, 2),
+                  ", more than ", DoubleToString(InpMaxRiskOverrun, 2), " x the target risk ", DoubleToString(risk_money, 2));
+            ResolveRow("skipped_risk_above_limit");
+            return;
+           }
+        }
+      lots = NormalizeLots(want);
       if(want < vmin)
         {
+         below_min = true;
          g_risk_above_target++;
          Print("risk above target: minimum volume ", DoubleToString(vmin, 8), " risks ",
                DoubleToString(vmin * loss1, 2), " instead of ", DoubleToString(risk_money, 2));
@@ -2130,7 +2485,7 @@ void TryEnter()
          IntegerToString((long)MathRound(sdist / _Point)), " points, lots ", DoubleToString(lots, 8),
          ", planned risk ", DoubleToString(planned, 2));
 
-   if(!EASend(is_buy, 0, lots, sl, tp, "closevol entry"))
+   if(!EASend(is_buy, 0, lots, sl, tp, "closevol entry", false))
      {
       g_entry_fail++;
       if(g_entry_fail >= 3)
@@ -2138,6 +2493,8 @@ void TryEnter()
       return;
      }
    g_opened++;
+   if(below_min)
+      g_risk_above_opened++;
    g_pos_ticket = FindPosition();
    g_pos_later = 0;
    g_force_close = false;
@@ -2160,6 +2517,13 @@ void TryEnter()
    g_r_entry = DoubleToString(fill, _Digits);
    g_r_stop = DoubleToString(sl, _Digits);
    g_r_ticket = IntegerToString((long)g_pos_ticket);
+   if(tp > 0.0)
+      g_r_tp = DoubleToString(tp, _Digits);
+   g_r_be = BreakEvenText();
+   if(g_trk_on)
+      FinishTracked(true);
+   if(g_pos_ticket != 0)
+      TrackStart(is_buy, g_pos_ticket, fill, sl, atr);
    if(is_buy)
       ResolveRow("enter_long");
    else
@@ -2562,6 +2926,7 @@ void HandleNewM1(const datetime bt)
    datetime prev = iTime(_Symbol, PERIOD_M1, 1);
    if(prev == 0)
       return;
+   TrackBar();
    long gap = (long)(bt - prev);
    if(gap >= (long)InpBreakMinutes * 60)
       OnSessionStart(bt, prev);
@@ -2633,6 +2998,12 @@ int OnInit()
       InpMinBodyFraction < 0.0 || InpMinBodyFraction > 1.0)
      {
       Alert("A decimal input is out of range (see the Inputs tab). Stopping.");
+      return INIT_FAILED;
+     }
+   if(InpMinStopSpreads < 0.0 || InpBreakEvenAtrFrac < 0.0 || InpBreakEvenR < 0.0 || InpBreakEvenLockPoints < 0 ||
+      InpTakeProfitAtrFrac < 0.0 || InpMaxRiskOverrun < 0.0 || (InpMaxRiskOverrun > 0.0 && InpMaxRiskOverrun < 1.0))
+     {
+      Alert("A 1.3.0 input is out of range: negative values are not allowed, and InpMaxRiskOverrun must be 0 (off) or at least 1. Stopping.");
       return INIT_FAILED;
      }
    if(InpStopRule == STOP_ATR && InpStopAtrMult <= 0.0)
@@ -2714,6 +3085,23 @@ int OnInit()
          Alert("Cannot create ", rel, " in Common\\Files, error ", GetLastError());
          return INIT_FAILED;
         }
+      string prel = g_dir + "\\positions.tsv";
+      if(!tester && FileIsExist(prel, FILE_COMMON))
+         g_pos_h = TxtOpenAppend(prel);
+      else
+        {
+         g_pos_h = TxtOpenRewrite(prel);
+         if(g_pos_h != INVALID_HANDLE)
+           {
+            TxtWrite(g_pos_h, POSITIONS_HEADER);
+            FileFlush(g_pos_h);
+           }
+        }
+      if(g_pos_h == INVALID_HANDLE)
+        {
+         Alert("Cannot create ", prel, " in Common\\Files, error ", GetLastError());
+         return INIT_FAILED;
+        }
       // placeholders so the files exist even if the test is stopped early
       if(tester && !TxtReplace(g_dir + "\\deals.tsv", DEALS_HEADER))
          Print("cannot create deals.tsv, error ", GetLastError());
@@ -2767,6 +3155,14 @@ void OnDeinit(const int reason)
       FileFlush(g_sess_h);
       FileClose(g_sess_h);
       g_sess_h = INVALID_HANDLE;
+     }
+   if(g_trk_on)
+      FinishTracked(true);
+   if(g_pos_h != INVALID_HANDLE)
+     {
+      FileFlush(g_pos_h);
+      FileClose(g_pos_h);
+      g_pos_h = INVALID_HANDLE;
      }
    if(!g_files_on)
       return;

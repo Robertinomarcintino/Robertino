@@ -10,3 +10,6 @@ Step 7 done: signal_ref tests + static tests added. Next: README, owner guide, s
 Step 8 done: README.md rewritten. Next: owner guide, self-review, final pytest
 Step 9 done: owner guide rewritten. Next: final self-review of .mq5 text + pytest
 Step 10 done: final pytest run. Only report left.
+
+1.3.0 work log (instance 3)
+Step 0 done: read everything; 1.2.0 backed up in scratchpad v120. Plan: .mq5 edits (enum, inputs, EASend sltp, tracking/BE/positions.tsv, TryEnter, logging), then signal_ref, tests, collect cmd, README + guide.

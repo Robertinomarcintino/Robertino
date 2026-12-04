@@ -12,6 +12,14 @@
 //| All bar logic uses PERIOD_M1 whatever the chart period is.       |
 //| Volume = tick volume. Times are server times (raw epoch seconds).|
 //|                                                                  |
+//| Version 1.3.0 adds OPTIONS (all off by default) and two guards:  |
+//|  stop in fractions of the day's range without buffer, minimum    |
+//|  stop distance in spreads, break-even stop, target in fractions  |
+//|  of the day's range, a limit on the risk of the smallest volume, |
+//|  and a file positions.tsv (one row per closed position).         |
+//|  With the default inputs (and InpMaxRiskOverrun = 0) the         |
+//|  decisions are those of 1.2.0.                                   |
+//|                                                                  |
 //| Rule of version 1.2.0 (the defaults; README.md has the full text)|
 //|  1. The close of the session is known in advance (InpCloseSource)|
 //|  2. Spike bar P = the completed M1 bar with the highest tick     |
@@ -28,19 +36,21 @@
 //| are still there as named choices.                                |
 //|                                                                  |
 //| Output (Common\Files, tab separated, UTF-8, LF):                 |
-//|   mt5bot_closevol\<symbol>\sessions.tsv, deals.tsv, run_info.tsv |
+//|   mt5bot_closevol\<symbol>\sessions.tsv, deals.tsv, positions.tsv,|
+//|   run_info.tsv                                                   |
 //| No files are written in optimisation passes.                     |
 //+------------------------------------------------------------------+
 #property copyright   "mt5bot"
-#property version     "1.20"
+#property version     "1.30"
 #property description "Close-volume spike EA. Strategy Tester or demo account only. Never trades a real account."
 
-#define SCRIPT_VERSION  "Mt5BotCloseVolume 1.2.0"
+#define SCRIPT_VERSION  "Mt5BotCloseVolume 1.3.0"
 #define OUT_DIR         "mt5bot_closevol"
 #define RC_DONE         10009
 #define RC_DONE_PARTIAL 10010
 
-#define SESSIONS_HEADER "first_bar_time\tlast_bar_time\tclose_time\tclose_source\twindow_start_time\tn_window_bars\tbaseline_median\tn_spikes\tmax_rel_volume\tspike_net_signed_volume\tbiggest_spike_sign\twindow_move_points\tspike_rule\tspike_bar_time\tspike_volume\tspike_reference\tdirection\tentry_timing\taction\td1_atr\tstop_rule\tstop_distance_points\tsizing_distance_points\tspread_points_at_entry\tlots\tplanned_risk_money\tentry_time\tentry_price\tstop_price\tposition_ticket\tskip_reason\tspike_ratio\tcluster_move_points\tdirection_rule\tswing_bar_time\tswing_price\tsession_high\tsession_low\tclose_symbol_time\tclose_learned_time\tclose_check\n"
+#define SESSIONS_HEADER "first_bar_time\tlast_bar_time\tclose_time\tclose_source\twindow_start_time\tn_window_bars\tbaseline_median\tn_spikes\tmax_rel_volume\tspike_net_signed_volume\tbiggest_spike_sign\twindow_move_points\tspike_rule\tspike_bar_time\tspike_volume\tspike_reference\tdirection\tentry_timing\taction\td1_atr\tstop_rule\tstop_distance_points\tsizing_distance_points\tspread_points_at_entry\tlots\tplanned_risk_money\tentry_time\tentry_price\tstop_price\tposition_ticket\tskip_reason\tspike_ratio\tcluster_move_points\tdirection_rule\tswing_bar_time\tswing_price\tsession_high\tsession_low\tclose_symbol_time\tclose_learned_time\tclose_check\tstop_in_spreads\tmin_stop_action\ttarget_price\tbreakeven_rule\n"
+#define POSITIONS_HEADER "position_ticket\tentry_time\texit_time\tside\tvolume\tentry_price\tstop_at_entry\tstop_at_exit\texit_price\texit_kind\tbreakeven_time\tmax_favourable_points\tmax_adverse_points\tnet_money\n"
 #define DEALS_HEADER    "ticket\torder\tposition_id\ttime\ttime_msc\tsymbol\ttype\tentry\tvolume\tprice\tcommission\tfee\tswap\tprofit\tmagic\treason\tcomment\n"
 
 enum ENUM_DIR_RULE
@@ -77,6 +87,12 @@ enum ENUM_STOP_RULE
    STOP_ATR                 = 3,   // InpStopAtrMult x daily ATR from the entry price
    STOP_POINTS              = 4,   // InpStopPoints from the entry price
    STOP_BEHIND_LAST_SWING   = 5    // beyond the last swing high / low of the session that lies beyond the entry price
+  };
+
+enum ENUM_TIGHT_ACTION
+  {
+   TIGHT_SKIP  = 0,   // stop closer than InpMinStopSpreads spreads: no trade
+   TIGHT_WIDEN = 1    // stop closer than InpMinStopSpreads spreads: move the stop out to exactly that many spreads
   };
 
 enum ENUM_EXIT_RULE
@@ -127,8 +143,16 @@ input double         InpStopBufferAtrFrac      = 0.05;    // Buffer behind the l
 input int            InpStopBufferPoints       = 0;       // Extra buffer in points
 input int            InpAtrDays                = 14;      // Normal day's range = average of this many days
 input double         InpStopAtrMult            = 0.5;     // STOP_ATR: stop distance = this x normal day's range
+input bool           InpAtrStopUsesBuffer      = true;    // STOP_ATR: true = add the buffers (as 1.2.0), false = exactly the distance above
 input int            InpStopPoints             = 0;       // STOP_POINTS: stop distance in points
 input double         InpTakeProfitR            = 0.0;     // 0 = no target; else target = this x stop distance
+input double         InpTakeProfitAtrFrac      = 0.0;     // 0 = off; else target = this x normal day's range (the nearer target is used)
+input double         InpMinStopSpreads         = 0.0;     // 0 = off; else the stop must be at least this many spreads from the entry
+input ENUM_TIGHT_ACTION InpTightStopAction     = TIGHT_SKIP; // When the stop is closer than that: skip the trade or widen the stop
+input group "Break-even: move the stop to the entry price"
+input double         InpBreakEvenAtrFrac       = 0.0;     // 0 = off; move when a minute closes this x normal day's range in profit
+input double         InpBreakEvenR             = 0.0;     // 0 = off; move when a minute closes this x the stop distance in profit
+input int            InpBreakEvenLockPoints    = 0;       // The new stop is the entry price plus this many points of profit
 input group "Exit next day"
 input ENUM_EXIT_RULE    InpExitRule               = EXIT_BEFORE_NEXT_CLOSE;    // CHOICE: when to exit next day
 input int            InpExitMinutesBeforeClose = 5;       // EXIT_BEFORE_NEXT_CLOSE: minutes before the next close
@@ -140,6 +164,7 @@ input double         InpRiskPercent            = 0.5;     // Risk in percent of 
 input double         InpFixedLots              = 0.0;     // Above 0: fixed volume instead of risk percent
 input double         InpMinRiskDistanceAtrFrac = 0.10;    // Size only: stop counted as at least this x normal day's range
 input double         InpMaxLots                = 0.0;     // 0 = symbol maximum; else cap on the volume
+input double         InpMaxRiskOverrun         = 2.0;     // 0 = off; no trade if the smallest volume risks more than this x the target risk
 input group "Session times: when the session closes"
 input ENUM_CLOSE_SOURCE InpCloseSource            = CLOSE_FROM_SYMBOL_SESSIONS; // How the session close is found
 input string         InpCloseTimeHHMM          = "";      // CLOSE_FIXED_HHMM only: server time HH:MM
@@ -152,6 +177,7 @@ input int            InpDeviation              = 20;      // Max deviation in po
 string    g_dir = "";
 bool      g_files_on = false;
 int       g_sess_h = INVALID_HANDLE;
+int       g_pos_h = INVALID_HANDLE;
 uchar     g_ubuf[];
 int       g_exit_override = -1;          // ENTRY_NEXT_OPEN: seconds since midnight, -1 = automatic
 int       g_exit_fixed_tod = -1;         // EXIT_FIXED_TIME: seconds since midnight
@@ -205,6 +231,10 @@ string    g_r_etime = "";
 string    g_r_entry = "";
 string    g_r_stop = "";
 string    g_r_ticket = "";
+string    g_r_stopspr = "";              // stop distance in spreads
+string    g_r_minact = "none";           // none / widened / skipped
+string    g_r_tp = "";                   // target price sent with the order
+string    g_r_be = "";                   // break-even rule of the position
 
 //--- scan results (filled by ScanWindow)
 int       g_sc_nwin = 0;
@@ -262,6 +292,25 @@ datetime  g_last_close_try = 0;
 datetime  g_recover_bar = 0;
 int       g_recover_tries = 0;
 
+//--- the position the EA tracks (break-even stop and positions.tsv); one position at a time
+bool      g_trk_on = false;
+ulong     g_trk_ticket = 0;
+bool      g_trk_buy = false;
+double    g_trk_entry = 0.0;             // fill price of the position
+double    g_trk_sl0 = 0.0;               // stop at the entry
+double    g_trk_sl = 0.0;                // stop now (as last set by this EA)
+double    g_trk_be_dist = 0.0;           // price distance in profit that triggers the break-even stop, 0 = off
+datetime  g_trk_first_bar = 0;           // open time of the M1 bar that was forming at the entry
+datetime  g_trk_last_bar = 0;            // last completed bar that has been looked at
+bool      g_trk_armed = false;           // a completed bar closed far enough in profit
+bool      g_trk_be_done = false;
+datetime  g_trk_be_time = 0;             // time the break-even stop was set, 0 = never
+double    g_trk_fav = 0.0;               // largest favourable move (price) on completed M1 bars while open
+double    g_trk_adv = 0.0;               // largest adverse move (price) on completed M1 bars while open
+int       g_trk_exit_req = 0;            // 0 = none, 1 = EA closed at the exit time, 2 = EA closed as last safety
+datetime  g_trk_open_time = 0;
+int       g_trk_fin_tries = 0;
+
 //--- counters
 long      g_sessions_seen = 0;
 long      g_signals = 0;
@@ -270,6 +319,13 @@ long      g_orders_failed = 0;
 long      g_opened = 0;
 long      g_closed = 0;
 long      g_risk_above_target = 0;
+long      g_risk_skipped = 0;            // entries skipped by InpMaxRiskOverrun
+long      g_risk_above_opened = 0;       // positions opened although the smallest volume risks more than the target
+long      g_sltp_sent = 0;               // stop modifications sent (break-even)
+long      g_sltp_failed = 0;
+long      g_be_set = 0;
+long      g_widened = 0;
+long      g_tight_skipped = 0;
 long      g_days_no_close = 0;
 string    g_last_error = "";
 double    g_start_balance = 0.0;

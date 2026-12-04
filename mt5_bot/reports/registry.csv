@@ -381,3 +381,4 @@ TPL-S3AJ:P3-0139,P3-0139,2026-12-04,3,s3aj_template_breakout,11bbdc7de62c6fe8f07
 LSW-S3AF:P3-0140,P3-0140,2026-12-04,3,s3af_london_sweep,db0f80523a2a267d341bdcc152d7371235d49c1ce627be412793ba0f119c0cdd,all,M15,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,80,,,,,,,,
 IBO-S3AH:P3-0141,P3-0141,2026-12-04,3,s3ah_index_cash_open,1c327ae47e6a9b060ed28cf769e9aa9a1398fd98161bf27f2384ee52b2f7d851,index_cash_open,M15,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,8,,,,,,,,
 GOV-S3AG:P3-0142,P3-0142,2026-12-04,3,s3ag_gold_overnight,a594e926c68e0b8e4f1235b6804e53296a4b41767d82f649f13641391943a567,XAUUSD,H1,long,discovery,8c1cdac9326c644a,cm-mt5-0.1,2,,,,,,,,
+OCS-S3AM:P3-0144,P3-0144,2026-12-04,3,s3am_open_close_candles,8284dba69c00d9506885cef732c4d1ebbfc119458f3d40ba573b8d6ea20ba67d,commodity_metal/index/soft,M15,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,93,,,,,,,,

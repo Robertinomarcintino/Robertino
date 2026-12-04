@@ -45,7 +45,9 @@ def defs_ag() -> list:
     return [("GOLD-NIGHT", "MON-THU", "OPEN"), ("GOLD-NIGHT", "SUN-THU", "OPEN")]
 
 
-PREFIX = {"af": "LSW", "ah": "IBO", "ag": "GOV"}
+PREFIX = {"af": "LSW", "ah": "IBO", "ag": "GOV", "am": "OCS"}
+DEFS_EXTRA = {}          # sections registered by other modules (addendum 4): sec -> callable returning the definition list
+RULES_EXTRA = {}
 
 
 def variant_id(sec, d, tf, track, group) -> str:
@@ -53,10 +55,14 @@ def variant_id(sec, d, tf, track, group) -> str:
 
 
 def defs_of(sec) -> list:
+    if sec in DEFS_EXTRA:
+        return DEFS_EXTRA[sec]()
     return {"af": defs_af, "ah": defs_ah, "ag": defs_ag}[sec]()
 
 
 def rules_text(sec, d) -> str:
+    if sec in RULES_EXTRA:
+        return RULES_EXTRA[sec](d)
     base = "addendum 3 | cost model cm-mt5-0.1 | D-046, D-034, D-035, loader rules v5 | one position per instrument and definition | kernel floor 0.5 A and skip 4 A (s3ag: none, stop is 3 D)"
     if sec == "af":
         return ("S3af | %s | filter %s | exit %s | Asian range 00:00-06:45 UTC (>=20 of 28 bars, W>=2A); London window 07:00-09:45 UTC; sweep = first bar closing back inside after trading beyond the edge; "
@@ -90,7 +96,7 @@ def daily_state(u_t, row: dict):
     return SG.entry_daily(u_t, dr, kd)
 
 
-def prep_af(row: dict) -> dict:
+def prep_af(row: dict, defs=None) -> dict:
     u, st = prep_m15(row)
     A = T.atr14(u.h, u.l, u.c)
     D, ta = daily_state(u.t, row)
@@ -131,7 +137,7 @@ def prep_af(row: dict) -> dict:
     return {"u": u, "A": A, "sigs": sigs, "extras": ex, "floor": core.FLOOR_A, "skip": core.SKIP_A}
 
 
-def prep_ah(row: dict) -> dict:
+def prep_ah(row: dict, defs=None) -> dict:
     u, st = prep_m15(row)
     A = T.atr14(u.h, u.l, u.c)
     tz = row["tz"]
@@ -145,7 +151,7 @@ def prep_ah(row: dict) -> dict:
     return {"u": u, "A": A, "sigs": sigs, "extras": ex, "fb": fb, "floor": core.FLOOR_A, "skip": core.SKIP_A}
 
 
-def prep_ag(row: dict) -> dict:
+def prep_ag(row: dict, defs=None) -> dict:
     st, _ = C.cost_tables()
     u = V.prep_unit(row, "H1", st)
     Z.assert_loader_v5(u.frame, "H1 series " + row["symbol"])
@@ -165,9 +171,9 @@ def inst_worker(task: dict) -> dict:
     d = cell_dir(task["raw"], tf, track, group)
     d.mkdir(parents=True, exist_ok=True)
     name = "%03d_%s" % (task["inst_idx"], safe(row["symbol"]))
-    defs = defs_of(sec)
+    defs = task.get("defs") or defs_of(sec)
     try:
-        P = PREP[sec](row)
+        P = PREP[sec](row, defs)
     except Exception as e:                                          # noqa: BLE001 - recorded, instrument skipped (rule 7)
         return {"errors": [{"tf": tf, "track": track, "group": group, "symbol": row["symbol"], "error": "%s: %s" % (type(e).__name__, e)}], "name": None, "info": {}}
     u = P["u"]
@@ -301,7 +307,7 @@ def cell_stats_worker(task: dict) -> dict:
     cell = "%s:%s" % (track, group)
     rows, reg, funnel_rows, ext, by_inst, by_year = [], [], [], [], [], []
     syms = task["symbols"]
-    defs = defs_of(sec)
+    defs = task.get("defs") or defs_of(sec)
     for k, dd in enumerate(defs):
         a = def_arrays(allt, k)
         vid = variant_id(sec, dd, tf, track, group)

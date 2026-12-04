@@ -1,0 +1,44 @@
+{
+  "run_id": "P3-0143",
+  "started_utc": "2026-12-04T11:04:14Z",
+  "script": "research/p3_openclose/run_part1.py",
+  "arguments": [
+    "--nproc",
+    "2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "78da170f115d1434a4eb06b57fecfc36d079ecf8",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_openclose/tables/am1_P3-0143_by_cell_k.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_openclose/tables/am1_P3-0143_by_instrument_k.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_openclose/tables/am1_P3-0143_by_cell_year_k.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_openclose/tables/am1_P3-0143_by_instrument_year_k.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_openclose/tables/am1_P3-0143_session_times_by_instrument_year.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_openclose/tables/am1_P3-0143_share_of_days_used.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_openclose/tables/am1_P3-0143_boundaries.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_openclose/tables/am1_P3-0143_skipped_units.csv"
+  ],
+  "study": "S3am-part1",
+  "source": "real",
+  "counted": false,
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "loader_rules_v5": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "programme_sha256": "38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca",
+  "addendum4_sha256": "0a6f2e9d2c805375156cdaaa7aa074241fc49f19782de164343b9a4e5de3a32a",
+  "list_file": "cells_am.txt",
+  "list_file_sha256": "48e0125ef22bb0e130f0107ffb86aaecc5783f6228407ecd3307edeee598f1ff",
+  "finished_utc": "2026-12-04T11:04:19Z",
+  "notes": {
+    "wall_seconds": 4.4,
+    "date_range": "2017-01-02 .. 2021-12-31 (discovery; part A only: sessions starting before each cell's boundary)",
+    "smoke": false,
+    "counted": false,
+    "programme_sha256": "38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca",
+    "addendum4_sha256": "0a6f2e9d2c805375156cdaaa7aa074241fc49f19782de164343b9a4e5de3a32a",
+    "list_file": "cells_am.txt",
+    "list_file_sha256": "48e0125ef22bb0e130f0107ffb86aaecc5783f6228407ecd3307edeee598f1ff"
+  }
+}

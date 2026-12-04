@@ -1,0 +1,10 @@
+# run P3-0144 | data 8c1cdac9326c644a | 2017-01-02 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; D-046) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1
+scope,tested,passed_A,survivors,expected_passed_A_by_chance,expected_survivors_by_chance
+"part 2, 27 per cell (as run)",81,0,0,0.10935,0.00251505
+part 2 with D-074 (pass A only if the exit one bar earlier also passes A),81,0,0,0.10935,0.00251505
+"D-074 variants (exit one bar earlier, run for part-A passers only)",0,0,0,0,0
+"part 3, 4 per cell",12,0,0,0.0162,0.0003726
+part 2 cell long:index,27,0,0,0.03645,0.00083835
+part 2 cell mixed:commodity_metal,27,0,0,0.03645,0.00083835
+part 2 cell mixed:soft,27,0,0,0.03645,0.00083835
+N added by this run (part 2 + D-074 variants + part 3),93,,,,

@@ -42,7 +42,8 @@ Step 1
 
 Step 2
 - M8. Box in M15 bars: the M15 bars that lie fully inside the box (gold: bars 01:15 … 08:45; Japan: 19:00 … 23:45 of the
-  previous trading day and 01:00 … 01:45).
+  previous calendar day and 01:00 … 01:45; on a Monday the previous calendar day has no bars, so the box is
+  Monday 01:00 … 01:45 only, which matters only for Japan's killzone 2 on Mondays).
 - M9. "Not already closed through": every completed M15 bar after the box (pool A) or newer than k (pool B) that closed
   before the older of the two sweep bars opened. Pool A is void if one closed below it; pool B needs Close > Low[k].
 - M10. "Nearest valid pool below recent price": recent price = close of the last completed M5 bar; the highest valid
@@ -92,3 +93,18 @@ Not from the rulebook (project rules)
 
 Not checkable here: how often the M15 ATR floors (2.20 and 85.0) are met. M15, M5 and M1 history is on the owner's Mac only.
 The gate counters of the first run will show it.
+
+## Further gaps found while coding
+
+`QUESTIONS_itre_v5.txt` lists 23 more places (items 1–23), each mine until confirmed. None changes a number of the rulebook.
+
+## Lead's review of the code (C-ITRE-1)
+
+Read in full before the first compile. Four changes:
+1. Calendar reads (bot and export script) took the number of events from the function's return value, which is only
+   true/false; one event per request would have been used. The number is now taken from the array that comes back.
+2. Live news shield: four days without a single calendar value now counts as "calendar not loaded" (entries blocked).
+3. The 15 armed minutes: exactly the M1 bars that close within them are tested (before, the last one depended on the
+   second at which the first tick of a minute arrived).
+4. A market order that the server accepted but whose position is not yet visible no longer drops the trap's pool and
+   target before the position appears.

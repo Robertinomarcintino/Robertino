@@ -109,3 +109,5 @@ MQLInfoInteger	https://www.mql5.com/en/docs/check/mqlinfointeger
 # CALENDAR_IMPORTANCE_HIGH, CALENDAR_TIMEMODE_DATETIME, MqlCalendarValue, MqlCalendarEvent: https://www.mql5.com/en/docs/constants/structures/mqlcalendar
 # FILE_READ, FILE_WRITE, FILE_TXT, FILE_ANSI, FILE_COMMON: https://www.mql5.com/en/docs/files/fileopen
 # Time zone of calendar times (trade server time): https://www.mql5.com/en/docs/calendar/calendarvaluehistory
+ArrayFree	https://www.mql5.com/en/docs/array/arrayfree
+ResetLastError	https://www.mql5.com/en/docs/common/resetlasterror

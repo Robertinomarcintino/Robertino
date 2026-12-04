@@ -71,3 +71,31 @@ def test_missing_file_copies_nothing(tmp_path):
 def test_no_metatrader_reports_problem(tmp_path):
     r, dl, exp, com = run(tmp_path, with_mt5=False)
     assert r.returncode == 1 and "PROBLEM" in r.stdout and "ALL DONE" not in r.stdout
+
+
+def test_files_next_to_the_command_are_used_first(tmp_path):
+    import shutil
+    here = tmp_path / "mac"
+    here.mkdir()
+    script = here / "8_install_hybrid_bot.command"
+    shutil.copy(SCRIPT, script)
+    (here / "Robertino_Hybrid_v1_1.mq5").write_bytes(b"// v1.1 beside the command\r\n")
+    (here / "regime_state.csv").write_bytes(b"date_utc,valid_until_utc,vix_ratio,dfii10_chg20d,cot\r\n")
+    sup = tmp_path / "Support"
+    exp = sup / "wine" / "drive_c" / "Program Files" / "MetaTrader 5" / "MQL5" / "Experts"
+    com = sup / "wine" / "drive_c" / "users" / "u" / "AppData" / "Roaming" / "MetaQuotes" / "Terminal" / "Common" / "Files"
+    exp.mkdir(parents=True)
+    com.mkdir(parents=True)
+    empty = tmp_path / "Downloads"
+    empty.mkdir()
+    env = dict(os.environ, MT5BOT_DOWNLOADS=str(empty), MT5BOT_SEARCH_ROOTS=str(sup), HOME=str(tmp_path))
+    r = subprocess.run(["bash", str(script)], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                       text=True, env=env, timeout=60)
+    assert r.returncode == 0 and "ALL DONE" in r.stdout, r.stdout
+    assert (exp / "Robertino_Hybrid_v1_1.mq5").read_bytes() == b"// v1.1 beside the command\r\n"
+    assert (com / "regime_state.csv").exists()
+
+
+def test_private_files_beside_the_command_are_ignored_by_git():
+    gi = (Path(SCRIPT).parent / ".gitignore").read_text()
+    assert "Robertino_Hybrid_v1*.mq5" in gi and "regime_state.csv" in gi

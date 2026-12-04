@@ -13,6 +13,13 @@ finish() {
 echo "=== Install Robertino_Hybrid_v1_1 and regime_state.csv into MetaTrader 5 ==="
 echo
 DL="${MT5BOT_DOWNLOADS:-$HOME/Downloads}"
+# The two files may also lie next to this command (same folder); that place is used first.
+HERE="$(cd "$(dirname "$0")" 2>/dev/null && pwd)"
+if [ -n "$HERE" ] && [ -f "$HERE/Robertino_Hybrid_v1_1.mq5" ] && [ -f "$HERE/regime_state.csv" ]; then
+  DL="$HERE"
+fi
+echo "Taking the two files from: $DL"
+echo
 EA="$DL/Robertino_Hybrid_v1_1.mq5"
 EA_OLD="$DL/Robertino_Hybrid_v1.mq5"
 CSV="$DL/regime_state.csv"
@@ -33,6 +40,19 @@ if [ "$MISSING" -eq 1 ]; then
   echo "PROBLEM: a file is missing in Downloads. Nothing was copied."
   finish 1
 fi
+
+for f in "$EA" "$CSV"; do
+  if ! head -c 1 "$f" >/dev/null 2>&1; then
+    echo "The Mac does not let this window read: $f"
+    echo
+    echo "Fix (once): Apple menu > System Settings > Privacy & Security > Files and Folders > Terminal >"
+    echo "switch ON \"Downloads Folder\". Then double-click this command again."
+    echo "Or: copy the two files into the same folder as this command and double-click it again."
+    echo
+    echo "PROBLEM: the Mac blocked reading the file. Nothing was copied."
+    finish 1
+  fi
+done
 
 ROOTS=()
 if [ -n "${MT5BOT_SEARCH_ROOTS:-}" ]; then

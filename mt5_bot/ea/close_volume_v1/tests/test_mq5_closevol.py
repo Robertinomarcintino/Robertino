@@ -18,11 +18,14 @@ KEYWORDS = {"if", "else", "for", "while", "return", "break", "continue", "true",
 PREDEFINED = {"_Symbol", "_Point", "_Digits", "_Period", "_LastError"}
 EVENT_HANDLERS = {"OnInit", "OnTick", "OnTester", "OnDeinit"}
 ENUM_MEMBERS = {
-    "ENUM_DIR_RULE": ["DIR_SPIKE_NET", "DIR_BIGGEST_SPIKE", "DIR_WINDOW_MOVE"],
-    "ENUM_SPIKE_RULE": ["SPIKE_MULT_OF_NORMAL", "SPIKE_HIGHEST_OF_LOOKBACK", "SPIKE_HIGHEST_OF_SESSION"],
-    "ENUM_ENTRY_TIMING": ["ENTRY_AFTER_FIRST_SPIKE", "ENTRY_AT_WINDOW_END", "ENTRY_NEXT_OPEN"],
+    "ENUM_DIR_RULE": ["DIR_SPIKE_NET", "DIR_BIGGEST_SPIKE", "DIR_WINDOW_MOVE", "DIR_SPIKE_CLUSTER",
+                      "DIR_SPIKE_CANDLE", "DIR_SPIKE_HELD"],
+    "ENUM_SPIKE_RULE": ["SPIKE_MULT_OF_NORMAL", "SPIKE_HIGHEST_OF_LOOKBACK", "SPIKE_HIGHEST_OF_SESSION",
+                        "SPIKE_PEAK_BEFORE_CLOSE"],
+    "ENUM_ENTRY_TIMING": ["ENTRY_AFTER_FIRST_SPIKE", "ENTRY_AT_WINDOW_END", "ENTRY_NEXT_OPEN",
+                          "ENTRY_AT_SESSION_END"],
     "ENUM_STOP_RULE": ["STOP_BEHIND_SPIKE_CANDLE", "STOP_BEHIND_WINDOW", "STOP_BEHIND_SESSION", "STOP_ATR",
-                       "STOP_POINTS"],
+                       "STOP_POINTS", "STOP_BEHIND_LAST_SWING"],
     "ENUM_EXIT_RULE": ["EXIT_AFTER_NEXT_OPEN", "EXIT_BEFORE_NEXT_CLOSE", "EXIT_FIXED_TIME"],
     "ENUM_CLOSE_SOURCE": ["CLOSE_FROM_SYMBOL_SESSIONS", "CLOSE_LEARNED", "CLOSE_FIXED_HHMM"],
 }
@@ -108,7 +111,7 @@ def test_file_is_plain_ascii_without_include_or_class():
     assert "#include" not in code
     assert not re.search(r"\b(class|template|struct|virtual|new|delete|import)\b", code)
     assert "#property strict" not in code
-    assert '#property version     "1.10"' in src and 'SCRIPT_VERSION  "Mt5BotCloseVolume 1.1.0"' in src
+    assert '#property version     "1.20"' in src and 'SCRIPT_VERSION  "Mt5BotCloseVolume 1.2.0"' in src
 
 
 def test_brackets_balanced_overall_and_per_function():
@@ -146,6 +149,8 @@ def test_statements_end_properly():
         depth += s.count("(") + s.count("[") - s.count(")") - s.count("]")
         assert depth >= 0, "line %d: too many closing brackets" % no
         if not s or s.startswith("#") or depth > 0:
+            continue
+        if re.match(r'^input\s+group\s+""$', s):       # `input group "Heading"` has no semicolon
             continue
         if s[-1] in ";{},=+-*/&|<>?:" and not s.endswith("++") and not s.endswith("--"):
             continue
@@ -327,31 +332,43 @@ def test_inputs_and_defaults_as_specified():
         got[m.group(2)] = (m.group(1), m.group(3).strip())
         order.append(m.group(2))
     expected = {
-        "InpSpikeRule": ("ENUM_SPIKE_RULE", "SPIKE_HIGHEST_OF_LOOKBACK"),
-        "InpEntryTiming": ("ENUM_ENTRY_TIMING", "ENTRY_AFTER_FIRST_SPIKE"),
-        "InpStopRule": ("ENUM_STOP_RULE", "STOP_BEHIND_WINDOW"),
+        "InpSpikeRule": ("ENUM_SPIKE_RULE", "SPIKE_PEAK_BEFORE_CLOSE"),
+        "InpSpikeSearchFromMin": ("int", "150"), "InpSpikeSearchToMin": ("int", "20"),
+        "InpSpikeMinRatio": ("double", "0.0"), "InpClusterMinutes": ("int", "1"), "InpSwingBars": ("int", "5"),
+        "InpEntryTiming": ("ENUM_ENTRY_TIMING", "ENTRY_AT_SESSION_END"),
+        "InpStopRule": ("ENUM_STOP_RULE", "STOP_BEHIND_LAST_SWING"),
         "InpExitRule": ("ENUM_EXIT_RULE", "EXIT_BEFORE_NEXT_CLOSE"),
         "InpCloseSource": ("ENUM_CLOSE_SOURCE", "CLOSE_FROM_SYMBOL_SESSIONS"),
         "InpCloseTimeHHMM": ("string", '""'),
-        "InpBreakMinutes": ("int", "45"), "InpWindowMinutes": ("int", "15"), "InpLastEntryMinutes": ("int", "1"),
+        "InpBreakMinutes": ("int", "45"), "InpWindowMinutes": ("int", "15"), "InpLastEntryMinutes": ("int", "2"),
         "InpBaselineBars": ("int", "240"), "InpSpikeMult": ("double", "3.0"),
         "InpBaselineSameSession": ("bool", "true"), "InpSpikeLookbackBars": ("int", "60"),
         "InpMinBodyFraction": ("double", "0.0"), "InpMinSpikes": ("int", "1"),
-        "InpDirectionRule": ("ENUM_DIR_RULE", "DIR_SPIKE_NET"), "InpFollow": ("bool", "true"),
+        "InpDirectionRule": ("ENUM_DIR_RULE", "DIR_SPIKE_CLUSTER"), "InpFollow": ("bool", "true"),
         "InpAllowLong": ("bool", "true"), "InpAllowShort": ("bool", "true"), "InpTradeOnFridays": ("bool", "true"),
         "InpMaxSpreadPoints": ("int", "0"), "InpConfirmMinutes": ("int", "0"), "InpEntryDelayMinutes": ("int", "0"),
         "InpEntryWaitMinutes": ("int", "30"),
-        "InpStopBufferPoints": ("int", "0"), "InpStopBufferAtrFrac": ("double", "0.0"), "InpAtrDays": ("int", "14"),
+        "InpStopBufferPoints": ("int", "0"), "InpStopBufferAtrFrac": ("double", "0.05"), "InpAtrDays": ("int", "14"),
         "InpStopAtrMult": ("double", "0.5"), "InpStopPoints": ("int", "0"), "InpTakeProfitR": ("double", "0.0"),
-        "InpExitMinutesAfterOpen": ("int", "0"), "InpExitMinutesBeforeClose": ("int", "5"),
+        "InpExitMinutesAfterOpen": ("int", "60"), "InpExitMinutesBeforeClose": ("int", "5"),
         "InpExitTimeHHMM": ("string", '""'), "InpMaxHoldSessions": ("int", "2"),
         "InpFixedLots": ("double", "0.0"), "InpRiskPercent": ("double", "0.5"),
         "InpMinRiskDistanceAtrFrac": ("double", "0.10"), "InpMaxLots": ("double", "0.0"),
         "InpMagic": ("ulong", "20261204"), "InpDeviation": ("int", "20"),
     }
     assert got == expected
-    # the four choices come first so that the lead can change their defaults at the top of the list
-    assert order[:4] == ["InpSpikeRule", "InpEntryTiming", "InpStopRule", "InpExitRule"]
+    # each group starts with its choice; the five choices appear in the order of the groups
+    choices = [x for x in order if x in ("InpSpikeRule", "InpDirectionRule", "InpEntryTiming", "InpStopRule",
+                                         "InpExitRule")]
+    assert choices == ["InpSpikeRule", "InpDirectionRule", "InpEntryTiming", "InpStopRule", "InpExitRule"]
+    assert order[0] == "InpSpikeRule"
+    # groups with plain headings, every input has a comment
+    heads = re.findall(r'^input\s+group\s+"([^"]+)"', strip(read(), keep_strings=True), re.M)
+    assert [h.split(":")[0] for h in heads] == ["Spike", "Direction", "Entry", "Stop", "Exit next day", "Size",
+                                                 "Session times", "Other"]
+    for ln in read().split("\n"):
+        if re.match(r"^input\s+(?!group)", ln):
+            assert "//" in ln and len(ln.split("//", 1)[1].strip()) > 5, "input without a plain comment: " + ln
     # enumerations: members present with the documented values, names unique
     for name, members in ENUM_MEMBERS.items():
         body = re.search(r"enum\s+%s\s*\{([^}]*)\}" % name, code).group(1)
@@ -374,7 +391,8 @@ SESSIONS_COLUMNS = [
     "window_move_points", "spike_rule", "spike_bar_time", "spike_volume", "spike_reference", "direction",
     "entry_timing", "action", "d1_atr", "stop_rule", "stop_distance_points", "sizing_distance_points",
     "spread_points_at_entry", "lots", "planned_risk_money", "entry_time", "entry_price", "stop_price",
-    "position_ticket", "skip_reason"]
+    "position_ticket", "skip_reason", "spike_ratio", "cluster_move_points", "direction_rule", "swing_bar_time",
+    "swing_price", "session_high", "session_low", "close_symbol_time", "close_learned_time", "close_check"]
 
 
 def test_tsv_headers_and_row_widths():
@@ -451,3 +469,69 @@ def test_new_functions_and_structure():
     assert "close_unknown" in [bd for n, _, bd in funcs_s if n == "CloseList"][0]
     # ENTRY_NEXT_OPEN needs an ATR or points stop
     assert "ENTRY_NEXT_OPEN needs InpStopRule" in read()
+
+
+def test_version_1_2_0_default_mode_text():
+    code = code_no_preproc()
+    funcs, _ = split_top(code)
+    bodies = dict((n, b) for n, _, b in funcs)
+    # spike bar P: highest tick volume in [close - From, close - To], earliest if tied (strictly greater only)
+    sp = bodies["ScanSpikePeak"]
+    assert "(long)close_time - (long)InpSpikeSearchFromMin * 60" in sp
+    assert "(long)close_time - (long)InpSpikeSearchToMin * 60" in sp
+    assert "if(r[i].time < tlo)" in sp and "if(r[i].time > thi)" in sp          # both borders inclusive
+    assert "(long)r[i].tick_volume > pv" in sp and "pv = -1;" in sp              # strictly higher: the earliest wins
+    # only completed bars: the copy ends at last_bar (the last completed bar), no bar index 0 anywhere
+    assert "CopyRates(_Symbol, PERIOD_M1, t_from, last_bar, r)" in sp and "r[last].time != last_bar" in sp
+    assert not re.search(r"\b(iTime|iOpen|iClose|iHigh|iLow)\s*\(", sp)
+    # ratio: median of InpSpikeLookbackBars bars of the same session before P, always logged
+    assert "cnt >= InpSpikeLookbackBars" in sp and "g_row_ratio = (double)pv / med;" in sp
+    assert "InpSpikeMinRatio > 0.0" in sp and "g_row_ratio < InpSpikeMinRatio" in sp
+    # cluster: close of P+k minus open of P-k, neighbours must lie in the session and be completed
+    assert "int ia = p - InpClusterMinutes;" in sp and "int ib = p + InpClusterMinutes;" in sp
+    assert "diff = r[ib].close - r[ia].open;" in sp and "diff = r[p].close - r[p].open;" in sp
+    assert "diff = r[h].close - r[ia].open;" in sp and "(long)close_time - 180" in sp
+    assert "ia >= sidx" in sp and "ib <= last" in sp
+    # zero difference gives no trade, via Sgn
+    assert "dir_raw = Sgn(diff);" in sp and "if(dir_raw == 0)" in sp
+    # swing: strictly higher / lower than InpSwingBars bars on each side, all completed (i + S <= last)
+    assert "i <= last - InpSwingBars" in sp and "i = sidx + InpSwingBars" in sp
+    assert "r[i].high <= r[i - m].high || r[i].high <= r[i + m].high" in sp
+    assert "r[i].low >= r[i - m].low || r[i].low >= r[i + m].low" in sp
+    # the session: the run of bars after the last pause of at least InpBreakMinutes
+    assert "r[sidx].time - r[sidx - 1].time) >= brk" in sp
+    # the swing level: most recent first, beyond the entry price, else the session extreme
+    sw = bodies["PickSwingLevel"]
+    assert "g_swl_price[j] < entry" in sw and "g_swh_price[j] > entry" in sw
+    assert "return g_ref_ses_low;" in sw and "return g_ref_ses_high;" in sw
+    assert "PickSwingLevel(is_buy, entry)" in bodies["TryEnter"]
+    # entry: at the first tick at or after close - InpLastEntryMinutes, once, never later than a minute after
+    hc = bodies["HandleCloseLogic"]
+    assert "DecideAtSessionEnd(t1)" in hc and "bt >= we" in hc
+    ds = bodies["DecideAtSessionEnd"]
+    assert "(long)now > (long)g_inst_we + 60" in ds and "skipped_no_tick_at_session_end" in ds
+    assert "(long)now > (long)g_inst_we + 60" in bodies["ProcessEntry"]
+    assert "g_last_m1 > g_inst_we" in bodies["ProcessEntry"]
+    # one decision per close: the row is resolved, the instance ends (g_done_close)
+    assert "g_done_close" in bodies["ResolveRow"]
+    # session close consistency check: more than 5 minutes = mismatch, symbol sessions stay in use
+    cp = bodies["CheckPreviousClose"]
+    assert "bestd > 300" in cp and "mismatch" in read() and "CloseList(DayStart(prev)" in cp
+    assert "CheckPreviousClose(prev)" in bodies["OnSessionStart"]
+    # inputs belong together
+    oi = bodies["OnInit"]
+    assert "SPIKE_PEAK_BEFORE_CLOSE and ENTRY_AT_SESSION_END belong together" in read()
+    assert "STOP_BEHIND_LAST_SWING needs ENTRY_AT_SESSION_END" in read()
+    assert "InpSpikeSearchFromMin <= InpSpikeSearchToMin" in oi
+    # the logged extra columns are written
+    wr = bodies["WriteSessionRow"]
+    for w in ("g_row_ratio", "g_row_cluster", "InpDirectionRule", "g_row_swing_time", "g_row_swing_price",
+              "g_row_ses_high", "g_row_ses_low", "g_chk_sym", "g_chk_learned", "g_chk_text"):
+        assert w in wr, w
+    # 1.1.0 options are still reachable
+    for name in ("SPIKE_MULT_OF_NORMAL", "SPIKE_HIGHEST_OF_LOOKBACK", "SPIKE_HIGHEST_OF_SESSION",
+                 "ENTRY_AFTER_FIRST_SPIKE", "ENTRY_AT_WINDOW_END", "ENTRY_NEXT_OPEN", "DIR_SPIKE_NET",
+                 "DIR_BIGGEST_SPIKE", "DIR_WINDOW_MOVE", "STOP_BEHIND_SPIKE_CANDLE", "STOP_ATR", "STOP_POINTS"):
+        assert name in read()
+    # exit after the next open uses the new input
+    assert "InpExitMinutesAfterOpen" in bodies["ExitTimeForSession"]

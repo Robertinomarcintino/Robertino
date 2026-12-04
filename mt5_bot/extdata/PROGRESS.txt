@@ -1,2 +1,7 @@
 extdata progress (instance 2)
 - [start] reviewing package; defects known: coverage.tsv overwritten by tests (fetch.main default coverage_path).
+- findings: (1) tests overwrite extdata/coverage.tsv via fetch.main default coverage_path -> fix. (2) CFTC page (re-fetched into scratchpad) says
+  "Federal holidays delay the release by one day" (2008 note: Thu holidays -> Mon 29 Dec / Mon 5 Jan releases) -> code releases Fri; add conservative
+  holiday-week rule + extra closures. (3) plan: fetch skip-existing + --force, rederive of available_from, __main__ hash, EUR precedence review, tests.
+- done: rules holiday_week, rederive.py, fetch skip/force, coverage main, conftest guard, test_ops.py. todo: real rederive run, hash, __main__, README, report
+- FINAL: 40 tests pass; real cache rederived (17 files), hash 7690d220...; coverage.tsv real (40 series). Report sent.

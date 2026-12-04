@@ -1,7 +1,8 @@
 //+------------------------------------------------------------------+
 //| Mt5BotCloseVolume.mq5                                            |
-//| Expert Advisor: volume spike in the last minutes of a session -> |
-//| trade in the spike direction before the close, exit next day.    |
+//| Expert Advisor: big volume spike about two hours before the      |
+//| session close -> trade in the spike direction at the close,      |
+//| exit before the next session's close.                            |
 //|                                                                  |
 //| SAFETY (not overridable): OnInit fails unless the program runs  |
 //| in the Strategy Tester or on a DEMO / CONTEST account. The only  |
@@ -11,55 +12,61 @@
 //| All bar logic uses PERIOD_M1 whatever the chart period is.       |
 //| Volume = tick volume. Times are server times (raw epoch seconds).|
 //|                                                                  |
-//| Rule (see README.md in this folder for the full text):           |
+//| Rule of version 1.2.0 (the defaults; README.md has the full text)|
 //|  1. The close of the session is known in advance (InpCloseSource)|
-//|  2. Entry window = close - InpWindowMinutes up to                |
-//|     close - InpLastEntryMinutes. Every newly COMPLETED M1 bar    |
-//|     (index 1, never the forming bar) inside it is checked.       |
-//|  3. A spike bar is defined by InpSpikeRule. Its candle direction |
-//|     (close > open up, close < open down, equal: none) gives the  |
-//|     trade direction (InpFollow false trades against it).         |
-//|  4. InpEntryTiming: right after the first spike candle, at the   |
-//|     end of the window, or (old 1.0.0 behaviour) next session open|
-//|  5. Stop by InpStopRule, sent with the order. Optional target.   |
-//|  6. Exit next session by InpExitRule, or by stop / target, or at |
-//|     the first tick of a later session (InpMaxHoldSessions).      |
+//|  2. Spike bar P = the completed M1 bar with the highest tick     |
+//|     volume among the bars that open from close - 150 minutes to  |
+//|     close - 20 minutes (the earliest if tied). Found from the    |
+//|     volume, not from a clock time.                               |
+//|  3. Direction = close of bar P+1 minus open of bar P-1 (cluster).|
+//|  4. Entry: market order at the first tick at or after close - 2  |
+//|     minutes, once per session, in the spike direction.           |
+//|  5. Stop: behind the last swing high (short) / low (long) of the |
+//|     session that lies beyond the entry price, plus a buffer.     |
+//|  6. Exit: 5 minutes before the next session's close (or by stop).|
+//| The options of 1.1.0 (other spike, direction, entry, stop rules) |
+//| are still there as named choices.                                |
 //|                                                                  |
 //| Output (Common\Files, tab separated, UTF-8, LF):                 |
 //|   mt5bot_closevol\<symbol>\sessions.tsv, deals.tsv, run_info.tsv |
 //| No files are written in optimisation passes.                     |
 //+------------------------------------------------------------------+
 #property copyright   "mt5bot"
-#property version     "1.10"
+#property version     "1.20"
 #property description "Close-volume spike EA. Strategy Tester or demo account only. Never trades a real account."
 
-#define SCRIPT_VERSION  "Mt5BotCloseVolume 1.1.0"
+#define SCRIPT_VERSION  "Mt5BotCloseVolume 1.2.0"
 #define OUT_DIR         "mt5bot_closevol"
 #define RC_DONE         10009
 #define RC_DONE_PARTIAL 10010
 
-#define SESSIONS_HEADER "first_bar_time\tlast_bar_time\tclose_time\tclose_source\twindow_start_time\tn_window_bars\tbaseline_median\tn_spikes\tmax_rel_volume\tspike_net_signed_volume\tbiggest_spike_sign\twindow_move_points\tspike_rule\tspike_bar_time\tspike_volume\tspike_reference\tdirection\tentry_timing\taction\td1_atr\tstop_rule\tstop_distance_points\tsizing_distance_points\tspread_points_at_entry\tlots\tplanned_risk_money\tentry_time\tentry_price\tstop_price\tposition_ticket\tskip_reason\n"
+#define SESSIONS_HEADER "first_bar_time\tlast_bar_time\tclose_time\tclose_source\twindow_start_time\tn_window_bars\tbaseline_median\tn_spikes\tmax_rel_volume\tspike_net_signed_volume\tbiggest_spike_sign\twindow_move_points\tspike_rule\tspike_bar_time\tspike_volume\tspike_reference\tdirection\tentry_timing\taction\td1_atr\tstop_rule\tstop_distance_points\tsizing_distance_points\tspread_points_at_entry\tlots\tplanned_risk_money\tentry_time\tentry_price\tstop_price\tposition_ticket\tskip_reason\tspike_ratio\tcluster_move_points\tdirection_rule\tswing_bar_time\tswing_price\tsession_high\tsession_low\tclose_symbol_time\tclose_learned_time\tclose_check\n"
 #define DEALS_HEADER    "ticket\torder\tposition_id\ttime\ttime_msc\tsymbol\ttype\tentry\tvolume\tprice\tcommission\tfee\tswap\tprofit\tmagic\treason\tcomment\n"
 
 enum ENUM_DIR_RULE
   {
    DIR_SPIKE_NET     = 0,   // sign of sum(volume * sign(close-open)) over spike bars
    DIR_BIGGEST_SPIKE = 1,   // sign(close-open) of the highest-volume spike bar
-   DIR_WINDOW_MOVE   = 2    // sign(close of last window bar - open of first window bar)
+   DIR_WINDOW_MOVE   = 2,   // sign(close of last window bar - open of first window bar)
+   DIR_SPIKE_CLUSTER = 3,   // close of bar P+InpClusterMinutes minus open of bar P-InpClusterMinutes (P = spike bar)
+   DIR_SPIKE_CANDLE  = 4,   // close minus open of the spike bar P
+   DIR_SPIKE_HELD    = 5    // close of the bar that opens 3 minutes before the close minus open of bar P-InpClusterMinutes
   };
 
 enum ENUM_SPIKE_RULE
   {
    SPIKE_MULT_OF_NORMAL      = 0,   // volume >= InpSpikeMult x median volume before the window
    SPIKE_HIGHEST_OF_LOOKBACK = 1,   // volume higher than each of the previous InpSpikeLookbackBars bars
-   SPIKE_HIGHEST_OF_SESSION  = 2    // volume higher than every earlier bar of the session
+   SPIKE_HIGHEST_OF_SESSION  = 2,   // volume higher than every earlier bar of the session
+   SPIKE_PEAK_BEFORE_CLOSE   = 3    // highest volume among the bars from close-InpSpikeSearchFromMin to close-InpSpikeSearchToMin
   };
 
 enum ENUM_ENTRY_TIMING
   {
    ENTRY_AFTER_FIRST_SPIKE = 0,   // first tick after the first spike candle has completed
    ENTRY_AT_WINDOW_END     = 1,   // first tick at or after close - InpLastEntryMinutes
-   ENTRY_NEXT_OPEN         = 2    // behaviour of 1.0.0: next session, after the close
+   ENTRY_NEXT_OPEN         = 2,   // behaviour of 1.0.0: next session, after the close
+   ENTRY_AT_SESSION_END    = 3    // first tick at or after close - InpLastEntryMinutes, once per session
   };
 
 enum ENUM_STOP_RULE
@@ -68,7 +75,8 @@ enum ENUM_STOP_RULE
    STOP_BEHIND_WINDOW       = 1,   // beyond all bars of the window so far
    STOP_BEHIND_SESSION      = 2,   // beyond all bars of the session so far
    STOP_ATR                 = 3,   // InpStopAtrMult x daily ATR from the entry price
-   STOP_POINTS              = 4    // InpStopPoints from the entry price
+   STOP_POINTS              = 4,   // InpStopPoints from the entry price
+   STOP_BEHIND_LAST_SWING   = 5    // beyond the last swing high / low of the session that lies beyond the entry price
   };
 
 enum ENUM_EXIT_RULE
@@ -85,54 +93,60 @@ enum ENUM_CLOSE_SOURCE
    CLOSE_FIXED_HHMM           = 2    // InpCloseTimeHHMM
   };
 
-//--- inputs: the four choices first (defaults are set by the lead) ---
-input ENUM_SPIKE_RULE   InpSpikeRule              = SPIKE_HIGHEST_OF_LOOKBACK; // CHOICE: what a spike is
-input ENUM_ENTRY_TIMING InpEntryTiming            = ENTRY_AFTER_FIRST_SPIKE;   // CHOICE: when to enter
-input ENUM_STOP_RULE    InpStopRule               = STOP_BEHIND_WINDOW;        // CHOICE: where the stop goes
-input ENUM_EXIT_RULE    InpExitRule               = EXIT_BEFORE_NEXT_CLOSE;    // CHOICE: when to exit next day
-//--- session close ---
-input ENUM_CLOSE_SOURCE InpCloseSource            = CLOSE_FROM_SYMBOL_SESSIONS; // How the session close is found
-input string         InpCloseTimeHHMM          = "";      // Server time HH:MM, used only with CLOSE_FIXED_HHMM
-input int            InpBreakMinutes           = 45;      // Break (minutes) that separates two sessions
-//--- window ---
-input int            InpWindowMinutes          = 15;      // Entry window starts this many minutes before the close
-input int            InpLastEntryMinutes       = 1;       // Entry window ends this many minutes before the close
-//--- spike ---
-input int            InpBaselineBars           = 240;     // SPIKE_MULT_OF_NORMAL: median volume of N M1 bars before the window
-input double         InpSpikeMult              = 3.0;     // SPIKE_MULT_OF_NORMAL: spike = volume >= this x median
-input bool           InpBaselineSameSession    = true;    // SPIKE_MULT_OF_NORMAL: baseline bars from the same session only
-input int            InpSpikeLookbackBars      = 60;      // SPIKE_HIGHEST_OF_LOOKBACK: number of previous M1 bars
-input double         InpMinBodyFraction        = 0.0;     // Spike candle body must be at least this fraction of its range
-input int            InpMinSpikes              = 1;       // ENTRY_AT_WINDOW_END and ENTRY_NEXT_OPEN: minimum number of spike bars
-input ENUM_DIR_RULE  InpDirectionRule          = DIR_SPIKE_NET; // ENTRY_AT_WINDOW_END and ENTRY_NEXT_OPEN: how direction is derived
-//--- entry ---
+//--- inputs: the first input of each group is the main choice of that group ---
+input group "Spike: which minute is the big spike"
+input ENUM_SPIKE_RULE   InpSpikeRule              = SPIKE_PEAK_BEFORE_CLOSE;   // CHOICE: what the spike is
+input int            InpSpikeSearchFromMin     = 150;     // Search for the spike from this many minutes before the close
+input int            InpSpikeSearchToMin       = 20;      // ... up to this many minutes before the close
+input double         InpSpikeMinRatio          = 0.0;     // 0 = off; else spike volume / normal volume must be at least this
+input int            InpSpikeLookbackBars      = 60;      // Normal volume = median of this many minutes before the spike
+input double         InpSpikeMult              = 3.0;     // Old rule SPIKE_MULT_OF_NORMAL: spike = volume >= this x median
+input int            InpBaselineBars           = 240;     // Old rule SPIKE_MULT_OF_NORMAL: minutes for the median
+input bool           InpBaselineSameSession    = true;    // Old rule SPIKE_MULT_OF_NORMAL: same session only
+input double         InpMinBodyFraction        = 0.0;     // Old rules: candle body at least this fraction of its range
+input int            InpWindowMinutes          = 15;      // Old entry timings: minutes watched before the close
+input int            InpMinSpikes              = 1;       // Old entry timings: minimum number of spikes
+input group "Direction: which side the big players took"
+input ENUM_DIR_RULE  InpDirectionRule          = DIR_SPIKE_CLUSTER; // CHOICE: how the direction is read
+input int            InpClusterMinutes         = 1;       // Cluster: minutes before and after the spike minute
 input bool           InpFollow                 = true;    // true: trade with the spike, false: against it
-input bool           InpAllowLong              = true;    // Allow long trades
-input bool           InpAllowShort             = true;    // Allow short trades
+input bool           InpAllowLong              = true;    // Allow buy trades
+input bool           InpAllowShort             = true;    // Allow sell trades
+input group "Entry: when the trade is opened"
+input ENUM_ENTRY_TIMING InpEntryTiming            = ENTRY_AT_SESSION_END;      // CHOICE: when to enter
+input int            InpLastEntryMinutes       = 2;       // Enter this many minutes before the session close
 input bool           InpTradeOnFridays         = true;    // false: no entry at the last close before a weekend
-input int            InpMaxSpreadPoints        = 0;       // 0 = no check; else wait while spread (points) is above this
-input int            InpConfirmMinutes         = 0;       // ENTRY_NEXT_OPEN only: 0 = enter at once; k>0 = wait k minutes and require price move
-input int            InpEntryDelayMinutes      = 0;       // ENTRY_NEXT_OPEN only: wait this many minutes after the first bar
-input int            InpEntryWaitMinutes       = 30;      // ENTRY_NEXT_OPEN only: give up entering after this many minutes of waiting
-//--- stop ---
-input int            InpStopBufferPoints       = 0;       // Buffer in points added to the stop distance
-input double         InpStopBufferAtrFrac      = 0.0;     // Buffer as a fraction of the daily ATR (adds to the points buffer)
-input int            InpAtrDays                = 14;      // Number of completed D1 bars for the ATR
-input double         InpStopAtrMult            = 0.5;     // STOP_ATR: stop distance = this x daily ATR
+input int            InpMaxSpreadPoints        = 0;       // 0 = no check; else wait while the spread (points) is above this
+input int            InpConfirmMinutes         = 0;       // Old ENTRY_NEXT_OPEN: 0 = at once; k = wait k minutes
+input int            InpEntryDelayMinutes      = 0;       // Old ENTRY_NEXT_OPEN: wait this many minutes after the open
+input int            InpEntryWaitMinutes       = 30;      // Old ENTRY_NEXT_OPEN: give up after this many minutes
+input group "Stop: where the stop loss goes"
+input ENUM_STOP_RULE    InpStopRule               = STOP_BEHIND_LAST_SWING;    // CHOICE: where the stop goes
+input int            InpSwingBars              = 5;       // Swing = candle higher (lower) than this many candles on each side
+input double         InpStopBufferAtrFrac      = 0.05;    // Buffer behind the level, as a fraction of a normal day's range
+input int            InpStopBufferPoints       = 0;       // Extra buffer in points
+input int            InpAtrDays                = 14;      // Normal day's range = average of this many days
+input double         InpStopAtrMult            = 0.5;     // STOP_ATR: stop distance = this x normal day's range
 input int            InpStopPoints             = 0;       // STOP_POINTS: stop distance in points
-input double         InpTakeProfitR            = 0.0;     // 0 = no target; else target = this x real stop distance
-//--- exit ---
-input int            InpExitMinutesAfterOpen   = 0;       // EXIT_AFTER_NEXT_OPEN: minutes after the next session's first bar
+input double         InpTakeProfitR            = 0.0;     // 0 = no target; else target = this x stop distance
+input group "Exit next day"
+input ENUM_EXIT_RULE    InpExitRule               = EXIT_BEFORE_NEXT_CLOSE;    // CHOICE: when to exit next day
 input int            InpExitMinutesBeforeClose = 5;       // EXIT_BEFORE_NEXT_CLOSE: minutes before the next close
-input string         InpExitTimeHHMM           = "";      // EXIT_FIXED_TIME: server time HH:MM (ENTRY_NEXT_OPEN: optional override)
-input int            InpMaxHoldSessions        = 2;       // Last safety: a position still open at the start of this later session is closed
-//--- size ---
-input double         InpFixedLots              = 0.0;     // > 0: fixed volume; 0: risk based
-input double         InpRiskPercent            = 0.5;     // Risk in percent of account balance at the stop
-input double         InpMinRiskDistanceAtrFrac = 0.10;    // Sizing only: stop distance counted as at least this fraction of the daily ATR
+input int            InpExitMinutesAfterOpen   = 60;      // EXIT_AFTER_NEXT_OPEN: minutes after the next open
+input string         InpExitTimeHHMM           = "";      // EXIT_FIXED_TIME: server time HH:MM
+input int            InpMaxHoldSessions        = 2;       // Last safety: close at the start of this later session
+input group "Size: how big the trade is"
+input double         InpRiskPercent            = 0.5;     // Risk in percent of the balance at the stop
+input double         InpFixedLots              = 0.0;     // Above 0: fixed volume instead of risk percent
+input double         InpMinRiskDistanceAtrFrac = 0.10;    // Size only: stop counted as at least this x normal day's range
 input double         InpMaxLots                = 0.0;     // 0 = symbol maximum; else cap on the volume
-input ulong          InpMagic                  = 20261204; // Magic number
-input int            InpDeviation              = 20;      // Max deviation in points (ignored by market execution)
+input group "Session times: when the session closes"
+input ENUM_CLOSE_SOURCE InpCloseSource            = CLOSE_FROM_SYMBOL_SESSIONS; // How the session close is found
+input string         InpCloseTimeHHMM          = "";      // CLOSE_FIXED_HHMM only: server time HH:MM
+input int            InpBreakMinutes           = 45;      // A pause this long (minutes) separates two sessions
+input group "Other"
+input ulong          InpMagic                  = 20261204; // Magic number of this EA's trades
+input int            InpDeviation              = 20;      // Max deviation in points (market execution ignores it)
 
 //--- global state --------------------------------------------------
 string    g_dir = "";
@@ -212,6 +226,25 @@ double    g_cd_low[4];
 double    g_cd_high[4];
 double    g_cd_ref[4];
 int       g_cd_sign[4];
+//--- ENTRY_AT_SESSION_END: values of the spike scan that are logged
+double    g_row_ratio = 0.0;             // volume of the spike bar / median volume before it
+bool      g_row_ratio_ok = false;
+double    g_row_cluster = 0.0;           // cluster move in points (close of P+k minus open of P-k)
+bool      g_row_cluster_ok = false;
+datetime  g_row_swing_time = 0;          // open time of the swing bar used for the stop, 0 = none (session extreme used)
+double    g_row_swing_price = 0.0;       // the level used for the stop before the buffer
+double    g_row_ses_high = 0.0;
+double    g_row_ses_low = 0.0;
+datetime  g_swh_time[];                  // swing highs of the current session, oldest first
+double    g_swh_price[];
+int       g_nswh = 0;
+datetime  g_swl_time[];                  // swing lows of the current session, oldest first
+double    g_swl_price[];
+int       g_nswl = 0;
+//--- check of the symbol session close against the learned close of the previous session
+datetime  g_chk_sym = 0;
+datetime  g_chk_learned = 0;
+string    g_chk_text = "n_a";
 //--- stop references of the decision
 double    g_ref_spk_low = 0.0;
 double    g_ref_spk_high = 0.0;
@@ -733,6 +766,50 @@ int CloseList(const datetime day_start, datetime &cl[], datetime &cs[], string &
    return cnt;
   }
 
+// Consistency check at a session start: the close the symbol's session table gives for the session that has just
+// ended (the table close nearest to the last M1 bar + 1 minute) against that learned close. When they differ by
+// more than 5 minutes the check text is "mismatch" and both times are logged in sessions.tsv; the symbol sessions
+// stay in use (the learned close is only used with InpCloseSource = CLOSE_LEARNED).
+void CheckPreviousClose(const datetime prev)
+  {
+   g_chk_learned = (datetime)((long)prev + 60);
+   g_chk_sym = 0;
+   g_chk_text = "n_a";
+   if(InpCloseSource != CLOSE_FROM_SYMBOL_SESSIONS)
+      return;
+   datetime cl[];
+   datetime cs[];
+   string why = "";
+   int n = CloseList(DayStart(prev), cl, cs, why);
+   if(n <= 0)
+      return;
+   long best = (long)cl[0];
+   long bestd = (long)cl[0] - (long)g_chk_learned;
+   if(bestd < 0)
+      bestd = -bestd;
+   for(int i = 1; i < n; i++)
+     {
+      long d = (long)cl[i] - (long)g_chk_learned;
+      if(d < 0)
+         d = -d;
+      if(d < bestd)
+        {
+         bestd = d;
+         best = (long)cl[i];
+        }
+     }
+   g_chk_sym = (datetime)best;
+   if(bestd > 300)
+     {
+      g_chk_text = "mismatch";
+      Print("Session close check: the symbol sessions say ", TimeToString(g_chk_sym, TIME_DATE | TIME_MINUTES),
+            ", the last bar of the session was at ", TimeToString(prev, TIME_DATE | TIME_MINUTES),
+            " (the symbol sessions stay in use)");
+     }
+   else
+      g_chk_text = "ok";
+  }
+
 // Exit time inside the session that starts with the bar sbt (prev = last bar of the session before).
 // Returns 0 when it cannot be determined.
 datetime ExitTimeForSession(const datetime sbt, const datetime prev)
@@ -1179,6 +1256,275 @@ int DirectionFromScan(int &slot)
   }
 
 //+------------------------------------------------------------------+
+//| ENTRY_AT_SESSION_END: the spike bar P before the close           |
+//+------------------------------------------------------------------+
+// Finds the spike bar P (highest tick volume among the completed bars of the current session that open from
+// close - InpSpikeSearchFromMin to close - InpSpikeSearchToMin, the earliest if tied), its volume ratio, the
+// direction by InpDirectionRule and the swing highs / lows of the session. last_bar = open time of the last
+// COMPLETED bar. Returns true when there is a direction (dir_raw = +1 / -1, g_cd_*[0] = bar P, g_sc_win_* =
+// bars from the start of the search to the last bar, g_sc_ses_* = the session so far, swing arrays filled).
+// Returns false with why = "no_signal" or "skipped_<reason>" otherwise; the logged values are filled as far
+// as they are known. The session is the run of bars after the last pause of at least InpBreakMinutes.
+bool ScanSpikePeak(const datetime close_time, const datetime last_bar, string &why, int &dir_raw)
+  {
+   ResetScan();
+   dir_raw = 0;
+   why = "no_signal";
+   g_nswh = 0;
+   g_nswl = 0;
+   long brk = (long)InpBreakMinutes * 60;
+   datetime t_from = (datetime)((long)close_time - 30 * 3600);
+   MqlRates r[];
+   ArraySetAsSeries(r, false);
+   ResetLastError();
+   int n = CopyRates(_Symbol, PERIOD_M1, t_from, last_bar, r);
+   if(n <= 0)
+     {
+      why = "skipped_no_m1_history";
+      return false;
+     }
+   int last = n - 1;
+   if(r[last].time != last_bar)
+     {
+      why = "skipped_last_bar_missing";
+      return false;
+     }
+   if((long)close_time - (long)last_bar > brk)
+     {
+      why = "skipped_no_bars_near_close";
+      return false;
+     }
+   int sidx = last;
+   while(sidx > 0)
+     {
+      if((long)(r[sidx].time - r[sidx - 1].time) >= brk)
+         break;
+      sidx--;
+     }
+   // the session so far
+   g_sc_ses_low = r[sidx].low;
+   g_sc_ses_high = r[sidx].high;
+   for(int k = sidx; k <= last; k++)
+     {
+      if(r[k].low < g_sc_ses_low)
+         g_sc_ses_low = r[k].low;
+      if(r[k].high > g_sc_ses_high)
+         g_sc_ses_high = r[k].high;
+     }
+   g_row_ses_low = g_sc_ses_low;
+   g_row_ses_high = g_sc_ses_high;
+   // the search window and the spike bar P
+   datetime tlo = (datetime)((long)close_time - (long)InpSpikeSearchFromMin * 60);
+   datetime thi = (datetime)((long)close_time - (long)InpSpikeSearchToMin * 60);
+   int p = -1;
+   long pv = -1;
+   int nwin = 0;
+   bool have_win = false;
+   for(int i = sidx; i <= last; i++)
+     {
+      if(r[i].time < tlo)
+         continue;
+      if(!have_win)
+        {
+         g_sc_win_low = r[i].low;
+         g_sc_win_high = r[i].high;
+         have_win = true;
+        }
+      if(r[i].low < g_sc_win_low)
+         g_sc_win_low = r[i].low;
+      if(r[i].high > g_sc_win_high)
+         g_sc_win_high = r[i].high;
+      if(r[i].time > thi)
+         continue;
+      nwin++;
+      if((long)r[i].tick_volume > pv)
+        {
+         pv = (long)r[i].tick_volume;
+         p = i;
+        }
+     }
+   g_sc_nwin = nwin;
+   if(p < 0)
+     {
+      why = "skipped_no_bars_in_search_window";
+      return false;
+     }
+   // the volume ratio: P / median of the InpSpikeLookbackBars bars before P (same session)
+   double med = 0.0;
+   double v[];
+   ArrayResize(v, InpSpikeLookbackBars);
+   int cnt = 0;
+   for(int j = p - 1; j >= sidx && cnt < InpSpikeLookbackBars; j--)
+     {
+      v[cnt] = (double)r[j].tick_volume;
+      cnt++;
+     }
+   g_row_ratio = 0.0;
+   g_row_ratio_ok = false;
+   if(cnt >= InpSpikeLookbackBars)
+     {
+      ArraySort(v);
+      if((cnt % 2) == 1)
+         med = v[cnt / 2];
+      else
+         med = (v[cnt / 2 - 1] + v[cnt / 2]) / 2.0;
+      if(med > 0.0)
+        {
+         g_row_ratio = (double)pv / med;
+         g_row_ratio_ok = true;
+        }
+     }
+   g_sc_base = med;
+   g_sc_maxrel = g_row_ratio;
+   SetCand(0, r[p], med, Sgn(r[p].close - r[p].open));
+   g_row_spk_time = r[p].time;
+   g_row_spk_vol = pv;
+   g_row_spk_ref = med;
+   // the cluster around P
+   int ia = p - InpClusterMinutes;
+   int ib = p + InpClusterMinutes;
+   bool a_ok = (ia >= sidx);
+   bool b_ok = (ib <= last);
+   g_row_cluster_ok = false;
+   if(a_ok && b_ok)
+     {
+      g_row_cluster_ok = true;
+      if(_Point > 0.0)
+         g_row_cluster = (r[ib].close - r[ia].open) / _Point;
+     }
+   if(InpSpikeMinRatio > 0.0)
+     {
+      if(!g_row_ratio_ok)
+        {
+         why = "skipped_ratio_unknown";
+         return false;
+        }
+      if(g_row_ratio < InpSpikeMinRatio)
+        {
+         why = "skipped_ratio_below_min";
+         return false;
+        }
+     }
+   // direction of the spike
+   double diff = 0.0;
+   if(InpDirectionRule == DIR_SPIKE_CLUSTER)
+     {
+      if(!a_ok || !b_ok)
+        {
+         why = "skipped_cluster_outside_session";
+         return false;
+        }
+      diff = r[ib].close - r[ia].open;
+     }
+   else
+     {
+      if(InpDirectionRule == DIR_SPIKE_CANDLE)
+         diff = r[p].close - r[p].open;
+      else
+        {
+         if(InpDirectionRule != DIR_SPIKE_HELD)
+           {
+            why = "skipped_direction_rule_needs_other_spike_rule";
+            return false;
+           }
+         if(!a_ok)
+           {
+            why = "skipped_cluster_outside_session";
+            return false;
+           }
+         datetime tgt = (datetime)((long)close_time - 180);
+         int h = -1;
+         for(int i = last; i >= sidx; i--)
+           {
+            if(r[i].time == tgt)
+              {
+               h = i;
+               break;
+              }
+            if(r[i].time < tgt)
+               break;
+           }
+         if(h < 0)
+           {
+            why = "skipped_held_bar_missing";
+            return false;
+           }
+         diff = r[h].close - r[ia].open;
+        }
+     }
+   dir_raw = Sgn(diff);
+   if(dir_raw == 0)
+     {
+      why = "no_signal";
+      return false;
+     }
+   // swing highs and lows of the session: higher (lower) than the InpSwingBars bars before and after, completed bars
+   for(int i = sidx + InpSwingBars; i <= last - InpSwingBars; i++)
+     {
+      bool hi_ok = true;
+      bool lo_ok = true;
+      for(int m = 1; m <= InpSwingBars; m++)
+        {
+         if(r[i].high <= r[i - m].high || r[i].high <= r[i + m].high)
+            hi_ok = false;
+         if(r[i].low >= r[i - m].low || r[i].low >= r[i + m].low)
+            lo_ok = false;
+        }
+      if(hi_ok)
+        {
+         ArrayResize(g_swh_time, g_nswh + 1);
+         ArrayResize(g_swh_price, g_nswh + 1);
+         g_swh_time[g_nswh] = r[i].time;
+         g_swh_price[g_nswh] = r[i].high;
+         g_nswh++;
+        }
+      if(lo_ok)
+        {
+         ArrayResize(g_swl_time, g_nswl + 1);
+         ArrayResize(g_swl_price, g_nswl + 1);
+         g_swl_time[g_nswl] = r[i].time;
+         g_swl_price[g_nswl] = r[i].low;
+         g_nswl++;
+        }
+     }
+   return true;
+  }
+
+// STOP_BEHIND_LAST_SWING: the most recent swing low (long) / swing high (short) of the session that lies beyond
+// the entry price (below it for a long, above it for a short); when there is none, the session's low / high.
+// Fills g_row_swing_time (0 = the session extreme was used) and g_row_swing_price.
+double PickSwingLevel(const bool is_buy, const double entry)
+  {
+   g_row_swing_time = 0;
+   g_row_swing_price = 0.0;
+   if(is_buy)
+     {
+      for(int j = g_nswl - 1; j >= 0; j--)
+        {
+         if(g_swl_price[j] < entry)
+           {
+            g_row_swing_time = g_swl_time[j];
+            g_row_swing_price = g_swl_price[j];
+            return g_swl_price[j];
+           }
+        }
+      g_row_swing_price = g_ref_ses_low;
+      return g_ref_ses_low;
+     }
+   for(int j = g_nswh - 1; j >= 0; j--)
+     {
+      if(g_swh_price[j] > entry)
+        {
+         g_row_swing_time = g_swh_time[j];
+         g_row_swing_price = g_swh_price[j];
+         return g_swh_price[j];
+        }
+     }
+   g_row_swing_price = g_ref_ses_high;
+   return g_ref_ses_high;
+  }
+
+//+------------------------------------------------------------------+
 //| logging                                                          |
 //+------------------------------------------------------------------+
 void InitRow(const datetime t1, const datetime t2, const datetime ws, const datetime close_time)
@@ -1192,6 +1538,14 @@ void InitRow(const datetime t1, const datetime t2, const datetime ws, const date
    g_row_spk_time = 0;
    g_row_spk_vol = 0;
    g_row_spk_ref = 0.0;
+   g_row_ratio = 0.0;
+   g_row_ratio_ok = false;
+   g_row_cluster = 0.0;
+   g_row_cluster_ok = false;
+   g_row_swing_time = 0;
+   g_row_swing_price = 0.0;
+   g_row_ses_high = 0.0;
+   g_row_ses_low = 0.0;
    g_r_atr = "";
    g_r_stopdist = "";
    g_r_sizedist = "";
@@ -1246,7 +1600,41 @@ void WriteSessionRow(const string action)
    r = r + g_r_entry + "\t";
    r = r + g_r_stop + "\t";
    r = r + g_r_ticket + "\t";
-   r = r + reason + "\n";
+   r = r + reason + "\t";
+   string s_ratio = "";
+   if(g_row_ratio_ok)
+      s_ratio = DoubleToString(g_row_ratio, 4);
+   string s_cluster = "";
+   if(g_row_cluster_ok)
+      s_cluster = IntegerToString((long)MathRound(g_row_cluster));
+   string s_swt = "";
+   if(g_row_swing_time > 0)
+      s_swt = IntegerToString((long)g_row_swing_time);
+   string s_swp = "";
+   if(g_row_swing_price > 0.0)
+      s_swp = DoubleToString(g_row_swing_price, _Digits);
+   string s_sh = "";
+   if(g_row_ses_high > 0.0)
+      s_sh = DoubleToString(g_row_ses_high, _Digits);
+   string s_sl = "";
+   if(g_row_ses_low > 0.0)
+      s_sl = DoubleToString(g_row_ses_low, _Digits);
+   string s_csym = "";
+   if(g_chk_sym > 0)
+      s_csym = IntegerToString((long)g_chk_sym);
+   string s_clrn = "";
+   if(g_chk_learned > 0)
+      s_clrn = IntegerToString((long)g_chk_learned);
+   r = r + s_ratio + "\t";
+   r = r + s_cluster + "\t";
+   r = r + EnumToString(InpDirectionRule) + "\t";
+   r = r + s_swt + "\t";
+   r = r + s_swp + "\t";
+   r = r + s_sh + "\t";
+   r = r + s_sl + "\t";
+   r = r + s_csym + "\t";
+   r = r + s_clrn + "\t";
+   r = r + g_chk_text + "\n";
    TxtWrite(g_sess_h, r);
    FileFlush(g_sess_h);
   }
@@ -1375,6 +1763,11 @@ void WriteRunInfo(const string stage)
    s = s + KV("last_error", g_last_error);
    s = s + KVI("open_position_ticket", (long)FindPosition());
    s = s + KV("InpSpikeRule", EnumToString(InpSpikeRule));
+   s = s + KVI("InpSpikeSearchFromMin", (long)InpSpikeSearchFromMin);
+   s = s + KVI("InpSpikeSearchToMin", (long)InpSpikeSearchToMin);
+   s = s + KVD("InpSpikeMinRatio", InpSpikeMinRatio);
+   s = s + KVI("InpClusterMinutes", (long)InpClusterMinutes);
+   s = s + KVI("InpSwingBars", (long)InpSwingBars);
    s = s + KV("InpEntryTiming", EnumToString(InpEntryTiming));
    s = s + KV("InpStopRule", EnumToString(InpStopRule));
    s = s + KV("InpExitRule", EnumToString(InpExitRule));
@@ -1540,6 +1933,8 @@ void TryEnter()
          else
             lvl = g_ref_ses_high;
         }
+      if(InpStopRule == STOP_BEHIND_LAST_SWING)
+         lvl = PickSwingLevel(is_buy, entry);
       if(lvl <= 0.0)
         {
          Print("Skip: no reference level for the stop");
@@ -1740,6 +2135,9 @@ void ProcessEntry()
       bool late = (now >= g_inst_close);
       if(InpEntryTiming == ENTRY_AFTER_FIRST_SPIKE && g_last_m1 > g_inst_we)
          late = true;
+      // ENTRY_AT_SESSION_END: no entry when the first tick came more than a minute after close - InpLastEntryMinutes
+      if(InpEntryTiming == ENTRY_AT_SESSION_END && (long)now > (long)g_inst_we + 60)
+         late = true;
       if(late)
         {
          if(g_waiting_spread)
@@ -1839,6 +2237,27 @@ void DecideAtWindowEnd(const datetime t1)
    ApplyDecision(dir, slot);
   }
 
+// ENTRY_AT_SESSION_END: called at the first new bar that opens at or after close - InpLastEntryMinutes
+// (t1 = open time of the last completed bar). One decision per session close.
+void DecideAtSessionEnd(const datetime t1)
+  {
+   datetime now = TimeCurrent();
+   if((long)now > (long)g_inst_we + 60)
+     {
+      ResolveRow("skipped_no_tick_at_session_end");
+      return;
+     }
+   g_row_t2 = t1;
+   string why = "";
+   int dir = 0;
+   if(!ScanSpikePeak(g_inst_close, t1, why, dir))
+     {
+      ResolveRow(why);
+      return;
+     }
+   ApplyDecision(dir, 0);
+  }
+
 //+------------------------------------------------------------------+
 //| one instance per session close                                   |
 //+------------------------------------------------------------------+
@@ -1871,6 +2290,14 @@ void EnsureCloses(const datetime bt)
      }
   }
 
+// start of the watched period before the close c
+datetime WindowStartFor(const datetime c)
+  {
+   if(InpEntryTiming == ENTRY_AT_SESSION_END)
+      return (datetime)((long)c - (long)InpSpikeSearchFromMin * 60);
+   return (datetime)((long)c - (long)InpWindowMinutes * 60);
+  }
+
 // the close i has passed: write what is still open, or a row for a window that never had a bar
 void FinishInstance(const int i)
   {
@@ -1884,13 +2311,15 @@ void FinishInstance(const int i)
         {
          if(InpEntryTiming == ENTRY_AT_WINDOW_END)
             a = "skipped_no_tick_at_window_end";
+         if(InpEntryTiming == ENTRY_AT_SESSION_END)
+            a = "skipped_no_tick_at_session_end";
         }
       ResolveRow(a);
      }
    else
      {
       g_inst_close = c;
-      datetime ws = (datetime)((long)c - (long)InpWindowMinutes * 60);
+      datetime ws = WindowStartFor(c);
       InitRow(ws, ws, ws, c);
       g_inst_on = true;
       ResolveRow("skipped_no_bars_in_window");
@@ -1917,7 +2346,7 @@ void StartInstance(const int i)
    datetime c = g_cl[i];
    g_inst_on = true;
    g_inst_close = c;
-   g_inst_ws = (datetime)((long)c - (long)InpWindowMinutes * 60);
+   g_inst_ws = WindowStartFor(c);
    g_inst_we = (datetime)((long)c - (long)InpLastEntryMinutes * 60);
    g_inst_ss = g_cs[i];
    g_last_eval = 0;
@@ -1933,6 +2362,8 @@ void StartInstance(const int i)
      }
    bool need_ss = (InpSpikeRule == SPIKE_HIGHEST_OF_SESSION || InpStopRule == STOP_BEHIND_SESSION ||
                    (InpSpikeRule == SPIKE_MULT_OF_NORMAL && InpBaselineSameSession));
+   if(InpEntryTiming == ENTRY_AT_SESSION_END)
+      need_ss = false;                       // the scan finds the session start from the bars itself
    if(g_inst_ss <= 0 && need_ss)
      {
       datetime sf = 0;
@@ -1956,7 +2387,7 @@ void HandleCloseLogic(const datetime bt, const datetime t1)
    if(i < 0)
       return;
    datetime c = g_cl[i];
-   datetime ws = (datetime)((long)c - (long)InpWindowMinutes * 60);
+   datetime ws = WindowStartFor(c);
    datetime we = (datetime)((long)c - (long)InpLastEntryMinutes * 60);
    if(bt < ws)
       return;
@@ -1980,7 +2411,12 @@ void HandleCloseLogic(const datetime bt, const datetime t1)
       return;
      }
    if(bt >= we)
-      DecideAtWindowEnd(t1);
+     {
+      if(InpEntryTiming == ENTRY_AT_SESSION_END)
+         DecideAtSessionEnd(t1);
+      else
+         DecideAtWindowEnd(t1);
+     }
   }
 
 //+------------------------------------------------------------------+
@@ -2036,6 +2472,7 @@ void OnSessionStart(const datetime bt, const datetime prev)
   {
    g_sessions_seen++;
    g_learned_tod = TodOf((datetime)((long)prev + 60));
+   CheckPreviousClose(prev);
    if(InpCloseSource == CLOSE_LEARNED)
       g_clday = 0;
 
@@ -2094,9 +2531,45 @@ int OnInit()
       Alert("An integer input is out of range (see the Inputs tab). Stopping.");
       return INIT_FAILED;
      }
-   if(InpEntryTiming != ENTRY_NEXT_OPEN && InpLastEntryMinutes >= InpWindowMinutes)
+   if((InpEntryTiming == ENTRY_AFTER_FIRST_SPIKE || InpEntryTiming == ENTRY_AT_WINDOW_END) &&
+      InpLastEntryMinutes >= InpWindowMinutes)
      {
       Alert("InpLastEntryMinutes must be smaller than InpWindowMinutes. Stopping.");
+      return INIT_FAILED;
+     }
+   if(InpSpikeSearchToMin < 1 || InpSpikeSearchFromMin <= InpSpikeSearchToMin || InpClusterMinutes < 1 ||
+      InpSwingBars < 1 || InpSpikeMinRatio < 0.0)
+     {
+      Alert("A spike, cluster or swing input is out of range (see the Inputs tab). Stopping.");
+      return INIT_FAILED;
+     }
+   bool peak_rule = (InpSpikeRule == SPIKE_PEAK_BEFORE_CLOSE);
+   bool new_timing = (InpEntryTiming == ENTRY_AT_SESSION_END);
+   bool new_dir = (InpDirectionRule == DIR_SPIKE_CLUSTER || InpDirectionRule == DIR_SPIKE_CANDLE ||
+                   InpDirectionRule == DIR_SPIKE_HELD);
+   if(peak_rule != new_timing)
+     {
+      Alert("SPIKE_PEAK_BEFORE_CLOSE and ENTRY_AT_SESSION_END belong together: use both or neither. Stopping.");
+      return INIT_FAILED;
+     }
+   if(new_dir != new_timing)
+     {
+      Alert("DIR_SPIKE_CLUSTER, DIR_SPIKE_CANDLE and DIR_SPIKE_HELD go with ENTRY_AT_SESSION_END; the other direction rules go with the other entry timings. Stopping.");
+      return INIT_FAILED;
+     }
+   if(InpStopRule == STOP_BEHIND_LAST_SWING && !new_timing)
+     {
+      Alert("STOP_BEHIND_LAST_SWING needs ENTRY_AT_SESSION_END. Stopping.");
+      return INIT_FAILED;
+     }
+   if(new_timing && InpSpikeSearchToMin < InpLastEntryMinutes + InpClusterMinutes + 1)
+     {
+      Alert("InpSpikeSearchToMin must be larger than InpLastEntryMinutes + InpClusterMinutes (the cluster must be complete at the entry). Stopping.");
+      return INIT_FAILED;
+     }
+   if(new_timing && InpDirectionRule == DIR_SPIKE_HELD && InpLastEntryMinutes > 2)
+     {
+      Alert("DIR_SPIKE_HELD needs InpLastEntryMinutes of 2 or less (the bar 3 minutes before the close must be complete). Stopping.");
       return INIT_FAILED;
      }
    if(InpSpikeMult <= 0.0 || InpTakeProfitR < 0.0 || InpFixedLots < 0.0 || InpRiskPercent < 0.0 || InpStopAtrMult < 0.0 ||
@@ -2117,7 +2590,8 @@ int OnInit()
       return INIT_FAILED;
      }
    if(InpEntryTiming == ENTRY_NEXT_OPEN &&
-      (InpStopRule == STOP_BEHIND_SPIKE_CANDLE || InpStopRule == STOP_BEHIND_WINDOW || InpStopRule == STOP_BEHIND_SESSION))
+      (InpStopRule == STOP_BEHIND_SPIKE_CANDLE || InpStopRule == STOP_BEHIND_WINDOW || InpStopRule == STOP_BEHIND_SESSION ||
+       InpStopRule == STOP_BEHIND_LAST_SWING))
      {
       Alert("ENTRY_NEXT_OPEN needs InpStopRule STOP_ATR or STOP_POINTS (the candles belong to the day before). Stopping.");
       return INIT_FAILED;

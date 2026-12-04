@@ -1,0 +1,16 @@
+# run P3-0176 | data 8c1cdac9326c644a | part A of each cell (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | zero cost, descriptive, not counted | cell list sha256 4946a75db8b439e0500ea1a92ca55e0125fef7a33c549d584a25bfe1bc698522
+tf,track,group,symbol,error
+H1,long,index,US500,NoHistory: no qualifying year for US500 on H1
+H4,long,commodity,Copper,NoHistory: no qualifying year for Copper on H4
+H4,long,commodity,Soybeans,NoHistory: no qualifying year for Soybeans on H4
+H4,long,commodity,Wheat,NoHistory: no qualifying year for Wheat on H4
+H4,long,crypto,BTCAUD,NoHistory: no qualifying year for BTCAUD on H4
+H4,long,crypto,BTCEUR,NoHistory: no qualifying year for BTCEUR on H4
+H4,long,crypto,ETHEUR,NoHistory: no qualifying year for ETHEUR on H4
+H4,long,crypto,ETHGBP,NoHistory: no qualifying year for ETHGBP on H4
+H4,long,index,US500,NoHistory: no qualifying year for US500 on H4
+H4,recent,crypto,ETCUSD,NoHistory: no qualifying year for ETCUSD on H4
+H4,recent,crypto,ETHAUD,NoHistory: no qualifying year for ETHAUD on H4
+H4,long,commodity,(cell),"cell dropped (D-034): 4 instruments left, minimum 5"
+H4,long,crypto,(cell),"cell dropped (D-034): 1 instruments left, minimum 5"
+H4,recent,crypto,(cell),"cell dropped (D-034): 3 instruments left, minimum 5"

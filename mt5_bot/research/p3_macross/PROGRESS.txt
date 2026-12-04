@@ -1,0 +1,7 @@
+s3ar progress (module: strategy lab), updated after each finished step
+[1] audit: runs P3-0173 (part 0) and P3-0174 (part 1) complete (status ok_with_skips, outputs on disk, hashes right, registry 7129 rows = 33 cells x 216 + 1 D-074 variant). 26 tests pass.
+    independent pure-python re-implementation matched ma.run trade by trade on EURUSD H4 (8 definitions, all 4 variations, 3 exits, triples, price kind).
+    FOUND: part 0 raw effect per cross used a sum-based stop-and-reverse (drift-contaminated) instead of MA-13 (mean above - mean below). -> fix + new run.
+[2] next: part 0 rerun as new run ID; summary tables (tf x group); passer break checks; report.
+[3] summarize_ar.py written and run (tf x group roll-ups). part-0 rerun P3-0176 started (fix of raw effect).
+[4] part0 rerun P3-0176 done; passer break checks done (reproduced 60/0.725 exactly); raw caches already deleted by the run. remaining: tests + report

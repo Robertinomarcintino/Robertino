@@ -4,7 +4,10 @@ import datetime as dt
 from pathlib import Path
 
 from . import rules
-from .store import atomic_write
+import os
+import sys
+
+from .store import atomic_write, cache_dir
 
 COLS = ["series", "source", "frequency", "first_date", "last_date_kept", "observations", "missing", "lag_rule",
         "revised", "note"]
@@ -52,7 +55,7 @@ def build_rows(cache, meta=None):
             out.append(["cftc.%s.%s" % (kind, code), "CFTC historical compressed (futures only, %s)" % (
                 "disaggregated" if kind == "disagg" else "traders in financial futures"), "weekly (report date Tuesday)",
                 rows[0][0] if rows else "", rows[-1][0] if rows else "", len(rows), miss,
-                "Friday 15:30 NY release -> 00:00 server of the following Monday; known delays by override; unknown if not established",
+                "Friday 15:30 NY release -> 00:00 server of the following Monday; release +1 open day when a closed day lies in the report week; documented delays by override; unknown if not established",
                 CFTC_REVISED, "%s; code %s; reports with available_from unknown: %d; gaps > 8 days: %d; report dates not Mon/Tue: %d"
                 % (label, code, unk, gaps, off)])
     return out
@@ -62,3 +65,32 @@ def write_coverage(cache, path, meta=None):
     rows = build_rows(cache, meta)
     atomic_write(path, "\n".join(["\t".join(COLS)] + ["\t".join(str(x) for x in r) for r in rows]) + "\n")
     return rows
+
+
+def _load_meta(cache):
+    meta = {}
+    mp = Path(cache) / "fred_meta.tsv"
+    if mp.is_file():
+        for ln in mp.read_text(encoding="utf-8").splitlines()[1:]:
+            p = ln.split("\t")
+            if len(p) == 6:
+                meta[p[0]] = {"title": p[1], "frequency": p[2], "units": p[3], "source": p[4], "release": p[5]}
+    return meta
+
+
+def main(argv=None):
+    """python3 -m extdata.coverage [--cache DIR] [--out PATH]: write extdata/coverage.tsv from the cache (metadata only)."""
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--cache", default=None)
+    ap.add_argument("--out", default=str(Path(__file__).resolve().parent / "coverage.tsv"))
+    a = ap.parse_args(argv)
+    cache = cache_dir(a.cache)
+    rows = write_coverage(cache, a.out, _load_meta(cache))
+    os.chmod(a.out, 0o644)
+    print("wrote %s: %d series" % (a.out, len(rows)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Reference implementation (pure python, no market data) of the decision logic of Mt5BotCloseVolume.mq5 1.1.0.
+"""Reference implementation (pure python, no market data) of the decision logic of Mt5BotCloseVolume.mq5 1.2.0.
 
 Input: arrays of M1 bars (time, open, high, low, close, tick_volume), oldest first, one entry per EXISTING bar
 (minutes without ticks have no bar). `time` is the raw server-time epoch in seconds, exactly as the exported
@@ -13,7 +13,10 @@ What is mirrored line by line (function in the EA in brackets):
     ProcessEntry): `decide_for_close`;
   * the stop price (TryEnter): `stop_price`; sizing distance: `sizing_distance`;
   * exit time inside the next session (ExitTimeForSession): `exit_time`;
-  * ENTRY_NEXT_OPEN (behaviour of 1.0.0, now through the same scan): `next_open_signal`, `sessions_table`.
+  * ENTRY_NEXT_OPEN (behaviour of 1.0.0, now through the same scan): `next_open_signal`, `sessions_table`;
+  * 1.2.0 default mode (SPIKE_PEAK_BEFORE_CLOSE, DIR_SPIKE_CLUSTER / CANDLE / HELD, ENTRY_AT_SESSION_END,
+    STOP_BEHIND_LAST_SWING; ScanSpikePeak, DecideAtSessionEnd, PickSwingLevel): `peak_signal`, `last_swing`.
+    Written to the frozen definition of section 3as of library/00_phase3_programme_addendum10.md.
 
 Conventions that must match the EA (MQL5):
   * entry window = [close - window_minutes*60, close - last_entry_minutes*60). A completed bar is evaluated when
@@ -33,7 +36,8 @@ NO_SIGNAL = "no_signal"
 SPIKE_RULES = ("mult", "lookback", "session")
 DIRECTION_RULES = ("spike_net", "biggest_spike", "window_move")
 TIMINGS = ("after_first_spike", "at_window_end", "next_open")
-STOP_RULES = ("spike_candle", "window", "session", "atr", "points")
+STOP_RULES = ("spike_candle", "window", "session", "atr", "points", "last_swing")
+PEAK_DIRECTION_RULES = ("cluster", "candle", "held")
 EXIT_RULES = ("after_next_open", "before_next_close", "fixed_time")
 
 
@@ -392,8 +396,8 @@ def _ceil_tick(price, tick):
 
 def stop_price(stop_rule, direction, entry, scan=None, cand=None, atr=0.0, buffer_points=0,
                buffer_atr_frac=0.0, stop_atr_mult=0.5, stop_points=0, point=1.0, tick=None, bid=None, ask=None,
-               stops_level_points=0):
-    """Stop price like TryEnter. Returns None when the EA skips the trade (reference missing, price already
+               stops_level_points=0, swing_level=None):
+    """Stop price like TryEnter. `swing_level` = the level found by `last_swing` (rule "last_swing"). Returns None when the EA skips the trade (reference missing, price already
     beyond the reference level, distance not positive)."""
     if stop_rule not in STOP_RULES:
         raise ValueError("unknown stop_rule %r" % (stop_rule,))
@@ -417,6 +421,10 @@ def stop_price(stop_rule, direction, entry, scan=None, cand=None, atr=0.0, buffe
             lvl = cand["low"] if is_buy else cand["high"]
         elif stop_rule == "window":
             lvl = scan["win_low"] if is_buy else scan["win_high"]
+        elif stop_rule == "last_swing":
+            if swing_level is None:
+                return None
+            lvl = swing_level
         else:
             lvl = scan["ses_low"] if is_buy else scan["ses_high"]
         if lvl <= 0:
@@ -444,6 +452,164 @@ def sizing_distance(stop_distance, atr, min_risk_distance_atr_frac=0.10):
     if min_risk_distance_atr_frac > 0.0:
         d = max(d, min_risk_distance_atr_frac * atr)
     return d
+
+
+# --------------------------------------------------------------------------------------------- 1.2.0 default mode
+def last_swing(highs, lows, last_index, entry, is_buy, swing_bars=5):
+    """The most recent swing of the session that lies beyond the entry price (PickSwingLevel in the EA).
+
+    A swing high is a completed bar i whose high is strictly above the highs of the `swing_bars` bars before it
+    and of the `swing_bars` bars after it (all at or before `last_index`, the last completed bar); a swing low is
+    the mirror. For a short (is_buy False) the most recent swing HIGH above the entry price is returned, for a
+    long the most recent swing LOW below it. Returns (index, price) or None. The arrays hold one session."""
+    S = int(swing_bars)
+    for i in range(int(last_index) - S, S - 1, -1):
+        if is_buy:
+            ok = all(float(lows[i]) < float(lows[i - m]) and float(lows[i]) < float(lows[i + m])
+                     for m in range(1, S + 1))
+            if ok and float(lows[i]) < float(entry):
+                return i, float(lows[i])
+        else:
+            ok = all(float(highs[i]) > float(highs[i - m]) and float(highs[i]) > float(highs[i + m])
+                     for m in range(1, S + 1))
+            if ok and float(highs[i]) > float(entry):
+                return i, float(highs[i])
+    return None
+
+
+def peak_signal(times, opens, highs, lows, closes, vols, close_time, from_min=150, to_min=20, min_ratio=0.0,
+                lookback_bars=60, cluster_minutes=1, last_entry_minutes=2, swing_bars=5, atr=0.0,
+                buffer_atr_frac=0.05, buffer_points=0, stop_atr_mult=0.5, point=1.0, tick=None,
+                direction_rule="cluster", stop_rule="last_swing", follow=True, allow_long=True,
+                allow_short=True, trade_on_fridays=True, break_minutes=45, max_late_seconds=60):
+    """The 1.2.0 default mode for ONE session: arrays of the M1 bars of one session (oldest first) and its close.
+
+    Spike bar P = the bar with the highest tick volume among the bars whose open time lies from
+    close - from_min to close - to_min (inclusive), the earliest if tied. RV = its volume / median volume of the
+    `lookback_bars` bars before it in the session (None when fewer exist). Directions (+1 / -1; 0 = zero
+    difference = no trade; None = cannot be computed):
+      cluster = close of bar P+k minus open of bar P-k  (k = cluster_minutes; neighbours in the array of bars);
+      candle  = close minus open of bar P;
+      held    = close of the bar that opens at close - 3 minutes minus open of bar P-k.
+    Entry = the first existing bar whose open time is in [close - last_entry_minutes, close); the EA enters at
+    its first tick, so the bar open is the stand-in price. The EA does not enter when that first tick is more
+    than `max_late_seconds` (60) after close - last_entry_minutes; max_late_seconds=None is the research
+    definition (the next existing bar before the close is taken whatever its time). Only bars BEFORE the entry
+    bar are used for the signal (the forming bar is never used).
+    Stops (for the chosen direction after `follow`), all with buffer = buffer_points * point +
+    buffer_atr_frac * atr: "last_swing" (see `last_swing`; the session's extreme when there is none), "session"
+    (the session's high / low), "atr" (stop_atr_mult * atr from the entry, plus the buffer as the EA does).
+    Returns a dict, `action` as in the EA: "enter_long", "enter_short", "no_signal", "skipped_<reason>".
+    """
+    if direction_rule not in PEAK_DIRECTION_RULES:
+        raise ValueError("unknown direction_rule %r" % (direction_rule,))
+    if stop_rule not in ("last_swing", "session", "atr"):
+        raise ValueError("unknown stop_rule %r" % (stop_rule,))
+    n = len(times)
+    close_time = int(close_time)
+    we = close_time - int(last_entry_minutes) * 60
+    res = {"action": NO_SIGNAL, "p_index": None, "p_time": None, "p_volume": None, "median": None, "ratio": None,
+           "cluster_move_points": None, "dirs": {"cluster": None, "candle": None, "held": None},
+           "direction_raw": 0, "direction": 0, "entry_index": None, "entry_bar_time": None, "entry_price": None,
+           "swing": None, "session_high": None, "session_low": None, "stops": {}, "stop": None}
+    if not trade_on_fridays and is_friday_close(close_time):
+        res["action"] = "skipped_friday"
+        return res
+    j = None
+    for k in range(n):
+        if we <= int(times[k]) < close_time:
+            j = k
+            break
+    if j is None or (max_late_seconds is not None and int(times[j]) - we > int(max_late_seconds)):
+        res["action"] = "skipped_no_tick_at_session_end"
+        return res
+    res["entry_index"] = j
+    res["entry_bar_time"] = int(times[j])
+    res["entry_price"] = float(opens[j])
+    last = j - 1                                   # the last completed bar; the entry bar is never used
+    if last < 0:
+        res["action"] = "skipped_no_m1_history"
+        return res
+    if close_time - int(times[last]) > int(break_minutes) * 60:
+        res["action"] = "skipped_no_bars_near_close"
+        return res
+    res["session_high"] = max(float(highs[i]) for i in range(last + 1))
+    res["session_low"] = min(float(lows[i]) for i in range(last + 1))
+    lo_t = close_time - int(from_min) * 60
+    hi_t = close_time - int(to_min) * 60
+    p = None
+    for i in range(last + 1):
+        if int(times[i]) < lo_t or int(times[i]) > hi_t:
+            continue
+        if p is None or int(vols[i]) > int(vols[p]):          # strictly higher only: the earliest if tied
+            p = i
+    if p is None:
+        res["action"] = "skipped_no_bars_in_search_window"
+        return res
+    res.update(p_index=p, p_time=int(times[p]), p_volume=int(vols[p]))
+    before = [float(vols[i]) for i in range(max(0, p - int(lookback_bars)), p)]
+    if len(before) >= int(lookback_bars):
+        med = _median(before)
+        res["median"] = med
+        if med > 0:
+            res["ratio"] = float(vols[p]) / med
+    k = int(cluster_minutes)
+    ia, ib = p - k, p + k
+    a_ok, b_ok = ia >= 0, ib <= last
+    if a_ok and b_ok and point > 0:
+        res["cluster_move_points"] = (float(closes[ib]) - float(opens[ia])) / point
+    dirs = res["dirs"]
+    if a_ok and b_ok:
+        dirs["cluster"] = _sgn(float(closes[ib]) - float(opens[ia]))
+    dirs["candle"] = _sgn(float(closes[p]) - float(opens[p]))
+    h = None
+    for i in range(last, -1, -1):
+        if int(times[i]) == close_time - 180:
+            h = i
+            break
+        if int(times[i]) < close_time - 180:
+            break
+    if a_ok and h is not None:
+        dirs["held"] = _sgn(float(closes[h]) - float(opens[ia]))
+    if min_ratio > 0.0:
+        if res["ratio"] is None:
+            res["action"] = "skipped_ratio_unknown"
+            return res
+        if res["ratio"] < min_ratio:
+            res["action"] = "skipped_ratio_below_min"
+            return res
+    d_raw = dirs[direction_rule]
+    if d_raw is None:
+        if direction_rule == "held" and a_ok:
+            res["action"] = "skipped_held_bar_missing"
+        else:
+            res["action"] = "skipped_cluster_outside_session"
+        return res
+    res["direction_raw"] = d_raw
+    if d_raw == 0:
+        return res                                  # zero difference = no trade
+    d = d_raw if follow else -d_raw
+    res["direction"] = d
+    if d > 0 and not allow_long:
+        res["action"] = "skipped_long_not_allowed"
+        return res
+    if d < 0 and not allow_short:
+        res["action"] = "skipped_short_not_allowed"
+        return res
+    entry = float(opens[j])
+    sw = last_swing(highs, lows, last, entry, d > 0, swing_bars)
+    if sw is not None:
+        res["swing"] = {"index": sw[0], "time": int(times[sw[0]]), "price": sw[1]}
+    swing_level = sw[1] if sw is not None else (res["session_low"] if d > 0 else res["session_high"])
+    scan = {"ses_low": res["session_low"], "ses_high": res["session_high"]}
+    kw = dict(atr=atr, buffer_points=buffer_points, buffer_atr_frac=buffer_atr_frac, stop_atr_mult=stop_atr_mult,
+              point=point, tick=tick or point)
+    res["stops"] = {"last_swing": stop_price("last_swing", d, entry, scan=scan, swing_level=swing_level, **kw),
+                    "session": stop_price("session", d, entry, scan=scan, **kw),
+                    "atr": stop_price("atr", d, entry, **kw)}
+    res["stop"] = res["stops"]["last_swing" if stop_rule == "last_swing" else stop_rule]
+    res["action"] = "enter_long" if d > 0 else "enter_short"
+    return res
 
 
 # --------------------------------------------------------------------------------------------- exit

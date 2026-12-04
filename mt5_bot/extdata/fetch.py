@@ -181,7 +181,18 @@ def fetch_provenance(cache, download, log, now):
     log.append(("cftc.announcements", "OK" if ok else "CHANGED", "page markers present=%s" % ok))
 
 
-def fetch_all(cache=None, download=None, only=None, coverage_path=COVERAGE_PATH):
+def _have_series(cache, entries, name):
+    e = entries.get(name)
+    if not e:
+        return False
+    p = cache / e["file"]
+    return p.is_file() and sha256_file(p) == e["sha256"]
+
+
+def fetch_all(cache=None, download=None, only=None, coverage_path=None, force=False):
+    """Fetch what is missing (or all with force=True). A stored series whose file matches the manifest is NOT downloaded
+    again unless force. coverage_path=None writes no coverage file (the default: tests and library callers must never
+    touch the repository's extdata/coverage.tsv; main() passes COVERAGE_PATH only for the default cache)."""
     download = download or http_get
     cache = cache_dir(cache)
     cache.mkdir(parents=True, exist_ok=True)
@@ -195,8 +206,14 @@ def fetch_all(cache=None, download=None, only=None, coverage_path=COVERAGE_PATH)
 
     if sel("FRED"):
         for name in rules.FRED_SERIES:
+            if not force and _have_series(cache, entries, name):
+                log.append((name, "PRESENT", "stored file matches the manifest; not downloaded (use --force)"))
+                continue
             fetch_fred_series(name, cache, download, entries, log, now)
-        meta = fetch_fred_meta(list(rules.FRED_SERIES), cache, download, log)
+        if force or not (cache / "fred_meta.tsv").is_file():
+            meta = fetch_fred_meta(list(rules.FRED_SERIES), cache, download, log)
+        else:
+            meta = {}
     else:
         meta = {}
         for name in rules.FRED_SERIES:
@@ -204,9 +221,23 @@ def fetch_all(cache=None, download=None, only=None, coverage_path=COVERAGE_PATH)
                 fetch_fred_series(name, cache, download, entries, log, now)
     if sel("CFTC"):
         for kind in ("disagg", "fin"):
+            names_k = ["cftc.%s.%s" % (kind, c) for c in rules.CFTC_CODES[kind] if "cftc.%s.%s" % (kind, c) in entries]
+            if (not force and names_k and (cache / "cftc" / ("codes_%s.tsv" % kind)).is_file()
+                    and all(_have_series(cache, entries, n) for n in names_k)):
+                log.append(("cftc.%s" % kind, "PRESENT", "%d stored files match the manifest; not downloaded" % len(names_k)))
+                continue
             fetch_cftc_kind(kind, cache, download, entries, log, now)
-        fetch_provenance(cache, download, log, now)
+        if force or not (cache / "provenance.tsv").is_file():
+            fetch_provenance(cache, download, log, now)
     write_manifest(cache, entries)
+    from .rederive import rederive
+    n_changed = rederive(cache)          # make stored available_from agree with the current rules (no download)
+    if n_changed:
+        entries = read_manifest(cache)
+        lf = cache / "rederive_log.tsv"
+        prev = lf.read_text(encoding="utf-8") if lf.is_file() else "time_utc\tfiles_rewritten\n"
+        atomic_write(lf, prev + "%s\t%d\n" % (now, n_changed))
+        print("rederive: available_from rewritten in %d files (see rederive_log.tsv)" % n_changed)
     if not meta:
         mp = cache / "fred_meta.tsv"
         if mp.is_file():
@@ -216,7 +247,8 @@ def fetch_all(cache=None, download=None, only=None, coverage_path=COVERAGE_PATH)
                     meta[p[0]] = {"title": p[1], "frequency": p[2], "units": p[3], "source": p[4], "release": p[5]}
     if coverage_path:
         write_coverage(cache, coverage_path, meta)
-    atomic_write(cache / "fetch_log.tsv", "item\tstatus\tdetail\n" + "\n".join("\t".join(r) for r in log) + "\n")
+    if any(r[1] != "PRESENT" for r in log):      # a run that only found everything present keeps the last real log
+        atomic_write(cache / "fetch_log.tsv", "item\tstatus\tdetail\n" + "\n".join("\t".join(r) for r in log) + "\n")
     return log, entries
 
 
@@ -224,12 +256,15 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cache", default=None)
     ap.add_argument("--only", nargs="*", default=None, help="FRED, CFTC, or series names")
+    ap.add_argument("--force", action="store_true", help="download again even if the stored file matches the manifest")
+    ap.add_argument("--no-coverage", action="store_true", help="do not rewrite extdata/coverage.tsv")
     a = ap.parse_args(argv)
-    log, entries = fetch_all(a.cache, only=a.only)
+    cov = COVERAGE_PATH if (a.cache is None and not a.no_coverage) else None
+    log, entries = fetch_all(a.cache, only=a.only, coverage_path=cov, force=a.force)
     for item, status, detail in log:
         if True:
             print("%-34s %-12s %s" % (item, status, detail[:200]))
-    ok = sum(1 for r in log if r[1] == "OK")
+    ok = sum(1 for r in log if r[1] in ("OK", "PRESENT"))
     print("ok=%d problems=%d series_in_manifest=%d" % (ok, len(log) - ok, len(entries)))
     print("ext_data_hash=%s" % manifest_hash(entries))
     return 0

@@ -94,7 +94,8 @@ def main(argv=None):
                          "mean_next_close_move_above_A": ca, "mean_next_close_move_below_A": cb, "diff_next_close_move_A": ca - cb,
                          "mean_next_bar_open_to_close_above_A": oa, "mean_next_bar_open_to_close_below_A": ob, "diff_next_bar_open_to_close_A": oa - ob,
                          "crosses_up": int(x["n_up_cross"]), "crosses_down": int(x["n_down_cross"]), "crosses_per_1000_bars": per1000, "bars_per_cross": bars_per_cross,
-                         "stop_and_reverse_per_bar_A": sr, "raw_effect_per_cross_R": sr * bars_per_cross / ma.STOP_A if np.isfinite(bars_per_cross) else np.nan,
+                         "stop_and_reverse_per_bar_A": sr, "realised_sar_per_cross_R": sr * bars_per_cross / ma.STOP_A if np.isfinite(bars_per_cross) else np.nan,
+                         "raw_effect_per_cross_R": (ca - cb) * bars_per_cross / ma.STOP_A if np.isfinite(bars_per_cross) else np.nan,
                          "cost_round_trip_R": cost_r})
     P = pd.DataFrame(rows)
     date_range = "part A of each cell (discovery; long track to 2018-12-31, recent track to 2021-12-31)"
@@ -110,10 +111,25 @@ def main(argv=None):
     agg = w.groupby(["tf", "track", "group", "cell"], sort=False).apply(lambda x: pd.Series({
         "n_sets": len(x), "mean_diff_next_close_move_A": np.average(x["diff_next_close_move_A"], weights=x["w"]) if x["w"].sum() else np.nan,
         "mean_diff_open_to_close_A": np.average(x["diff_next_bar_open_to_close_A"], weights=x["w"]) if x["w"].sum() else np.nan,
-        "mean_crosses_per_1000_bars": x["crosses_per_1000_bars"].mean(), "mean_raw_effect_per_cross_R": x["raw_effect_per_cross_R"].mean(),
+        "mean_crosses_per_1000_bars": x["crosses_per_1000_bars"].mean(), "mean_raw_effect_per_cross_R": x["raw_effect_per_cross_R"].mean(), "mean_realised_sar_per_cross_R": x["realised_sar_per_cross_R"].mean(),
         "mean_cost_round_trip_R": x["cost_round_trip_R"].mean(), "sets_with_positive_diff": int((x["diff_next_close_move_A"] > 0).sum()),
-        "sets_with_raw_effect_above_cost": int((x["raw_effect_per_cross_R"] > x["cost_round_trip_R"]).sum())}), include_groups=False).reset_index()
+        "sets_with_raw_effect_above_cost": int((x["raw_effect_per_cross_R"] > x["cost_round_trip_R"]).sum()),
+        "sets_with_realised_sar_above_cost": int((x["realised_sar_per_cross_R"] > x["cost_round_trip_R"]).sum())}), include_groups=False).reset_index()
     table(agg, "by_cell.csv")
+    # roll-up per timeframe and cell group (tracks pooled: mean over cells and length sets, each cell-set once)
+    tg = P.groupby(["tf", "group"], sort=False).agg(n_cells=("cell", "nunique"), n_cell_sets=("set", "size"), mean_crosses_per_1000_bars=("crosses_per_1000_bars", "mean"),
+                                                   mean_diff_next_close_move_A=("diff_next_close_move_A", "mean"), mean_raw_effect_per_cross_R=("raw_effect_per_cross_R", "mean"),
+                                                   mean_realised_sar_per_cross_R=("realised_sar_per_cross_R", "mean"), mean_cost_round_trip_R=("cost_round_trip_R", "mean"),
+                                                   cell_sets_raw_above_cost=("raw_effect_per_cross_R", lambda v: 0)).reset_index()
+    P["_above"] = (P["raw_effect_per_cross_R"] > P["cost_round_trip_R"]).astype(int)
+    P["_above_sar"] = (P["realised_sar_per_cross_R"] > P["cost_round_trip_R"]).astype(int)
+    tg["cell_sets_raw_above_cost"] = P.groupby(["tf", "group"], sort=False)["_above"].sum().to_numpy()
+    tg["cell_sets_realised_sar_above_cost"] = P.groupby(["tf", "group"], sort=False)["_above_sar"].sum().to_numpy()
+    table(tg, "by_tf_group.csv")
+    tt = P.groupby("tf", sort=False).agg(n_cell_sets=("set", "size"), mean_crosses_per_1000_bars=("crosses_per_1000_bars", "mean"), mean_raw_effect_per_cross_R=("raw_effect_per_cross_R", "mean"),
+                                         mean_realised_sar_per_cross_R=("realised_sar_per_cross_R", "mean"), mean_cost_round_trip_R=("cost_round_trip_R", "mean"), cell_sets_raw_above_cost=("_above", "sum"),
+                                         cell_sets_realised_sar_above_cost=("_above_sar", "sum")).reset_index()
+    table(tt, "by_tf.csv")
     table(pd.DataFrame(cinfo), "cells.csv")
     table(pd.DataFrame(errs, columns=["tf", "track", "group", "symbol", "error"]), "skipped_units.csv")
     runlog.finish_run(run, outputs, "ok" if not errs else "ok_with_skips", notes={"wall_seconds": round(time.time() - t0, 1), "smoke": smoke, "counted": False, "cell_list_sha256": list_sha, **hashes})

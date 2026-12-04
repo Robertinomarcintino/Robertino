@@ -1,0 +1,55 @@
+s3as: readings chosen BEFORE any price result existed (written 2026-12-04, before any run of research/p3_settle; no price result of this section existed).
+Definition file: library/00_phase3_programme_addendum10.md, section 3as, SHA-256 ae2a8392a4afceadd785667735aa58d673d6a38146d317484830ce58a5bcca2e.
+
+RD-1  Session = run of bars separated by breaks of >= 45 minutes (m1loader.sessions). A "valid" session has >= 300 bars. Only valid sessions are entry sessions.
+      "Next session" = the very next session of the data in time, of ANY size. If it has fewer than 300 bars, the trade is closed at the OPEN of its last bar
+      (exit price by the same rule as the other exits: open of a bar; short pays the ask). This applies to both exits.
+RD-2  Daily bars for D = valid sessions (>= 300 bars) only: open of first bar, max high, min low, close of last bar. D = ATR(14), Wilder (research.p3_trend.trend.atr14, the
+      project's daily ATR), of the daily bars COMPLETED BEFORE the entry session. The first 14 valid sessions of a symbol have no D and are dropped (counted).
+RD-3  L = time of the session's last bar + 1 minute. Times are the loader's server epoch. "Usual" last bar of a symbol = the most frequent last-bar minute of the day among valid sessions;
+      sessions with another last bar are counted and reported (no trade is dropped for this reason).
+RD-4  Spike window: bars whose OPEN time t satisfies L-150 min <= t <= L-20 min (both borders included); P = the first (earliest) bar with the maximal tick volume.
+      RV = volume(P) / median volume of the 60 existing bars immediately before P in the session (array neighbours). Fewer than 60 bars before P in the session, or a median of 0: RV undefined
+      (class "undefined"; the session is still traded, RV is no filter).
+RD-5  "Bar P-1 / P+1" = the previous / next EXISTING bar of the session (array neighbours; the data has missing minutes, ~8-13% for the soft commodities). If P-1 does not exist in the session
+      DC and DH are none. The bar that opens at L-3 minutes must exist EXACTLY (no fall-back; the definition gives a fall-back only for the entry); if it does not exist DH and DD are none
+      for that session. Direction 0 = none = no trade for that direction rule.
+RD-6  Entry bar = the bar opening exactly at L-2 minutes, else the bar opening at L-1 minute (this always exists: it is the session's last bar). Market order: long at open + spread (ask), short at the bid open.
+RD-7  Swing high at bar k of the session: high[k] > max of the highs of the 5 bars (array neighbours) before it, within the session, and > max of the highs of the 5 bars after it; all 11 bars must be
+      completed before the entry bar (k+5 <= entry index - 1). The "last swing high above the entry price" = the swing high with the largest k whose high is above the BID open of the entry bar. For a
+      long (mirror): swing low with strict < comparison, the last one below the bid open of the entry bar. Stop (short) = that high + 0.05 D; (long) low - 0.05 D. Fall-back when none: the session's
+      high (max high of the session's bars before the entry bar) + 0.05 D (long: low - 0.05 D). SS = the same session extreme without looking for swings. SA: 0.5 D from the FILL price (ask for a long, bid for a short).
+RD-8  A stop level that is not beyond the fill (distance <= 0) cannot give an R: the signal is skipped and counted ("stop not beyond entry").
+RD-9  Stop fills use the cost-model spread of the bar: a long stop is a sell stop on the bid: hit when low <= stop, fill min(stop, open of that bar). A short stop is a buy stop on the ask
+      (bid + spread): hit when high + spread >= stop, fill max(stop, open + spread). The entry bar itself is checked (stop first); every bar from the entry bar to the bar before the exit bar is checked;
+      this includes the first bar of the next session (gap over the stop at the reopening fills at its open). Time exit at the open of the exit bar (long at the bid, short at open + spread).
+      Zero-cost passes use spread 0 and commission 0 everywhere.
+RD-10 1 R = |fill - stop| at the entry. R = (side * (exit price - fill) - commission) / 1R. Commission of the soft commodities is 0 (published: spread-only market).
+RD-11 Exits. XC: the bar opening at L'-5 min of the next session; if that minute has no bar, the last existing bar of the next session with open <= L'-5 min. XO: the first bar of the next session whose
+      open >= (open of the next session's first bar) + 60 min (exact minute, else the first later bar); if there is none, the last bar of the next session. Fall-backs are counted.
+RD-12 Cost model: cm-mt5-0.1 exactly as the M15 runs: spread by hour of the week from spread_by_hour_ticks.tsv with the D-035 rule for non-H1 bars (the first good hour at or after the bar's hour), times in
+      server epoch, price = points x point; commission research/p1_data_inventory/commission_published.csv (0 for all five). Nothing else is charged (no slippage).
+RD-13 Parts: by ENTRY time; part A = entry before 2020-01-01 (epoch 1577836800, the boundary of s3ap for the cocoa unit and the soft cell, asserted against lb1_P3-0152_boundaries.csv), part B = from it.
+      Statistics: stats.definition_rows of stage 3 (weekly t of the weekly sums of R, ISO week of the entry; share of instruments with positive sum of R); pass A: mean>0, t>=3, n>=200, share>=0.6;
+      pass B: mean>0, t>=2, n>=60, share>=0.6; survivor = both (stage-3 timeframe label "M1", not D1). Cocoa unit = 1 instrument.
+RD-14 Part 1 (description, not counted), per unit (cocoa; five softs pooled; each symbol separately in the by-symbol table), per part (A then B), per direction rule DC, DP, DH and the control DD:
+      session population = valid sessions with D, entry bar, next session, and a non-zero direction for that rule. Legs in D (D of the entry session), signed by the direction, "share" = share with signed move > 0
+      (strictly; zero counts as not following), t = mean / (std / sqrt(n)) over sessions:
+        leg1 close(P+1) -> close of the session's last bar; leg2 that last close -> open of the next session's first bar;
+        leg3 open of next session's first bar -> (a) open of the first bar at or after first+15 min, (b) the same +60 min, (c) the open of the next session's own spike bar P',
+             (d) the close of its last bar; also all four measured from the open of the next session's SECOND bar; leg4 open of the entry bar -> close of the next session's last bar.
+        Legs (3) need a next session with >= 300 bars (else NaN, not counted in that leg). Entry price in leg 4 = bid open of the entry bar (no spread).
+      Cluster size = |close(P+1) - open(P-1)| / D, classes <0.05, 0.05-0.15, >=0.15 (it is the DC cluster for every rule). RV classes <3, 3-6, >=6, undefined.
+      Cost of a round trip (cost model): spread at the entry bar + commission, in D and in R of each stop (R = that session's stop distance); also from the bars' own `spread` field (points x point) at the entry
+      bar, only in years where the field is not a placeholder: a symbol-year with top-1 value share < 0.95 in spread_field_by_year.tsv (frozen here before any result). Years 2017-2021 only (discovery).
+RD-15 Part 2: variant ids "SET-<direction>-<stop>-<exit>-M1-<unit>" ; direction DC/DP/DH, stop SW/SS/SA, exit XC/XO; units "cocoa" (Cocoa alone) and "soft" (Cocoa, Coffee, Sugar, Cotton, LDSugar pooled; each with its own spike bar).
+      36 counted; 36 mirrors (side reversed, same stop rule mirrored, same exit, ZERO cost) reported and not counted, not judged.
+      Financing: R without financing (the judged number), with today's swap table (mode as in the symbols_static table) and with today's swap as a percentage of the day's price (s3z / I-027), through
+      research/p3_trend/trend.py (bar_cumulatives, financing_price) on the M1 arrays; nights = server midnights between entry and exit.
+RD-16 Random benchmark for part-A passers: for every instrument and part the same number of trades as the definition had there, entries at the same entry bar (L-2 rule) of random eligible sessions
+      (entry bar, D, next session exist; no direction needed) drawn without replacement inside the part, side random with P(long) = the long share of the definition's trades in that part, same stop rule
+      and exit, real costs; 500 sets, seed 20261207 (randbench.SEED). Verdict "beats random" only if the observed mean R is at or above the 95th percentile of the random sets' mean in part A AND the same for the
+      weekly t in part A; part B percentiles are reported next to it.
+RD-17 Diagnostics for any positive mean R after costs (rule 6; not counted, not selected, no definition changed): by year, long vs short, mean without the 5 largest wins, median R, share of the
+      result from stop exits in the first 5 minutes of the next session (I-029), entry one minute earlier / later (open of the bar L-3 / L-1, same stop rule), and the same without the Friday entries.
+RD-18 ref_trades_cocoa.csv.gz: DC x SW x XC, Cocoa, one row per session in which the spike exists (also sessions with no trade, with a reason), discovery only, real-cost R and zero-cost R.

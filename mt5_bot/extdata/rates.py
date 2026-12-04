@@ -8,12 +8,17 @@ If the carried value is older than the staleness cap, NaN is returned (never an 
 
 Precedence (first series with a fresh value wins), per currency:
   USD  SOFR (from its first observation, 2018-04-03)  >  EFFR (from 2000-07-03)  >  DFF
-  EUR  ECBESTRVOLWGTTRMDMNRT (euro short-term rate, from 2019-10-01)  >  ECBDFR (ECB deposit facility rate, policy rate)
+  EUR  ECBESTRVOLWGTTRMDMNRT (euro short-term rate, from 2019-10-01)  >  IRSTCI01EZM156N (OECD euro-area call money rate,
+       monthly average, a market rate: the closest thing to EONIA on the two hosts)  >  ECBDFR (ECB deposit facility rate,
+       a policy floor rate, last resort)
   GBP  IUDSOIA (SONIA)
   JPY  IRSTCI01JPM156N (OECD call money rate, monthly)
   AUD  IRSTCI01AUM156N (OECD call money rate, monthly)
   CHF  IRSTCI01CHM156N (OECD call money rate, monthly)
 Staleness cap: daily series 10 calendar days, monthly series 62 days.
+Day-count the caller should assume (market convention, NOT in the data): USD, EUR, JPY, CHF accrue ACT/360; GBP and AUD
+ACT/365. Daily accrual = rate/100 * calendar_days_held / basis (a Friday night held over the weekend is 3 calendar days).
+The broker's own markup over the benchmark is not in these series.
 """
 import datetime as dt
 from functools import lru_cache
@@ -26,7 +31,7 @@ from .store import cache_dir
 
 PRECEDENCE = {
     "USD": ["SOFR", "EFFR", "DFF"],
-    "EUR": ["ECBESTRVOLWGTTRMDMNRT", "ECBDFR"],
+    "EUR": ["ECBESTRVOLWGTTRMDMNRT", "IRSTCI01EZM156N", "ECBDFR"],
     "GBP": ["IUDSOIA"],
     "JPY": ["IRSTCI01JPM156N"],
     "AUD": ["IRSTCI01AUM156N"],

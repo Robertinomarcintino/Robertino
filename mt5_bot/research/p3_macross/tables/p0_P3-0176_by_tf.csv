@@ -1,0 +1,6 @@
+# run P3-0176 | data 8c1cdac9326c644a | part A of each cell (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | zero cost, descriptive, not counted | cell list sha256 4946a75db8b439e0500ea1a92ca55e0125fef7a33c549d584a25bfe1bc698522
+tf,n_cell_sets,mean_crosses_per_1000_bars,mean_raw_effect_per_cross_R,mean_realised_sar_per_cross_R,mean_cost_round_trip_R,cell_sets_raw_above_cost,cell_sets_realised_sar_above_cost
+H1,72,35.6995,-0.0227755,0.00608822,0.0812595,24,16
+H4,198,35.758,-0.131593,0.0402192,0.0506968,73,80
+D1,270,35.416,-0.00317245,0.191316,0.0398239,138,148
+M15,54,38.9528,-0.0441992,-0.0017739,0.0617116,14,12

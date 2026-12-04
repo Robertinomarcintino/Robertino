@@ -9,6 +9,8 @@ wall-clock datetime read as if it were UTC (research/common/dataloader.py module
     server_epoch(naive_datetime) = calendar.timegm(naive_datetime)           (no time-zone arithmetic at all)
     New York wall clock hh:mm    = server wall clock hh:mm - 7 h
 
+Documented in research/p3_windows/windows.py (module doc), research/p3_sessions/findings.md ("Rollover: 18:00 New York =
+01:00 server time ... all year"), measured server_minus_gmt_seconds = 7200 in winter (export server_time.tsv).
 so "00:00 server time of date D" is simply timegm(D 00:00) and "15:30 New York on D" is timegm(D 22:30).
 """
 import calendar

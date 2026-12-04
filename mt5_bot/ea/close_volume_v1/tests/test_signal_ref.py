@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Unit tests of signal_ref.py (version 1.1.0 logic) on small hand-made arrays.
+"""Unit tests of signal_ref.py (version 1.2.0 logic) on small hand-made arrays.
 The numbers are code-test fixtures, NOT market data."""
 import os
 import sys
@@ -522,3 +522,278 @@ def test_unknown_rules_rejected():
         sr.next_open_signal(*b.args(), prev_index=p, spike_rule="mult", direction_rule="x") \
             if sr.next_open_signal(*b.args(), prev_index=p, spike_rule="mult")["scan"]["n_spikes"] else \
             sr.direction_from_scan({"n_spikes": 5}, "x")
+
+
+# ===================================================================================== 1.2.0 default mode
+# Session of 570 bars (indices 0..569), close = index 570. Search window = indices 420 (close - 150 min) to
+# 550 (close - 20 min). The entry bar is index 568 (close - 2 min); bars 0..567 are completed at the entry.
+IDX_FROM, IDX_TO, IDX_ENTRY = 420, 550, 568
+ST = dict(point=0.01, tick=0.01)
+
+
+def peak(b, **kw):
+    kw.setdefault("close_time", CLOSE)
+    for k, v in ST.items():
+        kw.setdefault(k, v)
+    return sr.peak_signal(*b.args(), **kw)
+
+
+def test_peak_is_the_highest_volume_bar_in_the_window_the_earliest_if_tied():
+    b = day({500: (80, -3), 520: (80, -3), 530: (60, +1)})
+    r = peak(b)
+    assert r["p_index"] == 500 and r["p_time"] == S1 + 500 * 60 and r["p_volume"] == 80
+    b = day({500: (80, -3), 520: (81, -3)})
+    assert peak(b)["p_index"] == 520
+
+
+def test_search_window_borders():
+    # a huge bar at close - 19 minutes (index 551) is ignored, close - 20 (550) is included
+    b = day({500: (80, +3), 551: (5000, -3)})
+    assert peak(b)["p_index"] == 500
+    b = day({500: (80, +3), 550: (5000, -3)})
+    assert peak(b)["p_index"] == 550
+    # close - 150 (index 420) is included, close - 151 (419) is not
+    b = day({500: (80, +3), 420: (5000, +3)})
+    assert peak(b)["p_index"] == 420
+    b = day({500: (80, +3), 419: (5000, +3)})
+    assert peak(b)["p_index"] == 500
+    # the borders are parameters
+    b = day({500: (80, +3), 419: (5000, +3)})
+    assert peak(b, from_min=151)["p_index"] == 419
+    assert peak(b, from_min=151)["p_time"] == CLOSE - 151 * 60
+
+
+def test_ratio_is_volume_over_median_of_the_60_bars_before():
+    b = day({500: (80, +3)})
+    r = peak(b)
+    assert r["median"] == 10.0 and r["ratio"] == pytest.approx(8.0)
+    assert peak(b, min_ratio=8.0)["action"] == "enter_long"          # at least: equal passes
+    assert peak(b, min_ratio=8.01)["action"] == "skipped_ratio_below_min"
+    assert peak(b, min_ratio=0.0)["action"] == "enter_long"          # 0 = no condition
+    # fewer than 60 bars before P: the ratio is unknown, a condition on it skips the trade
+    b2 = Bars()
+    session(b2, CLOSE - 150 * 60, 150, vol=10, spikes={30: (90, +3)})      # P at index 30, 30 bars before it
+    r2 = peak(b2)
+    assert r2["p_index"] == 30 and r2["ratio"] is None
+    assert peak(b2, min_ratio=1.0)["action"] == "skipped_ratio_unknown"
+
+
+def test_three_direction_rules():
+    # up spike: cluster = 0.5 + 3 + 0.5 > 0, candle up
+    b = day({500: (80, +3)})
+    r = peak(b)
+    assert r["dirs"] == {"cluster": 1, "candle": 1, "held": 1} and r["cluster_move_points"] == pytest.approx(400.0)
+    # a down candle inside an up cluster: candle -1, cluster 0.5 - 0.1 + 0.5 > 0
+    b = day({500: (80, -0.1)})
+    r = peak(b)
+    assert r["dirs"]["candle"] == -1 and r["dirs"]["cluster"] == 1
+    assert peak(b, direction_rule="candle")["action"] == "enter_short"
+    assert peak(b, direction_rule="cluster")["action"] == "enter_long"
+    # held: close of the bar at close - 3 minutes (index 567) minus open of P-1
+    b = day({500: (80, -3)})
+    r = peak(b)
+    # the price recovers after the cluster (it rises 0.5 per bar for 67 bars): cluster down, held up
+    assert r["dirs"]["cluster"] == -1 and r["dirs"]["held"] == +1 and r["dirs"]["candle"] == -1
+    assert peak(b, direction_rule="held")["action"] == "enter_long"
+    # the price keeps falling until close - 3 minutes: held down
+    b.c[567] = b.o[499] - 50.0
+    r = peak(b)
+    assert r["dirs"]["cluster"] == -1 and r["dirs"]["held"] == -1
+    assert peak(b, direction_rule="held")["action"] == "enter_short"
+    b = day({500: (80, -3)})
+    # the bar at close - 3 minutes does not exist: no trade with the held rule
+    b = day({500: (80, -3)})
+    del_at = 567
+    for lst in (b.t, b.o, b.h, b.l, b.c, b.v):
+        del lst[del_at]
+    assert peak(b, direction_rule="held")["action"] == "skipped_held_bar_missing"
+    assert peak(b, direction_rule="cluster")["action"] == "enter_short"
+    with pytest.raises(ValueError):
+        peak(b, direction_rule="spike_net")
+
+
+def test_follow_flips_and_allow_flags():
+    b = day({500: (80, +3)})
+    assert peak(b, follow=False)["action"] == "enter_short"
+    assert peak(b, allow_long=False)["action"] == "skipped_long_not_allowed"
+    assert peak(b, follow=False, allow_short=False)["action"] == "skipped_short_not_allowed"
+
+
+def test_zero_difference_gives_no_trade():
+    # price path: +0.5 per bar; a spike candle of -1 makes close(P+1) - open(P-1) = 0.5 - 1 + 0.5 = 0
+    b = day({500: (80, -1)})
+    r = peak(b)
+    assert r["dirs"]["cluster"] == 0 and r["action"] == "no_signal" and r["direction"] == 0
+    # a doji spike candle: the candle rule has no direction, the cluster still has one
+    b = day({500: (80, 0)})
+    r = peak(b)
+    assert r["dirs"]["candle"] == 0 and r["dirs"]["cluster"] == 1
+    assert peak(b, direction_rule="candle")["action"] == "no_signal"
+    assert peak(b, direction_rule="cluster")["action"] == "enter_long"
+
+
+def test_cluster_at_the_edges_of_the_session():
+    # P is the first bar of the session: bar P-1 does not exist
+    b = Bars()
+    session(b, CLOSE - 150 * 60, 149, vol=10, spikes={0: (90, +3)})        # bars up to close - 2 minutes - 1
+    session(b, CLOSE - 2 * 60, 1, vol=10)                                  # the entry bar
+    r = peak(b)
+    assert r["p_index"] == 0 and r["dirs"]["cluster"] is None and r["dirs"]["candle"] == 1
+    assert r["action"] == "skipped_cluster_outside_session"
+    assert peak(b, direction_rule="candle")["action"] == "enter_long"
+    assert peak(b, direction_rule="held")["action"] == "skipped_cluster_outside_session"
+    # P is the last completed bar: bar P+1 is the entry bar, which is not completed and never used
+    b = Bars()
+    session(b, CLOSE - 150 * 60, 131, vol=10, spikes={130: (90, +3)})      # last bar at close - 20 minutes
+    session(b, CLOSE - 2 * 60, 1, vol=10)
+    r = peak(b)
+    assert r["p_index"] == 130 and r["entry_index"] == 131 and r["dirs"]["cluster"] is None
+    assert r["action"] == "skipped_cluster_outside_session"
+    # the same with a wider cluster: P-2 and P+2 needed
+    b = day({500: (80, +3)})
+    assert peak(b, cluster_minutes=3)["dirs"]["cluster"] == 1
+
+
+def test_entry_timing_and_no_entry_after_the_close():
+    b = day({500: (80, +3)})
+    r = peak(b)
+    assert r["entry_bar_time"] == CLOSE - 120 and r["entry_index"] == IDX_ENTRY
+    assert r["entry_price"] == b.o[IDX_ENTRY]
+    # bar at close - 2 minutes missing, the bar at close - 1 minute is exactly one minute late: still taken
+    for i in (IDX_ENTRY,):
+        for lst in (b.t, b.o, b.h, b.l, b.c, b.v):
+            del lst[i]
+    r = peak(b)
+    assert r["entry_bar_time"] == CLOSE - 60 and r["action"] == "enter_long"
+    # both missing: the next bar is at the close itself, so there is no entry (never at or after the close)
+    for lst in (b.t, b.o, b.h, b.l, b.c, b.v):
+        del lst[IDX_ENTRY]
+    b.add(CLOSE, 100.0, 100.5, 10)
+    assert peak(b)["action"] == "skipped_no_tick_at_session_end"
+    assert peak(b, max_late_seconds=None)["action"] == "skipped_no_tick_at_session_end"
+    # more than a minute late: the EA skips, the research definition (next existing bar before the close) enters
+    b3 = Bars()
+    session(b3, S1, 560, vol=10, spikes={500: (80, +3)})                  # last bar at close - 11 minutes
+    b3.add(CLOSE - 3 * 60, 100.0, 100.5, 10)                             # first bar at/after close - 5 min is 2 min late
+    b3.add(CLOSE - 2 * 60, 100.0, 100.5, 10)
+    assert peak(b3, last_entry_minutes=5)["action"] == "skipped_no_tick_at_session_end"
+    r = peak(b3, last_entry_minutes=5, max_late_seconds=None)
+    assert r["action"] == "enter_long" and r["entry_bar_time"] == CLOSE - 3 * 60
+    # Friday switch
+    friday = sr.dow_of(CLOSE - 1) == 5
+    assert peak(day({500: (80, +3)}), trade_on_fridays=False)["action"] == ("skipped_friday" if friday else "enter_long")
+
+
+def test_forming_bar_is_never_used():
+    # the entry bar (the forming bar at the decision) has a huge volume, a huge high and a huge low
+    b = day({500: (80, +3)})
+    b.v[IDX_ENTRY] = 99999
+    b.h[IDX_ENTRY] = 9999.0
+    b.l[IDX_ENTRY] = -9999.0
+    b.c[IDX_ENTRY] = b.o[IDX_ENTRY] - 50.0
+    r = peak(b)
+    assert r["p_index"] == 500 and r["action"] == "enter_long"
+    assert r["session_high"] == max(b.h[:IDX_ENTRY]) and r["session_low"] == min(b.l[:IDX_ENTRY])
+    # the bars after the entry bar are not used either
+    b.v[IDX_ENTRY + 1] = 99999
+    assert peak(b)["p_index"] == 500
+    # the last completed bar (index 567) is used
+    b = day({500: (80, +3)})
+    b.h[IDX_ENTRY - 1] = 777.0
+    assert peak(b)["session_high"] == 777.0
+
+
+def _swing_fixture():
+    b = day({500: (80, -3)})                  # a down spike: short
+    entry = b.o[IDX_ENTRY]
+    return b, entry
+
+
+def test_swing_found_takes_the_most_recent_one_above_the_entry():
+    b, entry = _swing_fixture()
+    b.h[400] = entry + 10.0                   # a swing high above the entry
+    b.h[450] = entry - 20.0                   # a swing in time, but its high is below the entry
+    b.h[480] = entry + 5.0                    # the most recent swing above the entry ... if it is a swing
+    for i in range(475, 486):
+        if i != 480:
+            b.h[i] = min(b.h[i], entry)       # make 480 stand out against its 5 neighbours on each side
+    r = peak(b)
+    assert r["direction"] == -1 and r["action"] == "enter_short"
+    assert r["swing"]["index"] == 480 and r["swing"]["price"] == entry + 5.0 and r["swing"]["time"] == S1 + 480 * 60
+    buf = 0.05 * 4.0
+    r = peak(b, atr=4.0)
+    assert r["stops"]["last_swing"] == pytest.approx(entry + 5.0 + buf)
+    assert r["stop"] == r["stops"]["last_swing"]
+    assert r["stops"]["session"] == pytest.approx(max(b.h[:IDX_ENTRY]) + buf)
+    assert r["stops"]["atr"] == pytest.approx(entry + 0.5 * 4.0 + buf)       # the EA adds the buffer to STOP_ATR too
+    # the long side is the mirror: swing LOWS below the entry
+    b = day({500: (80, +3)})
+    entry = b.o[IDX_ENTRY]
+    for i in range(295, IDX_ENTRY):
+        b.l[i] = entry + 1.0
+    b.l[300] = entry - 10.0
+    r = peak(b, atr=4.0)
+    assert r["action"] == "enter_long" and r["swing"]["index"] == 300
+    assert r["stops"]["last_swing"] == pytest.approx(entry - 10.0 - buf)
+    assert r["stops"]["session"] == pytest.approx(min(b.l[:IDX_ENTRY]) - buf)
+
+
+def test_swing_needs_the_bars_after_it_to_be_completed_and_strictly_higher():
+    b, entry = _swing_fixture()
+    # a high at index 565 has only 2 completed bars after it (566, 567): not a swing; 562 has 5: it is one
+    b.h[565] = entry + 50.0
+    assert peak(b)["swing"] is None or peak(b)["swing"]["index"] != 565
+    b.h[562] = entry + 40.0
+    for i in range(557, 568):
+        if i != 562:
+            b.h[i] = min(b.h[i], entry + 1.0)
+    assert peak(b)["swing"]["index"] == 562
+    # an equal high next to it breaks the strict condition
+    b.h[563] = b.h[562]
+    r = peak(b)
+    assert r["swing"] is None or r["swing"]["index"] != 562
+    # a bar equal in high to one of its neighbours at distance 5 is not a swing either
+    c, entry = _swing_fixture()
+    c.h[300] = entry + 10.0
+    for i in range(295, 306):
+        if i != 300:
+            c.h[i] = entry
+    assert peak(c)["swing"]["index"] == 300
+    c.h[305] = entry + 10.0
+    assert peak(c)["swing"] is None or peak(c)["swing"]["index"] != 300
+
+
+def test_swing_not_found_or_below_the_entry_uses_the_session_extreme():
+    b, entry = _swing_fixture()
+    r = peak(b, atr=4.0)
+    # the price rises in this fixture, so the session high (the last bars) is a bar next to the entry
+    assert r["swing"] is None
+    assert r["stops"]["last_swing"] == pytest.approx(max(b.h[:IDX_ENTRY]) + 0.05 * 4.0)
+    # a swing high that is below the entry price is not used
+    b.h[300] = entry - 10.0
+    for i in range(295, 306):
+        if i != 300:
+            b.h[i] = min(b.h[i], entry - 30.0)
+    r = peak(b, atr=4.0)
+    assert r["swing"] is None
+    assert r["stops"]["last_swing"] == pytest.approx(max(b.h[:IDX_ENTRY]) + 0.05 * 4.0)
+    # direct test of the helper
+    assert sr.last_swing(b.h, b.l, IDX_ENTRY - 1, entry, False, 5) is None
+    b.h[300] = entry + 10.0
+    assert sr.last_swing(b.h, b.l, IDX_ENTRY - 1, entry, False, 5) == (300, entry + 10.0)
+
+
+def test_last_swing_helper_and_stop_price_branch():
+    highs = [1, 2, 3, 9, 3, 2, 1, 2, 3, 4, 5]
+    lows = [0.5, 1, 2, 8, 2, 1, 0.5, 1, 2, 3, 4]
+    assert sr.last_swing(highs, lows, 10, 5.0, False, swing_bars=3) == (3, 9.0)      # 3 bars each side
+    assert sr.last_swing(highs, lows, 10, 9.5, False, swing_bars=3) is None           # not above the entry
+    assert sr.last_swing(highs, lows, 6, 5.0, False, swing_bars=3) == (3, 9.0)
+    assert sr.last_swing(highs, lows, 5, 5.0, False, swing_bars=3) is None            # bar 6 not completed
+    assert sr.last_swing(highs, lows, 10, 2.0, True, swing_bars=3) == (6, 0.5)        # swing low below the entry
+    assert sr.stop_price("last_swing", -1, 5.0, swing_level=9.0, atr=2.0, buffer_atr_frac=0.05, tick=0.01,
+                         point=0.01) == pytest.approx(9.1)
+    assert sr.stop_price("last_swing", +1, 5.0, swing_level=2.0, atr=2.0, buffer_atr_frac=0.05, tick=0.01,
+                         point=0.01) == pytest.approx(1.9)
+    assert sr.stop_price("last_swing", -1, 5.0, tick=0.01, point=0.01) is None          # no level given
+    assert sr.stop_price("last_swing", -1, 10.0, swing_level=9.0, tick=0.01, point=0.01) is None   # wrong side

@@ -1,0 +1,8 @@
+1.2.0 work log (instance 2)
+Step 0 done: read all files. Plan: edit .mq5 (enums, grouped inputs, ScanSpikePeak, DecideAtSessionEnd, swing stop, close check, columns), then signal_ref.py, tests, README, owner guide.
+Step 1 done: header/enums/inputs rewritten in .mq5 (inputs grouped). Next: globals + ScanSpikePeak etc.
+Step 2 done: globals, ScanSpikePeak, PickSwingLevel added. Next: InitRow/WriteSessionRow/run_info/TryEnter/ProcessEntry/Decide/HandleCloseLogic/StartInstance/FinishInstance/CheckPreviousClose/OnInit
+Step 3 done: rows/run_info/TryEnter swing/ProcessEntry/DecideAtSessionEnd/HandleCloseLogic. Next: CheckPreviousClose + OnSessionStart call, OnInit validations, then test
+Step 4 done: CheckPreviousClose, OnInit validations. Next: update tests, run pytest, then signal_ref, docs
+Step 5 done: test_mq5_closevol.py updated (15 pass). Next: signal_ref.py new rules + tests, extra static tests, README, owner guide, self-review
+Step 6 done: signal_ref.py peak_signal/last_swing added. Next: tests for it

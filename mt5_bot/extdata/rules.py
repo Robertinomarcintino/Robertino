@@ -150,16 +150,47 @@ UNKNOWN_RELEASE_RANGES = [
 ]
 
 
+# One-off closures of US federal offices by executive order / national day of mourning (not in timeaxis.us_federal_holidays).
+# Used ONLY by the CFTC holiday-week delay rule below (they can only make a release later, i.e. more conservative).
+# On the CFTC special-announcements page: 2014-12-26 (notice of 2014-12-19), 2018-12-05 (National Day of Mourning),
+# 2020-12-24 (notice of 2020-12-28), 2025-01-09 (National Day of Mourning). The others are from the author's memory of
+# executive orders and are NOT verified on the two allowed hosts: 2007-12-24, 2009-12-24, 2012-12-24, 2014-12-24, 2018-12-24,
+# 2019-12-24.
+CFTC_EXTRA_CLOSURES = {D(2007, 12, 24), D(2009, 12, 24), D(2012, 12, 24), D(2014, 12, 24), D(2014, 12, 26),
+                       D(2018, 12, 5), D(2018, 12, 24), D(2019, 12, 24), D(2020, 12, 24), D(2025, 1, 9)}
+
+
+def _closed(d):
+    return (not ta.is_business_day(d)) or d in CFTC_EXTRA_CLOSURES
+
+
 def cftc_release_date(report_date):
-    """(release date or None, basis). None = unknown."""
+    """(release date or None, basis). None = unknown.
+    basis: 'override' (documented actual date), 'nominal' (the Friday of the report week, 15:30 New York), 'holiday'
+    (that Friday is closed: next open day), 'holiday_week' (a closed weekday lies between the report date and the Friday:
+    the CFTC page says 'Federal holidays delay the release by one day' (note of Dec 2008: Thursday holidays moved the
+    releases to Monday); conservative rule: release = next open day after the Friday). Exception documented on the page
+    (note of 21 Dec 2018): a Tuesday holiday after a Monday report date keeps the Friday publication ('Friday as usual')."""
     for lo, hi, why in UNKNOWN_RELEASE_RANGES:
         if lo <= report_date <= hi:
             return None, "unknown"
     if report_date in RELEASE_OVERRIDES:
         return RELEASE_OVERRIDES[report_date], "override"
     friday = report_date + dt.timedelta(days=4 - report_date.weekday())
-    rel = ta.next_business_day_on_or_after(friday)
-    return rel, ("nominal" if rel == friday else "holiday")
+    if _closed(friday):
+        rel = friday + dt.timedelta(days=1)
+        while _closed(rel):
+            rel += dt.timedelta(days=1)
+        return rel, "holiday"
+    d = report_date + dt.timedelta(days=1)
+    while d < friday:
+        if _closed(d) and d.weekday() < 5 and not (report_date.weekday() == 0 and d.weekday() == 1):
+            rel = friday + dt.timedelta(days=1)
+            while _closed(rel):
+                rel += dt.timedelta(days=1)
+            return rel, "holiday_week"
+        d += dt.timedelta(days=1)
+    return friday, "nominal"
 
 
 def cftc_available_from(report_date):

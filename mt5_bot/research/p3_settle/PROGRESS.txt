@@ -1,1 +1,3 @@
 step0: read addendum + framework; nothing built yet
+step1: readings.txt written; next: settle.py (lib) + tests
+step2: settle.py (lib) + tests/test_p3_settle.py written; 26 tests pass at this point; next: common_st.py (data prep, cost spread, financing), run_part1.py

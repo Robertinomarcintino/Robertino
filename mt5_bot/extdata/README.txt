@@ -6,7 +6,11 @@ cache directory inside a git working tree). Nothing downloaded is ever executed;
 1. Use
 ------
   cd /home/user/Robertino/mt5_bot
-  python3 -m extdata.fetch                    # re-runnable; --only FRED | CFTC | <series names>; --cache DIR
+  python3 -m extdata.fetch                    # re-runnable; downloads only what is missing (stored file == manifest sha);
+                                              # --force re-downloads all; --only FRED | CFTC | <series names>; --cache DIR
+                                              # (rewrites extdata/coverage.tsv only for the default cache; --no-coverage)
+  python3 -m extdata.coverage                 # rebuilds extdata/coverage.tsv (metadata only) from the cache
+  python3 -m extdata                          # prints ext_data_hash (verifies the stored files)
   python3 -c "import extdata; print(extdata.ext_data_hash())"
   HOME=/home/user python3 -m pytest -q -p no:cacheprovider extdata/tests
 
@@ -21,6 +25,8 @@ cftc.disagg.088691.mm_long (gold, managed money long), cftc.fin.13874A.lev_short
 2. Server time (verified)
 -------------------------
 research/common/dataloader.py: bar times are "raw server-time epoch = epoch of the naive datetime as UTC".
+Documented in: research/p3_windows/windows.py (module doc), research/p3_sessions/findings.md (SS-1 and "Rollover: 18:00 New York
+= 01:00 server time ... all year"), research/tests/test_p3_sessions.py line ~551 ("Server = NY + 7 h all year").
 research/p3_windows/windows.py: server = UTC+3 in US summer time, UTC+2 otherwise, switching at the same instant as
 the US (02:00 New York = 09:00 server). The measured server_time.tsv of the export (mt5bot_export/small, written
 2026-12-03, US winter) says server_minus_gmt_seconds = 7200. Hence server wall clock = New York wall clock + 7 h all
@@ -43,9 +49,16 @@ by executive order are not in it). The same US calendar is used for ECB / UK ser
                                        not verifiable on the two hosts.
   CFTC COT (futures only)              report date = Tuesday (Monday after a Monday holiday-shifted week), release Friday
                                        15:30 New York = 22:30 server; usable from 00:00 server of the following Monday.
-                                       If the Friday is a US federal holiday the release is the next business day and the
-                                       report is usable from 00:00 server of the day after the release (Friday release ->
-                                       Monday). Documented delays are overrides in rules.RELEASE_OVERRIDES (CFTC "Historical
+                                       If the Friday is closed (US federal holiday or listed closure) the release is the next
+                                       open day (basis 'holiday'). If any other closed weekday lies between the report date and
+                                       the Friday, the release is the next open day after the Friday (basis 'holiday_week';
+                                       CFTC page, note of Dec 2008: "Federal holidays delay the release by one day", Thursday
+                                       holidays moved the releases to Monday 29 Dec / 5 Jan 2009). Conservative: Thanksgiving
+                                       weeks etc. are treated the same; exception from the page (21 Dec 2018): a Tuesday holiday
+                                       after a Monday report date keeps the Friday release. Closed-day list for this rule only:
+                                       rules.CFTC_EXTRA_CLOSURES (some entries from memory, marked there). A release on a Friday
+                                       is usable from 00:00 server of the following Monday; any other release day from the next
+                                       calendar day. Documented delays are overrides in rules.RELEASE_OVERRIDES (CFTC "Historical
                                        Special Announcements" page, actual publication dates: ION incident Feb-Mar 2023,
                                        Oct-Nov 2025 lapse, holiday shifts 2014/2015/2020/2021/2025).
                                        Reports whose release date could not be established -> available_from = "unknown",
@@ -93,9 +106,10 @@ rows and are not downloaded.
 
 7. Financing rates (rates.py), percent p.a., retrospective cost parameter (no available_from lag, no period lock)
 ------------------------------------------------------------------------------------------------------------------
-USD SOFR (from 2018-04-03) > EFFR (from 2000-07-03) > DFF.  EUR ECBESTRVOLWGTTRMDMNRT (from 2019-10-01) > ECBDFR (policy
-deposit rate).  GBP IUDSOIA (SONIA).  JPY IRSTCI01JPM156N, AUD IRSTCI01AUM156N, CHF IRSTCI01CHM156N (OECD call money,
-MONTHLY, the month's value applies to every day of the month).  Value = latest non-missing observation dated on/before
+USD SOFR (from 2018-04-03) > EFFR (from 2000-07-03) > DFF.  EUR ECBESTRVOLWGTTRMDMNRT (from 2019-10-01) > IRSTCI01EZM156N
+(OECD euro-area call money, monthly, market rate) > ECBDFR (policy deposit rate, last resort).  GBP IUDSOIA (SONIA).  JPY IRSTCI01JPM156N, AUD IRSTCI01AUM156N, CHF IRSTCI01CHM156N (OECD call money,
+MONTHLY, the month's value applies to every day of the month).  Day count (market convention, not in the data): USD, EUR, JPY,
+CHF ACT/360; GBP, AUD ACT/365; accrual = rate/100 * calendar days / basis.  Value = latest non-missing observation dated on/before
 the date; NaN if older than 10 days (daily) / 62 days (monthly); dates >= 2025-12-01 refused.
 
 8. Known limits (also in the report to the lead)
@@ -104,3 +118,11 @@ Revision status of FRED series is unknown (FRED page: "All data are subject to r
 host; the vintage parameter of fredgraph.csv is ignored). CFTC history files hold the final (possibly corrected) reports.
 BAMLH0A0HYM2 starts 2023-12-05 on FRED (licence) - useless for discovery. No option gamma-exposure history exists on
 these hosts. Early-year (2006-2012) holiday delays not listed on the CFTC page cannot be seen and are not modelled.
+
+9. Re-running, rules versions
+-----------------------------
+The stored files hold available_from computed by rules.py at write time. fetch_all() ends with rederive.rederive(), which
+rewrites available_from / release columns that disagree with the current rules (values untouched, manifest hashes updated,
+rederive_log.tsv in the cache); rederive.check(cache) lists disagreeing files. A rule change therefore changes ext_data_hash.
+The cache is rebuildable in a new session: python3 -m extdata.fetch (empty cache = full download; sealed rows are dropped in
+the parsers and FRED is asked with coed=2025-11-30). Tests never write extdata/coverage.tsv (tests/conftest.py guard).

@@ -62,6 +62,8 @@ def main():
     for st in stages:
         t0 = time.time()
         cmd = [sys.executable, str(HERE / "run_rr.py"), "--stage", st, "--nproc", "2"]
+        if st == "3f0":
+            cmd += ["--source-run", "P3-0147"]
         out = HERE / "out" / st
         r = subprocess.run(cmd, cwd=str(HERE.parents[1]), capture_output=True, text=True)
         (HERE / "out").mkdir(exist_ok=True)

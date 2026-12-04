@@ -1,0 +1,11 @@
+phase 1 done: 740 instruments, 183s
+phase 2 done: 448 H1 definition x cell rows, 2s
+phase 3 done: 0 part-A passers benchmarked, 0s
+H2 H1 done
+H2 H4 done
+H2 D1 done
+H2 done: 84 definition x cell rows, 455s
+RESULT P3-0159 h1_x_cells=448 h1_partA_passers=0 h1_survivors=0 h2_x_cells=84 h2_survivors=0
+RR-DONE ['P3-0159'] registered 57 rows in registry_rerun_3h.csv.gz 645
+
+--- stderr ---

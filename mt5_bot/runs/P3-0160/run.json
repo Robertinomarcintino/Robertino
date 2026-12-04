@@ -1,0 +1,18 @@
+{
+  "run_id": "P3-0160",
+  "started_utc": "2026-12-04T11:45:04Z",
+  "script": "research/p3_combos/run_stage3h.py",
+  "arguments": [
+    "--stage",
+    "3hb",
+    "--nproc",
+    "2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "129bd30fd93f5d4f9ebeaf02fa19223e557c8c91",
+  "status": "failed",
+  "outputs": [],
+  "note_failed": "Rerun 3hb stopped when the disk was full (no space left on device); no number from it is used. Repeated as a new run."
+}

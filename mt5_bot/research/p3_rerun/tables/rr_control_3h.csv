@@ -1,0 +1,3 @@
+stage,table,control_defs,in_one_run_only,numbers_differ,status_differs,max_abs_dmeanR_A
+3h,H1 agreement rules,384,0,0,0,0
+3h,H2 context model,72,0,63,1,0.200003

@@ -369,4 +369,5 @@ CZ34-S3U:P3-0117,P3-0117,2026-12-03,3,s3u_cz34,b33bb2380f9be697d590aa05225a1648d
 CZ34-S3U:P3-0121,P3-0121,2026-12-03,3,s3u_cz34,325ffa14a1a2ad0e13f88a285026f61bf01b278ad1224beb20b528a46d03ebd8,all,M15,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,12,,,,,,,,
 CZ34-S3Z:P3-0122,P3-0122,2026-12-04,3,s3z_cz34_commodity_metal,b33bb2380f9be697d590aa05225a1648ded24be36bf9ec45850118dce0d0f873,all,H1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,6,,,,,,,,
 CZ34-S3Z:P3-0123,P3-0123,2026-12-04,3,s3z_cz34_commodity_metal,325ffa14a1a2ad0e13f88a285026f61bf01b278ad1224beb20b528a46d03ebd8,all,M15,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,6,,,,,,,,
-TRZ-S3Z:P3-0125,P3-0125,2026-12-04,3,s3z_trend_intraday,8045d568b4c4ecbc333755eb002d126ee5e3adddb877c73a98f79a0b1b84e666,all,H1,H4,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,144,,,,,,,,
+TRZ-S3Z:P3-0125,P3-0125,2026-12-04,3,s3z_trend_intraday,8045d568b4c4ecbc333755eb002d126ee5e3adddb877c73a98f79a0b1b84e666,all,H1/H4,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,144,,,,,,,,
+PAIRS-S3AB:P3-0127,P3-0127,2026-12-04,3,s3ab_pairs_fin_pct,980e38e0efe725cc9c5e3138140601934cc494e6f834f52b79c280abec727fd5,all,D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,130,,,,,,,,

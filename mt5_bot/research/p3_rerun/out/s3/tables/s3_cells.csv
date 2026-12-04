@@ -1,0 +1,5 @@
+# run P3-0146 | data 8c1cdac9326c644a | 2000-01-03 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-04
+tf,track,group,cell,n_instruments,boundary_epoch,boundary_rule,share_bars_before_fixed_date,t_first,t_last,n_definitions,setups,boundary_date
+H4,recent,share_us,recent:share_us,146,1619827200,quantile,0.0467941,1456790400,1640980800,60,"S1,S2,S3,S4,S5,S6,S9,S11,S12,S13",2021-05-01
+D1,long,index,long:index,14,1356998400,fixed,0.402086,946857600,1546214400,60,"S1,S2,S3,S4,S5,S6,S9,S11,S12,S13",2013-01-01
+D1,recent,share_us,recent:share_us,262,1625097600,quantile,0.0123803,1456790400,1640908800,60,"S1,S2,S3,S4,S5,S6,S9,S11,S12,S13",2021-07-01

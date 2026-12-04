@@ -1,0 +1,7 @@
+phase 1 done: 422 instruments, 16s
+phase 2 done: 180 definition x cell rows, 1s
+phase 3 done: 0 part-A passers benchmarked, 0s
+RESULT P3-0146 definitions_x_cells=180 partA_passers=0 survivors=0
+RR-DONE ['P3-0146'] registered 180 rows in registry_rerun_s3.csv.gz 18
+
+--- stderr ---

@@ -68,3 +68,6 @@ Statistics
  r18. Random-side benchmark (only if some E1 / E3 definition passes part A): the 20 E2 draws of the same exit and cell (percentile of the definition's mean R and
       weekly t among the draws). For an E2 definition that passes, the draws are the definition itself and no further benchmark exists; reported as such.
  r19. Registry: one row per counted definition (195), columns as registry_stage3u.csv.gz, variant id AV-<entry>-<exit>-<tf>-<track>-<group>.
+ r17b. Added before the first logged run (after a smoke run on 6 instruments of H4 whose numbers were not used): the largest-favourable-move table is also given in bands of MFE
+     (all, < 1 R, 1-3 R in steps, >= 3 R) with mean MFE, mean price R, mean money R and the pooled share kept, because the single pooled ratio over all trades mixes losers and winners.
+     Nothing about the definitions changed.

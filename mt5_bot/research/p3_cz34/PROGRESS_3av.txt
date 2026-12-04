@@ -1,3 +1,24 @@
 2026-12-04T21:04:52Z step0: addendum hash asserted ok; readings_3av.txt written
 2026-12-04T21:05:17Z step1: av_strategy.py written (AV class, E2/E3 entries)
 2026-12-04T21:06:06Z step2: av_runner.py written
+2026-12-04T21:07:54Z step3: av_tables.py written
+2026-12-04T21:08:55Z step4: run_av.py written; next: smoke on H4 --limit 2 --n-draws 2 into scratch
+2026-12-04T21:08:59Z H4 pass 0 done: 13 cells kept, 65 instruments
+2026-12-04T21:08:59Z H4 run P3-0001 started (smoke=True)
+2026-12-04T21:12:37Z step5: tests written test_p3_cz34_av.py
+2026-12-04T21:12:43Z H4 run P3-0001 phase 1 done: 65 instruments, 226s
+2026-12-04T21:12:43Z H4 run P3-0001 trades loaded: 307610 rows
+2026-12-04T21:12:45Z H4 run P3-0001 phase 2 stats: 195 definitions x cells, 0 part-A passers, 0 survivors
+2026-12-04T21:12:46Z H4 run P3-0001 finished: definitions=195 partA_passers=0 survivors=0 reproduction_match=False wall=229s
+2026-12-04T21:12:58Z note: the lines for run P3-0001 above are from a SMOKE run (H4 --limit 6 --n-draws 2, scratch folder only; not a logged study run; nothing of it may be read or acted on)
+2026-12-04T21:13:14Z step6: smoke ok; MFE bands added (r17b). Next: full tests, then full H1 run then H4 run
+2026-12-04T21:13:28Z H1 pass 0 done: 3 cells kept, 3 instruments
+2026-12-04T21:13:28Z H1 run P3-0001 started (smoke=True)
+2026-12-04T21:13:53Z H1 run P3-0001 phase 1 done: 3 instruments, 26s
+2026-12-04T21:13:53Z H1 run P3-0001 trades loaded: 85299 rows
+2026-12-04T21:13:53Z H1 run P3-0001 phase 2 stats: 45 definitions x cells, 0 part-A passers, 0 survivors
+2026-12-04T21:13:54Z H1 run P3-0001 finished: definitions=45 partA_passers=0 survivors=0 reproduction_match=False wall=26s
+2026-12-04T21:14:00Z step7: launching full H1 run (nproc 2) then H4
+2026-12-04T21:14:04Z H1 pass 0 done: 3 cells kept, 36 instruments
+2026-12-04T21:14:04Z H1 run P3-0187 started (smoke=False)
+2026-12-04T21:16:23Z step8: av_combine.py written; H1 run P3-0187 running

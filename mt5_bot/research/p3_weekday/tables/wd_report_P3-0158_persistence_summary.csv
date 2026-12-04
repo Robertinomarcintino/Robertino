@@ -1,0 +1,13 @@
+cell,part,cost,n_base,n_best_A_above_in_B,mean_rho,share_best_A_above_in_B
+commodity_metal,part1,net,27,17,0.2074074074074074,0.6296296296296297
+commodity_metal,part1,zero,27,17,0.19259259259259257,0.6296296296296297
+commodity_metal,part2,net,2,2,0.25,1.0
+commodity_metal,part2,zero,2,2,0.19999999999999993,1.0
+index,part1,net,27,11,-0.1037037037037037,0.4074074074074074
+index,part1,zero,27,11,-0.08148148148148149,0.4074074074074074
+index,part2,net,2,1,-0.35,0.5
+index,part2,zero,2,1,-0.19999999999999998,0.5
+soft,part1,net,27,8,-0.14074074074074072,0.2962962962962963
+soft,part1,zero,27,9,0.003703703703703707,0.3333333333333333
+soft,part2,net,2,1,-0.35,0.5
+soft,part2,zero,2,1,-0.35,0.5

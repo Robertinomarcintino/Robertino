@@ -1,0 +1,22 @@
+# run P3-0158 | data 8c1cdac9326c644a | 2017-01-02 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; D-046) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1
+scope,tested,passed_A,survivors,expected_passed_A_by_chance,expected_survivors_by_chance
+all: as run,435,0,0,0.58725,0.0135068
+all: with D-074 (exit one bar earlier also passes A),435,0,0,0.58725,0.0135068
+part 1 (open/close rules): as run,405,0,0,0.54675,0.0125753
+part 1 (open/close rules): with D-074 (exit one bar earlier also passes A),405,0,0,0.54675,0.0125753
+part 2 (plain direction): as run,30,0,0,0.0405,0.0009315
+part 2 (plain direction): with D-074 (exit one bar earlier also passes A),30,0,0,0.0405,0.0009315
+part 1 (open/close rules) | long:index: as run,135,0,0,0.18225,0.00419175
+part 1 (open/close rules) | long:index: with D-074 (exit one bar earlier also passes A),135,0,0,0.18225,0.00419175
+part 1 (open/close rules) | mixed:commodity_metal: as run,135,0,0,0.18225,0.00419175
+part 1 (open/close rules) | mixed:commodity_metal: with D-074 (exit one bar earlier also passes A),135,0,0,0.18225,0.00419175
+part 1 (open/close rules) | mixed:soft: as run,135,0,0,0.18225,0.00419175
+part 1 (open/close rules) | mixed:soft: with D-074 (exit one bar earlier also passes A),135,0,0,0.18225,0.00419175
+part 2 (plain direction) | long:index: as run,10,0,0,0.0135,0.0003105
+part 2 (plain direction) | long:index: with D-074 (exit one bar earlier also passes A),10,0,0,0.0135,0.0003105
+part 2 (plain direction) | mixed:commodity_metal: as run,10,0,0,0.0135,0.0003105
+part 2 (plain direction) | mixed:commodity_metal: with D-074 (exit one bar earlier also passes A),10,0,0,0.0135,0.0003105
+part 2 (plain direction) | mixed:soft: as run,10,0,0,0.0135,0.0003105
+part 2 (plain direction) | mixed:soft: with D-074 (exit one bar earlier also passes A),10,0,0,0.0135,0.0003105
+"D-074 variants (exit one bar earlier, run for part-A passers only)",0,0,0,0,0
+N added by this run (parts 1 and 2 + D-074 variants),435,,,,

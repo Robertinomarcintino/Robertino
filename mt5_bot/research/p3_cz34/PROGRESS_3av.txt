@@ -29,3 +29,9 @@
 2026-12-04T21:47:41Z step9: H1 run P3-0187 done (reproduction match true); launching H4
 2026-12-04T21:47:47Z H4 pass 0 done: 10 cells kept, 227 instruments
 2026-12-04T21:47:47Z H4 run P3-0188 started (smoke=False)
+2026-12-04T22:42:10Z H4 run P3-0188 phase 1 done: 227 instruments, 3267s
+2026-12-04T22:42:10Z H4 run P3-0188 trades loaded: 3356159 rows
+2026-12-04T22:42:16Z H4 run P3-0188 phase 2 stats: 150 definitions x cells, 0 part-A passers, 0 survivors
+2026-12-04T22:42:22Z H4 run P3-0188 finished: definitions=150 partA_passers=0 survivors=0 reproduction_match=True wall=3279s
+2026-12-04T22:42:52Z step10: H4 run P3-0188 done (reproduction match true); combine + tests + report numbers
+2026-12-04T22:43:35Z step11: both runs done, combined counts, tests 86 pass; scratch caches deleted by run; final report next

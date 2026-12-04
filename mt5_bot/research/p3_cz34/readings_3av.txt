@@ -71,3 +71,7 @@ Statistics
  r17b. Added before the first logged run (after a smoke run on 6 instruments of H4 whose numbers were not used): the largest-favourable-move table is also given in bands of MFE
      (all, < 1 R, 1-3 R in steps, >= 3 R) with mean MFE, mean price R, mean money R and the pooled share kept, because the single pooled ratio over all trades mixes losers and winners.
      Nothing about the definitions changed.
+ r20. Disclosure: before the two logged runs a smoke run (H4, 6 instruments per cell, 2 draws; and H1, 1 instrument per cell, 1 draw; scratch folders, not in runs/, no registry) was made to check
+     the code and the tables, and its tables were looked at. The only change made after it is r17b (bands in the favourable-move table). No definition, constant or reading above changed.
+ r21. Logged runs: P3-0187 (H1), P3-0188 (H4). Run IDs of the logged runs: no run crashed. Reproduction of 3u: E1 x T1 vs "3 LIVE no adds" and E1 x T3 vs "6 ENTRY": all 26 cell comparisons
+     (6 on H1, 20 on H4) identical in n and equal in mean R to 6 digits (tables av_<run>_reproduction_vs_3u.csv).

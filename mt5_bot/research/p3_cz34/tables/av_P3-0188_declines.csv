@@ -1,0 +1,17 @@
+# run P3-0188 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery, H4 bars; long track to 2018-12-31) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1
+entry,exit,orders_unit1,filled,decl_min_lot,decl_beyond_stop,decl_hour,note
+E1,T1,21023,19812,1108,0,0,E2: sum over 20 draws
+E1,T2,19346,18148,1081,0,0,E2: sum over 20 draws
+E1,T3,18210,16996,1084,17,0,E2: sum over 20 draws
+E1,T4,20771,19557,1094,0,0,E2: sum over 20 draws
+E1,T5,21974,20784,1103,0,0,E2: sum over 20 draws
+E2,T1,306107,300673,4163,0,0,E2: sum over 20 draws
+E2,T2,288485,282960,4060,0,0,E2: sum over 20 draws
+E2,T3,293028,286572,4233,634,0,E2: sum over 20 draws
+E2,T4,285262,279740,3966,0,0,E2: sum over 20 draws
+E2,T5,317795,312549,4069,0,0,E2: sum over 20 draws
+E3,T1,25038,21417,3449,0,0,E2: sum over 20 draws
+E3,T2,22742,19225,3337,0,0,E2: sum over 20 draws
+E3,T3,24581,20468,3917,6,0,E2: sum over 20 draws
+E3,T4,29352,25982,3224,0,0,E2: sum over 20 draws
+E3,T5,37839,34073,3629,0,0,E2: sum over 20 draws

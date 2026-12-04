@@ -1,0 +1,14 @@
+# runs P3-0187 + P3-0188 (study 3av, H1 and H4) | counts over all 195 counted definitions | cost model cm-mt5-0.1
+scope,tested,passed_A,survivors,expected_passed_A_by_chance,expected_survivors_by_chance,defs_with_no_trade
+all,195,0,0,0.26325,0.00605475,0
+tf=H1,45,0,0,0.06075,0.00139725,0
+tf=H4,150,0,0,0.2025,0.0046575,0
+setup=E1,65,0,0,0.08775,0.00201825,0
+setup=E2,65,0,0,0.08775,0.00201825,0
+setup=E3,65,0,0,0.08775,0.00201825,0
+tf=H1 setup=E1,15,0,0,0.02025,0.00046575,0
+tf=H1 setup=E2,15,0,0,0.02025,0.00046575,0
+tf=H1 setup=E3,15,0,0,0.02025,0.00046575,0
+tf=H4 setup=E1,50,0,0,0.0675,0.0015525,0
+tf=H4 setup=E2,50,0,0,0.0675,0.0015525,0
+tf=H4 setup=E3,50,0,0,0.0675,0.0015525,0

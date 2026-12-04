@@ -1,0 +1,9 @@
+# run P3-0131 | data 8c1cdac9326c644a | 2015-01-02 .. 2019-12-31 (part A only; boundary index 2017-12-01, commodity_metal 2020-01-01) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+scope,cells,abs_t_ge_2,abs_t_ge_3,expected_ge_2,expected_ge_3,positive_t_ge_2,negative_t_le_minus2
+all,76,16,3,3.64997,0.255474,11,5
+class=commodity_metal,49,11,3,2.33783,0.160346,6,5
+class=index,27,5,0,1.31215,0.0951284,5,0
+segment=ASIA,18,4,1,0.865909,0.0608869,4,0
+segment=EUROPE,21,4,0,1.00604,0.0698317,4,0
+segment=LATE,16,4,2,0.771981,0.0549242,3,1
+segment=US,21,4,0,1.00604,0.0698317,0,4

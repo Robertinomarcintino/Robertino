@@ -1,0 +1,4 @@
+# run P3-0132 | data 8c1cdac9326c644a | 2015-01-02 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; D-046) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+tf,track,group,symbol,error
+H1,long,index,US500,phase 0: NoHistory: no qualifying year for US500 on H1
+H1,long,index,US500,NoHistory: no qualifying year for US500 on H1

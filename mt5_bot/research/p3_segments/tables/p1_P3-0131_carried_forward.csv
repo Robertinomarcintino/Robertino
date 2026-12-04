@@ -1,0 +1,2 @@
+# run P3-0131 | data 8c1cdac9326c644a | 2015-01-02 .. 2019-12-31 (part A only; boundary index 2017-12-01, commodity_metal 2020-01-01) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+class,symbol,segment,side,n,mean_gross_d,round_trip_cost_d,t_weekly,years_positive,n_years,cost_ok,t_ok,years_ok,carried_forward

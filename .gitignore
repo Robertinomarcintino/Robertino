@@ -16,3 +16,7 @@ mt5_bot/data/*
 !mt5_bot/data/README.md
 *.npz
 .DS_Store
+
+# large per-event tables of the impulse study (reproducible from code)
+mt5_bot/research/p3_impulse/tables/impulse_trades_compact.csv.gz
+mt5_bot/research/p3_impulse/tables/impulse_part1_events_partA.csv.gz

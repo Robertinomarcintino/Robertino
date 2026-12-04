@@ -183,8 +183,7 @@ def test_retrace_levels_bars_excess_and_before_flag():
     tab = DS.retrace_table(h, l, c, {"i": ev["i"], "A": ev["A"], "R": ev["run_ext"], "O": ev["origin"]}, {(w, q): np.array([]) for w in range(4) for q in range(4)}, np.zeros(1, int))
     bars_of = {lev: int(tab["bars_64_%d" % int(round(lev * 1000))][0]) for lev in DS.LEVELS}
     assert bars_of == {0.382: 3, 0.5: 4, 0.618: 5, 1.0: 6}
-    assert tab["all_8_382"][0] and tab["all_8_1000"][0] and not tab["all_8_1000"][0] == False
-    assert not tab["all_4_382"][0] if "all_4_382" in tab else True
+    assert all(bool(tab["all_8_%d" % int(round(lev * 1000))][0]) for lev in DS.LEVELS)
     assert tab["exc_8_1000"][0] == pytest.approx(0.1)             # the largest excess over the run high before / at the reach bar: 103.3 - 103.2 = 0.1 A
     assert bool(tab["before_8_1000"][0])                         # never above 103.2 + 0.5 A = 103.7
 
@@ -268,8 +267,7 @@ def test_retest50_limit_fill_target_and_stop():
     after = [(103.0, 103.1, 102.5, 102.7), (102.7, 102.8, 101.5, 101.8), (101.8, 103.3, 101.7, 103.25)] + flat(70, 103.25)
     sg, res, ev = run_def(flat(20) + RUN + after, "RET50-TH")
     assert list(sg["side"]) == [1] and sg["entry_price"][0] == pytest.approx(101.6) and sg["stop_price"][0] == pytest.approx(99.8 - 0.25)          # limit at the half-way level
-    assert res.status[0] == core.ST_OK and res.i_ent[0] == 22 or res.status[0] != core.ST_OK
-    after = [(103.0, 103.1, 102.5, 102.7), (102.7, 102.8, 101.5, 101.8), (101.8, 103.3, 101.7, 103.25)] + flat(70, 103.25)
+    assert res.status[0] == core.ST_OK and res.i_ent[0] == 22
     # bar +2 touches 101.5 <= 101.6: fill at 101.6 (limit; open 102.7 is above); in the fill bar the target does not count; bar +3 high 103.3 >= 103.2: target
     assert res.fill[0] == pytest.approx(101.6) and res.exit_px[0] == pytest.approx(103.2) and res.reason[0] == core.RS_TARGET and res.i_exit[0] == 23
 
@@ -327,3 +325,35 @@ def test_hour_filter_uses_the_event_bar_open_hour():
 
 def test_hour_windows():
     assert list(DS.hour_window([0, 6, 7, 12, 13, 18, 19, 23])) == [0, 0, 1, 1, 2, 2, 3, 3]
+
+
+def test_retrace_horizons():
+    run = [(100.0, 103.2, 99.8, 103.0)]
+    after = [(103.0, 103.1, 102.6, 102.9)] * 9 + [(102.9, 103.0, 99.9, 100.0)] + flat(60, 100.0)          # the origin is reached at bar +10
+    ev, (o, h, l, c) = ev_arrays(flat(20) + run + after)
+    tab = DS.retrace_table(h, l, c, {"i": ev["i"], "A": ev["A"], "R": ev["run_ext"], "O": ev["origin"]}, {(w, q): np.array([]) for w in range(4) for q in range(4)}, np.zeros(1, int))
+    assert not bool(tab["all_8_1000"][0]) and bool(tab["all_16_1000"][0]) and tab["bars_16_1000"][0] == 10 and tab["bars_8_1000"][0] == -1
+    assert tab["exc_8_1000"][0] == pytest.approx(0.0)
+
+
+def test_event_properties_on_a_random_series():
+    rng = np.random.default_rng(11)
+    n = 3000
+    c = 100 + np.cumsum(rng.normal(0, 0.9, n))
+    o = np.concatenate([[100.0], c[:-1]]) + rng.normal(0, 0.15, n)
+    h = np.maximum(o, c) + np.abs(rng.normal(0, 0.3, n))
+    l = np.minimum(o, c) - np.abs(rng.normal(0, 0.3, n))
+    atr = EV.atr14(h, l, c)
+    for k in (2, 3):
+        for side in (1, -1):
+            e = EV.find_events(o, h, l, c, atr, k, side)
+            vo, vh, vl, vc = EV.view(o, h, l, c, side)
+            assert len(e["i"]) > 20
+            last = -1
+            for i, i0, A in zip(e["i"], e["i0"], e["A"]):
+                assert (vc[i0:i + 1] > vo[i0:i + 1]).all() and i - i0 + 1 <= 3 and not vc[i0 - 1] > vo[i0 - 1]
+                assert A == pytest.approx(atr[i0 - 1]) and vc[i] - vo[i0] >= k * A - 1e-12
+                assert all(vc[j] - vo[i0] < k * A for j in range(i0, i))          # the FIRST bar at which the threshold is met
+                if last >= 0:
+                    assert (vc[last + 1:i + 1] < vo[last + 1:i + 1]).any()          # re-armed by a bar that closed below its open since the previous event
+                last = i

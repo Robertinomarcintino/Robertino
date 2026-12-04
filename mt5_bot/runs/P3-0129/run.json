@@ -1,0 +1,54 @@
+{
+  "run_id": "P3-0129",
+  "started_utc": "2026-12-04T00:23:08Z",
+  "script": "research/p3_impulse/run_impulse.py",
+  "arguments": [
+    "--nproc",
+    "2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "5caa9b08a4fd4e3b2cfae314e7ba5e90943c58d5",
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_impulse/tables/impulse_results.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_impulse/tables/impulse_definitions.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_impulse/tables/impulse_counts.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_impulse/tables/impulse_cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_impulse/tables/impulse_instruments.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_impulse/tables/impulse_event_counts.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_impulse/tables/impulse_signal_funnel.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_impulse/tables/impulse_partA_passers.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_impulse/tables/impulse_skipped_units.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_impulse/tables/impulse_trades_compact.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_impulse/tables/impulse_part1_events_partA.csv.gz",
+    "/home/user/Robertino/mt5_bot/reports/registry_stage3y.csv.gz"
+  ],
+  "study": "S3y-impulse-retrace",
+  "source": "real",
+  "broken_bar_rule": "D-046",
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "programme_sha256": "38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca",
+  "commodity_group_files": {
+    "M15": "research/p3_gaps/m15_commodity_metal_group.txt",
+    "H1": "research/p3_cz34/h1_commodity_metal_group.txt"
+  },
+  "commodity_group_files_sha256": {
+    "M15": "1b267a26f1b6f240130da924bcd814e5ab2907acb895b4cef8b7d30ca03240f8",
+    "H1": "1b267a26f1b6f240130da924bcd814e5ab2907acb895b4cef8b7d30ca03240f8"
+  },
+  "finished_utc": "2026-12-04T00:24:58Z",
+  "notes": {
+    "wall_seconds": 109.5,
+    "date_range": "1999-01-04 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31)",
+    "smoke": false,
+    "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+    "n_definitions_x_cells": 256,
+    "n_partA_passers": 0,
+    "n_survivors": 0,
+    "n_unit_errors": 2,
+    "registry": "/home/user/Robertino/mt5_bot/reports/registry_stage3y.csv.gz",
+    "random_benchmark": "not needed: no part-A passer"
+  }
+}

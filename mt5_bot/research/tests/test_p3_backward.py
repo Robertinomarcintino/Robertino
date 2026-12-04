@@ -161,3 +161,199 @@ def test_other5_uses_no_future_bar():
         np.testing.assert_allclose(base["X"][m, j], chg["X"][m, j], equal_nan=True)
     m = (base["inst"] == 0) & (base["t"] > units[0].t[k])
     assert not np.allclose(base["X"][m, j], chg["X"][m, j], equal_nan=True)
+
+
+# ------------------------------------------------------------------------------------------ part 2
+from research.p3_backward import part2 as P2  # noqa: E402
+
+
+def synth_rows(n_inst=3, per=2600, h=5, seed=11, start="2010-01-04"):
+    """Rows of a fake cell: D1-like times, random features (some informative), labels with reach = row + h."""
+    rng = np.random.default_rng(seed)
+    ts = []
+    t0 = int(pd.Timestamp(start).timestamp())
+    for ii in range(n_inst):
+        ts.append(t0 + np.arange(per) * 86400)
+    t = np.concatenate(ts)
+    inst = np.repeat(np.arange(n_inst), per).astype(np.int16)
+    X = rng.normal(size=(len(t), 6)).astype(np.float32)
+    y = (X[:, 0] + 0.5 * rng.normal(size=len(t)) > 1.2)
+    lab = np.where(y, 1, 0).astype(np.int8)
+    reach = t + h * 86400
+    last = np.concatenate([np.arange(per) >= per - h for _ in range(n_inst)])
+    lab[last] = -1
+    reach[last] = -1
+    loc = np.tile(np.arange(per), n_inst)
+    return {"X": X, "lab": lab, "reach_t": reach, "t": t, "inst": inst, "valid": lab >= 0, "featok": np.ones(len(t), bool), "loc": loc, "F_final": 0}
+
+
+def test_fit_dates_rules():
+    t0 = int(pd.Timestamp("2000-01-03").timestamp())
+    bnd = int(pd.Timestamp("2013-01-01").timestamp())
+    d, rule = P2.fit_dates(t0, bnd)
+    assert "text rule" in rule
+    assert pd.Timestamp(d[0], unit="s") == pd.Timestamp("2004-01-01")                 # max(3 y, 30% of 13 y = 3.9 y) -> next 1 Jan
+    assert all(pd.Timestamp(x, unit="s").month == 1 and pd.Timestamp(x, unit="s").day == 1 for x in d) and d[-1] < bnd and len(d) == 9
+    t1 = int(pd.Timestamp("2016-01-04").timestamp())
+    bnd2 = int(pd.Timestamp("2020-01-01").timestamp())
+    d2, rule2 = P2.fit_dates(t1, bnd2)
+    assert "D-070" in rule2
+    # 12 months after 2016-01-04 is 2017-01-04: the first half-year end on or after it is 2017-07-01 (checked in the next test)
+
+
+def test_fit_dates_short_rule_first_date():
+    t1 = int(pd.Timestamp("2016-01-04").timestamp())
+    d2, _ = P2.fit_dates(t1, int(pd.Timestamp("2020-01-01").timestamp()))
+    assert pd.Timestamp(d2[0], unit="s") == pd.Timestamp("2017-07-01")
+    assert [pd.Timestamp(x, unit="s").month for x in d2] == [7, 1, 7, 1, 7]
+
+
+def test_training_rows_never_reach_past_fit_date():
+    A = synth_rows()
+    for F in (int(pd.Timestamp(x).timestamp()) for x in ("2012-01-01", "2013-07-01", "2015-01-01")):
+        m = P2.training_mask(A, F, np.ones(3, bool))
+        assert m.sum() > 0
+        assert (A["reach_t"][m] < F).all() and (A["t"][m] < F).all()
+        # the last h bars before F have labels that reach F or later: they must be out
+        late = (A["t"] < F) & (A["reach_t"] >= F)
+        assert late.any() and not (m & late).any()
+
+
+def test_fifth_limits_use_bars_before_fit_date_only():
+    A = synth_rows()
+    F = int(pd.Timestamp("2013-01-01").timestamp())
+    l1 = P2.limits_at(A["X"], A["inst"], A["t"], F, 3, A["featok"])
+    X2 = A["X"].copy()
+    X2[A["t"] >= F] = 1000.0 * np.random.default_rng(1).normal(size=(int((A["t"] >= F).sum()), 6)).astype(np.float32)
+    l2 = P2.limits_at(X2, A["inst"], A["t"], F, 3, A["featok"])
+    for a, b in zip(l1, l2):
+        for x, y in zip(a, b):
+            np.testing.assert_array_equal(x, y)
+    l3 = P2.limits_at(A["X"], A["inst"], A["t"], int(pd.Timestamp("2010-03-01").timestamp()), 3, A["featok"])
+    assert l3[0] is None                                   # fewer than 100 bars before F: no limits, the instrument is not used
+    l4 = P2.limits_at(A["X"], A["inst"], A["t"], int(pd.Timestamp("2010-07-01").timestamp()), 3, A["featok"])
+    assert l4[0] is not None
+
+
+@pytest.mark.parametrize("kind", ["L", "G"])
+def test_walk_forward_predictions_do_not_see_later_labels_or_features(kind):
+    A = synth_rows()
+    bnd = int(pd.Timestamp("2016-01-01").timestamp())
+    fd = [int(pd.Timestamp(x).timestamp()) for x in ("2013-01-01", "2014-01-01", "2015-01-01")]
+    Aa = {k: (v[A["t"] < bnd] if isinstance(v, np.ndarray) else v) for k, v in A.items()}
+    w1 = P2.walk_forward(Aa, fd, bnd, kind, 1, 3)
+    # scramble every label whose window ends at or after the second fit date, and all features after the second block
+    B = {k: (v.copy() if isinstance(v, np.ndarray) else v) for k, v in Aa.items()}
+    late = B["reach_t"] >= fd[1]
+    B["lab"][late & B["valid"]] = np.random.default_rng(5).integers(0, 2, int((late & B["valid"]).sum())).astype(np.int8)
+    after = B["t"] >= fd[2]
+    B["X"][after] = np.random.default_rng(6).normal(size=(int(after.sum()), 6)).astype(np.float32) * 50
+    w2 = P2.walk_forward(B, fd, bnd, kind, 1, 3)
+    first = Aa["t"][w1["rows"]] < fd[1]
+    first2 = B["t"][w2["rows"]] < fd[1]
+    assert first.sum() == first2.sum() > 0
+    np.testing.assert_allclose(w1["preds"][first], w2["preds"][first2], rtol=0, atol=1e-12)
+    second = (Aa["t"][w1["rows"]] >= fd[1]) & (Aa["t"][w1["rows"]] < fd[2])
+    second2 = (B["t"][w2["rows"]] >= fd[1]) & (B["t"][w2["rows"]] < fd[2])
+    assert second.sum() == second2.sum()
+    np.testing.assert_allclose(w1["preds"][second], w2["preds"][second2], rtol=0, atol=1e-12)
+    third = Aa["t"][w1["rows"]] >= fd[2]                              # sensitivity of the test: the block that is allowed to see the scrambled data does change
+    third2 = B["t"][w2["rows"]] >= fd[2]
+    assert not np.allclose(w1["preds"][third], w2["preds"][third2])
+
+
+def test_thresholds_from_strictly_earlier_predictions_match_brute_force():
+    rng = np.random.default_rng(2)
+    m = 2500
+    tt = np.sort(rng.integers(0, 900, m)).astype(np.int64)            # many ties in time
+    p = rng.random(m)
+    th = P2.earlier_thresholds(tt, p, (95, 99), 1000)
+    for r in (0, 500, 1200, 1999, 2499):
+        e = p[tt < tt[r]]
+        if len(e) < 1000:
+            assert np.isnan(th[r]).all()
+        else:
+            s = np.sort(e)
+            assert th[r, 0] == s[(95 * len(s) + 99) // 100 - 1] and th[r, 1] == s[(99 * len(s) + 99) // 100 - 1]
+    # a prediction never enters its own threshold or one of its own time
+    same = tt == tt[1500]
+    assert (th[same, 0] == th[same, 0][0]).all()
+    p2 = p.copy()
+    p2[1500:] = 5.0                                                    # change this and later predictions: thresholds up to bar time tt[1500] must not change
+    th2 = P2.earlier_thresholds(tt, p2, (95, 99), 1000)
+    before = tt <= tt[1500]
+    first_same = np.nonzero(same)[0][0]
+    np.testing.assert_array_equal(th[:first_same + 0], th2[:first_same + 0])
+    assert P2.percentile_nearest(np.arange(1, 101, dtype=float), 95) == 95.0
+
+
+def test_process_cell_freezes_before_part_b_and_part_b_read_once():
+    A = synth_rows()
+    bnd = int(pd.Timestamp("2016-01-01").timestamp())
+    inA = A["t"] < bnd
+    Aa = {k: (v[inA] if isinstance(v, np.ndarray) else v) for k, v in A.items()}
+    Bb = {k: v[~inA] for k, v in A.items() if isinstance(v, np.ndarray)}
+    events = []
+
+    class Rec(Ce.PartBGuard):
+        def freeze(self):
+            events.append("freeze")
+            super().freeze()
+
+        def take(self):
+            events.append("take")
+            return super().take()
+
+    g = Rec(Bb)
+    fd = [int(pd.Timestamp(x).timestamp()) for x in ("2013-01-01", "2014-01-01", "2015-01-01")]
+    out = P2.process_cell(Aa, g, fd, bnd, 3, ["a", "b", "c", "d", "e", "f"])
+    assert events == ["freeze", "take"]
+    with pytest.raises(RuntimeError):
+        g.take()
+    assert set(out["wf"]) == {("L", "long"), ("L", "short"), ("G", "long"), ("G", "short")}
+    assert len(out["predB"][("L", "long")][1]) > 0
+
+
+def mk_unit(o, h, l, c, sp=0.0, comm=0.0):
+    from research.p3_backward import sim2
+    n = len(o)
+
+    class U:
+        pass
+    u = U()
+    u.symbol, u.t = "ZZTEST", np.arange(n, dtype=np.int64) * 86400 + 1_400_000_000
+    u.o, u.h, u.l, u.c = (np.asarray(x, float) for x in (o, h, l, c))
+    u.sp, u.ok, u.comm = np.full(n, sp), np.ones(n, bool), comm
+    return sim2.SimUnit(u, np.full(n, 2.0)), sim2
+
+
+def test_trade_rule_target_stop_time_and_both_barriers():
+    n = 30
+    base = np.full(n, 100.0)
+    # signal at bar 5, entry open of bar 6 = 100, A = 2: stop 98, target 106
+    o, c = base.copy(), base.copy()
+    h, l = base + 0.5, base - 0.5
+    h2 = h.copy(); h2[8] = 106.5                                        # target in bar 8
+    su, sim2 = mk_unit(o, h2, l, c)
+    r = sim2.run_unit(su, np.array([5]), 1, 5)
+    assert len(r["r"]) == 1 and abs(r["r"][0] - 3.0) < 1e-9 and r["i_ent"][0] == 6 and r["i_exit"][0] == 8
+    l2 = l.copy(); l2[7] = 97.5                                         # stop in bar 7
+    su, _ = mk_unit(o, h, l2, c)
+    r = sim2.run_unit(su, np.array([5]), 1, 5)
+    assert abs(r["r"][0] + 1.0) < 1e-9 and r["i_exit"][0] == 7
+    l3, h3 = l.copy(), h.copy(); l3[7] = 97.5; h3[7] = 106.5            # both barriers in one bar: stop first, never a win
+    su, _ = mk_unit(o, h3, l3, c)
+    r = sim2.run_unit(su, np.array([5]), 1, 5)
+    assert abs(r["r"][0] + 1.0) < 1e-9
+    c4 = c.copy(); c4[10] = 101.0                                       # time exit at the close of bar i + 5 = 10
+    su, _ = mk_unit(o, h, l, c4)
+    r = sim2.run_unit(su, np.array([5]), 1, 5)
+    assert r["i_exit"][0] == 10 and abs(r["r"][0] - 0.5) < 1e-9
+    # a second signal while the first position is open is not traded (one position at a time)
+    r = sim2.run_unit(su, np.array([5, 7]), 1, 5)
+    assert len(r["r"]) == 1
+    # short side mirrors
+    l5 = l.copy(); l5[8] = 93.5
+    su, _ = mk_unit(o, h, l5, c)
+    r = sim2.run_unit(su, np.array([5]), -1, 5)
+    assert abs(r["r"][0] - 3.0) < 1e-9

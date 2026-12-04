@@ -1,0 +1,11 @@
+# run P3-0131 | data 8c1cdac9326c644a | 2015-01-02 .. 2019-12-31 (part A only; boundary index 2017-12-01, commodity_metal 2020-01-01) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+symbol,error
+US500,phase 0: NoHistory: no qualifying year for US500 on H1
+AUS200,no part-A bars: H1 history of AUS200 starts at or after the boundary (0 bars before it)
+GER40,no part-A bars: H1 history of GER40 starts at or after the boundary (0 bars before it)
+US500,NoHistory: no qualifying year for US500 on H1
+LDSugar,no part-A bars: H1 history of LDSugar starts at or after the boundary (0 bars before it)
+XAUCHF,no part-A bars: H1 history of XAUCHF starts at or after the boundary (0 bars before it)
+XAUGBP,no part-A bars: H1 history of XAUGBP starts at or after the boundary (0 bars before it)
+XAUJPY,no part-A bars: H1 history of XAUJPY starts at or after the boundary (0 bars before it)
+XAGAUD,no part-A bars: H1 history of XAGAUD starts at or after the boundary (0 bars before it)

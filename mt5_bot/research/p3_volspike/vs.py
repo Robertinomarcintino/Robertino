@@ -2,7 +2,7 @@
 """Addendum 5 (s3an): volume spikes inside the session and the direction of the next session.
 Sessions: the clock rule of s3am (research/p3_openclose/oc.session_times), unchanged. Kernel, signal containers and workers: research/p3_sessions.
 
-Decisions VS-1 .. VS-n are in findings.md; the ones the code depends on are noted at the functions."""
+Decisions VS-1 .. VS-14 are in the Strategy-lab report (the .md file was refused); the code notes the ones it depends on."""
 from __future__ import annotations
 
 import numpy as np

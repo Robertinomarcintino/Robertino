@@ -1,0 +1,2 @@
+# run P3-0148 | data 8c1cdac9326c644a | 2017-01-02 .. 2021-12-31 (discovery; part A only: sessions starting before each cell's boundary) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1 (not used: descriptive)
+cell,symbol,error

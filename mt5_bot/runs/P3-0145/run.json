@@ -1,0 +1,33 @@
+{
+  "run_id": "P3-0145",
+  "started_utc": "2026-12-04T11:07:51Z",
+  "script": "research/p3_openclose/run_part3_zero.py",
+  "arguments": [],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "d8577ce68343a48d6718cf5e386814057f6b7a97",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_openclose/tables/am3z_P3-0145_part3_zero_cost_by_date.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_openclose/tables/am3z_P3-0145_part3_zero_cost_pooled.csv"
+  ],
+  "study": "S3am-part3-zero-descriptive",
+  "counted": false,
+  "source_run": "P3-0144",
+  "loader_rules_v5": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "programme_sha256": "38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca",
+  "addendum4_sha256": "0a6f2e9d2c805375156cdaaa7aa074241fc49f19782de164343b9a4e5de3a32a",
+  "list_file": "cells_am.txt",
+  "list_file_sha256": "48e0125ef22bb0e130f0107ffb86aaecc5783f6228407ecd3307edeee598f1ff",
+  "finished_utc": "2026-12-04T11:07:53Z",
+  "notes": {
+    "descriptive": true,
+    "counted": false,
+    "marker": "ZERO COST, DESCRIPTIVE, NOT A TRADABLE RESULT (choice and following period both on zero-cost trades unless a column says real cost); not counted; source run P3-0144",
+    "programme_sha256": "38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca",
+    "addendum4_sha256": "0a6f2e9d2c805375156cdaaa7aa074241fc49f19782de164343b9a4e5de3a32a",
+    "list_file": "cells_am.txt",
+    "list_file_sha256": "48e0125ef22bb0e130f0107ffb86aaecc5783f6228407ecd3307edeee598f1ff"
+  }
+}

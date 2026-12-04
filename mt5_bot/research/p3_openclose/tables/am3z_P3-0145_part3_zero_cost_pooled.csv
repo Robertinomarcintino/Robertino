@@ -1,0 +1,8 @@
+# run P3-0145 | data 8c1cdac9326c644a | discovery, see source run P3-0144 | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1 | ZERO COST, DESCRIPTIVE, NOT A TRADABLE RESULT (choice and following period both on zero-cost trades unless a column says real cost); not counted; source run P3-0144
+cell,window,dates,units_eligible_total,units_chosen_total,units_expected_by_chance_total,n_trades_chosen,mean_r_chosen_zero_cost,n_trades_notchosen,mean_r_notchosen_zero_cost,weeks_with_both,weekly_t_of_difference_chosen_minus_notchosen,n_trades_chosen_real_cost,mean_r_chosen_real_cost,share_chosen_positive_following_zero_cost_pooled_over_dates,share_notchosen_positive_following_zero_cost_pooled_over_dates,mean_rank_corr_over_dates,dates_in_rank_corr
+long:index,W12,3,217,3,5.53828,34,0.268372,3724,0.0860243,15,-0.972448,34,0.255149,1,0.5,0.379203,1
+long:index,W6,3,129,2,3.47471,34,0.268372,3724,0.0860243,15,-0.972448,34,0.255149,1,0.5,0.213782,1
+mixed:commodity_metal,W12,9,1449,32,35.7673,1767,0.136641,52873,-0.0125746,124,0.887319,1767,-0.447329,0.510823,0.470661,0.00176548,7
+mixed:commodity_metal,W6,9,1135,7,29.483,305,0.079133,54335,-0.00823682,59,0.734194,305,-0.213098,0.833333,0.472024,0.0569354,7
+mixed:soft,W12,8,867,26,21.3284,1428,0.0817082,32291,0.0514376,121,0.0995249,1428,-0.435469,0.539394,0.570777,-0.02735,6
+mixed:soft,W6,8,717,7,18.6246,305,0.079133,33414,0.0524784,59,0.529545,305,-0.213098,0.833333,0.569626,0.00195011,6

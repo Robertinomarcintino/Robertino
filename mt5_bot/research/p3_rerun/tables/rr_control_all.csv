@@ -1,0 +1,15 @@
+stage,table,control_defs,in_one_run_only,numbers_differ,status_differs,max_abs_dmeanR_A
+s1,S1 1a conditions,0,23868,0,0,
+s3,S1-S13 setups,0,1605,0,0,
+3f,I1-I16 families,2550,0,0,0,0
+3f0,I1-I16 zero cost (descriptive),2550,0,0,0,0
+3h,H1 agreement rules,384,0,0,0,0
+3h,H2 context model,72,0,63,1,0.200003
+3hb,H1b agreement rules,384,0,0,0,0
+3hb,H2b context model,72,0,63,1,0.409282
+3i,mirror trades,1347,0,0,0,0
+3j,stop audit,9429,0,0,0,0
+3gq2,adding to winners Q2,0,276,0,0,
+3gq5,structure pyramid Q5,0,432,0,0,
+3n,context setups and grades 3n,6885,0,0,0,0
+3p,exhaustion S15 3p,3456,0,0,0,0

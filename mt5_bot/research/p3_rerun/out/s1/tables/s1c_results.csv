@@ -1,0 +1,6 @@
+# run P3-0170 | data 8c1cdac9326c644a | discovery bars of the cells (long track to 2018-12-31, recent track to 2021-12-31); A/B boundary per cell (fixed 2013-01-01 long / 2020-01-01 recent, or 60%-of-bars month end, see s1_cells.csv) | cost model cm-mt5-0.1 | 2026-12-04
+tf,track,group,side,selection,quantile,threshold_from_A,events_A_train,events_B,n_B_selected,share_B_selected,mean_r_B,t_B,weeks_B,share_pos_B,base_mean_r_B_all_events,base_t_B_all_events,excess_r_B,n_A_selected_insample,mean_r_A_insample,base_mean_r_A,seed,wall_s
+H4,recent,share_us,long,top10,0.9,0.683837,21429,49743,16126,0.324186,-0.0104525,-0.111374,34,0.48951,-0.0621242,-0.850298,0.0516717,2143,2.22824,0.0752544,20261204,2.8
+H4,recent,share_us,long,top2,0.98,1.24083,21429,49743,5212,0.104779,0.0894138,0.804554,34,0.571429,-0.0621242,-0.850298,0.151538,429,3.85867,0.0752544,20261204,2.8
+H4,recent,share_us,short,top10,0.9,0.259941,21429,49743,1864,0.0374726,-0.0831341,-0.777254,34,0.422222,-0.133209,-2.04591,0.0500754,2143,1.79692,-0.251306,20261204,2.6
+H4,recent,share_us,short,top2,0.98,1.32637,21429,49743,57,0.00114589,0.774955,,5,0.625,-0.133209,-2.04591,0.908164,429,2.95892,-0.251306,20261204,2.6

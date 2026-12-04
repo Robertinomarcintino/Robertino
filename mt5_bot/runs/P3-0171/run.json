@@ -1,0 +1,20 @@
+{
+  "run_id": "P3-0171",
+  "started_utc": "2026-12-04T12:26:33Z",
+  "script": "research/p3_indicators/run_stage3f.py",
+  "arguments": [
+    "--stage",
+    "3f0",
+    "--nproc",
+    "2",
+    "--source-run",
+    "P3-0147"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "531603d1164b2ef64130e4ebf435e92a132b2827",
+  "status": "failed",
+  "outputs": [],
+  "note_failed": "Zero-cost diagnostic of the 3f rerun: wrong output folder (its source tables are read from the main rerun's folder); no number used. Repeated as a new run."
+}

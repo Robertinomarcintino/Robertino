@@ -11,18 +11,27 @@
 //| Bars at or after the sealed date and every current-price value   |
 //| go only into 4_SEALED_do_not_send.                               |
 //| Bar file format: see barsbin.py (blocks "M5B1", one per year).   |
+//|                                                                  |
+//| 1.2.0: mode M1_SHORTLIST (writes 1-minute bars of a short list   |
+//|   of symbols into its OWN root folder  mt5bot_export_m1, nothing |
+//|   of mt5bot_export is touched) and the input InpOnlySymbols      |
+//|   (restricts the bar and cost stages to the listed symbols).     |
+//|   Modes QUICK_TEST and FULL_EXPORT behave as in 1.1.1 when       |
+//|   InpOnlySymbols is empty.                                       |
 //+------------------------------------------------------------------+
 #property copyright   "mt5bot"
-#property version     "1.11"
+#property version     "1.20"
 #property description "Read-only data exporter. It never trades."
 #property script_show_inputs
 
-#define SCRIPT_VERSION  "Mt5BotExport 1.1.1"
+#define SCRIPT_VERSION  "Mt5BotExport 1.2.0"
 #define DIR_SMALL       "1_send_now_small"
 #define DIR_BULK        "2_send_bulk"
 #define DIR_LOCAL       "3_keep_local"
 #define DIR_SEALED      "4_SEALED_do_not_send"
 #define DIR_STATE       "state"
+#define M1_ROOT         "mt5bot_export_m1"
+#define M1_SHORTLIST_DEFAULT "Cocoa,Coffee,Cotton,Sugar,LDSugar,XAUUSD,XAGUSD,SpotCrude,SpotBrent,NatGas,US30,US500,NAS100,GER40,UK100"
 #define BARS_MAGIC      0x3142354D
 #define HIST_W          5001
 #define SPREAD_CAP      5000
@@ -49,7 +58,8 @@
 enum ENUM_EXPORT_MODE
   {
    QUICK_TEST  = 0,
-   FULL_EXPORT = 1
+   FULL_EXPORT = 1,
+   M1_SHORTLIST = 2
   };
 
 input ENUM_EXPORT_MODE InpMode         = QUICK_TEST;            // Mode
@@ -66,6 +76,7 @@ input int              InpLoadBudgetSec = 1800;                 // Max seconds t
 input int              InpLoadStallSec  = 60;                   // Give up when no progress for this many seconds
 input bool             InpIgnoreMaxBars = false;                // Ignore the Max bars in chart check
 input bool             InpWriteM1       = false;                // Write M1 bar files (large). Off = M1 statistics only
+input string           InpOnlySymbols   = "";                   // Only these symbols (comma-separated). Empty = all
 
 //--- global state --------------------------------------------------
 string   g_root = "";
@@ -73,6 +84,11 @@ long     g_cut = 0;
 long     g_now = 0;
 bool     g_quick = true;
 bool     g_stop = false;
+bool     g_m1 = false;
+string   g_only = "";
+int      g_m1_files = 0;
+long     g_m1_bars = 0;
+string   g_m1_text = "";
 bool     g_bars_ok = true;
 long     g_t0 = 0;
 int      g_log_h = INVALID_HANDLE;
@@ -266,6 +282,8 @@ datetime YearStart(const int yr)
 
 string ModeText()
   {
+   if(g_m1)
+      return "M1 SHORT LIST";
    if(g_quick)
       return "QUICK TEST";
    return "FULL EXPORT";
@@ -672,6 +690,47 @@ int GroupIndex(const string g)
    return -1;
   }
 
+string TrimSpaces(const string s)
+  {
+   int a = 0;
+   int b = StringLen(s) - 1;
+   while(a <= b && StringGetCharacter(s, a) <= ' ')
+      a++;
+   while(b >= a && StringGetCharacter(s, b) <= ' ')
+      b--;
+   if(b < a)
+      return "";
+   return StringSubstr(s, a, b - a + 1);
+  }
+
+//--- "A, B,C" -> ",A,B,C," ; an empty list gives ","
+string NormList(const string s)
+  {
+   string res = ",";
+   int pos = 0;
+   int len = StringLen(s);
+   while(pos <= len)
+     {
+      int c = StringFind(s, ",", pos);
+      if(c < 0)
+         c = len;
+      string tok = "";
+      if(c > pos)
+         tok = TrimSpaces(StringSubstr(s, pos, c - pos));
+      if(tok != "")
+         res = res + tok + ",";
+      pos = c + 1;
+     }
+   return res;
+  }
+
+bool SymbolWanted(const string name)
+  {
+   if(g_only == "")
+      return true;
+   return (StringFind(g_only, "," + name + ",") >= 0);
+  }
+
 bool LoadSymbols()
   {
    g_nsym = SymbolsTotal(false);
@@ -747,6 +806,8 @@ bool LoadSymbols()
    g_bulk_n = 0;
    for(int i = 0; i < g_nsym; i++)
      {
+      if(!SymbolWanted(g_sym[i]))
+         continue;
       if(g_custom[i] || g_disabled[i])
          continue;
       if(g_tier[i] == TIER_CORE)
@@ -862,6 +923,7 @@ void WriteTerminal()
    KV(h, "InpLoadStallSec", IntegerToString(InpLoadStallSec));
    KV(h, "InpIgnoreMaxBars", B2S(InpIgnoreMaxBars));
    KV(h, "InpWriteM1", B2S(InpWriteM1));
+   KV(h, "InpOnlySymbols", InpOnlySymbols);
    KV(h, "tick_days_core_used", IntegerToString(g_tick_days_core));
    KV(h, "tick_days_bulk_used", IntegerToString(g_tick_days_bulk));
    FileClose(h);
@@ -1742,7 +1804,7 @@ bool ExportUnit(const int si, const int ti, const long srv_first, long &eff_firs
    if(g_tier[si] == TIER_CORE && ti <= 2)
       dest = DIR_LOCAL;
    bool write_files = true;
-   if(ti == 0 && !InpWriteM1)
+   if(ti == 0 && !InpWriteM1 && !g_m1)
      {
       write_files = false;
       dest = "stats_only";
@@ -1850,6 +1912,11 @@ bool ExportUnit(const int si, const int ti, const long srv_first, long &eff_firs
          AddWarning("cannot append to spread_by_year_hour_m1.tsv for " + sym);
      }
    AppendInventory(si, ti, ok, err, srv_first, lct, secs, dest);
+   if(ok && ti == 0 && write_files && g_u_n_pre > 0)
+     {
+      g_m1_files++;
+      g_m1_bars += g_u_n_pre;
+     }
    if(ok)
       LogMsg("  " + sym + " " + tfn + " done: " + IntegerToString(g_u_n_total) + " bars (" +
              IntegerToString(g_u_n_pre) + " pre-sealed, " + IntegerToString(g_u_n_sealed) +
@@ -1871,10 +1938,20 @@ void ProcessSymbolBars(const int si, const int first_ti, const int idx, const in
    if(sel_ok)
       srv_first = GetServerFirst(sym);
    long eff_first = srv_first;
+   //--- M1 short list run: load the H1 history first (not exported), so that M1 aims at the first H1 hour like in the full run
+   if(g_m1 && srv_first > 0)
+     {
+      long h1_reached = 0;
+      double h1_secs = 0.0;
+      LoadHistory(sym, PERIOD_H1, srv_first, h1_reached, h1_secs);
+      LogMsg("  " + sym + " H1 loaded as anchor only (not exported), " + DoubleToString(h1_secs, 1) + " s");
+     }
    for(int oi = 0; oi < NUM_TF; oi++)
      {
       int ti = g_tf_order[oi];
       if(ti < first_ti)
+         continue;
+      if(g_m1 && ti != 0)
          continue;
       if(IsStopped())
         {
@@ -1930,6 +2007,8 @@ void StageBars(const int tier)
       bool pending = false;
       for(int ti = first_ti; ti < NUM_TF; ti++)
         {
+         if(g_m1 && ti != 0)
+            continue;
          if(!IsDone(g_sym[si], g_tf_name[ti]))
             pending = true;
         }
@@ -2289,6 +2368,8 @@ void WriteSummary()
    s = s + "mode: " + ModeText() + "\n";
    s = s + "sealed from (server time): " + IsoText(g_cut) + "\n";
    s = s + "stages run: " + g_stages_run + "\n";
+   if(g_m1_text != "")
+      s = s + g_m1_text + "\n";
    if(g_stop)
       s = s + "RUN WAS STOPPED EARLY. Start the script again to continue where it stopped.\n";
    s = s + "symbols on server: " + IntegerToString(g_nsym) + "\n";
@@ -2323,6 +2404,8 @@ void WriteSummary()
             si = g_bulk_list[k];
          for(int ti = first_ti; ti < NUM_TF; ti++)
            {
+            if(g_m1 && ti != 0)
+               continue;
             if(IsDone(g_sym[si], g_tf_name[ti]))
                continue;
             missing++;
@@ -2340,6 +2423,60 @@ void WriteSummary()
       s = s + "- ... and " + IntegerToString(missing - shown) + " more (see inventory_bars.tsv)\n";
    TxtWrite(h, s);
    FileClose(h);
+  }
+
+//--- warns about listed names that are not eligible symbols on this server
+void CheckOnlyList()
+  {
+   int pos = 1;
+   int len = StringLen(g_only);
+   while(pos < len)
+     {
+      int c = StringFind(g_only, ",", pos);
+      if(c < 0)
+         break;
+      string tok = StringSubstr(g_only, pos, c - pos);
+      pos = c + 1;
+      bool hit = false;
+      for(int k = 0; k < g_core_n; k++)
+        {
+         if(g_sym[g_core_list[k]] == tok)
+            hit = true;
+        }
+      for(int k = 0; k < g_bulk_n; k++)
+        {
+         if(g_sym[g_bulk_list[k]] == tok)
+            hit = true;
+        }
+      if(!hit)
+         AddWarning("listed symbol not found or not eligible on this server: " + tok);
+     }
+  }
+
+//--- plain-words result of an M1 short list run
+string M1ResultText()
+  {
+   int n_ok = 0;
+   string missing = "";
+   for(int k = 0; k < g_core_n; k++)
+     {
+      string nm = g_sym[g_core_list[k]];
+      if(IsDone(nm, "M1"))
+         n_ok++;
+      else
+        {
+         if(missing != "")
+            missing = missing + ", ";
+         missing = missing + Clean(nm);
+        }
+     }
+   string t = "M1 RESULT: " + IntegerToString(n_ok) + " of " + IntegerToString(g_core_n) +
+              " symbols have M1 files in the folder. This run wrote " + IntegerToString(g_m1_files) +
+              " files with " + IntegerToString(g_m1_bars) + " bars before the sealed date (" + IsoText(g_cut) +
+              "). Folder: Common\\Files\\" + g_root + "\\" + DIR_LOCAL + "\\bars\\M1";
+   if(missing != "")
+      t = t + ". NOT DONE: " + missing + ". Run the script again to retry them";
+   return t;
   }
 
 void EndRun(const string alert_text)
@@ -2362,10 +2499,23 @@ void OnStart()
   {
    g_t0 = NowMs();
    g_quick = (InpMode == QUICK_TEST);
+   g_m1 = (InpMode == M1_SHORTLIST);
+   g_only = NormList(InpOnlySymbols);
+   if(g_only == ",")
+     {
+      g_only = "";
+      if(g_m1)
+         g_only = NormList(M1_SHORTLIST_DEFAULT);
+     }
    if(g_quick)
       g_root = "mt5bot_export_quicktest";
    else
-      g_root = "mt5bot_export";
+     {
+      if(g_m1)
+         g_root = M1_ROOT;
+      else
+         g_root = "mt5bot_export";
+     }
    g_cut = (long)InpSealedFrom;
    g_tick_days_core = InpTickDaysCore;
    g_tick_days_bulk = InpTickDaysBulk;
@@ -2434,11 +2584,16 @@ void OnStart()
      }
    LogMsg("symbols: " + IntegerToString(g_nsym) + ", core eligible " + IntegerToString(g_core_n) +
           ", bulk eligible " + IntegerToString(g_bulk_n));
+   if(g_only != "")
+     {
+      LogMsg("only these symbols: " + g_only);
+      CheckOnlyList();
+     }
    LoadCostsDone();
    LoadTickDepthDone();
 
    //--- stage: specs
-   if(InpDoSpecs && !g_stop)
+   if(InpDoSpecs && !g_m1 && !g_stop)
       StageSpecs();
 
    //--- bar export needs an unlimited chart history
@@ -2459,19 +2614,19 @@ void OnStart()
       RefreshNow();
       StageBars(TIER_CORE);
      }
-   if(InpDoCoreCosts && !g_stop)
+   if(InpDoCoreCosts && !g_m1 && !g_stop)
      {
       RefreshNow();
       StageCosts(TIER_CORE);
      }
-   if(InpDoTickDepth && !g_stop)
+   if(InpDoTickDepth && !g_m1 && !g_stop)
       StageTickDepth();
-   if(InpDoBulkBars && !g_stop)
+   if(InpDoBulkBars && !g_m1 && !g_stop)
      {
       RefreshNow();
       StageBars(TIER_BULK);
      }
-   if(InpDoBulkCosts && !g_stop)
+   if(InpDoBulkCosts && !g_m1 && !g_stop)
      {
       RefreshNow();
       StageCosts(TIER_BULK);
@@ -2487,6 +2642,12 @@ void OnStart()
    else
       msg = ModeText() + " finished: " + IntegerToString(n_done) + " units done, " + IntegerToString(n_failed) +
             " failed. Now run the collect script.";
+   if(g_m1)
+     {
+      g_m1_text = M1ResultText();
+      LogMsg(g_m1_text);
+      msg = msg + " " + g_m1_text;
+     }
    EndRun(msg);
   }
 //+------------------------------------------------------------------+

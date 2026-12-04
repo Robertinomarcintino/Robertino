@@ -146,6 +146,9 @@ def write_bars_bin(path, arrays, point, digits, block_years=True):
 # reader
 # ----------------------------------------------------------------------------------------------
 def _read_all(path):
+    if isinstance(path, (list, tuple)):
+        # a file cut into parts at block boundaries: the unpacked parts joined in the given order
+        return b"".join(_read_all(p) for p in path)
     if str(path).endswith(".gz"):
         with gzip.open(path, "rb") as f:
             return f.read()
@@ -166,7 +169,8 @@ def load_bars_bin(path):
     """Read a .bars / .bars.gz file (all blocks). Returns a dict shaped like barfile.load_bars:
     time int64, open/high/low/close float64, tick_volume int64, spread int32, real_volume int64,
     meta dict (n, blocks, encodings, block_n, point, digits). Raises ValueError, naming the
-    block, on any structural or data violation."""
+    block, on any structural or data violation. `path` may also be a list of part files (a file that
+    was cut at block boundaries); they are joined in the given order."""
     buf = _read_all(path)
     if len(buf) == 0:
         raise ValueError("empty file")

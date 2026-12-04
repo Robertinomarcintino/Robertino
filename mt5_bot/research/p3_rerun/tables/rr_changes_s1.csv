@@ -1,0 +1,4 @@
+stage,table,tf,track,group,what,feature,bin,direction,exit,n_A_pub,mean_r_A_pub,pass_A_pub,n_B_pub,mean_r_B_pub,pass_B_pub,survivor_pub,n_A_new,mean_r_A_new,pass_A_new,n_B_new,mean_r_B_new,pass_B_new,survivor_new
+s1,S1 1a conditions,D1,long,index,status,since_hh250,0,short,T32,1669,0.265586,True,6861,-0.18824,False,False,1518,0.244719,False,6837,-0.187454,False,False
+s1,S1 1a conditions,D1,recent,share_us,status,consec_dn,3,long,T32,2884,0.407835,False,1487,0.0947108,False,False,2855,0.425099,True,1482,0.104809,False,False
+s1,S1 1a conditions,H4,recent,share_us,status,hour,20,long,CH3,40290,0.183127,True,7315,0.0203744,False,False,39668,0.178445,False,7231,0.0497748,False,False

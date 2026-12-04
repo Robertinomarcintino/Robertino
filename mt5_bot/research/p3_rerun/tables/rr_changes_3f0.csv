@@ -1,1 +1,2 @@
-
+stage,table,tf,track,group,what,variant_id,n_A_pub,mean_r_A_pub,pass_A_pub,n_B_pub,mean_r_B_pub,pass_B_pub,survivor_pub,n_A_new,mean_r_A_new,pass_A_new,n_B_new,mean_r_B_new,pass_B_new,survivor_new
+3f0,I1-I16 zero cost (descriptive),H4,recent,share_us,status,I3-trend-EN-H4-recent:share_us,3455,0.00226998,False,2686,0.0599693,False,False,3412,-0.000672219,False,2654,0.0681847,True,False

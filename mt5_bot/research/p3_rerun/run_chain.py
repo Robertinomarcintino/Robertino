@@ -70,7 +70,7 @@ def main():
         cmd = [sys.executable, str(HERE / "run_rr.py"), "--stage", st, "--nproc", "2"]
         if st == "3f0":
             cmd += ["--source-run", "P3-0147"]
-        out = HERE / "out" / st
+        out = HERE / "out" / ("3f" if st == "3f0" else st)
         r = subprocess.run(cmd, cwd=str(HERE.parents[1]), capture_output=True, text=True)
         (HERE / "out").mkdir(exist_ok=True)
         (HERE / "out" / ("stdout_%s.txt" % st)).write_text(r.stdout + "\n--- stderr ---\n" + r.stderr[-4000:])

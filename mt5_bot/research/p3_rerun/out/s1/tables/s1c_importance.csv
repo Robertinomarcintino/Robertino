@@ -1,0 +1,22 @@
+# run P3-0170 | data 8c1cdac9326c644a | discovery bars of the cells (long track to 2018-12-31, recent track to 2021-12-31); A/B boundary per cell (fixed 2013-01-01 long / 2020-01-01 recent, or 60%-of-bars month end, see s1_cells.csv) | cost model cm-mt5-0.1 | 2026-12-04
+tf,track,group,side,rank,feature,importance_mean_mse_increase,importance_std,rows_used
+H4,recent,share_us,long,1,htf24_adx14,0.103311,0.00147308,49743
+H4,recent,share_us,long,2,since_ll250,0.0448917,0.00106177,49743
+H4,recent,share_us,long,3,htf4_ema20_slope_A,0.0402131,0.00177834,49743
+H4,recent,share_us,long,4,htf4_adx14,0.0363099,0.00161547,49743
+H4,recent,share_us,long,5,range_pos250,0.0341239,0.00022347,49743
+H4,recent,share_us,long,6,htf24_er10,0.0298138,0.00187577,49743
+H4,recent,share_us,long,7,ret64_A,0.0138835,0.000733078,49743
+H4,recent,share_us,long,8,A_pct500,0.0137086,0.000967845,49743
+H4,recent,share_us,long,9,ema200_slope_A,0.0107287,0.000806635,49743
+H4,recent,share_us,long,10,since_ll55,0.00680524,0.000712934,49743
+H4,recent,share_us,short,1,htf24_er10,0.104493,0.00832064,49743
+H4,recent,share_us,short,2,range_pos250,0.0169754,0.00280628,49743
+H4,recent,share_us,short,3,htf4_adx14,0.0145732,0.00213791,49743
+H4,recent,share_us,short,4,ema200_slope_A,0.0137989,0.00170644,49743
+H4,recent,share_us,short,5,htf24_adx14,0.0128332,0.000530383,49743
+H4,recent,share_us,short,6,htf24_close_vs_ema20_A,0.00792227,0.00113444,49743
+H4,recent,share_us,short,7,dist_ll250_A,0.00688594,0.000677618,49743
+H4,recent,share_us,short,8,htf24_ema20_slope_A,0.0057957,0.00110342,49743
+H4,recent,share_us,short,9,htf24_ret4_A,0.00317369,0.0011395,49743
+H4,recent,share_us,short,10,vol_ratio20,0.00176489,0.000332346,49743

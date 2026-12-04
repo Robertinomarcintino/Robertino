@@ -18,6 +18,37 @@
   "export_name": "mt5bot_export",
   "cost_model": "cm-mt5-0.1",
   "git_commit": "e24aef7e6332296486092a5b573be351bd8b1bbb",
-  "status": "running",
-  "outputs": []
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/s1/tables/s1a_baseline_unconditional.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/s1/tables/s1b_partA_passers_trades.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/s1/tables/s1_skipped_units.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/s1/tables/s1c_importance.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/s1/tables/s1a_counts.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/s1/tables/s1_excluded_instruments_and_cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/s1/tables/s1a_results.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/s1/tables/s1c_results.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/s1/tables/s1a_survivors.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/s1/tables/s1_cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/s1/tables/s1a_binning.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/s1/figures/s1_partB_t_partA_passers.png",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/s1/registry_scratch.csv.gz"
+  ],
+  "study": "S1 condition scan-RERUN-V5",
+  "finished_utc": "2026-12-04T12:24:53Z",
+  "notes": {
+    "wall_seconds": 649.3,
+    "n_definitions_1a": 3340,
+    "n_definitions_1c": 2,
+    "n_definitions_total": 3342,
+    "seed": 20261204,
+    "n_resamples_1b": 500,
+    "n_unit_errors": 14,
+    "registry_written": true
+  },
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "broken_bar_rule": "D-046",
+  "programme_sha256": "38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca",
+  "counted": false,
+  "note_rerun": "Rerun on cleaned data (loader rules v5) of an already counted stage; same definitions, parameters, code and part-boundary rule; open cells [('D1', 'long:index'), ('D1', 'recent:share_us'), ('H4', 'recent:share_us')]; not counted toward N; no summary row."
 }

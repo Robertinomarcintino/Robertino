@@ -1,0 +1,6 @@
+phase 1 done: 740 instruments, 84s
+phase 2 done: 2950 definition x cell rows, 8s
+RESULT P3-0172 zero-cost definitions_x_cells=2950
+RR-DONE ['P3-0172'] 94
+
+--- stderr ---

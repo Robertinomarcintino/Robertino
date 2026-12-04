@@ -93,7 +93,7 @@ def main(argv=None):
     assert H.loader_rules_version() == LOADER_RULES, "loader rules string is %r" % H.loader_rules_version()
     stage = "3f" if a.stage == "3f0" else a.stage
     st = STAGES[stage]
-    out = Path(a.out) if a.out else HERE / "out" / a.stage
+    out = Path(a.out) if a.out else HERE / "out" / ("3f" if a.stage == "3f0" else a.stage)
     out.mkdir(parents=True, exist_ok=True)
     sum_before = SUMMARY_CSV.read_bytes()
     H.load_unit = load_unit_checked

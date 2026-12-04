@@ -1,1 +1,5 @@
-
+stage,table,tf,track,group,published_run,rerun,tested_pub,tested_rerun,passed_A_pub,passed_A_rerun,survivors_pub,survivors_rerun,pooled_meanR_A_pub,pooled_meanR_A_rerun,pooled_meanR_B_pub,pooled_meanR_B_rerun,defs_numbers_changed,defs_status_changed,defs_in_one_run_only,max_abs_dmeanR_A,max_abs_dmeanR_A_def,max_abs_dmeanR_B,max_abs_dmeanR_B_def
+3f0,I1-I16 zero cost (descriptive),D1,long,index,P3-0038,P3-0172,100,100,0,0,0,0,-0.00810728,0.0112471,-0.029291,-0.029291,86,0,0,0.1704,['I2-trend-E1-D1-long:index'],0,['I1-none-E1-D1-long:index']
+3f0,I1-I16 zero cost (descriptive),D1,recent,share_us,P3-0038,P3-0172,100,100,0,0,0,0,-0.0191386,-0.0136639,-0.155809,-0.15737,69,0,0,0.095628,['I6-none-E3-D1-recent:share_us'],0.0963188,['I15-none-E3-D1-recent:share_us']
+3f0,I1-I16 zero cost (descriptive),H4,recent,share_us,P3-0038,P3-0172,100,100,0,0,0,0,0.00134917,-0.00237756,-0.0955602,-0.0973593,97,1,0,0.0516799,['I1-trend-E3-H4-recent:share_us'],0.114392,['I8-none-E3-H4-recent:share_us']
+3f0,I1-I16 zero cost (descriptive),D1,long,fx_major_minor,P3-0038,P3-0172,100,100,0,0,0,0,0.0118148,0.0120133,-0.0698198,-0.0698198,77,0,0,0.010614,['I8-trend-E2-D1-long:fx_major_minor'],0,['I1-none-E1-D1-long:fx_major_minor']

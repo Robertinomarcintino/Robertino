@@ -10,6 +10,8 @@
 | `Mt5BotExport.mq5` | script run inside the terminal; read-only; writes under `Common\Files\mt5bot_export` (or `..._quicktest`) |
 | `barsbin.py` | reader for `.bars` / `.bars.gz` (`load_bars_bin`), plus a reference writer that mirrors the MQL5 logic (tests only) |
 | `mac/1_install_script_into_mt5.command` | copies the script into every `MQL5/Scripts` folder found on the Mac |
+| `m1files.py` | loader and validator for the M1 short list files (whole or in parts), see below |
+| `mac/5_collect_m1_for_upload.command` | stages the M1 short list from `mt5bot_export_m1` (see the M1 section below) |
 | `mac/2_collect_for_upload.command` | copies small files and gzips bulk bars into the `robertino-mt5-data` clone; writes `manifest_sha256.tsv`; never copies `3_keep_local` or `4_SEALED_do_not_send` (`--also-local M5\|M1` adds that timeframe on request) |
 
 Natively exported timeframes (v1.1.0): core H1, D1 (uploaded), M15, M5 (stay local, staged with `--also-local`), M1 statistics only unless `InpWriteM1`; bulk H1, D1. M30 and H4 are resampled later. Bulk tier = symbol path contains share/stock/equit/etf.
@@ -34,6 +36,35 @@ test must show: compiles with 0 errors; `inventory_bars.tsv` has `done` rows wit
 `load_code` loaded/already_enough; `.bars.gz` files decode with `load_bars_bin` (it validates magic, sizes,
 increasing time, high/low consistency); `last_presealed_time_text` is the last bar before 2025-12-01;
 `spread_by_hour_ticks.tsv` and `sessions.tsv` are filled; `load_seconds` small enough to project the full run.
+
+### M1 short list (v1.2.0)
+
+One-minute bars (time, OHLC, tick volume, per-bar spread, real volume; same `.bars` format and the same sealed split)
+for a short list of 15 symbols: Cocoa, Coffee, Cotton, Sugar, LDSugar, XAUUSD, XAGUSD, SpotCrude, SpotBrent, NatGas,
+US30, US500, NAS100, GER40, UK100 (about 32.0 million pre-sealed bars, from the inventory).
+
+| Item | What |
+|---|---|
+| Mode | `Mode = M1_SHORTLIST` (third value of `ENUM_EXPORT_MODE`); no other input needs to change |
+| What it does | only the core-bars stage, only timeframe M1, M1 files written, only the short list (constant `M1_SHORTLIST_DEFAULT`); specs, costs, tick depth, bulk are skipped; H1 is loaded first as the history anchor (like in the full run) but not exported |
+| `InpOnlySymbols` | new input, comma-separated exact names (spaces trimmed, case-sensitive). Empty = all, or the short list in M1 mode. In the other modes it restricts the bar, cost and tick-depth stages; specs still cover every symbol. Names that are not eligible are logged as warnings |
+| Output root | `Common\Files\mt5bot_export_m1` (own `1_send_now_small`, `3_keep_local`, `4_SEALED_do_not_send`, `state`). Every path of the script is built from `g_root`, so the inventory (resume), `state/config.tsv`, deletes and file moves never touch `mt5bot_export`. Pre-sealed M1 bars: `3_keep_local\bars\M1`; from 2025-12-01 on: `4_SEALED_do_not_send\bars\M1` (never collected) |
+| End of run | the alert and `summary.txt` say: `M1 RESULT: n of m symbols have M1 files ... This run wrote k files with b bars before the sealed date ... Folder: ...` and list symbols not done |
+| `mac/5_collect_m1_for_upload.command` | reads only `1_send_now_small` and `3_keep_local/bars/M1` of `mt5bot_export_m1` (refuses a path inside the sealed folder), gzips into `<repo>/mt5bot_export_m1/local/bars/M1/NAME.bars.gz`, copies the small files to `small/`, writes/extends `manifest_sha256.tsv` (`path, bytes, sha256` of the raw file, `staged` = staged files, `;`-separated). A file that would be over 80 MB compressed is cut between year blocks into `NAME.part01.bars.gz`, `NAME.part02.bars.gz`, ...; a part over 95 MB is refused. Not expected: the estimate is 4 to 30 MB per symbol |
+| `m1files.py` | reader: `load_m1(root, name)` joins the parts, validates (magic, sizes, strictly increasing time, high/low, whole minutes, no bar at or after 2025-12-01, no negative spread or volume); `verify_manifest(root)` compares the unpacked staged bytes with the hashes of the raw files; `list_m1_symbols`, `find_m1_parts`. Not wired into `research/common/dataloader.py` |
+
+Owner steps (the short version for the Mac, one action per line):
+
+1. GitHub Desktop: select `Robertino`, click **Fetch origin**, then **Pull origin** (it may say nothing to pull if it is already current).
+2. Finder: Documents, GitHub, Robertino, mt5_bot, export, mac. Double-click `1_install_script_into_mt5.command`. Terminal prints where it copied `Mt5BotExport.mq5` and `DONE`. Press any key.
+3. MetaTrader 5: Tools, MetaQuotes Language Editor. Left panel, Scripts, double-click `Mt5BotExport.mq5`. Click **Compile**. The bottom panel must end with `0 errors`. If it shows errors, copy the lines as text to me and stop. Close MetaEditor.
+4. MetaTrader 5: View, Navigator; right-click **Scripts**, **Refresh**. Drag `Mt5BotExport` onto any chart.
+5. In the settings window set **Mode** to `M1_SHORTLIST`. Change nothing else. Click **OK**.
+6. Wait. The top-left of the chart shows the symbol being exported. Do not close the chart. Estimate (from the earlier run: reading 10 million M1 bars took about 9 seconds, the history was already in the terminal for 230 of 233 core symbols): probably 5 to 15 minutes for the 15 symbols; if MetaTrader has to download history again, up to about an hour. If it is interrupted, start it again the same way; it continues.
+7. An alert window appears. Its text begins `M1 SHORT LIST finished` and contains `M1 RESULT: 15 of 15 symbols`. Copy that text for me. Close the alert.
+8. Finder, same folder as in step 2: double-click `5_collect_m1_for_upload.command`. It must end with `DONE: everything is staged. Nothing sealed was read or copied.` and show `M1 symbols collected: 15`. Press any key.
+9. GitHub Desktop: select `robertino-mt5-data`. In the Summary box type `M1 short list`. Click **Commit to main**. Click **Push origin** (about 200 to 300 MB, a few minutes).
+10. Send me, as text: the alert text from step 7 and the `Summary:` block from the Terminal window in step 8 (or the line starting with `PROBLEM` if there is one).
 
 ## B. Python variant (Windows only, fallback, not in use)
 

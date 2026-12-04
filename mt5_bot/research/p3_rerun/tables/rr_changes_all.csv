@@ -1,0 +1,12 @@
+stage,table,tf,track,group,what,feature,bin,direction,exit,n_A_pub,mean_r_A_pub,pass_A_pub,n_B_pub,mean_r_B_pub,pass_B_pub,survivor_pub,n_A_new,mean_r_A_new,pass_A_new,n_B_new,mean_r_B_new,pass_B_new,survivor_new,variant_id,n_L_pub,mean_r_L_pub,pass_L_pub,n_L_new,mean_r_L_new,pass_L_new
+s1,S1 1a conditions,D1,long,index,status,since_hh250,0,short,T32,1669,0.265586,True,6861,-0.18824,False,False,1518,0.244719,False,6837,-0.187454,False,False,,,,,,,
+s1,S1 1a conditions,D1,recent,share_us,status,consec_dn,3,long,T32,2884,0.407835,False,1487,0.0947108,False,False,2855,0.425099,True,1482,0.104809,False,False,,,,,,,
+s1,S1 1a conditions,H4,recent,share_us,status,hour,20,long,CH3,40290,0.183127,True,7315,0.0203744,False,False,39668,0.178445,False,7231,0.0497748,False,False,,,,,,,
+3f0,I1-I16 zero cost (descriptive),H4,recent,share_us,status,,,,,3455,0.00226998,False,2686,0.0599693,False,False,3412,-0.000672219,False,2654,0.0681847,True,False,I3-trend-EN-H4-recent:share_us,,,,,,
+3h,H2 context model,D1,recent,share_us,status,,,,,,,,1359,-0.0135592,False,False,,,,1244,-0.0991888,False,False,K2-none-E1-D1-recent:share_us,2000,0.137458,False,1875,0.151863,True
+3h,H2 context model,D1,recent,share_us,status,,,,,,,,1100,-0.0699338,False,False,,,,1007,-0.135653,False,False,K3-none-E1-D1-recent:share_us,1449,0.122221,False,1311,0.162018,True
+3j,stop audit,H4,recent,share_us,status,,,,,425,0.540748,True,286,0.273664,False,False,423,0.533948,False,283,0.455547,True,False,I12-trend-N0-H4-recent:share_us,,,,,,
+3j,stop audit,H4,recent,share_us,status,,,,,1616,-0.143716,False,860,0.184076,False,False,1608,-0.147331,False,848,0.343026,True,False,I6-none-N0-H4-recent:share_us,,,,,,
+3j,stop audit,H4,recent,share_us,status,,,,,1029,-0.536415,False,589,0.295717,False,False,1024,-0.512534,False,583,0.406931,True,False,S1-none-N0-H4-recent:share_us,,,,,,
+3j,stop audit,H4,recent,share_us,status,,,,,2645,-0.151504,False,2416,0.144408,False,False,2615,-0.150846,False,2401,0.200668,True,False,S11-none-N0-H4-recent:share_us,,,,,,
+3j,stop audit,H4,recent,share_us,status,,,,,1979,-0.0289533,False,1118,0.212523,False,False,1958,-0.0281267,False,1110,0.272057,True,False,S6-none-N0-H4-recent:share_us,,,,,,

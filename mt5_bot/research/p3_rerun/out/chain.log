@@ -14,3 +14,13 @@ s2 rc=0 221s | RR-DONE ['P3-0155', 'P3-0156', 'P3-0157'] registered 22 rows in r
 3p rc=0 109s | RR-DONE ['P3-0168'] registered 384 rows in registry_rerun_3p.csv.gz 108 | x15_definitions.csv.gz: survivors published 0 rerun 0 new 0
   compare tables written, raw of ['P3-0168'] removed
 s1 rc=1 626s | no RR-DONE | FAILED
+s1 rc=0 650s | RR-DONE ['P3-0170'] registered 3342 rows in registry_rerun_s1.csv.gz 649 | s1a_results.csv.gz: survivors published 56 rerun 0 new 0
+  compare FAILED, raw kept: self._raise_if_missing(keyarr, indexer, axis_name)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/pandas/core/indexes/base.py", line 6355, in _raise_if_missing
+    raise KeyError(f"{not_found} not in index")
+KeyError: "['pass_B'] not in index"
+
+3f0 rc=1 89s | no RR-DONE | FAILED
+3f0 rc=0 95s | RR-DONE ['P3-0172'] 94 | 
+  compare tables written, raw of ['P3-0172'] removed

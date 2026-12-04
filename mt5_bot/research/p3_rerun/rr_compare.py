@@ -35,7 +35,7 @@ TABS = {
     "3gq5": [("structure pyramid Q5", "p3_structures", "s3g_Q5_definitions.csv.gz", "s3g_Q5_definitions.csv.gz", ["variant_id"], "A")],
     "3gq2": [("adding to winners Q2", "p3_structures", "s3g_Q2_definitions.csv.gz", "s3g_Q2_definitions.csv.gz", ["variant_id"], "A")],
 }
-OUTDIR = {"3f0": "3f0"}
+OUTDIR = {"3f0": "3f"}
 
 
 def rd(p):
@@ -59,18 +59,22 @@ def neq(a, b):
 
 
 def one(stage, label, pub, new, key, a, pubrun, newrun):
+    for df in (pub, new):
+        if "pass_B" not in df.columns:       # stage 1 tables carry pass_A and survivor only (survivor = A and B rules)
+            df["pass_B"] = df["survivor"]
     rows, chg, ctl = [], [], []
     pc, nc = ["n_%s" % a, "mean_r_%s" % a, "pass_%s" % a, "n_B", "mean_r_B", "pass_B", "survivor"], None
     cells_here = OPEN + ([KNOWN] if cell_mask(new, KNOWN).any() else [])
     for c in cells_here:
         p, n = pub[cell_mask(pub, c)], new[cell_mask(new, c)]
-        m = p[key + pc + ["t_weekly_%s" % a if "t_weekly_%s" % a in p else pc[1]]].merge(
-            n[key + pc + ["t_weekly_%s" % a if "t_weekly_%s" % a in n else pc[1]]], on=key, how="outer", suffixes=("_pub", "_new"), indicator="side")
+        m = p[key + pc].merge(
+            n[key + pc], on=key, how="outer", suffixes=("_pub", "_new"), indicator="side")
         both = m[m["side"] == "both"]
         dA = (both["mean_r_%s_new" % a].fillna(0) - both["mean_r_%s_pub" % a].fillna(0)).abs()
         dB = (both["mean_r_B_new"].fillna(0) - both["mean_r_B_pub"].fillna(0)).abs()
-        iA = dA.idxmax() if len(dA) else None
-        iB = dB.idxmax() if len(dB) else None
+        dA, dB = dA.replace([np.inf, -np.inf], np.nan), dB.replace([np.inf, -np.inf], np.nan)
+        iA = dA.idxmax() if dA.notna().any() else None
+        iB = dB.idxmax() if dB.notna().any() else None
         stat = pd.Series(False, index=both.index)
         for col in ("pass_%s" % a, "pass_B", "survivor"):
             stat |= both[col + "_pub"].astype(bool) != both[col + "_new"].astype(bool)
@@ -82,9 +86,9 @@ def one(stage, label, pub, new, key, a, pubrun, newrun):
                "pooled_meanR_A_pub": pm(p["n_%s" % a], p["mean_r_%s" % a]), "pooled_meanR_A_rerun": pm(n["n_%s" % a], n["mean_r_%s" % a]),
                "pooled_meanR_B_pub": pm(p["n_B"], p["mean_r_B"]), "pooled_meanR_B_rerun": pm(n["n_B"], n["mean_r_B"]),
                "defs_numbers_changed": int(numch.sum()), "defs_status_changed": int(stat.sum()), "defs_in_one_run_only": int((m["side"] != "both").sum()),
-               "max_abs_dmeanR_A": float(dA.max()) if len(dA) else np.nan,
+               "max_abs_dmeanR_A": float(dA.max()) if dA.notna().any() else np.nan,
                "max_abs_dmeanR_A_def": str(both.loc[iA, key].tolist()) if iA is not None else "",
-               "max_abs_dmeanR_B": float(dB.max()) if len(dB) else np.nan,
+               "max_abs_dmeanR_B": float(dB.max()) if dB.notna().any() else np.nan,
                "max_abs_dmeanR_B_def": str(both.loc[iB, key].tolist()) if iB is not None else ""}
         rows.append(row)
         for r in m[(m["side"] != "both")].to_dict("records"):

@@ -1,0 +1,19 @@
+,value
+sessions in both (to 2021-12-31),1079
+same close time,8
+"close differs by (minutes, most frequent)","{1.0: 840, 5.0: 211, 0.0: 8, -58.0: 5}"
+same spike bar,1007
+same direction (all sessions with a spike in both),1010
+same direction among sessions with the same spike bar,1007
+sessions with the same spike bar,1007
+ref traded,1064
+EA entered,830
+EA actions where ref traded,"{'enter_long': 470, 'enter_short': 359, 'skipped_stop_on_wrong_side': 172, 'skipped_no_tick_at_session_end': 63}"
+both traded,829
+both: same direction,826
+both: same entry bar,61
+both: same swing bar,673
+"both: entry price EA minus ref, median / abs median","(-1.0, 1.2000000000002728)"
+"both: stop price EA minus ref, share within 0.5",0.8118214716525934
+ref spread entry bar (price units) median,7.0
+EA spread at entry (price units) median,5.0

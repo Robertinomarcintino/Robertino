@@ -1,0 +1,20 @@
+,value
+trades,1004
+win_rate,0.16334661354581673
+net_money,-9767.33
+mean_R,-0.5223849101880103
+stopped_share,0.8167330677290837
+swap_money,-921.7299999999998
+long_trades,559
+long_mean_R,-0.48955298945882847
+short_trades,445
+short_mean_R,-0.5636277049916341
+stopped_within_5_min_of_entry_share,0.10365853658536585
+stopped_within_10_min_of_entry_share,0.10365853658536585
+stopped_hold_min_median,947.5
+spread_points_q05,50.0
+spread_points_median,50.0
+spread_points_q95,58.0
+start_balance,10000.0
+end_balance,232.67
+ea_version,Mt5BotCloseVolume 1.2.0

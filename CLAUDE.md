@@ -26,3 +26,10 @@ Project root: `cz_project/`. Read `cz_project/PREREG.md`, `open_issues.md` and t
 - Run outputs: `cz_project/runs/<run_id>/`. Figure footers: run ID, data hash, date range, cost model version.
 - Agent roster and models are fixed in the brief; add none without a written reason in `run_log.md`.
 - `reference/cz_v3_4.pine` is the unmodified reference; never edit it.
+
+## Owner's definitions (applies to `mt5_bot/` and every other project here)
+- What the owner has defined (a rule, a number, a time, a word) is used exactly as he gave it. Never replace it, reinterpret it or "improve" it.
+- Where his definition is silent or unclear, ask him before building or testing. Do not fill the gap with an assumption.
+- Before building or testing a rule of his, restate it in his own words, list every value he has not given, and get his answer.
+- If work must go on before he answers, every value filled in is listed as "mine, not yours" in the same message and in the log, and nothing is reported as a result of his rule until he has confirmed those values.
+- A test of a different version (other timeframe, entry, stop or exit) is never reported as a test of his rule.

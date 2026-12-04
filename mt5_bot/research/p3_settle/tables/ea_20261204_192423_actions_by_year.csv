@@ -1,0 +1,10 @@
+year,enter_long,enter_short,no_signal,skipped_insufficient_margin,skipped_no_bars_in_window,skipped_no_tick_at_session_end,skipped_stop_on_wrong_side
+2017,39,25,1,0,1,7,11
+2018,115,100,6,0,3,8,28
+2019,100,77,1,0,4,23,51
+2020,116,71,1,0,5,18,47
+2021,105,89,5,0,4,14,38
+2022,84,83,12,24,3,10,36
+2023,0,0,8,214,3,5,23
+2024,0,0,1,250,5,1,0
+2025,0,0,0,229,5,0,0

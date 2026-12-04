@@ -1,0 +1,39 @@
+{
+  "run_id": "P3-0124",
+  "started_utc": "2026-12-04T00:05:48Z",
+  "script": "research/p3_trend/run_premise.py",
+  "arguments": [],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "12707fd79dcc3bd241fd77676df914bbdfb650f2",
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_trend/tables/p0_instruments.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_trend/tables/p0_class_shares.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_trend/tables/p0_moves_with_against_trend.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_trend/tables/p0_next_returns_by_trend.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_trend/tables/p0_boundaries.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_trend/tables/p0_skipped_units.csv"
+  ],
+  "study": "S3z-trend-part0-premise",
+  "source": "real",
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "instrument_lists_sha256": {
+    "H1": "1ae33f98c204e704c8a3de825d26c8831c0fe5778310d125ec65b78c2fae0444",
+    "H4": "1ae33f98c204e704c8a3de825d26c8831c0fe5778310d125ec65b78c2fae0444"
+  },
+  "finished_utc": "2026-12-04T00:05:52Z",
+  "notes": {
+    "wall_seconds": 4.0,
+    "date_range": "1999-01-04 .. 2019-12-31 (part A only: before the boundary of the class's H1 cell, D-046)",
+    "smoke": false,
+    "part": "A only",
+    "registry": null,
+    "n_instruments": 27,
+    "instrument_lists_sha256": {
+      "H1": "1ae33f98c204e704c8a3de825d26c8831c0fe5778310d125ec65b78c2fae0444",
+      "H4": "1ae33f98c204e704c8a3de825d26c8831c0fe5778310d125ec65b78c2fae0444"
+    }
+  }
+}

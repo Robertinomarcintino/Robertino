@@ -1,0 +1,16 @@
+# run P3-0121 | data 8c1cdac9326c644a | 1999-01-04 .. 2018-12-31 (discovery, M15 bars; long track to 2018-12-31) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1
+cell,symbol,group,profile,profile_how,n_bars,t_first,t_last,htf_chart_bars_without_own_htf_bar_share,zones_max,zones_registered,zones_merged,n_entry_fail_bars,comm_known,mintick,volume_min,bars_with_chop_lock_share,tick_volume_missing_share
+long:fx_cross,EURCHF,fx_cross,forex,asset class,493162,915459300,1546299900,0,16,5832,2603,16651,True,1e-05,0.01,0.395095,0
+long:fx_cross,EURGBP,fx_cross,forex,asset class,487140,915459300,1546299900,0,16,5515,2868,16452,True,1e-05,0.01,0.294702,0
+long:fx_cross,EURJPY,fx_cross,forex,asset class,481823,915459300,1546299900,0,16,4678,2636,16297,True,0.001,0.01,0.197014,0
+long:fx_cross,GBPCHF,fx_cross,forex,asset class,490136,915525000,1546299900,0,16,5687,2223,16561,True,1e-05,0.01,0.275244,0
+long:fx_cross,GBPJPY,fx_cross,forex,asset class,493883,915442200,1546299900,0,16,5358,2191,16699,True,0.001,0.01,0.168358,0
+long:fx_major_minor,AUDUSD,fx_major_minor,forex,asset class,493633,915439500,1546299900,0,16,6071,1547,16689,True,1e-05,0.01,0.149076,0
+long:fx_major_minor,EURAUD,fx_major_minor,forex,asset class,357810,1087434000,1546299900,0,16,4218,1094,12204,True,1e-05,0.01,0.122995,0
+long:fx_major_minor,EURUSD,fx_major_minor,forex,asset class,494852,915448500,1546299900,0,16,6050,1972,16710,True,1e-05,0.01,0.160773,0
+long:fx_major_minor,GBPAUD,fx_major_minor,forex,asset class,279996,1187724600,1546299900,0,16,3479,683,9586,True,1e-05,0.01,0.111494,0
+long:fx_major_minor,GBPUSD,fx_major_minor,forex,asset class,493965,915436800,1546299900,0,16,5657,2385,16642,True,1e-05,0.01,0.156732,0
+long:fx_major_minor,NZDUSD,fx_major_minor,forex,asset class,468408,946861200,1546299900,0,16,6180,1857,15889,True,1e-05,0.01,0.121193,0
+long:fx_major_minor,USDCAD,fx_major_minor,forex,asset class,491406,915442200,1546299900,0,16,6451,1742,20403,True,1e-05,0.01,0.155615,0
+long:fx_major_minor,USDCHF,fx_major_minor,forex,asset class,493553,915440400,1546299900,0,16,6703,1403,16626,True,1e-05,0.01,0.166855,0
+long:fx_major_minor,USDJPY,fx_major_minor,forex,asset class,494314,915436800,1546299900,0,16,4964,2690,20666,True,0.001,0.01,0.147234,0

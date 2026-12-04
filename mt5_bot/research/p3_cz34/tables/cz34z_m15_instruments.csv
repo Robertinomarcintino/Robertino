@@ -1,0 +1,21 @@
+# run P3-0123 | data 8c1cdac9326c644a | 2017-01-03 .. 2021-12-31 (discovery, M15 bars; long track to 2018-12-31) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1
+cell,symbol,group,profile,profile_how,n_bars,t_first,t_last,htf_chart_bars_without_own_htf_bar_share,zones_max,zones_registered,zones_merged,n_entry_fail_bars,comm_known,mintick,volume_min,bars_with_chop_lock_share,tick_volume_missing_share
+mixed:commodity_metal,Cocoa,commodity,softs,name test,34585,1514897100,1640981700,5.78285e-05,16,355,704,0,True,0.1,1,0.0342923,0
+mixed:commodity_metal,Coffee,commodity,softs,asset class,40699,1500030900,1640981700,4.91413e-05,16,679,492,0,True,0.01,1,0.0282071,0
+mixed:commodity_metal,Cotton,commodity,default,default,54651,1500022800,1640985300,0.000109788,16,647,470,0,True,0.001,1,0.0458363,0
+mixed:commodity_metal,LDSugar,commodity,default,default,15535,1577961900,1640979900,0,16,193,128,0,True,0.1,1,0.0564532,0
+mixed:commodity_metal,NatGas,commodity,energy,asset class,101540,1503878400,1640994300,0,16,1138,678,0,True,0.001,0.01,0.052728,0
+mixed:commodity_metal,SpotBrent,commodity,energy,asset class,93498,1503885600,1640987100,8.55633e-05,16,1064,642,0,True,0.001,0.01,0.0537338,0
+mixed:commodity_metal,SpotCrude,commodity,energy,asset class,39409,1483405200,1546299900,0,16,494,321,0,True,0.001,0.01,0.0510797,0
+mixed:commodity_metal,Sugar,commodity,default,default,41601,1500028200,1640979900,0,16,372,407,0,True,0.001,1,0.0423067,0
+mixed:commodity_metal,XAGAUD,commodity,gold_silver,name test,39548,1588168800,1640994300,0,16,248,363,0,False,0.001,0.01,0.0753768,0
+mixed:commodity_metal,XAGEUR,commodity,gold_silver,name test,39127,1483405200,1546299900,0,16,576,235,0,False,0.001,0.01,0.092417,0
+mixed:commodity_metal,XAGUSD,commodity,gold_silver,name test,39142,1483405200,1546299900,0,16,267,510,0,False,0.001,0.01,0.0520157,0
+mixed:commodity_metal,XAUAUD,commodity,gold_silver,name test,39008,1483405200,1546299900,0,16,194,521,0,False,0.01,0.01,0.0983644,0
+mixed:commodity_metal,XAUCHF,commodity,gold_silver,name test,39545,1588168800,1640994300,0,16,130,495,1736,False,0.01,0.01,0.102238,0
+mixed:commodity_metal,XAUEUR,commodity,gold_silver,name test,39053,1483405200,1546299900,0,16,493,278,0,False,0.01,0.01,0.096894,0
+mixed:commodity_metal,XAUGBP,commodity,gold_silver,name test,39547,1588168800,1640994300,0,16,320,292,0,False,0.01,0.01,0.0963158,0
+mixed:commodity_metal,XAUJPY,commodity,gold_silver,name test,35466,1577923200,1640994300,0,16,235,375,11096,False,1,0.01,0.0868719,0
+mixed:commodity_metal,XAUUSD,commodity,gold_silver,name test,39016,1483405200,1546299900,0,16,348,394,0,False,0.01,0.01,0.0587195,0
+mixed:commodity_metal,XPDUSD,commodity,default,default,102700,1499995800,1640994300,0,16,1212,559,0,False,0.01,0.01,0.101324,0
+mixed:commodity_metal,XPTUSD,commodity,default,default,39047,1483405200,1546299900,0,16,287,489,0,False,0.01,0.01,0.0542935,0

@@ -1,0 +1,6 @@
+# run P3-0124 | data 8c1cdac9326c644a | 1999-01-04 .. 2019-12-31 (part A only: before the boundary of the class's H1 cell, D-046) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+tf,track,group,n_instruments,boundary_epoch,boundary_date,rule,share_bars_before_fixed_date
+H1,long,index,9,1512086400,2017-12-01,quantile,0
+H1,mixed,commodity_metal,19,1577836800,2020-01-01,fixed,0.648261
+H4,long,index,10,1512086400,2017-12-01,quantile,0
+H4,mixed,commodity_metal,19,1577836800,2020-01-01,fixed,0.641554

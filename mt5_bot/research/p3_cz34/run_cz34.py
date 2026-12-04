@@ -6,6 +6,7 @@
 One logged run per timeframe. Phase 1 per instrument (worker): features, six definitions at real costs and at zero cost (same signals; the zero-cost
 pass is part of the run and not counted), the ENTRY cross-check against the screening kernel. Phase 2 per cell: statistics, survivor rule (s3c).
 Smoke runs (--limit) REQUIRE --out and write no registry rows; nothing of a smoke run may be read or acted on."""
+import collections
 import argparse
 import hashlib
 import os
@@ -39,6 +40,9 @@ from research.p3_structures import data as D  # noqa: E402
 REQUIRED_LOADER = "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061"
 LOADER = H.loader_rules_version()
 assert LOADER == REQUIRED_LOADER, "loader rules are %r, required %r: no run may start" % (LOADER, REQUIRED_LOADER)
+PROGRAMME_SHA = "b211e54b092c86c2aaea895e179db796ed310a24cf220c08c68b3214e644dbb5"          # programme v1.31
+PROGRAMME_FILE = Path(__file__).resolve().parents[2] / "library" / "00_phase3_programme.md"
+assert hashlib.sha256(PROGRAMME_FILE.read_bytes()).hexdigest() == PROGRAMME_SHA, "the programme is not v1.31: no run may start"
 SCRIPT = "research/p3_cz34/run_cz34.py"
 REG_PATH = MT5 / "reports" / "registry_stage3u.csv.gz"
 SUMMARY = MT5 / "reports" / "registry.csv"
@@ -47,14 +51,34 @@ FAMILY, TAG = "s3u_cz34", "CZ34-S3U"
 DEF_NAMES = {"TV": "1 TV", "LIVE": "2 LIVE", "NOADD": "3 LIVE no adds", "AA": "4 LIVE only A and A+", "APLUS": "5 LIVE only A+", "ENTRY": "6 ENTRY"}
 
 
-def cells_of(tf):
+GROUP_FILES = {"M15": MT5 / "research" / "p3_gaps" / "m15_commodity_metal_group.txt", "H1": HERE / "h1_commodity_metal_group.txt"}          # s3z part 2: lists written before the run
+
+
+def commodity_metal_cells(tf):
+    """One cell: every commodity and metal instrument of the list file with history on the timeframe (programme s3z); a boundary by the calendar rule on pooled trade times (track 'mixed')."""
+    syms = [x.strip() for x in GROUP_FILES[tf].read_text().split() if x.strip()]
+    cm = pd.read_csv(M.COST_MAP).set_index("symbol")
+    rows, dropped = [], []
+    for s in syms:
+        try:
+            b = H.load_unit(cm.loc[s, "file_name"], tf)
+        except Exception as e:                                      # noqa: BLE001
+            dropped.append({"tf": tf, "track": "mixed", "group": "commodity_metal", "symbol": s, "error": "no %s history: %s" % (tf, e)})
+            continue
+        rows.append({"symbol": s, "file_name": cm.loc[s, "file_name"], "group": "commodity", "track": "mixed", "n_bars": int(len(b))})
+    return [{"tf": tf, "track": "mixed", "group": "commodity_metal", "rows": rows, "dropped": dropped, "row_group": "commodity"}]
+
+
+def cells_of(tf, group=None):
+    if group == "commodity_metal":
+        return commodity_metal_cells(tf)
     if tf == "M15":
         return [{"tf": "M15", "track": c["track"], "group": c["group"], "rows": c["rows"], "dropped": []} for c in M.universe()[0]]
     return V.cell_rows(tf)
 
 
 def vid(mode, tf, track, group):
-    return "CZ34-%s-%s-%s-%s" % (mode, tf, track, group)
+    return "%s-%s-%s-%s-%s" % ("CZ34Z" if group == "commodity_metal" else "CZ34", mode, tf, track, group)
 
 
 def rules_text(mode, tf):
@@ -63,6 +87,17 @@ def rules_text(mode, tf):
 
 
 # ------------------------------------------------------------------------------------------ phase 1
+def _release():
+    """Give freed memory back to the system after every simulation (I-memory: glibc keeps the freed pages of the many short-lived arrays; measured 0.25 GB per M15 instrument without it)."""
+    import ctypes
+    import gc
+    gc.collect()
+    try:
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except OSError:
+        pass
+
+
 def inst_worker(task):
     tf, row = task["tf"], task["row"]
     st, _ = C.cost_tables()
@@ -79,12 +114,16 @@ def inst_worker(task):
     for mode in ST.MODES:
         for zero in (False, True):
             ep, res, s = RN.run(cz, tf, mode, conv, zero_cost=zero)
+            res_counters, res_costs, decl = dict(res.counters), dict(res.costs), dict(s.decl)
+            cnt_orders = collections.defaultdict(int, s.cnt)
+            del res, s
+            _release()
             ep = ep.assign(mode=mode, zero=zero)
             eps.append(ep)
-            c = {"symbol": u.symbol, "mode": mode, "zero": zero, "orders_unit1": s.cnt["orders_unit1"], "orders_add": s.cnt["orders_add"],
-                 "filled_unit1": int(len(ep)), "cost_spread": res.costs["spread"], "cost_commission": res.costs["commission"], "cost_swap": res.costs["swap_cost"]}
-            c.update({"engine_" + k: v for k, v in res.counters.items()})
-            for (g, why), n in s.decl.items():
+            c = {"symbol": u.symbol, "mode": mode, "zero": zero, "orders_unit1": cnt_orders["orders_unit1"], "orders_add": cnt_orders["orders_add"],
+                 "filled_unit1": int(len(ep)), "cost_spread": res_costs["spread"], "cost_commission": res_costs["commission"], "cost_swap": res_costs["swap_cost"]}
+            c.update({"engine_" + k: v for k, v in res_counters.items()})
+            for (g, why), n in decl.items():
                 c["decl_%s_g%d" % (why, g)] = n
             cnt.append(c)
     xc = XC.compare(cz, tf, conv)
@@ -96,14 +135,17 @@ def inst_worker(task):
             "htf_chart_bars_without_own_htf_bar_share": cz.htf_gap_share, "zones_max": int(f["n_zones"].max()), "zones_registered": int(f["n_reg"].sum()), "zones_merged": int(f["n_merge"].sum()),
             "n_entry_fail_bars": int(u.n_fail), "comm_known": bool(u.known_comm), "mintick": cz.mintick, "volume_min": cz.spec.volume_min, "bars_with_chop_lock_share": float(np.nanmean(f["chop"])),
             "tick_volume_missing_share": float((f["v"] <= 0).mean())}
-    return {"info": info, "eps": pd.concat(eps, ignore_index=True), "cnt": cnt, "xc": xc, "sig": sig, "row": row,
-            "times": u.t}
+    out = {"info": info, "eps": pd.concat(eps, ignore_index=True), "cnt": cnt, "xc": xc, "sig": sig, "row": row, "times": u.t.copy()}
+    del cz, u, f, eps
+    _release()
+    return out
 
 
 # ------------------------------------------------------------------------------------------ main
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--tf", required=True, choices=["M15", "H1", "H4", "D1"])
+    ap.add_argument("--group", default=None, choices=[None, "commodity_metal"], help="s3z part 2: the commodity and metal cell of H1 or M15 (list file written before the run)")
     ap.add_argument("--out", default=None)
     ap.add_argument("--runs-root", default=None)
     ap.add_argument("--limit", type=int, default=0)
@@ -112,6 +154,9 @@ def main(argv=None):
     a = ap.parse_args(argv)
     assert a.nproc <= 2, "at most two processes"
     smoke = bool(a.limit)
+    z = a.group == "commodity_metal"
+    assert not z or a.tf in GROUP_FILES, "s3z part 2 runs on H1 and M15 only"
+    reg_path0, family, tag, pre = (MT5 / "reports" / "registry_stage3z.csv.gz", "s3z_cz34_commodity_metal", "CZ34-S3Z", "cz34z_") if z else (REG_PATH, FAMILY, TAG, "cz34_")
     if smoke and not a.out:
         ap.error("smoke runs (--limit) need --out pointing at a scratch folder")
     out = Path(a.out or HERE)
@@ -123,21 +168,25 @@ def main(argv=None):
     dh = dl.data_hash(C.REPO, C.EXPORT)
     runs_root = a.runs_root or (str(out / "runs") if smoke else None)
     run = runlog.new_run("P3", script=SCRIPT, args=sys.argv[1:], data_hash=dh, export_name=C.EXPORT, runs_root=runs_root)
-    run["study"] = "S3u-CZ34-" + tf
+    run["study"] = ("S3z-CZ34-commodity-metal-" if z else "S3u-CZ34-") + tf
+    if z:
+        run["commodity_group_file"] = str(GROUP_FILES[tf].relative_to(MT5))
+        run["commodity_group_file_sha256"] = hashlib.sha256(GROUP_FILES[tf].read_bytes()).hexdigest()
     run["source"] = "real"
     run["broken_bar_rule"] = "D-046"
     run["loader_rules"] = LOADER
+    run["programme_sha256"] = PROGRAMME_SHA
     run["profile_table_sha256"] = hashlib.sha256(PROFILE_TABLE.read_bytes()).hexdigest()
     date = time.strftime("%Y-%m-%d", time.gmtime())
     outputs = []
     date_range = "pending"
-    cells = cells_of(tf)
+    cells = cells_of(tf, a.group)
     errors, tasks = [], []
     for ci, c in enumerate(cells):
         for d in c.get("dropped", []):
             errors.append(d)
         for ii, r in enumerate(c["rows"][:a.limit] if a.limit else c["rows"]):
-            tasks.append({"tf": tf, "cell_i": ci, "inst_i": ii, "row": {**r, "group": c["group"]}})
+            tasks.append({"tf": tf, "cell_i": ci, "inst_i": ii, "row": {**r, "group": c.get("row_group", c["group"])}})
     res = C.pool_map(inst_worker, tasks, nproc=a.nproc)
     per_cell = {ci: [] for ci in range(len(cells))}
     for tk, r in zip(tasks, res):
@@ -152,7 +201,7 @@ def main(argv=None):
     footer = runlog.figure_footer(run.run_id, dh, date_range) + " | " + LOADER + " | cost model cm-mt5-0.1"
 
     def table(df, name):
-        p = tabs / ("cz34_%s_%s" % (tf.lower(), name))
+        p = tabs / ("%s%s_%s" % (pre, tf.lower(), name))
         R3.write_table(df, p, footer)
         outputs.append(str(p))
     print("phase 1 done: %d instruments, %.0fs" % (len(all_ok), time.time() - t0), flush=True)
@@ -164,7 +213,7 @@ def main(argv=None):
         if len(rs) < (C.MIN_GROUP if not smoke else 1):
             errors.append({"tf": tf, "track": c["track"], "group": c["group"], "symbol": "(cell)", "error": "cell dropped (D-034): %d instruments left, minimum %d" % (len(rs), C.MIN_GROUP)})
             continue
-        bnd, share, how = H.cell_boundary(c["track"], [r["times"] for r in rs])
+        bnd, share, how = H.cell_boundary("recent" if c["track"] == "mixed" else c["track"], [r["times"] for r in rs])          # mixed cells use the recent track date, as in s3x
         cell_rows_.append({"tf": tf, "track": c["track"], "group": c["group"], "cell": cell, "n_instruments": len(rs), "boundary_epoch": int(bnd),
                            "boundary_date": str(pd.Timestamp(int(bnd), unit="s").date()), "boundary_rule": how, "share_bars_before_fixed_date": share,
                            "instruments": ",".join(r["info"]["symbol"] for r in rs)})
@@ -218,7 +267,7 @@ def main(argv=None):
     regdf = []
     surv = dict(zip(wide["variant_id"], wide["survivor"]))
     for r in reg:
-        regdf.append({"variant_id": r["variant_id"], "run_id": run.run_id, "date": date, "phase": "3", "family": FAMILY,
+        regdf.append({"variant_id": r["variant_id"], "run_id": run.run_id, "date": date, "phase": "3", "family": family,
                       "rules_hash": hashlib.sha256(rules_text(r["exit"], tf).encode()).hexdigest(), "instrument_group": r["cell"], "timeframe": tf, "direction": "both",
                       "period": "discovery", "data_hash": dh[:16], "cost_model": "cm-mt5-0.1", "n_trades": int(r["n_trades"]), "win_rate": f(r["win_rate"]),
                       "profit_factor": f(r["profit_factor"]), "reward_risk": f(r["reward_risk"]), "max_dd_pct": "", "ann_return_pct": "", "profitable_months_pct": "",
@@ -227,7 +276,7 @@ def main(argv=None):
     assert regdf["variant_id"].is_unique
     reg_path = None
     if not a.no_registry and not smoke and len(regdf):
-        reg_path = REG_PATH
+        reg_path = reg_path0
         if reg_path.exists():
             old = pd.read_csv(reg_path, dtype=str, keep_default_na=False)
             assert not set(old["variant_id"]) & set(regdf["variant_id"]), "variant ids exist already"
@@ -241,7 +290,7 @@ def main(argv=None):
     runlog.finish_run(run, outputs, "ok" if not errors else "ok_with_skips", notes=notes)
     if reg_path:
         rules_hash = hashlib.sha256("".join(sorted(regdf["rules_hash"][regdf["run_id"] == run.run_id].unique())).encode()).hexdigest()
-        cols = {"variant_id": "%s:%s" % (TAG, run.run_id), "run_id": run.run_id, "date": date, "phase": "3", "family": FAMILY, "rules_hash": rules_hash, "instrument_group": "all",
+        cols = {"variant_id": "%s:%s" % (tag, run.run_id), "run_id": run.run_id, "date": date, "phase": "3", "family": family, "rules_hash": rules_hash, "instrument_group": "all",
                 "timeframe": tf, "direction": "both", "period": "discovery", "data_hash": dh[:16], "cost_model": "cm-mt5-0.1", "n_trades": str(int(len(wide)))}
         header = pd.read_csv(SUMMARY, nrows=0).columns.tolist()
         with open(SUMMARY, "ab") as fh:

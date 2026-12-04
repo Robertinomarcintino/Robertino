@@ -1,0 +1,21 @@
+# run P3-0122 | data 8c1cdac9326c644a | 2016-01-04 .. 2021-12-31 (discovery, H1 bars; long track to 2018-12-31) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1
+cell,symbol,long_grade1,short_grade1,raw_long_grade1,raw_short_grade1,long_grade2,short_grade2,raw_long_grade2,raw_short_grade2,long_grade3,short_grade3,raw_long_grade3,raw_short_grade3,long_grade4,short_grade4,raw_long_grade4,raw_short_grade4
+mixed:commodity_metal,Cocoa,38,29,73,55,132,123,272,264,3,1,3,2,5,6,9,8
+mixed:commodity_metal,Coffee,46,43,88,96,98,122,200,256,2,3,3,9,5,2,7,8
+mixed:commodity_metal,Cotton,77,36,148,68,166,98,322,193,3,2,4,4,2,4,2,6
+mixed:commodity_metal,LDSugar,22,9,49,23,53,41,103,81,0,1,3,1,0,0,3,0
+mixed:commodity_metal,NatGas,104,112,192,210,236,187,464,367,10,9,18,13,12,14,19,17
+mixed:commodity_metal,SpotBrent,128,56,277,120,254,188,510,374,11,9,16,18,10,10,20,13
+mixed:commodity_metal,SpotCrude,92,50,194,97,150,130,302,246,2,9,3,21,12,11,17,21
+mixed:commodity_metal,Sugar,48,33,100,67,103,111,213,236,3,4,4,4,2,3,6,5
+mixed:commodity_metal,XAGAUD,73,63,165,128,83,67,169,154,0,3,0,3,4,3,8,5
+mixed:commodity_metal,XAGEUR,67,70,138,136,183,190,395,408,2,3,8,16,7,7,11,11
+mixed:commodity_metal,XAGUSD,65,54,125,119,177,160,393,326,7,3,8,10,8,12,10,14
+mixed:commodity_metal,XAUAUD,67,49,156,97,198,193,399,409,9,11,19,15,6,7,11,13
+mixed:commodity_metal,XAUCHF,55,49,132,94,91,82,202,150,3,2,7,4,1,4,3,9
+mixed:commodity_metal,XAUEUR,47,81,95,145,164,174,358,353,7,3,12,13,5,3,9,9
+mixed:commodity_metal,XAUGBP,74,47,162,97,80,63,180,141,2,1,2,3,4,5,7,6
+mixed:commodity_metal,XAUJPY,46,21,102,43,131,86,289,190,6,1,10,3,2,4,5,8
+mixed:commodity_metal,XAUUSD,61,78,107,156,165,167,354,363,5,3,10,11,8,11,12,16
+mixed:commodity_metal,XPDUSD,312,143,747,284,174,144,352,293,2,5,3,9,5,4,6,6
+mixed:commodity_metal,XPTUSD,60,61,109,124,154,172,341,353,7,10,10,15,7,9,9,18

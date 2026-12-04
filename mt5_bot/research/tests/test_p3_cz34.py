@@ -956,3 +956,16 @@ def test_real_unit_loads_with_htf_and_runs_all_six_definitions(tmp_path):
     for mode in ST.MODES:
         ep, res, s = RN.run(cz, "D1", mode, conv)
         assert len(ep) > (20 if mode not in ("AA", "APLUS") else 0) and np.isfinite(ep["r"]).all()
+
+
+@pytest.mark.skipif(not DATA_OK, reason="no market data in this environment")
+def test_s3z_commodity_metal_cells_use_the_files_written_before_the_run():
+    import hashlib
+    from research.p3_cz34 import run_cz34 as RZ
+    assert hashlib.sha256(RZ.GROUP_FILES["M15"].read_bytes()).hexdigest() == hashlib.sha256(RZ.GROUP_FILES["H1"].read_bytes()).hexdigest()          # same 19 instruments on both timeframes
+    for tf in ("H1", "M15"):
+        c = RZ.commodity_metal_cells(tf)
+        assert len(c) == 1 and c[0]["group"] == "commodity_metal" and c[0]["track"] == "mixed" and c[0]["row_group"] == "commodity"
+        assert {"XAUUSD", "XAGUSD", "NatGas", "SpotBrent", "SpotCrude"} <= {r["symbol"] for r in c[0]["rows"]}
+        assert all(r["group"] == "commodity" for r in c[0]["rows"])
+    assert RZ.vid("LIVE", "H1", "mixed", "commodity_metal") == "CZ34Z-LIVE-H1-mixed-commodity_metal"

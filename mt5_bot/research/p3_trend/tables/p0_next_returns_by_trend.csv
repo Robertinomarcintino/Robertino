@@ -1,0 +1,86 @@
+# run P3-0124 | data 8c1cdac9326c644a | 1999-01-04 .. 2019-12-31 (part A only: before the boundary of the class's H1 cell, D-046) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+class,n_instruments,state,horizon,reading,n,mean_return_pct_in_direction,naive_se_pct,mean_return_all_days_long_pct,mean_return_all_days_short_pct,n_all_days,excess_over_all_days_in_same_direction_pct
+index,11,TA,next_1d,"up state, long",13159,0.0092196,0.00796933,0.0362526,-0.0362526,23335,-0.027033
+index,11,TA,next_1d,"down state, short",6089,-0.085089,0.0226366,0.0362526,-0.0362526,23335,-0.0488364
+index,11,TA,next_1d,"both, in the direction of the trend",19248,-0.0206144,0.00900315,0.0362526,-0.0362526,23335,-0.0339304
+index,11,TA,next_5d,"up state, long",13125,0.0568799,0.0174022,0.179063,-0.179063,23291,-0.122183
+index,11,TA,next_5d,"down state, short",6083,-0.459521,0.0472911,0.179063,-0.179063,23291,-0.280459
+index,11,TA,next_5d,"both, in the direction of the trend",19208,-0.10666,0.0192009,0.179063,-0.179063,23291,-0.172307
+index,11,TB,next_1d,"up state, long",9314,0.0290122,0.00937934,0.0362526,-0.0362526,23335,-0.00724033
+index,11,TB,next_1d,"down state, short",5488,-0.109431,0.0223599,0.0362526,-0.0362526,23335,-0.0731788
+index,11,TB,next_1d,"both, in the direction of the trend",14802,-0.0223172,0.0101908,0.0362526,-0.0362526,23335,-0.0316877
+index,11,TB,next_5d,"up state, long",9296,0.136764,0.0203833,0.179063,-0.179063,23291,-0.0422983
+index,11,TB,next_5d,"down state, short",5488,-0.527934,0.0466815,0.179063,-0.179063,23291,-0.348871
+index,11,TB,next_5d,"both, in the direction of the trend",14784,-0.10998,0.0217138,0.179063,-0.179063,23291,-0.156102
+commodity_metal,16,TA,next_1d,"up state, long",8644,0.0151782,0.0152362,0.0118311,-0.0118311,21727,0.00334713
+commodity_metal,16,TA,next_1d,"down state, short",9002,-0.0228003,0.0163385,0.0118311,-0.0118311,21727,-0.0109692
+commodity_metal,16,TA,next_1d,"both, in the direction of the trend",17646,-0.00419626,0.0111888,0.0118311,-0.0118311,21727,-0.00395624
+commodity_metal,16,TA,next_5d,"up state, long",8596,0.0543732,0.0336415,0.0568689,-0.0568689,21663,-0.00249575
+commodity_metal,16,TA,next_5d,"down state, short",8986,-0.107506,0.0347262,0.0568689,-0.0568689,21663,-0.0506373
+commodity_metal,16,TA,next_5d,"both, in the direction of the trend",17582,-0.0283619,0.0242046,0.0568689,-0.0568689,21663,-0.0271005
+commodity_metal,16,TB,next_1d,"up state, long",6713,0.0488966,0.0174985,0.0118311,-0.0118311,21727,0.0370655
+commodity_metal,16,TB,next_1d,"down state, short",6106,0.0268852,0.0202284,0.0118311,-0.0118311,21727,0.0387163
+commodity_metal,16,TB,next_1d,"both, in the direction of the trend",12819,0.038412,0.0132968,0.0118311,-0.0118311,21727,0.0378518
+commodity_metal,16,TB,next_5d,"up state, long",6674,0.130806,0.0380797,0.0568689,-0.0568689,21663,0.0739369
+commodity_metal,16,TB,next_5d,"down state, short",6090,0.0704589,0.0427083,0.0568689,-0.0568689,21663,0.127328
+commodity_metal,16,TB,next_5d,"both, in the direction of the trend",12764,0.102013,0.02849,0.0568689,-0.0568689,21663,0.0994109
+commodity_metal:Energies,3,TA,next_1d,"up state, long",1472,0.0127879,0.0465199,-0.00897662,0.00897662,3424,0.0217645
+commodity_metal:Energies,3,TA,next_1d,"down state, short",1331,0.0197518,0.0614139,-0.00897662,0.00897662,3424,0.0107752
+commodity_metal:Energies,3,TA,next_1d,"both, in the direction of the trend",2803,0.0160947,0.0380361,-0.00897662,0.00897662,3424,0.0165462
+commodity_metal:Energies,3,TA,next_5d,"up state, long",1468,0.0486955,0.0976951,-0.0405979,0.0405979,3412,0.0892934
+commodity_metal:Energies,3,TA,next_5d,"down state, short",1323,0.191537,0.130481,-0.0405979,0.0405979,3412,0.150939
+commodity_metal:Energies,3,TA,next_5d,"both, in the direction of the trend",2791,0.116406,0.0804081,-0.0405979,0.0405979,3412,0.118515
+commodity_metal:Energies,3,TB,next_1d,"up state, long",1127,0.0533743,0.0540565,-0.00897662,0.00897662,3424,0.0623509
+commodity_metal:Energies,3,TB,next_1d,"down state, short",989,0.0962288,0.0690243,-0.00897662,0.00897662,3424,0.0872522
+commodity_metal:Energies,3,TB,next_1d,"both, in the direction of the trend",2116,0.0734041,0.0432322,-0.00897662,0.00897662,3424,0.0739895
+commodity_metal:Energies,3,TB,next_5d,"up state, long",1123,0.11943,0.109616,-0.0405979,0.0405979,3412,0.160028
+commodity_metal:Energies,3,TB,next_5d,"down state, short",981,0.281214,0.150622,-0.0405979,0.0405979,3412,0.240616
+commodity_metal:Energies,3,TB,next_5d,"both, in the direction of the trend",2104,0.194863,0.0914002,-0.0405979,0.0405979,3412,0.197603
+commodity_metal:Gold,4,TA,next_1d,"up state, long",4013,0.0228025,0.016202,0.0237472,-0.0237472,9039,-0.000944734
+commodity_metal:Gold,4,TA,next_1d,"down state, short",3376,-0.0374395,0.0168339,0.0237472,-0.0237472,9039,-0.0136923
+commodity_metal:Gold,4,TA,next_1d,"both, in the direction of the trend",7389,-0.00472182,0.0116914,0.0237472,-0.0237472,9039,-0.00676905
+commodity_metal:Gold,4,TA,next_5d,"up state, long",3997,0.103294,0.0360363,0.116145,-0.116145,9023,-0.0128514
+commodity_metal:Gold,4,TA,next_5d,"down state, short",3376,-0.217182,0.0365355,0.116145,-0.116145,9023,-0.101037
+commodity_metal:Gold,4,TA,next_5d,"both, in the direction of the trend",7373,-0.0434479,0.0257852,0.116145,-0.116145,9023,-0.0532304
+commodity_metal:Gold,4,TB,next_1d,"up state, long",2933,0.0424614,0.0191875,0.0237472,-0.0237472,9039,0.0187142
+commodity_metal:Gold,4,TB,next_1d,"down state, short",2364,-0.0141249,0.0208055,0.0237472,-0.0237472,9039,0.00962233
+commodity_metal:Gold,4,TB,next_1d,"both, in the direction of the trend",5297,0.0172075,0.014114,0.0237472,-0.0237472,9039,0.0146566
+commodity_metal:Gold,4,TB,next_5d,"up state, long",2917,0.112957,0.0422504,0.116145,-0.116145,9023,-0.00318808
+commodity_metal:Gold,4,TB,next_5d,"down state, short",2364,-0.0935458,0.0453784,0.116145,-0.116145,9023,0.0225994
+commodity_metal:Gold,4,TB,next_5d,"both, in the direction of the trend",5281,0.0205176,0.030969,0.116145,-0.116145,9023,0.00835548
+commodity_metal:Metals,2,TA,next_1d,"up state, long",733,0.0854533,0.0458474,0.0030906,-0.0030906,2121,0.0823627
+commodity_metal:Metals,2,TA,next_1d,"down state, short",1040,0.00761945,0.0390789,0.0030906,-0.0030906,2121,0.01071
+commodity_metal:Metals,2,TA,next_1d,"both, in the direction of the trend",1773,0.0397978,0.0297499,0.0030906,-0.0030906,2121,0.0403329
+commodity_metal:Metals,2,TA,next_5d,"up state, long",729,0.236092,0.105533,0.0102562,-0.0102562,2113,0.225835
+commodity_metal:Metals,2,TA,next_5d,"down state, short",1036,0.0327678,0.0847369,0.0102562,-0.0102562,2113,0.0430241
+commodity_metal:Metals,2,TA,next_5d,"both, in the direction of the trend",1765,0.116747,0.0661588,0.0102562,-0.0102562,2113,0.118531
+commodity_metal:Metals,2,TB,next_1d,"up state, long",600,0.0552238,0.051108,0.0030906,-0.0030906,2121,0.0521332
+commodity_metal:Metals,2,TB,next_1d,"down state, short",659,0.0418728,0.0502907,0.0030906,-0.0030906,2121,0.0449634
+commodity_metal:Metals,2,TB,next_1d,"both, in the direction of the trend",1259,0.0482355,0.0358496,0.0030906,-0.0030906,2121,0.0483803
+commodity_metal:Metals,2,TB,next_5d,"up state, long",600,0.166851,0.113604,0.0102562,-0.0102562,2113,0.156595
+commodity_metal:Metals,2,TB,next_5d,"down state, short",655,0.070474,0.106577,0.0102562,-0.0102562,2113,0.0807302
+commodity_metal:Metals,2,TB,next_5d,"both, in the direction of the trend",1255,0.116551,0.0777234,0.0102562,-0.0102562,2113,0.117
+commodity_metal:Silver,2,TA,next_1d,"up state, long",1609,0.0131156,0.0442933,0.00952331,-0.00952331,4642,0.00359227
+commodity_metal:Silver,2,TA,next_1d,"down state, short",2220,-0.0253663,0.0383515,0.00952331,-0.00952331,4642,-0.015843
+commodity_metal:Silver,2,TA,next_1d,"both, in the direction of the trend",3829,-0.00919569,0.0289954,0.00952331,-0.00952331,4642,-0.00767604
+commodity_metal:Silver,2,TA,next_5d,"up state, long",1601,0.0190564,0.103209,0.0435725,-0.0435725,4634,-0.0245161
+commodity_metal:Silver,2,TA,next_5d,"down state, short",2220,-0.135508,0.0808894,0.0435725,-0.0435725,4634,-0.0919354
+commodity_metal:Silver,2,TA,next_5d,"both, in the direction of the trend",3821,-0.0707454,0.0638687,0.0435725,-0.0435725,4634,-0.0636867
+commodity_metal:Silver,2,TB,next_1d,"up state, long",1414,0.0517003,0.0459819,0.00952331,-0.00952331,4642,0.042177
+commodity_metal:Silver,2,TB,next_1d,"down state, short",1345,0.0748253,0.0521191,0.00952331,-0.00952331,4642,0.0843486
+commodity_metal:Silver,2,TB,next_1d,"both, in the direction of the trend",2759,0.0629737,0.0346485,0.00952331,-0.00952331,4642,0.0627355
+commodity_metal:Silver,2,TB,next_5d,"up state, long",1407,0.143244,0.106244,0.0435725,-0.0435725,4634,0.099671
+commodity_metal:Silver,2,TB,next_5d,"down state, short",1345,0.224618,0.107648,0.0435725,-0.0435725,4634,0.26819
+commodity_metal:Silver,2,TB,next_5d,"both, in the direction of the trend",2752,0.183014,0.075611,0.0435725,-0.0435725,4634,0.182032
+commodity_metal:Softs,5,TA,next_1d,"up state, long",817,-0.0769517,0.0576584,0.00894732,-0.00894732,2501,-0.085899
+commodity_metal:Softs,5,TA,next_1d,"down state, short",1035,-0.0548337,0.0513643,0.00894732,-0.00894732,2501,-0.0458864
+commodity_metal:Softs,5,TA,next_1d,"both, in the direction of the trend",1852,-0.0645909,0.0383436,0.00894732,-0.00894732,2501,-0.0635377
+commodity_metal:Softs,5,TA,next_5d,"up state, long",801,-0.27413,0.118524,0.0398659,-0.0398659,2481,-0.313996
+commodity_metal:Softs,5,TA,next_5d,"down state, short",1031,-0.212771,0.10742,0.0398659,-0.0398659,2481,-0.172905
+commodity_metal:Softs,5,TA,next_5d,"both, in the direction of the trend",1832,-0.239599,0.0796061,0.0398659,-0.0398659,2481,-0.234594
+commodity_metal:Softs,5,TB,next_1d,"up state, long",639,0.0583915,0.0656844,0.00894732,-0.00894732,2501,0.0494441
+commodity_metal:Softs,5,TB,next_1d,"down state, short",749,-0.0345158,0.0620628,0.00894732,-0.00894732,2501,-0.0255685
+commodity_metal:Softs,5,TB,next_1d,"both, in the direction of the trend",1388,0.00825636,0.0451235,0.00894732,-0.00894732,2501,0.00896545
+commodity_metal:Softs,5,TB,next_5d,"up state, long",627,0.171815,0.136229,0.0398659,-0.0398659,2481,0.131949
+commodity_metal:Softs,5,TB,next_5d,"down state, short",745,0.0350258,0.12289,0.0398659,-0.0398659,2481,0.0748917
+commodity_metal:Softs,5,TB,next_5d,"both, in the direction of the trend",1372,0.0975381,0.0912466,0.0398659,-0.0398659,2481,0.100967

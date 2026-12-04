@@ -1,0 +1,7 @@
+# run P3-0124 | data 8c1cdac9326c644a | 1999-01-04 .. 2019-12-31 (part A only: before the boundary of the class's H1 cell, D-046) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+tf,group,symbol,error
+H1,index,US500,phase 0: NoHistory: no qualifying year for US500 on H1
+H4,index,US500,phase 0: NoHistory: no qualifying year for US500 on H4
+D1,commodity_metal,XAUCHF,fewer than 250 part-A daily bars
+D1,commodity_metal,XAUGBP,fewer than 250 part-A daily bars
+D1,commodity_metal,XAGAUD,fewer than 250 part-A daily bars

@@ -1,0 +1,16 @@
+# run P3-0121 | data 8c1cdac9326c644a | 1999-01-04 .. 2018-12-31 (discovery, M15 bars; long track to 2018-12-31) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1
+cell,symbol,tf,kernel_trades,engine_trades,matched_entry_bar,only_kernel,only_engine,max_abs_dR,n_dR_above_1e-6,exit_bar_equal,kernel_skipped_far,kernel_skipped_hour_test
+long:fx_cross,EURCHF,M15,6755,6755,6755,0,0,0,0,6755,0,145
+long:fx_cross,EURGBP,M15,7080,7080,7080,0,0,0,0,7080,0,132
+long:fx_cross,EURJPY,M15,7410,7410,7410,0,0,0,0,7410,0,182
+long:fx_cross,GBPCHF,M15,7380,7380,7380,0,0,0,0,7380,0,128
+long:fx_cross,GBPJPY,M15,7764,7764,7764,0,0,0,0,7764,0,147
+long:fx_major_minor,AUDUSD,M15,8100,8100,8100,0,0,0,0,8100,0,167
+long:fx_major_minor,EURAUD,M15,5805,5805,5805,0,0,0,0,5805,0,161
+long:fx_major_minor,EURUSD,M15,7868,7868,7868,0,0,0,0,7868,0,112
+long:fx_major_minor,GBPAUD,M15,4638,4638,4638,0,0,0,0,4638,0,121
+long:fx_major_minor,GBPUSD,M15,7859,7859,7859,0,0,0,0,7859,0,128
+long:fx_major_minor,NZDUSD,M15,8052,8052,8052,0,0,0,0,8052,0,220
+long:fx_major_minor,USDCAD,M15,7770,7770,7770,0,0,0,0,7770,0,191
+long:fx_major_minor,USDCHF,M15,7802,7802,7802,0,0,0,0,7802,0,147
+long:fx_major_minor,USDJPY,M15,7829,7829,7829,0,0,0,0,7829,0,228

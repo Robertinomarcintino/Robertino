@@ -1,0 +1,21 @@
+# run P3-0122 | data 8c1cdac9326c644a | 2016-01-04 .. 2021-12-31 (discovery, H1 bars; long track to 2018-12-31) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1
+cell,symbol,tf,kernel_trades,engine_trades,matched_entry_bar,only_kernel,only_engine,max_abs_dR,n_dR_above_1e-6,exit_bar_equal,kernel_skipped_far,kernel_skipped_hour_test
+mixed:commodity_metal,Cocoa,H1,186,186,186,0,0,0,0,186,0,0
+mixed:commodity_metal,Coffee,H1,182,182,182,0,0,0,0,182,0,0
+mixed:commodity_metal,Cotton,H1,216,216,216,0,0,0,0,216,0,0
+mixed:commodity_metal,LDSugar,H1,75,75,75,0,0,0,0,75,0,0
+mixed:commodity_metal,NatGas,H1,378,378,378,0,0,0,0,378,0,0
+mixed:commodity_metal,SpotBrent,H1,347,347,347,0,0,0,0,347,0,0
+mixed:commodity_metal,SpotCrude,H1,266,266,266,0,0,0,0,266,0,0
+mixed:commodity_metal,Sugar,H1,180,180,180,0,0,0,0,180,0,0
+mixed:commodity_metal,XAGAUD,H1,153,153,153,0,0,0,0,153,0,0
+mixed:commodity_metal,XAGEUR,H1,273,273,273,0,0,0,0,273,0,0
+mixed:commodity_metal,XAGUSD,H1,244,244,244,0,0,0,0,244,0,0
+mixed:commodity_metal,XAUAUD,H1,264,264,264,0,0,0,0,264,0,0
+mixed:commodity_metal,XAUCHF,H1,150,150,150,0,0,0,0,150,0,8
+mixed:commodity_metal,XAUEUR,H1,265,265,265,0,0,0,0,265,0,0
+mixed:commodity_metal,XAUGBP,H1,163,163,163,0,0,0,0,163,0,0
+mixed:commodity_metal,XAUJPY,H1,121,121,121,0,0,0,0,121,0,44
+mixed:commodity_metal,XAUUSD,H1,267,267,267,0,0,0,0,267,0,0
+mixed:commodity_metal,XPDUSD,H1,422,422,422,0,0,0,0,422,0,0
+mixed:commodity_metal,XPTUSD,H1,268,268,268,0,0,0,0,268,0,0

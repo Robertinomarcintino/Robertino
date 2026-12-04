@@ -1,0 +1,16 @@
+# run P3-0121 | data 8c1cdac9326c644a | 1999-01-04 .. 2018-12-31 (discovery, M15 bars; long track to 2018-12-31) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1
+cell,symbol,long_grade1,short_grade1,raw_long_grade1,raw_short_grade1,long_grade2,short_grade2,raw_long_grade2,raw_short_grade2,long_grade3,short_grade3,raw_long_grade3,raw_short_grade3,long_grade4,short_grade4,raw_long_grade4,raw_short_grade4
+long:fx_cross,EURCHF,2815,2865,5709,6011,2093,2314,4139,4527,30,29,60,54,24,30,47,44
+long:fx_cross,EURGBP,2811,2848,5754,5963,2292,2394,4244,4565,35,28,61,46,41,37,60,66
+long:fx_cross,EURJPY,2846,2571,6075,5320,2837,2682,5766,5390,42,50,75,99,64,82,96,137
+long:fx_cross,GBPCHF,3096,2792,6689,5866,2460,2437,4719,4532,22,28,51,44,44,37,69,66
+long:fx_cross,GBPJPY,3203,2868,6728,5888,2573,2610,4972,5054,42,42,67,86,30,56,50,98
+long:fx_major_minor,AUDUSD,3676,3289,7637,6466,2317,2165,4308,4071,22,30,47,50,21,27,34,60
+long:fx_major_minor,EURAUD,2075,2509,4294,5167,1781,2002,3457,3865,34,38,66,58,38,33,64,60
+long:fx_major_minor,EURUSD,3112,3116,6283,6419,2337,2410,4379,4593,39,33,72,68,48,44,72,74
+long:fx_major_minor,GBPAUD,1856,1989,3816,4215,1305,1371,2575,2683,25,14,39,26,19,25,32,34
+long:fx_major_minor,GBPUSD,2991,2897,6129,5932,2761,2726,5264,5335,53,53,112,104,64,76,99,125
+long:fx_major_minor,NZDUSD,4246,3655,8839,7532,2166,2017,4053,3811,28,29,59,46,35,37,80,62
+long:fx_major_minor,USDCAD,3174,3241,6451,6717,2269,2394,4208,4255,31,28,52,41,39,34,65,51
+long:fx_major_minor,USDCHF,3449,3251,7335,6714,2146,2111,4004,3964,21,25,42,45,16,31,33,55
+long:fx_major_minor,USDJPY,3078,2973,6505,6065,2689,2924,5212,5732,40,38,80,85,40,72,64,120

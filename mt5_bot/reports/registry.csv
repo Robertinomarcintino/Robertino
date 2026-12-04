@@ -366,3 +366,7 @@ GAPX-S3X:P3-0114,P3-0114,2026-12-03,3,s3x_session_gaps_m15,49ac814a82393039879b3
 CZ34-S3U:P3-0115,P3-0115,2026-12-03,3,s3u_cz34,c3e0c3b92ce3d0262eceea3451c712a9fb2e6bef0942be3bb5799ee152dc5bcd,all,D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,90,,,,,,,,
 CZ34-S3U:P3-0116,P3-0116,2026-12-03,3,s3u_cz34,ff791120c1bb37fae210bd3c76da9616789c043bb5180eedb40d0e440c63281d,all,H4,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,60,,,,,,,,
 CZ34-S3U:P3-0117,P3-0117,2026-12-03,3,s3u_cz34,b33bb2380f9be697d590aa05225a1648ded24be36bf9ec45850118dce0d0f873,all,H1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,18,,,,,,,,
+CZ34-S3U:P3-0121,P3-0121,2026-12-03,3,s3u_cz34,325ffa14a1a2ad0e13f88a285026f61bf01b278ad1224beb20b528a46d03ebd8,all,M15,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,12,,,,,,,,
+CZ34-S3Z:P3-0122,P3-0122,2026-12-04,3,s3z_cz34_commodity_metal,b33bb2380f9be697d590aa05225a1648ded24be36bf9ec45850118dce0d0f873,all,H1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,6,,,,,,,,
+CZ34-S3Z:P3-0123,P3-0123,2026-12-04,3,s3z_cz34_commodity_metal,325ffa14a1a2ad0e13f88a285026f61bf01b278ad1224beb20b528a46d03ebd8,all,M15,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,6,,,,,,,,
+TRZ-S3Z:P3-0125,P3-0125,2026-12-04,3,s3z_trend_intraday,8045d568b4c4ecbc333755eb002d126ee5e3adddb877c73a98f79a0b1b84e666,all,H1,H4,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,144,,,,,,,,

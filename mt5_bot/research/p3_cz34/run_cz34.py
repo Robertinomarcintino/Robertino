@@ -40,9 +40,9 @@ from research.p3_structures import data as D  # noqa: E402
 REQUIRED_LOADER = "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061"
 LOADER = H.loader_rules_version()
 assert LOADER == REQUIRED_LOADER, "loader rules are %r, required %r: no run may start" % (LOADER, REQUIRED_LOADER)
-PROGRAMME_SHA = "c5c2277eb151cfb948d2dc438d2625747b2ec98a9fd53df47ad263622df9861b"          # programme v1.32 (v1.31 for runs P3-0121 to P3-0123)
+PROGRAMME_SHA = "38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca"          # programme v1.33 (v1.31 for runs P3-0121 to P3-0123)
 PROGRAMME_FILE = Path(__file__).resolve().parents[2] / "library" / "00_phase3_programme.md"
-assert hashlib.sha256(PROGRAMME_FILE.read_bytes()).hexdigest() == PROGRAMME_SHA, "the programme is not v1.32: no run may start"
+assert hashlib.sha256(PROGRAMME_FILE.read_bytes()).hexdigest() == PROGRAMME_SHA, "the programme is not v1.33: no run may start"
 SCRIPT = "research/p3_cz34/run_cz34.py"
 REG_PATH = MT5 / "reports" / "registry_stage3u.csv.gz"
 SUMMARY = MT5 / "reports" / "registry.csv"

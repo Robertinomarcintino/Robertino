@@ -1,0 +1,6 @@
+# run P3-0126 | data 8c1cdac9326c644a | 1999-01-04 .. 2021-12-31 (discovery periods of the tracks) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | financing: financing = today's swap as a percentage of the reference pr...
+column,events_old,events_new,matched,max_abs_diff
+gross_pct_old,1296,1296,1296,4.88229e-05
+financing_pct,1296,1296,1296,4.92222e-06
+spread_pct_old,1296,1296,1296,4.99656e-06
+commission_pct_old,1296,1296,1296,4.96278e-07

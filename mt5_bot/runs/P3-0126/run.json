@@ -1,0 +1,37 @@
+{
+  "run_id": "P3-0126",
+  "started_utc": "2026-12-04T00:14:23Z",
+  "script": "research/p3_pairs/run_s3ab.py",
+  "arguments": [
+    "--mode",
+    "events"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "48e0678317ad20f97b081ed1209748bae8098622",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/fp_events_P3-0126_events.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/fp_events_P3-0126_pooled.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/fp_events_P3-0126_per_group.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/fp_events_P3-0126_metals_indices.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/fp_events_P3-0126_per_pair.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/fp_events_P3-0126_repro_check.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_pairs/tables/fp_events_P3-0126_pairs_left_out.csv"
+  ],
+  "study": "S3ab-events",
+  "source": "real",
+  "broken_bar_rule": "D-046",
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "programme_sha256": "38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca",
+  "financing_treatment": "financing = today's swap as a percentage of the reference price (night fraction of the holding-cost sheet), applied to the price of the day, weekday multipliers as they are (s3ab)",
+  "finished_utc": "2026-12-04T00:14:27Z",
+  "notes": {
+    "wall_seconds": 4.2,
+    "date_range": "1999-01-04 .. 2021-12-31 (discovery periods of the tracks)",
+    "events": 1296,
+    "counted": false,
+    "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061"
+  }
+}

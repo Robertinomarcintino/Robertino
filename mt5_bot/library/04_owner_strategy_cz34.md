@@ -73,8 +73,12 @@ per market type (see 1).
 | B | exactly one of: in support, %R exhaustion | 0.75% |
 | C | neither, and ADX ≥ 20 | 0.40% |
 
-- At least 10 bars between two long signals (the count restarts at every raw signal, also when
-  that grade is switched off or a position is open).
+- At least 10 bars between two long signals. The count restarts at every signal that has
+  passed the 10-bar wait, also when that grade is switched off or a position is open; a raw
+  signal inside the wait does not restart it. (Corrected 2026-12-04 from the source, lines
+  checked by the lead after the port found the difference.)
+- With all three layers present but the close not above EMA50, the source gives no grade at
+  all: the trade is not taken, not downgraded to B.
 
 ## 6. Entry, first stop
 
@@ -92,7 +96,8 @@ per market type (see 1).
    peak, or to the upper EMA50 band) without touching the stop, and a bullish bar closes above
    the previous high or in its top 35% and more than 0.15 ATR above the entry: stop to at least
    the average entry + 2 ticks (the lower of the two-bar low − 0.25 ATR and close − 0.35 ATR,
-   if that is higher).
+   if that is higher). The source sets this value without comparing it with the stop in
+   force, so in rare cases stage 2 lowers the stop (1 to 3 trades per timeframe in the test).
 3. Break of structure: close above the highest high of the previous 10 bars, or a zone broken
    upward, with +0.80 R reached: anchor = the broken zone's bottom, else the 10-bar low; stop =
    the higher of anchor − 0.65 ATR and lower EMA50 band − 0.49 ATR, if above the current stop.

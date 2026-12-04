@@ -1,0 +1,15 @@
+{
+  "run_id": "P3-0127",
+  "started_utc": "2026-12-04T00:14:32Z",
+  "script": "research/p3_pairs/run_s3ab.py",
+  "arguments": [
+    "--mode",
+    "counted"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "48e0678317ad20f97b081ed1209748bae8098622",
+  "status": "running",
+  "outputs": []
+}

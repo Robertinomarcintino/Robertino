@@ -1,0 +1,2 @@
+extdata progress (instance 2)
+- [start] reviewing package; defects known: coverage.tsv overwritten by tests (fetch.main default coverage_path).

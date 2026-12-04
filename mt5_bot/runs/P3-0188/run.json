@@ -1,0 +1,17 @@
+{
+  "run_id": "P3-0188",
+  "started_utc": "2026-12-04T21:47:47Z",
+  "script": "research/p3_cz34/run_av.py",
+  "arguments": [
+    "--tf",
+    "H4",
+    "--nproc",
+    "2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "b45c685489ff891bf82e3a1792c0a67eb06761ee",
+  "status": "running",
+  "outputs": []
+}

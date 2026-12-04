@@ -22,3 +22,10 @@
 2026-12-04T21:14:04Z H1 pass 0 done: 3 cells kept, 36 instruments
 2026-12-04T21:14:04Z H1 run P3-0187 started (smoke=False)
 2026-12-04T21:16:23Z step8: av_combine.py written; H1 run P3-0187 running
+2026-12-04T21:47:09Z H1 run P3-0187 phase 1 done: 36 instruments, 1987s
+2026-12-04T21:47:09Z H1 run P3-0187 trades loaded: 9041892 rows
+2026-12-04T21:47:17Z H1 run P3-0187 phase 2 stats: 45 definitions x cells, 0 part-A passers, 0 survivors
+2026-12-04T21:47:30Z H1 run P3-0187 finished: definitions=45 partA_passers=0 survivors=0 reproduction_match=True wall=2008s
+2026-12-04T21:47:41Z step9: H1 run P3-0187 done (reproduction match true); launching H4
+2026-12-04T21:47:47Z H4 pass 0 done: 10 cells kept, 227 instruments
+2026-12-04T21:47:47Z H4 run P3-0188 started (smoke=False)

@@ -1,0 +1,8 @@
+# run P3-0187 | data 8c1cdac9326c644a | 1999-01-04 .. 2018-12-31 (discovery, H1 bars; long track to 2018-12-31) | cost model cm-mt5-0.1 | 2026-12-04 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | cost model cm-mt5-0.1
+tf,cell,definition,n_A,n_A_3u,mean_r_A,mean_r_A_3u,diff_mean_r_A,n_B,n_B_3u,mean_r_B,mean_r_B_3u,diff_mean_r_B,match,note
+H1,long:fx_cross,E1 x T1 vs 3u 3 LIVE no adds,11408,11408,-0.129443,-0.129443,4.11803e-07,7042,7042,-0.164358,-0.164358,3.4581e-07,True,
+H1,long:fx_major_minor,E1 x T1 vs 3u 3 LIVE no adds,19198,19198,-0.0629915,-0.0629915,-6.32002e-09,12980,12980,-0.0756788,-0.0756788,-1.41685e-08,True,
+H1,long:index,E1 x T1 vs 3u 3 LIVE no adds,1111,1111,-0.148789,-0.148789,-2.90808e-07,726,726,0.0657915,0.0657915,1.06898e-09,True,
+H1,long:fx_cross,E1 x T3 vs 3u 6 ENTRY,10498,10498,-0.0988722,-0.0988722,-2.30804e-08,6404,6404,-0.143306,-0.143306,-4.04526e-07,True,
+H1,long:fx_major_minor,E1 x T3 vs 3u 6 ENTRY,17456,17456,-0.0462786,-0.0462786,-4.733e-08,11786,11786,-0.0733176,-0.0733176,-7.55513e-09,True,
+H1,long:index,E1 x T3 vs 3u 6 ENTRY,1009,1009,-0.161704,-0.161704,3.8491e-07,636,636,0.0162276,0.0162276,-4.35118e-08,True,

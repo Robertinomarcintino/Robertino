@@ -1,0 +1,16 @@
+# s3ab: the pair tests of s3r and s3s rerun with financing as a percentage of price (programme v1.33, SHA-256 38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca, asserted by the run; issue I-027)
+
+Runs: P3-0126 (descriptive events, part A only, not counted), P3-0127 (counted, 130 definitions, registry `reports/registry_stage3ab.csv.gz`, variant_id = old id + `-FP`, summary row `PAIRS-S3AB:P3-0127`). Data hash 8c1cdac9326c644a, cost model cm-mt5-0.1, loader rules v5. Code: `financing_pct.py` (option, default = old behaviour; the old pair code is untouched), `run_s3ab.py`. Tests: `research/tests/test_p3_pairs_fp.py` (8) and the old `test_p3_pairs.py` (16) pass.
+
+## Decisions (written before the counted run)
+- F-1 Treatments: `pct` (judged), `table` (today's swap table as it is, the old behaviour) and `none` (swap 0; spread and commission kept) are run for every definition; only `pct` is judged and registered. `pct` = the §3z treatment: today's swap as a night fraction of the reference price (holding-cost sheet of P1-0012, reference = last development close), applied to the price of the day, weekday multipliers as they are. Built as swap mode 5 with rate = -fraction x 36,000, so the event simulator's own `swap_amount` computes it; the price of the day is the simulator's mark (close of the last bar before the midnight).
+- F-2 For indices and shares (swap mode 5 in the table) `pct` and `table` are numerically the same (checked: night fraction x 36,000 = the table rate for all 14 index and 12 share symbols of the pair list). Only the metals and the two energy symbols change.
+- F-3 Definitions: the 6 of P3-0095 (metals, indices, all x n; module's own universe with D-051, as run_part2.py), the 4 of P3-0102 (energy, shares x n) and the 120 of P3-0104/5/6, each by the path of its own run. Sizing, signals, boundaries, judging rule: unchanged.
+- F-4 Reported not judged: `none` and `table`. The table run is recomputed (not copied) and compared with the earlier logged tables (`fp_*_repro_check`).
+- F-5 Event-level (part 1) figures use the s3s events (every k x X x T x n, reference k 2.0 X0 T0); `financing_table_old` is the earlier function's figure (it uses the entry price as the price of every night), `financing_table` the same treatment with the simulator's price of the day.
+- F-6 In the counted run's `not_run` table two rows (S3R-n60/n120-energy) are listed by the old-path loop; they ARE in the 130 (run through the P3-0102 path). The 130 tested count is right; the two rows are an artefact of listing.
+
+## Verification
+- Old run reproduced: P3-0095 (6 definitions): every numeric column of the definitions table equals the logged one (max difference 0.0) when run through the unchanged code; inside `treatment("table")` too. All 130 table-treatment rows match the five earlier definitions tables to the tables' rounding (largest difference 0.005 USD in a money column; t values, weekly means, ticket counts, passed_A, survivor identical).
+- Event-level: P3-0126 events match P3-0103 (1,296 events matched; gross, spread, commission and financing differ at most 5e-5 = table rounding).
+- Financing arithmetic: for every ticket of S3R-n60-metals under `table` and `pct` the event-level financing function equals the simulator's ticket swap to 1e-13 USD (test).

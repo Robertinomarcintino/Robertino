@@ -1,0 +1,14 @@
+phase 1 done: 740 instruments, 84s
+phase 2 done: 2950 definition x cell rows, 7s
+phase 3 done: 0 part-A passers benchmarked, 0s
+RESULT P3-0147 definitions_x_cells=2950 partA_passers=0 survivors=0
+
+--- stderr ---
+Traceback (most recent call last):
+  File "/home/user/Robertino/mt5_bot/research/p3_rerun/run_rr.py", line 159, in <module>
+    main()
+    ~~~~^^
+  File "/home/user/Robertino/mt5_bot/research/p3_rerun/run_rr.py", line 137, in main
+    assert sha(SUMMARY_CSV) == sum_before, "reports/registry.csv changed during a rerun"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: reports/registry.csv changed during a rerun

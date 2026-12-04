@@ -1,0 +1,61 @@
+{
+  "run_id": "P3-0150",
+  "started_utc": "2026-12-04T11:20:17Z",
+  "script": "research/p3_mirror/run_stage3i.py",
+  "arguments": [
+    "--stage",
+    "3i",
+    "--nproc",
+    "2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "335194cd24cbae20704e2a28675a8bb19394940a",
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3i/tables/results.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3i/tables/definitions.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3i/tables/counts.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3i/tables/survivors.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3i/tables/partA_passers_benchmark.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3i/tables/setup_summary.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3i/tables/compare_original_mirror.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3i/tables/cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3i/tables/instruments.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3i/tables/signal_funnel.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3i/tables/anatomy.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3i/tables/skipped_units.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3i/registry_scratch.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3i/figures/mean_r_by_setup.png"
+  ],
+  "study": "S3i-mirror-RERUN-V5",
+  "source": "real",
+  "finished_utc": "2026-12-04T11:22:41Z",
+  "notes": {
+    "wall_seconds": 144.1,
+    "phase1_s": 115.5,
+    "n_unit_errors": 29,
+    "date_range": "1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31)",
+    "source": "real",
+    "smoke": false,
+    "tf": [
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "n_definitions_x_cells": 1555,
+    "n_sets": 500,
+    "benchmark_seed": 20261207,
+    "n_partA_passers": 1,
+    "n_survivors": 0,
+    "kernel_seconds": 34.67,
+    "registry": "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3i/registry_scratch.csv.gz",
+    "zero_cost": "simulated inside this run, not counted"
+  },
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "broken_bar_rule": "D-046",
+  "programme_sha256": "38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca",
+  "counted": false,
+  "note_rerun": "Rerun on cleaned data (loader rules v5) of an already counted stage; same definitions, parameters, code and part-boundary rule; open cells [('D1', 'long:index'), ('D1', 'recent:share_us'), ('H4', 'recent:share_us')]; not counted toward N; no summary row."
+}

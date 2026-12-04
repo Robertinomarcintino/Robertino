@@ -12,6 +12,49 @@
   "export_name": "mt5bot_export",
   "cost_model": "cm-mt5-0.1",
   "git_commit": "c6a2f170b92b49fea4dbfaee29aa82b2fdd267c0",
-  "status": "running",
-  "outputs": []
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3f/tables/i_results.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3f/tables/i_definitions.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3f/tables/i_counts.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3f/tables/i_survivors.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3f/tables/i_partA_passers_benchmark.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3f/tables/i_family_summary.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3f/tables/i_cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3f/tables/i_instruments.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3f/tables/i_signal_funnel.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3f/tables/i_anatomy.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3f/tables/i_skipped_units.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3f/registry_scratch.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3f/figures/i_mean_r_by_family.png",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3f/figures/i_partA_vs_partB.png"
+  ],
+  "study": "S3f-indicators-RERUN-V5",
+  "source": "real",
+  "finished_utc": "2026-12-04T11:19:55Z",
+  "notes": {
+    "wall_seconds": 92.0,
+    "phase1_s": 83.8,
+    "n_unit_errors": 29,
+    "date_range": "1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31)",
+    "source": "real",
+    "smoke": false,
+    "tf": [
+      "H1",
+      "H4",
+      "D1"
+    ],
+    "n_definitions_x_cells": 2950,
+    "n_sets": 500,
+    "benchmark_seed": 20261207,
+    "n_partA_passers": 0,
+    "n_survivors": 0,
+    "kernel_seconds": 16.16,
+    "registry": "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3f/registry_scratch.csv.gz"
+  },
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "broken_bar_rule": "D-046",
+  "programme_sha256": "38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca",
+  "counted": false,
+  "note_rerun": "Rerun on cleaned data (loader rules v5) of an already counted stage; same definitions, parameters, code and part-boundary rule; open cells [('D1', 'long:index'), ('D1', 'recent:share_us'), ('H4', 'recent:share_us')]; not counted toward N; no summary row."
 }

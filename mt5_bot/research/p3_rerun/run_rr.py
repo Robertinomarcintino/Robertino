@@ -52,6 +52,9 @@ STAGES = {
     "3hb": dict(module="p3_combos", runner="run_stage3h", args=["--variant", "b"], reg="registry_stage3h.csv.gz"),
     "3i": dict(module="p3_mirror", runner="run_stage3i", args=[], reg="registry_stage3i.csv.gz"),
     "3j": dict(module="p3_stopaudit", runner="run_stage3j", args=[], reg="registry_stage3j.csv.gz"),
+    "3n": dict(module="p3_context", runner="run_context", args=[], reg="registry_stage3n.csv.gz", patch_reg=True),
+    "3p": dict(module="p3_exhaustion", runner="run_exhaustion", args=[], reg="registry_stage3p.csv.gz", patch_reg=True),
+    "3gq5": dict(module="p3_structures", runner="run_stage3g", args=["--part", "Q5", "--cells", CELLS3G], reg="registry_stage3g.csv.gz"),
     "3gq2": dict(module="p3_structures", runner="run_stage3g", args=["--part", "Q2", "--cells", CELLS3G], reg="registry_stage3g.csv.gz"),
 }
 SCRIPT_TFS = {"3f": "H1,H4,D1", "3h": "H1,H4,D1", "3hb": "H1,H4,D1", "3i": "H1,H4,D1", "3j": "H1,H4,D1"}
@@ -78,6 +81,7 @@ def main(argv=None):
     ap.add_argument("--nproc", type=int, default=2)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--post-only", default=None, help="run IDs (comma list) of a run that finished but whose registry step failed: only the registry step is repeated")
     ap.add_argument("--source-run", default=None, help="3f0 only: the rerun (run ID) of 3f whose definitions are repeated at zero cost")
     a = ap.parse_args(argv)
     if a.nproc > 2:
@@ -91,7 +95,7 @@ def main(argv=None):
     st = STAGES[stage]
     out = Path(a.out) if a.out else HERE / "out" / a.stage
     out.mkdir(parents=True, exist_ok=True)
-    sum_before = sha(SUMMARY_CSV)
+    sum_before = SUMMARY_CSV.read_bytes()
     H.load_unit = load_unit_checked
     RR.append = lambda rows, path=None: (_ for _ in ()).throw(AssertionError("no summary row may be written by a rerun"))
     import importlib
@@ -103,21 +107,30 @@ def main(argv=None):
         args += ["--tf", SCRIPT_TFS[stage]]
     extra = [str(MT5 / "research" / "p3_setups" / "tables" / "s3_cells.csv") if x == "SETUPS_CELLS" else x for x in st["args"]]
     args += extra
+    if st.get("patch_reg"):           # these runners have no --registry option: their module-level paths are pointed at scratch files
+        mod.REG_PATH = scratch
+        sreg = out / "summary_scratch.csv"
+        sreg.write_text(",".join(pd.read_csv(SUMMARY_CSV, nrows=0).columns) + "\n")
+        mod.SUMMARY = sreg
     if a.stage == "3f0":
         args = ["--tf", SCRIPT_TFS["3f"], "--out", str(out), "--nproc", str(a.nproc), "--zero-cost", "--source-run", a.source_run, "--no-registry"]
     else:
-        args += ["--registry", str(scratch)]
-        if stage == "3gq2":
+        if not st.get("patch_reg"):
+            args += ["--registry", str(scratch)]
+        if stage in ("3gq2", "3gq5"):
             sreg = out / "summary_scratch.csv"
             sreg.write_text(",".join(pd.read_csv(SUMMARY_CSV, nrows=0).columns) + "\n")
             args += ["--summary-registry", str(sreg)]
     if a.limit:
         args += ["--limit", str(a.limit)]
     t0 = time.time()
-    ret = mod.main(args)
-    run_ids = ret if isinstance(ret, list) else [ret]
-    if stage == "s2":
-        run_ids = [r[1] for r in ret]
+    if a.post_only:
+        run_ids = a.post_only.split(",")
+    else:
+        ret = mod.main(args)
+        run_ids = ret if isinstance(ret, list) else [ret]
+        if stage == "s2":
+            run_ids = [r[1] for r in ret]
     # ---- annotate the run records
     for rid in run_ids:
         rj = (out / "runs" / rid / "run.json") if smoke else (MT5 / "runs" / rid / "run.json")
@@ -134,7 +147,9 @@ def main(argv=None):
         json.dump(d, open(rj, "w"), indent=2)
     for f in out.glob("tables/*skipped*"):
         assert "loader assertion" not in f.read_text(), "a loader assertion failed, see %s" % f
-    assert sha(SUMMARY_CSV) == sum_before, "reports/registry.csv changed during a rerun"
+    sum_after = SUMMARY_CSV.read_bytes()       # other modules may append their own rows meanwhile: ours must not touch it (prefix kept, none of our run IDs in it)
+    assert sum_after.startswith(sum_before), "reports/registry.csv was changed (not append-only) during a rerun"
+    assert not any(r.encode() in sum_after[len(sum_before):] for r in run_ids), "a summary row of this rerun was written"
     if a.stage == "3f0" or smoke:
         print("RR-DONE", run_ids, round(time.time() - t0))
         return run_ids

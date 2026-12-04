@@ -17,6 +17,9 @@ TABLES = {
     "3hb": [("p3_combos", "b_h1_definitions.csv.gz", ["variant_id"]), ("p3_combos", "b_h2_definitions.csv.gz", None)],
     "3i": [("p3_mirror", "definitions.csv.gz", ["variant_id"])],
     "3j": [("p3_stopaudit", "definitions.csv.gz", ["variant_id"])],
+    "3n": [("p3_context", "ctx_definitions.csv.gz", ["variant_id"])],
+    "3p": [("p3_exhaustion", "x15_definitions.csv.gz", ["variant_id"])],
+    "3gq5": [("p3_structures", "s3g_Q5_definitions.csv.gz", ["variant_id"])],
     "3gq2": [("p3_structures", "s3g_Q2_definitions.csv.gz", ["variant_id"])],
 }
 OPEN = {("D1", "long", "index"), ("D1", "recent", "share_us"), ("H4", "recent", "share_us")}

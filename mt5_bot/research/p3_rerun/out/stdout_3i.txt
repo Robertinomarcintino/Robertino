@@ -1,0 +1,7 @@
+phase 1 done: 740 instruments, 116s
+phase 2 done: 1555 definition x cell rows
+phase 3 done: 1 part-A passers benchmarked, 20s
+RESULT P3-0150 definitions_x_cells=1555 partA_passers=1 survivors=0
+RR-DONE ['P3-0150'] registered 156 rows in registry_rerun_3i.csv.gz 144
+
+--- stderr ---

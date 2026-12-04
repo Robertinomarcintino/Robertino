@@ -1,0 +1,4 @@
+stage,table,tf,track,group,published_run,rerun,tested_pub,tested_rerun,passed_A_pub,passed_A_rerun,survivors_pub,survivors_rerun,pooled_meanR_A_pub,pooled_meanR_A_rerun,pooled_meanR_B_pub,pooled_meanR_B_rerun,defs_numbers_changed,defs_status_changed,defs_in_one_run_only,max_abs_dmeanR_A,max_abs_dmeanR_A_def,max_abs_dmeanR_B,max_abs_dmeanR_B_def
+s3,S1-S13 setups,D1,long,index,P3-0028,P3-0146,60,60,0,0,0,0,-0.10536,-0.0957213,-0.125725,-0.125639,48,0,0,0.082813,['S12-trend-E2-D1-long:index'],0.0015307,['S4-none-E2-D1-long:index']
+s3,S1-S13 setups,D1,recent,share_us,P3-0028,P3-0146,60,60,0,0,0,0,-0.11313,-0.11571,-0.204907,-0.204591,42,0,0,0.605389,['S9-none-E3-D1-recent:share_us'],0.019386,['S5-trend-E3-D1-recent:share_us']
+s3,S1-S13 setups,H4,recent,share_us,P3-0028,P3-0146,60,60,0,0,0,0,-0.0798861,-0.0798321,-0.195245,-0.195396,60,0,0,0.774502,['S9-trend-E3-H4-recent:share_us'],0.125628,['S9-trend-E3-H4-recent:share_us']

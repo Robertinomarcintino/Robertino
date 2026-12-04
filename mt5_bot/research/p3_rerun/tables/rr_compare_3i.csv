@@ -1,0 +1,5 @@
+stage,table,tf,track,group,published_run,rerun,tested_pub,tested_rerun,passed_A_pub,passed_A_rerun,survivors_pub,survivors_rerun,pooled_meanR_A_pub,pooled_meanR_A_rerun,pooled_meanR_B_pub,pooled_meanR_B_rerun,defs_numbers_changed,defs_status_changed,defs_in_one_run_only,max_abs_dmeanR_A,max_abs_dmeanR_A_def,max_abs_dmeanR_B,max_abs_dmeanR_B_def
+3i,mirror trades,D1,long,index,P3-0047,P3-0150,52,52,0,0,0,0,-0.0308654,-0.0202313,-0.015246,-0.0152739,46,0,0,0.191509,['I5-none-M1-D1-long:index'],0.000824,['S4-none-M1-D1-long:index']
+3i,mirror trades,D1,recent,share_us,P3-0047,P3-0150,52,52,0,0,0,0,-0.0600434,-0.0573636,-0.0432991,-0.0409793,36,0,0,0.040435,['S9-none-M1-D1-recent:share_us'],0.0602616,['I15-none-M1-D1-recent:share_us']
+3i,mirror trades,H4,recent,share_us,P3-0047,P3-0150,52,52,0,0,0,0,-0.0951823,-0.0941687,-0.0652123,-0.0608704,51,0,0,0.120156,['S9-trend-M1-H4-recent:share_us'],0.0458147,['I8-none-M1-H4-recent:share_us']
+3i,mirror trades,D1,long,fx_major_minor,P3-0047,P3-0150,52,52,0,0,0,0,-0.0243479,-0.0243119,0.00312593,0.00312593,40,0,0,0.0047815,['I8-trend-M1-D1-long:fx_major_minor'],0,['I1-none-M1-D1-long:fx_major_minor']

@@ -1,0 +1,31 @@
+# run P3-0147 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-04
+tf,track,group,symbol,error
+H4,recent,share_us,BABA.US-24,excluded (D-034): 24-hour copy of BABA.US in the same cell
+H4,recent,share_us,BIDU.US-24,excluded (D-034): 24-hour copy of BIDU.US in the same cell
+H4,recent,share_us,GME.US-24,excluded (D-034): 24-hour copy of GME.US in the same cell
+D1,long,share_us,PYPL.US-24,excluded (D-034): 24-hour copy of PYPL.US in the same cell
+D1,recent,share_us,ADBE.US-24,excluded (D-034): 24-hour copy of ADBE.US in the same cell
+D1,recent,share_us,BABA.US-24,excluded (D-034): 24-hour copy of BABA.US in the same cell
+D1,recent,share_us,BIDU.US-24,excluded (D-034): 24-hour copy of BIDU.US in the same cell
+D1,recent,share_us,GME.US-24,excluded (D-034): 24-hour copy of GME.US in the same cell
+D1,recent,share_us,GOOG.US-24,excluded (D-034): 24-hour copy of GOOG.US in the same cell
+D1,recent,share_us,INTC.US-24,excluded (D-034): 24-hour copy of INTC.US in the same cell
+D1,recent,share_us,JNJ.US-24,excluded (D-034): 24-hour copy of JNJ.US in the same cell
+D1,recent,share_us,KO.US-24,excluded (D-034): 24-hour copy of KO.US in the same cell
+D1,recent,share_us,MSFT.US-24,excluded (D-034): 24-hour copy of MSFT.US in the same cell
+D1,recent,share_us,UBER.US-24,excluded (D-034): 24-hour copy of UBER.US in the same cell
+D1,recent,share_us,UNH.US-24,excluded (D-034): 24-hour copy of UNH.US in the same cell
+H1,long,index,US500,NoHistory: no qualifying year for US500 on H1
+H4,long,commodity,Copper,NoHistory: no qualifying year for Copper on H4
+H4,long,commodity,Soybeans,NoHistory: no qualifying year for Soybeans on H4
+H4,long,commodity,Wheat,NoHistory: no qualifying year for Wheat on H4
+H4,long,crypto,BTCAUD,NoHistory: no qualifying year for BTCAUD on H4
+H4,long,crypto,BTCEUR,NoHistory: no qualifying year for BTCEUR on H4
+H4,long,crypto,ETHEUR,NoHistory: no qualifying year for ETHEUR on H4
+H4,long,crypto,ETHGBP,NoHistory: no qualifying year for ETHGBP on H4
+H4,long,index,US500,NoHistory: no qualifying year for US500 on H4
+H4,recent,crypto,ETCUSD,NoHistory: no qualifying year for ETCUSD on H4
+H4,recent,crypto,ETHAUD,NoHistory: no qualifying year for ETHAUD on H4
+H4,long,commodity,(cell),"cell dropped (D-034): 4 instruments left, minimum 5"
+H4,long,crypto,(cell),"cell dropped (D-034): 1 instruments left, minimum 5"
+H4,recent,crypto,(cell),"cell dropped (D-034): 3 instruments left, minimum 5"

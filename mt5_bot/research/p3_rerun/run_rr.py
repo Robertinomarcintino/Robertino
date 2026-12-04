@@ -97,7 +97,8 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     sum_before = SUMMARY_CSV.read_bytes()
     H.load_unit = load_unit_checked
-    RR.append = lambda rows, path=None: (_ for _ in ()).throw(AssertionError("no summary row may be written by a rerun"))
+    SKIPPED_SUMMARY = []
+    RR.append = lambda rows, path=None: SKIPPED_SUMMARY.append(len(rows)) or 0      # stage 1 offers a summary row: not written (reruns are not counted); registry.csv is checked below
     import importlib
     mod = importlib.import_module("research.%s.%s" % (st["module"], st["runner"]))
     scratch = out / ("registry_scratch_" + st["reg"].replace(".csv.gz", ".csv") + (".gz" if st["reg"].endswith(".gz") else ""))

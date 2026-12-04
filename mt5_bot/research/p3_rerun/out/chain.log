@@ -9,3 +9,8 @@ s2 rc=0 221s | RR-DONE ['P3-0155', 'P3-0156', 'P3-0157'] registered 22 rows in r
   compare tables written, raw of ['P3-0162'] removed
 3gq5 rc=0 53s | RR-DONE ['P3-0166'] registered 54 rows in registry_rerun_3gq5.csv.gz 52 | s3g_Q5_definitions.csv.gz: survivors published 0 rerun 0 new 0
   compare tables written, raw of ['P3-0166'] removed
+3n rc=0 233s | RR-DONE ['P3-0167'] registered 189 rows in registry_rerun_3n.csv.gz 231 | ctx_definitions.csv.gz: survivors published 0 rerun 0 new 0
+  compare tables written, raw of ['P3-0167'] removed
+3p rc=0 109s | RR-DONE ['P3-0168'] registered 384 rows in registry_rerun_3p.csv.gz 108 | x15_definitions.csv.gz: survivors published 0 rerun 0 new 0
+  compare tables written, raw of ['P3-0168'] removed
+s1 rc=1 626s | no RR-DONE | FAILED

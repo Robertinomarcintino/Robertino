@@ -1,1 +1,2 @@
 variant_id,run_id,date,phase,family,rules_hash,instrument_group,timeframe,direction,period,data_hash,cost_model,n_trades,win_rate,profit_factor,reward_risk,max_dd_pct,ann_return_pct,profitable_months_pct,score,passes_gates
+CONTEXT-S3N:P3-0167,P3-0167,2026-12-04,3,s3n_context,53325f2352675140f13824ee70150debf161e4b2df520c3651ccc246d6249aa3,all,H1/H4/D1/M15,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,1953,,,,,,,,

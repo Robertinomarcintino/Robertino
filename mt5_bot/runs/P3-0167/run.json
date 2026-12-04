@@ -12,6 +12,50 @@
   "export_name": "mt5bot_export",
   "cost_model": "cm-mt5-0.1",
   "git_commit": "304f12ce5dc93e02dffbd4b1b3d21bfadc72ae97",
-  "status": "running",
-  "outputs": []
+  "status": "ok_with_skips",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3n/tables/ctx_results.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3n/tables/ctx_definitions.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3n/tables/ctx_counts.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3n/tables/ctx_survivors.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3n/tables/ctx_partA_passers_benchmark.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3n/tables/ctx_survivors_by_year.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3n/tables/ctx_survivors_by_instrument.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3n/tables/ctx_by_grade.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3n/tables/ctx_by_condition.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3n/tables/ctx_grade_frequency.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3n/tables/ctx_cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3n/tables/ctx_instruments.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3n/tables/ctx_signal_funnel.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3n/tables/ctx_skipped_units.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3n/registry_scratch.csv.gz"
+  ],
+  "study": "S3n-context-RERUN-V5",
+  "source": "real",
+  "finished_utc": "2026-12-04T12:01:24Z",
+  "notes": {
+    "wall_seconds": 231.3,
+    "phase1_s": 175.3,
+    "date_range": "1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; M15 after the M15 history rule; D-046)",
+    "smoke": false,
+    "tfs": [
+      "H1",
+      "H4",
+      "D1",
+      "M15"
+    ],
+    "n_definitions_x_cells_counted": 1953,
+    "n_definitions_x_cells_reported": 7905,
+    "n_sets": 500,
+    "benchmark_seed": 20261207,
+    "n_partA_passers": 0,
+    "n_survivors": 0,
+    "n_unit_errors": 248,
+    "registry": "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3n/registry_scratch.csv.gz"
+  },
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "broken_bar_rule": "D-046",
+  "programme_sha256": "38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca",
+  "counted": false,
+  "note_rerun": "Rerun on cleaned data (loader rules v5) of an already counted stage; same definitions, parameters, code and part-boundary rule; open cells [('D1', 'long:index'), ('D1', 'recent:share_us'), ('H4', 'recent:share_us')]; not counted toward N; no summary row."
 }

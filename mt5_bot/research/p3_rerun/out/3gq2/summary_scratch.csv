@@ -1,0 +1,2 @@
+variant_id,run_id,date,phase,family,rules_hash,instrument_group,timeframe,direction,period,data_hash,cost_model,n_trades,win_rate,profit_factor,reward_risk,max_dd_pct,ann_return_pct,profitable_months_pct,score,passes_gates
+STRUCTURES-S3G:P3-0154,P3-0154,2026-12-04,3,s3g_structures,2500d0dd6f370828fcb0d057faad79e8f30b3655b390754da130f827132a3c2d,all,H1;H4;D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,36,,,,,,,,

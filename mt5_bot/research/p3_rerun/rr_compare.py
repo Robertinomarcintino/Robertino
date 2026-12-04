@@ -61,7 +61,8 @@ def neq(a, b):
 def one(stage, label, pub, new, key, a, pubrun, newrun):
     rows, chg, ctl = [], [], []
     pc, nc = ["n_%s" % a, "mean_r_%s" % a, "pass_%s" % a, "n_B", "mean_r_B", "pass_B", "survivor"], None
-    for c in OPEN + [KNOWN]:
+    cells_here = OPEN + ([KNOWN] if cell_mask(new, KNOWN).any() else [])
+    for c in cells_here:
         p, n = pub[cell_mask(pub, c)], new[cell_mask(new, c)]
         m = p[key + pc + ["t_weekly_%s" % a if "t_weekly_%s" % a in p else pc[1]]].merge(
             n[key + pc + ["t_weekly_%s" % a if "t_weekly_%s" % a in n else pc[1]]], on=key, how="outer", suffixes=("_pub", "_new"), indicator="side")

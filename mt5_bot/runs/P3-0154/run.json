@@ -1,0 +1,51 @@
+{
+  "run_id": "P3-0154",
+  "started_utc": "2026-12-04T11:29:13Z",
+  "script": "research/p3_structures/run_stage3g.py",
+  "arguments": [
+    "--stage",
+    "3gq2",
+    "--nproc",
+    "2"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "ab9820a0e568e8fec0a00bfead45993930d96e39",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3gq2/tables/s3g_Q2_results.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3gq2/tables/s3g_Q2_definitions.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3gq2/tables/s3g_Q2_counts.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3gq2/tables/s3g_Q2_account.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3gq2/tables/s3g_Q2_skips_by_reason.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3gq2/tables/s3g_Q2_skipped_units.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3gq2/tables/s3g_Q2_failed_definitions.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3gq2/tables/s3g_Q2_cells.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3gq2/tables/s3g_Q2_family.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3gq2/tables/s3g_Q2_survivors.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3gq2/figures/s3g_Q2_meanR_A_vs_B.png",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3gq2/figures/s3g_Q2_account.png",
+    "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3gq2/registry_scratch.csv.gz"
+  ],
+  "study": "S3G-structures-Q2-RERUN-V5",
+  "finished_utc": "2026-12-04T11:30:33Z",
+  "notes": {
+    "part": "Q2",
+    "wall_seconds": 80.1,
+    "date_range": "2000-01-03 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31)",
+    "smoke": false,
+    "n_definition_cells": 36,
+    "n_failed_definition_cells": 0,
+    "n_unit_skips": 15,
+    "n_partA_passers": 0,
+    "n_survivors": 0,
+    "nproc": 2,
+    "registry_detail": "/home/user/Robertino/mt5_bot/research/p3_rerun/out/3gq2/registry_scratch.csv.gz"
+  },
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "broken_bar_rule": "D-046",
+  "programme_sha256": "38777c641970177f22804e21fac77b31da56f1010f0922ef5237f08ba2610bca",
+  "counted": false,
+  "note_rerun": "Rerun on cleaned data (loader rules v5) of an already counted stage; same definitions, parameters, code and part-boundary rule; open cells [('D1', 'long:index'), ('D1', 'recent:share_us'), ('H4', 'recent:share_us')]; not counted toward N; no summary row."
+}

@@ -1,0 +1,4 @@
+stage,table,tf,track,group,published_run,rerun,tested_pub,tested_rerun,passed_A_pub,passed_A_rerun,survivors_pub,survivors_rerun,pooled_meanR_A_pub,pooled_meanR_A_rerun,pooled_meanR_B_pub,pooled_meanR_B_rerun,defs_numbers_changed,defs_status_changed,defs_in_one_run_only,max_abs_dmeanR_A,max_abs_dmeanR_A_def,max_abs_dmeanR_B,max_abs_dmeanR_B_def
+3gq2,adding to winners Q2,D1,long,index,P3-0045,P3-0154,12,12,0,0,0,0,0.0334501,0.0432746,-0.316685,-0.316271,2,0,0,0.0285094,['Q2-B2-noadd0.5-D1:long:index'],0.00256,['Q2-B2-noadd0.5-D1:long:index']
+3gq2,adding to winners Q2,D1,recent,share_us,P3-0045,P3-0154,12,12,0,0,0,0,0.0748041,0.0494313,-0.290848,-0.277538,8,0,0,0.241443,['Q2-B2-noadd0.5-D1:recent:share_us'],0.277982,['Q2-B2-noadd0.5-D1:recent:share_us']
+3gq2,adding to winners Q2,H4,recent,share_us,P3-0045,P3-0154,12,12,0,0,0,0,-0.14629,-0.163318,-0.308527,-0.362218,12,0,0,0.0681139,['Q2-B1-noadd0.125-H4:recent:share_us'],0.205023,['Q2-B2-g1-H4:recent:share_us']

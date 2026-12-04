@@ -1,0 +1,5 @@
+stage,table,tf,track,group,published_run,rerun,tested_pub,tested_rerun,passed_A_pub,passed_A_rerun,survivors_pub,survivors_rerun,pooled_meanR_A_pub,pooled_meanR_A_rerun,pooled_meanR_B_pub,pooled_meanR_B_rerun,defs_numbers_changed,defs_status_changed,defs_in_one_run_only,max_abs_dmeanR_A,max_abs_dmeanR_A_def,max_abs_dmeanR_B,max_abs_dmeanR_B_def
+3j,stop audit,D1,long,index,P3-0050,P3-0151,364,364,0,0,0,0,-0.0589124,-0.0535738,0.0271144,0.0270928,314,0,0,0.272939,['I2-trend-N0-D1-long:index'],0.002387,['S4-none-N0-D1-long:index']
+3j,stop audit,D1,recent,share_us,P3-0050,P3-0151,364,364,3,3,2,2,-0.10072,-0.0965041,0.0425528,0.0457078,145,0,0,0.058275,['S4-none-N0-D1-recent:share_us'],0.076551,['S2-none-N0-D1-recent:share_us']
+3j,stop audit,H4,recent,share_us,P3-0050,P3-0151,364,364,6,5,0,0,-0.0315265,-0.031851,-0.0607978,-0.0453863,357,5,0,0.0270073,['I14-trend-E1-H4-recent:share_us'],0.733263,['S1-trend-N0-H4-recent:share_us']
+3j,stop audit,D1,long,fx_major_minor,P3-0050,P3-0151,364,364,0,0,0,0,-0.00326885,-0.00326885,-0.0412744,-0.0412744,0,0,0,0,['I1-none-E1-D1-long:fx_major_minor'],0,['I1-none-E1-D1-long:fx_major_minor']

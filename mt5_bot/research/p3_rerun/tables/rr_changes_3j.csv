@@ -1,0 +1,6 @@
+stage,table,tf,track,group,what,variant_id,n_A_pub,mean_r_A_pub,pass_A_pub,n_B_pub,mean_r_B_pub,pass_B_pub,survivor_pub,t_weekly_A_pub,n_A_new,mean_r_A_new,pass_A_new,n_B_new,mean_r_B_new,pass_B_new,survivor_new,t_weekly_A_new
+3j,stop audit,H4,recent,share_us,status,I12-trend-N0-H4-recent:share_us,425,0.540748,True,286,0.273664,False,False,3.01153,423,0.533948,False,283,0.455547,True,False,2.97542
+3j,stop audit,H4,recent,share_us,status,I6-none-N0-H4-recent:share_us,1616,-0.143716,False,860,0.184076,False,False,-0.975366,1608,-0.147331,False,848,0.343026,True,False,-1.00065
+3j,stop audit,H4,recent,share_us,status,S1-none-N0-H4-recent:share_us,1029,-0.536415,False,589,0.295717,False,False,-2.64381,1024,-0.512534,False,583,0.406931,True,False,-2.57254
+3j,stop audit,H4,recent,share_us,status,S11-none-N0-H4-recent:share_us,2645,-0.151504,False,2416,0.144408,False,False,-1.26554,2615,-0.150846,False,2401,0.200668,True,False,-1.2466
+3j,stop audit,H4,recent,share_us,status,S6-none-N0-H4-recent:share_us,1979,-0.0289533,False,1118,0.212523,False,False,-0.378735,1958,-0.0281267,False,1110,0.272057,True,False,-0.366842

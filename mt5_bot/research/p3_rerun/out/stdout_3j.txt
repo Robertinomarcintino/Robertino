@@ -1,0 +1,8 @@
+phase 1 done: 740 instruments, 129s, E1 mismatches (variant kernel vs base) = 0
+phase 2 done: 10885 definition x variant x cell rows
+part 1 done: 21 sets, 183s
+part-A passer details and benchmark done: 28 passers, 14 benchmarked, 7s
+RESULT P3-0151 variant_definitions_x_cells=9330 partA_passers=28 survivors=2
+RR-DONE ['P3-0151'] registered 936 rows in registry_rerun_3j.csv.gz 388
+
+--- stderr ---

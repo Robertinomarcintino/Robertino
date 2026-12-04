@@ -1,0 +1,4 @@
+RESULT P3-0154 part=Q2 definitions_x_cells=36 partA_passers=0 survivors=0 failed=0 wall=80s
+RR-DONE ['P3-0154'] registered 36 rows in registry_rerun_3gq2.csv.gz 80
+
+--- stderr ---

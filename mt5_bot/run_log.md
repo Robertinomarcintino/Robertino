@@ -403,6 +403,7 @@ Format: `date | type | id | what | result / decision`. Types: OWNER, DECISION, R
 | 2026-12-05 | OWNER | O-114 | Video link 13: `https://www.youtube.com/watch?v=tSTd_kvNFGw`. | Title from YouTube's public title service: "Top 10 Most Accurate Indicators on TradingView in 2026 (Backtested)" (channel TradeIQ). Not read yet. Added to the built-in list of `export/mac/12_fetch_video_transcripts.command` (now 13 links; 4 read, 9 to fetch). |
 | 2026-12-05 | OWNER | O-115 | Video link 14: `https://www.youtube.com/watch?v=7BTHM000us4`. | Title from YouTube's public title service: "The 3 BEST AI Indicators on TradingView - Ranked Worst to Best (With Proof!)" (channel Flux Charts). Not read yet. Added to the built-in list of `export/mac/12_fetch_video_transcripts.command` (now 14 links; 4 read, 10 to fetch). |
 | 2026-12-05 | OWNER | O-116 | Video link 15: `https://www.youtube.com/watch?v=PpysVy2NNQ4`. | Title from YouTube's public title service: "Scalping Strategy That Makes Him $1,000+/Day (Full Interview ...)" (an interview on the channel Desire To TRADE). Not read yet. Added to the built-in list of `export/mac/12_fetch_video_transcripts.command` (now 15 links; 4 read, 11 to fetch). |
+| 2026-12-05 | OWNER | O-117 | "what was the results from test on metatrader5?" | Answered in chat with the figures of run T-IT-1 (`ea/itre_v5/RUN_T-IT-1_in_sample.md`): settings, tester figures, positions by year, comparison with the rulebook's targets, and the three open points (history quality 0%, readings Q1 to Q5, small sample). |
 
 ## Open issues
 

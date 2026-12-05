@@ -1,0 +1,10 @@
+# run P3-0193 | data 8c1cdac9326c644a | D1 1987-01-01 .. 2021-12-31; H1 1999-01-04 .. 2021-12-31; H4 1999-01-04 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-05 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | addendum 17 sha256 e87bf30308d5624fad60e13bc6b2973d64143735bce107398e2b790dbd587e37
+tf,track,group,cell,setup,filter,exit,variant_id,n,min_stop_A,p01_stop_A,median_stop_A,max_stop_A,n_stop_below_quarter_A,min_r,max_r,n_r_below_minus_3,n_r_above_plus_10
+D1,video,A1,video:A1,V1,none,EC10,VID-V1-A1-D1-video5,941,2,2,2,2,0,-1.39223,160.557,0,4
+D1,video,A2,video:A2,V2,ema200,XO20,VID-V2-A2-D1-video7,695,1.5,1.5,1.5,1.5,0,-29.547,58.1527,30,7
+H4,video,A3,video:A3,V2,ema200,XO20,VID-V2-A3-H4-video7,1860,1.5,1.5,1.5,1.5,0,-3.26341,47.7586,4,27
+H1,video,A4,video:A4,V2,ema200,XO20,VID-V2-A4-H1-video7,7192,1.5,1.5,1.5,1.5,0,-9.1332,40.5648,113,73
+D1,video,A5,video:A5,V3,ema200,XC93,VID-V3-A5-D1-video7,644,1.5,1.5,1.5,1.5,0,-22.8458,29.1653,3,4
+H4,video,A6,video:A6,V3,ema200,XC93,VID-V3-A6-H4-video7,1770,1.5,1.5,1.5,1.5,0,-2.94606,37.2111,0,18
+H1,video,A7,video:A7,V3,ema200,XC93,VID-V3-A7-H1-video7,6952,1.5,1.5,1.5,1.5,0,-6.89714,24.3795,61,43
+D1,video,A8,video:A8,V4,none,X2,VID-V4-A8-D1-video2,685,0.0829231,0.556264,1.12447,3.21203,2,-1.23419,3.72046,0,0

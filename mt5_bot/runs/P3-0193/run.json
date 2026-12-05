@@ -1,0 +1,72 @@
+{
+  "run_id": "P3-0193",
+  "started_utc": "2026-12-05T23:26:58Z",
+  "script": "research/p3_videoset/run_block_a.py",
+  "arguments": [
+    "--smoke-note",
+    "scratch smoke runs of block A (all 8 rows, reduced control sets) and block B (4 cells, --limit) on the same code, plus a diagnostic of the control and benchmark kernels on 5 D1 FX instruments, all before this run; no rule, parameter or list was changed because of their figures (only bug fixes)"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "c9b5992ec8d53416b37207a525a0fcf7d2e8361a",
+  "status": "ok_with_left_out_instruments",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/runs/P3-0193/tables/results_rows.csv.gz",
+    "/home/user/Robertino/mt5_bot/runs/P3-0193/tables/definitions_rows.csv",
+    "/home/user/Robertino/mt5_bot/runs/P3-0193/tables/rows_instruments.csv",
+    "/home/user/Robertino/mt5_bot/runs/P3-0193/tables/boundaries_by_instrument.csv",
+    "/home/user/Robertino/mt5_bot/runs/P3-0193/tables/left_out_instruments.csv",
+    "/home/user/Robertino/mt5_bot/runs/P3-0193/tables/by_instrument.csv",
+    "/home/user/Robertino/mt5_bot/runs/P3-0193/tables/by_year.csv",
+    "/home/user/Robertino/mt5_bot/runs/P3-0193/tables/exits.csv",
+    "/home/user/Robertino/mt5_bot/runs/P3-0193/tables/nights_and_financing.csv",
+    "/home/user/Robertino/mt5_bot/runs/P3-0193/tables/stop_distance_and_r_extremes.csv",
+    "/home/user/Robertino/mt5_bot/runs/P3-0193/tables/signal_funnel.csv",
+    "/home/user/Robertino/mt5_bot/runs/P3-0193/tables/controls_v2_v3.csv",
+    "/home/user/Robertino/mt5_bot/runs/P3-0193/tables/trades.csv.gz",
+    "/home/user/Robertino/mt5_bot/reports/registry_stage3az.csv.gz"
+  ],
+  "study": "S3az-videos-part1-block-A",
+  "source": "real",
+  "counted": true,
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "cell_list_sha256": "4946a75db8b439e0500ea1a92ca55e0125fef7a33c549d584a25bfe1bc698522",
+  "addendum17_sha256": "e87bf30308d5624fad60e13bc6b2973d64143735bce107398e2b790dbd587e37",
+  "data_hash_full": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "cell_list_file_sha256": "4946a75db8b439e0500ea1a92ca55e0125fef7a33c549d584a25bfe1bc698522",
+  "finished_utc": "2026-12-05T23:27:08Z",
+  "notes": {
+    "wall_seconds": 9.4,
+    "date_range": "D1 1987-01-01 .. 2021-12-31; H1 1999-01-04 .. 2021-12-31; H4 1999-01-04 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31)",
+    "smoke": false,
+    "rows_run": 8,
+    "rows_in_addendum": 8,
+    "n_counted": 8,
+    "n_sets_controls": 100,
+    "control_seed_base": 20261221,
+    "n_survivors": 0,
+    "n_pass_A": 0,
+    "registry": "/home/user/Robertino/mt5_bot/reports/registry_stage3az.csv.gz",
+    "smoke_before_logged_run": "scratch smoke runs of block A (all 8 rows, reduced control sets) and block B (4 cells, --limit) on the same code, plus a diagnostic of the control and benchmark kernels on 5 D1 FX instruments, all before this run; no rule, parameter or list was changed because of their figures (only bug fixes)",
+    "left_out": [
+      "A3:US500",
+      "A4:US500",
+      "A6:US500",
+      "A7:US500"
+    ],
+    "readings": [
+      "R1 V1: the buy-stop price of bar j is the highest high of bars j-20..j-1 (as I9 of s3f); A of bar j-1; the open of the filling bar is not tested against the stop; the stop counts in the filling bar when its low touches it.",
+      "R2 V1: the channel trail is the lowest low of the 10 bars ending at the last closed bar (as exit EC of s3f), raised only; effective from the next bar.",
+      "R3 V2 / V3: EMA = ewm(span, adjust=False, min_periods=span) of closes (as research/p3_macross/ma.py); a signal needs every value it uses to be defined.",
+      "R4 V3: 'not above at the previous close' = EMA9 <= EMA21 at the previous close (both defined); the short cross mirrors it (EMA9 < EMA21 now, EMA9 >= EMA21 at the previous close).",
+      "R5 V2 / V3: a position exits at the open of bar k+1 when bar k closes beyond the opposite end of the channel (V2) or completes the opposite cross (V3); the entry bar's own close counts. A signal bar is acted on only when flat at its close or when the position exits at the next open by this rule; a position closed by a stop gap at an open without such an exit signal blocks that open.",
+      "R6 V4: a signal whose entry price (next open + spread) is at or below the stop price (signal low - 1 A) has no valid risk distance and is not taken (status entry_price_at_or_beyond_stop, counted).",
+      "R7 V4: a bar with high = low is never in the upper half; the signal bar needs range > 0.",
+      "R8 Nights held and the financing estimate are those of research/p3_macross (nights counted at the exit moment; today's swap table as it is, tab in research/p3_trend/trend.financing_price)."
+    ],
+    "addendum17_sha256": "e87bf30308d5624fad60e13bc6b2973d64143735bce107398e2b790dbd587e37",
+    "data_hash_full": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+    "cell_list_file_sha256": "4946a75db8b439e0500ea1a92ca55e0125fef7a33c549d584a25bfe1bc698522"
+  }
+}

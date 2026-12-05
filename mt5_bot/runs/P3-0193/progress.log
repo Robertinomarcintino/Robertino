@@ -1,0 +1,10 @@
+23:26:58 run P3-0193 started (smoke=False); 8 rows
+23:27:00 A1 V1 D1: 5 instruments, 941 trades, A 742 / mean -0.6461 / t -7.79, B 199 / mean 0.6623 / t 0.81, survivor=False (0s)
+23:27:01 A2 V2 D1: 7 instruments, 695 trades, A 490 / mean -0.5965 / t -1.98, B 205 / mean -0.1190 / t -0.57, survivor=False (0s)
+23:27:04 A3 V2 H4: 6 instruments, 1860 trades, A 1276 / mean 0.0709 / t 0.94, B 584 / mean 0.0733 / t 0.55, survivor=False (0s)
+23:27:06 A4 V2 H1: 6 instruments, 7192 trades, A 5018 / mean -0.1159 / t -2.57, B 2174 / mean 0.0688 / t 1.17, survivor=False (1s)
+23:27:06 A5 V3 D1: 7 instruments, 644 trades, A 449 / mean 0.2796 / t 1.95, B 195 / mean 0.1540 / t 0.93, survivor=False (0s)
+23:27:07 A6 V3 H4: 6 instruments, 1770 trades, A 1212 / mean 0.1200 / t 1.89, B 558 / mean 0.1841 / t 1.50, survivor=False (0s)
+23:27:07 A7 V3 H1: 6 instruments, 6952 trades, A 4932 / mean -0.0469 / t -1.37, B 2020 / mean 0.0603 / t 1.24, survivor=False (1s)
+23:27:07 A8 V4 D1: 2 instruments, 685 trades, A 227 / mean -0.0140 / t -0.31, B 458 / mean 0.0528 / t 1.29, survivor=False (0s)
+23:27:08 done: 8 rows, 0 survivors, wall 9s

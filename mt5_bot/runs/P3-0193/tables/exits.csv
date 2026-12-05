@@ -1,0 +1,26 @@
+# run P3-0193 | data 8c1cdac9326c644a | D1 1987-01-01 .. 2021-12-31; H1 1999-01-04 .. 2021-12-31; H4 1999-01-04 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-05 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | addendum 17 sha256 e87bf30308d5624fad60e13bc6b2973d64143735bce107398e2b790dbd587e37
+tf,track,group,cell,setup,filter,exit,variant_id,part,n,n_stop,n_gap_stop,n_bar_limit_or_second_close,n_channel_trail_stop,n_opposite_signal_at_open,n_close_in_upper_half,ended_by_bar_limit,bar_limit,mean_held_bars,median_held_bars
+D1,video,A1,video:A1,V1,none,EC10,VID-V1-A1-D1-video5,A,742,583,2,0,157,0,0,0,256,5.36927,1
+D1,video,A1,video:A1,V1,none,EC10,VID-V1-A1-D1-video5,B,199,78,8,0,113,0,0,0,256,12.9296,10
+D1,video,A1,video:A1,V1,none,EC10,VID-V1-A1-D1-video5,all,941,661,10,0,270,0,0,0,256,6.96812,1
+D1,video,A2,video:A2,V2,ema200,XO20,VID-V2-A2-D1-video7,A,490,274,56,0,0,160,0,0,1024,26.0143,11
+D1,video,A2,video:A2,V2,ema200,XO20,VID-V2-A2-D1-video7,B,205,116,23,0,0,66,0,0,1024,23.9854,9
+D1,video,A2,video:A2,V2,ema200,XO20,VID-V2-A2-D1-video7,all,695,390,79,0,0,226,0,0,1024,25.4158,10
+H4,video,A3,video:A3,V2,ema200,XO20,VID-V2-A3-H4-video7,A,1276,793,47,0,0,436,0,0,1024,27.8362,13
+H4,video,A3,video:A3,V2,ema200,XO20,VID-V2-A3-H4-video7,B,584,389,6,0,0,189,0,0,1024,25.5,13
+H4,video,A3,video:A3,V2,ema200,XO20,VID-V2-A3-H4-video7,all,1860,1182,53,0,0,625,0,0,1024,27.1027,13
+H1,video,A4,video:A4,V2,ema200,XO20,VID-V2-A4-H1-video7,A,5018,3096,283,0,0,1639,0,0,1024,26.605,14
+H1,video,A4,video:A4,V2,ema200,XO20,VID-V2-A4-H1-video7,B,2174,1452,20,0,0,702,0,0,1024,26.0635,14
+H1,video,A4,video:A4,V2,ema200,XO20,VID-V2-A4-H1-video7,all,7192,4548,303,0,0,2341,0,0,1024,26.4413,14
+D1,video,A5,video:A5,V3,ema200,XC93,VID-V3-A5-D1-video7,A,449,181,12,0,0,256,0,0,1024,22.6058,12
+D1,video,A5,video:A5,V3,ema200,XC93,VID-V3-A5-D1-video7,B,195,79,7,0,0,109,0,0,1024,21.6564,14
+D1,video,A5,video:A5,V3,ema200,XC93,VID-V3-A5-D1-video7,all,644,260,19,0,0,365,0,0,1024,22.3183,13
+H4,video,A6,video:A6,V3,ema200,XC93,VID-V3-A6-H4-video7,A,1212,571,23,0,0,618,0,0,1024,21.755,12
+H4,video,A6,video:A6,V3,ema200,XC93,VID-V3-A6-H4-video7,B,558,281,1,0,0,276,0,0,1024,20.6039,11
+H4,video,A6,video:A6,V3,ema200,XC93,VID-V3-A6-H4-video7,all,1770,852,24,0,0,894,0,0,1024,21.3921,12
+H1,video,A7,video:A7,V3,ema200,XC93,VID-V3-A7-H1-video7,A,4932,2291,149,0,0,2492,0,0,1024,19.7046,11
+H1,video,A7,video:A7,V3,ema200,XC93,VID-V3-A7-H1-video7,B,2020,1011,19,0,0,990,0,0,1024,19.7361,11
+H1,video,A7,video:A7,V3,ema200,XC93,VID-V3-A7-H1-video7,all,6952,3302,168,0,0,3482,0,0,1024,19.7138,11
+D1,video,A8,video:A8,V4,none,X2,VID-V4-A8-D1-video2,A,227,49,4,61,0,0,113,0,2,1.34802,1
+D1,video,A8,video:A8,V4,none,X2,VID-V4-A8-D1-video2,B,458,106,2,95,0,0,255,0,2,1.29476,1
+D1,video,A8,video:A8,V4,none,X2,VID-V4-A8-D1-video2,all,685,155,6,156,0,0,368,0,2,1.31241,1

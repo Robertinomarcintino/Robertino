@@ -147,3 +147,45 @@ def week_edges(cal: pd.DataFrame, drop_first_last_week: bool = True) -> pd.DataF
     if drop_first_last_week and len(w) > 2:
         w = w.iloc[1:-1]
     return w[w["has_wed"]].reset_index()
+
+
+# ----------------------------------------------------------------------------------------------------------------------------------
+# Week-by-week shift of the tick-volume profile against a reference profile (relative clock; says nothing about the absolute clock)
+SHIFTS = (-2, -1, 0, 1, 2)
+
+
+def week_profiles(frames: list, days=(1, 2, 3)) -> pd.DataFrame:
+    """Per week: share-of-day profile over server hours 0..23 (Tue-Thu bars only, relative volume pooled over the instruments).
+    ``frames``: DataFrames with columns week, kind, year, block, wd, hour, rel (rel = volume / instrument-year mean). Weeks with fewer than 22 hours present are dropped."""
+    d = pd.concat(frames)
+    x = d[d["wd"].isin(days)]
+    prof = x.groupby(["week", "hour"])["rel"].mean().unstack()
+    n = x.groupby("week").size().rename("bars")
+    prof = prof.dropna(thresh=22)
+    sh = prof.div(prof.sum(axis=1), axis=0)
+    meta = d.groupby("week")[["kind", "year", "block"]].first()
+    return sh.join(meta).join(n)
+
+
+def best_shift(v: np.ndarray, ref: np.ndarray, lo: int = 4, hi: int = 19) -> tuple:
+    """Shift s in -2..2 maximising corr(ref[h], v[h+s]) over hours lo..hi (NaN-safe). s = +1: events appear one hour LATER in the stamps than in the reference.
+    Returns (s, corr at s, corr at 0)."""
+    hs = np.arange(lo, hi + 1)
+    sc = {}
+    for s in SHIFTS:
+        a, b = ref[hs], v[hs + s]
+        m = ~(np.isnan(a) | np.isnan(b))
+        sc[s] = np.corrcoef(a[m], b[m])[0, 1] if m.sum() > 5 else np.nan
+    s = max(sc, key=lambda k: -np.inf if np.isnan(sc[k]) else sc[k])
+    return s, sc[s], sc[0]
+
+
+def segments(df: pd.DataFrame, col: str) -> pd.DataFrame:
+    """Runs of consecutive weeks (rows in week order) with the same value of ``col``: first Monday, last Monday, weeks, value, kinds (W winter, s summer)."""
+    d = df.sort_values("week").reset_index(drop=True)
+    g = (d[col] != d[col].shift()).cumsum()
+    rows = []
+    for _, x in d.groupby(g):
+        rows.append({"from_monday": x["monday"].iloc[0], "to_monday": x["monday"].iloc[-1], "weeks": len(x), col: x[col].iloc[0],
+                     "kinds": "".join("W" if k == "a_winter" else "s" for k in x["kind"])})
+    return pd.DataFrame(rows)

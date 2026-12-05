@@ -48,7 +48,7 @@ def main():
     assert not (runs_root / RUN_ID).exists(), "%s exists already" % RUN_ID
     dh = dl.data_hash(C.REPO, C.EXPORT)
     cell = [c for c in V.cell_rows(CELL[0]) if c["track"] == CELL[1] and c["group"] == CELL[2]][0]
-    cals, profs, shown = {}, [], []
+    cals, profs, shown, relframes = {}, [], [], []
     for s in INSTR:
         row = [r for r in cell["rows"] if r["symbol"] == s][0]
         u = H.load_unit(row["file_name"], "H1")
@@ -58,6 +58,9 @@ def main():
         vol = u["tick_volume"].to_numpy(np.float64)
         cal = TB.calendar(t)
         cals[s] = cal
+        cal2 = cal.copy()
+        cal2["rel"] = vol / pd.Series(vol).groupby(cal["year"].to_numpy()).transform("mean").to_numpy()
+        relframes.append(cal2)
         p = TB.profile_table(cal, vol)
         p.insert(0, "instrument", s)
         profs.append(p)
@@ -172,6 +175,52 @@ def main():
     m0 = ew[(ew["instrument"] == "EURUSD") & ew["mon00"]][["week", "year", "kind"]].copy()
     m0["monday"] = [str(dt.date(1970, 1, 1) + dt.timedelta(days=int(x))) for x in m0["week"]]
     outs.append(write_table(m0[["monday", "year", "kind"]], "tb_%s_eurusd_weeks_with_monday_0000.csv" % RUN_ID, ft))
+
+    # ---- week-by-week shift of the tick-volume profile against the 2008-2012 normal-week profile (relative clock)
+    WP = TB.week_profiles(relframes)
+    hc = list(range(24))
+    A = WP[hc].to_numpy()
+    kind, yr = WP["kind"].to_numpy(), WP["year"].to_numpy()
+    ref = {k: np.nanmean(A[(kind == k) & (yr >= 2008) & (yr <= 2012)], axis=0) for k in ("a_winter", "b_summer")}
+    mons = [dt.date(1970, 1, 1) + dt.timedelta(days=int(w)) for w in WP.index]
+    rows = []
+    for i, w in enumerate(WP.index):
+        sw, cw, _ = TB.best_shift(A[i], ref["a_winter"])
+        ss, cs, _ = TB.best_shift(A[i], ref["b_summer"])
+        norm = kind[i] in ("a_winter", "b_summer")
+        rows.append({"week": int(w), "monday": str(mons[i]), "kind": kind[i], "year": int(yr[i]), "block": WP["block"].iloc[i], "bars_tue_thu_3_instruments": int(WP["bars"].iloc[i]),
+                     "shift_vs_winter_ref": sw, "corr_vs_winter_ref": cw, "shift_vs_summer_ref": ss, "corr_vs_summer_ref": cs,
+                     "shift_vs_own_season_ref": (sw if kind[i] == "a_winter" else ss) if norm else np.nan,
+                     "shift_vs_other_season_ref": (ss if kind[i] == "a_winter" else sw) if norm else np.nan})
+    WK = pd.DataFrame(rows)
+    outs.append(write_table(WK, "tb_%s_week_shift.csv" % RUN_ID, ft))
+    NW = WK[WK["kind"].isin(["a_winter", "b_summer"])].copy()
+    outs.append(write_table(TB.segments(NW, "shift_vs_own_season_ref"), "tb_%s_shift_segments_normal_weeks.csv" % RUN_ID, ft))
+    outs.append(write_table(NW.groupby(["block", "kind", "shift_vs_own_season_ref"]).size().reset_index(name="weeks"), "tb_%s_shift_own_season_by_block.csv" % RUN_ID, ft))
+    outs.append(write_table(NW.groupby(["block", "kind", "shift_vs_other_season_ref"]).size().reset_index(name="weeks"), "tb_%s_shift_other_season_by_block.csv" % RUN_ID, ft))
+    outs.append(write_table(NW.groupby(["year", "kind", "shift_vs_own_season_ref"]).size().reset_index(name="weeks"), "tb_%s_shift_own_season_by_year.csv" % RUN_ID, ft))
+    # mismatch weeks: shift of the London window (hours 6..13) and of the US window (hours 12..20) against the mean profile of the normal weeks within +-8 weeks
+    mm = []
+    idx_norm = np.array([k in ("a_winter", "b_summer") for k in kind])
+    wk_arr = WP.index.to_numpy()
+    for i in range(len(WP)):
+        if kind[i] in ("c_spring", "d_autumn"):
+            near = idx_norm & (np.abs(wk_arr - wk_arr[i]) <= 8 * 7)
+            if near.sum() < 4:
+                continue
+            r_ = np.nanmean(A[near], axis=0)
+            sl, cl, _ = TB.best_shift(A[i], r_, 6, 13)
+            su, cu, _ = TB.best_shift(A[i], r_, 12, 20)
+            mm.append({"monday": str(mons[i]), "kind": kind[i], "year": int(yr[i]), "block": WP["block"].iloc[i], "neighbour_normal_weeks": int(near.sum()),
+                       "shift_london_window_6_13": sl, "corr_london": cl, "shift_us_window_12_20": su, "corr_us": cu})
+    MM = pd.DataFrame(mm)
+    outs.append(write_table(MM, "tb_%s_mismatch_week_window_shifts.csv" % RUN_ID, ft))
+    srows = []
+    for (b, k), g in MM.groupby(["block", "kind"]):
+        c3 = lambda col: "%d/%d/%d" % tuple(int((g[col] == v).sum()) for v in (-1, 0, 1))   # noqa: E731
+        srows.append({"block": b, "kind": k, "weeks": len(g), "london_window_shift_counts(-1/0/+1)": c3("shift_london_window_6_13"), "us_window_shift_counts(-1/0/+1)": c3("shift_us_window_12_20"),
+                      "london_other": int((~g["shift_london_window_6_13"].isin([-1, 0, 1])).sum()), "us_other": int((~g["shift_us_window_12_20"].isin([-1, 0, 1])).sum())})
+    outs.append(write_table(pd.DataFrame(srows), "tb_%s_mismatch_window_shift_summary.csv" % RUN_ID, ft))
 
     runlog.finish_run(run, outs, "ok", notes={"date_range": rng, "instruments": list(INSTR), "wall_seconds": round(time.time() - t0, 1), "unit": "server hour as stamped; week = Monday-based, kind from zoneinfo at Wednesday noon; year = year of the Monday"})
     print("done", RUN_ID, round(time.time() - t0, 1), "s")

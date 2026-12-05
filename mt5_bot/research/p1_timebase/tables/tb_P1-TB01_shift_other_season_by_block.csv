@@ -1,0 +1,24 @@
+# run P1-TB01 | data 8c1cdac9326c644a | EURUSD+GBPUSD+USDJPY H1 1999-01-04 .. 2018-12-31 (discovery, loader cut-off 2019-01-01) | cost model cm-mt5-0.1 | 2026-12-05 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+block,kind,shift_vs_other_season_ref,weeks
+1999-2006,a_winter,-2,5
+1999-2006,a_winter,-1,47
+1999-2006,a_winter,0,114
+1999-2006,a_winter,1,5
+1999-2006,b_summer,-2,9
+1999-2006,b_summer,-1,55
+1999-2006,b_summer,0,170
+1999-2006,b_summer,1,4
+2007-2012,a_winter,-1,4
+2007-2012,a_winter,0,104
+2007-2012,a_winter,1,2
+2007-2012,b_summer,-2,1
+2007-2012,b_summer,-1,7
+2007-2012,b_summer,0,175
+2007-2012,b_summer,1,1
+2013-2018,a_winter,0,39
+2013-2018,a_winter,1,68
+2013-2018,a_winter,2,1
+2013-2018,b_summer,-1,1
+2013-2018,b_summer,0,107
+2013-2018,b_summer,1,74
+2013-2018,b_summer,2,1

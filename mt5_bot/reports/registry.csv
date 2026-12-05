@@ -393,3 +393,4 @@ SAU-S3AU:P3-0186,P3-0186,2026-12-04,3,s3au_exits,0511991430818fa2bb32595687fbe33
 OWN-HYBRID-v1.1-T-HY-1,T-HY-1,2026-12-04,3,owner_hybrid_tester,5f5462a7184664ed36068c22c4f892e2ab75333c2056aabd9564e8b7da1ffeb3,US30/XAUUSD,H1/H4,both,discovery,mt5-tester,mt5-tester,39,0.1795,0.51,,,,,,
 CZ34-S3AV:P3-0187,P3-0187,2026-12-04,3,s3av_trail_apart,b9c6f2aeb02fa88575366284d314ddabdf9ee4e1a47dd7c7b5ad7659ace6d488,all,H1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,45,,,,,,,,
 CZ34-S3AV:P3-0188,P3-0188,2026-12-04,3,s3av_trail_apart,b9c6f2aeb02fa88575366284d314ddabdf9ee4e1a47dd7c7b5ad7659ace6d488,all,H4,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,150,,,,,,,,
+HOMEHRS-S3AW:P3-0190,P3-0190,2026-12-05,3,s3aw_home_hours,5e44c18763eeb87e58ed4592af1657786afbbf66fcc22a451af7465a19e26929,EURUSD,H1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,3,,,,,,,,

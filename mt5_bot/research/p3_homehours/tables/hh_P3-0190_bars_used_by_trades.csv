@@ -1,0 +1,11 @@
+# run P3-0190 | data 8c1cdac9326c644a | EURUSD H1 1999-01-04 .. 2018-12-31 (discovery; part A < 2013-01-01 <= part B) | cost model cm-mt5-0.1 | 2026-12-05 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+definition,part,distinct_bars_used
+W1,A,7254
+W1,B,3100
+W1,all,10354
+W2,A,7208
+W2,B,3050
+W2,all,10258
+W3,A,10871
+W3,B,4628
+W3,all,15499

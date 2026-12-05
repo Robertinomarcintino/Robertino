@@ -1,0 +1,39 @@
+{
+  "run_id": "P3-0189",
+  "started_utc": "2026-12-05T19:00:18Z",
+  "script": "research/p3_homehours/run_homehours.py",
+  "arguments": [],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "86771646e3e51a4835f492da5c368544ae8e5c94",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_homehours/tables/hh_P3-0189_eurusd_return_by_london_hour_part.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_homehours/tables/hh_P3-0189_eurusd_return_by_london_hour_year.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_homehours/tables/hh_P3-0189_windows_before_costs.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_homehours/tables/hh_P3-0189_windows_before_costs_by_year.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_homehours/tables/hh_P3-0189_time_labels_known_dates.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_homehours/tables/hh_P3-0189_volume_jump_at_london_open.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_homehours/tables/hh_P3-0189_eurusd_bars_per_year.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_homehours/tables/hh_P3-0189_eurusd_bars_weekday_by_server_hour.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_homehours/tables/hh_P3-0189_bars_used.csv"
+  ],
+  "study": "S3aw-home-hours-description",
+  "source": "real",
+  "broken_bar_rule": "D-046",
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "addendum14_sha256": "6efdc545c91dcf164ba11ef159eadebe1b908eaaae9b0ae7dfff21f1a9712098",
+  "counted": false,
+  "finished_utc": "2026-12-05T19:00:19Z",
+  "notes": {
+    "date_range": "1999-01-04 .. 2018-12-31",
+    "boundary_epoch": 1356998400,
+    "boundary_rule": "fixed",
+    "share_bars_before_fixed_date": 0.6052999834394001,
+    "range_A": "1999-01-04 .. 2012-12-31",
+    "range_B": "2013-01-01 .. 2018-12-31",
+    "wall_seconds": 2.9,
+    "counted": false
+  }
+}

@@ -1,0 +1,27 @@
+# run P3-0190 | data 8c1cdac9326c644a | EURUSD H1 1999-01-04 .. 2018-12-31 (discovery; part A < 2013-01-01 <= part B) | cost model cm-mt5-0.1 | 2026-12-05 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+definition,part,reason,legs
+W1,A,no entry bar,14
+W1,A,no entry and no exit bar,9
+W1,A,no exit bar,1
+W1,B,no entry and no exit bar,12
+W1,B,no entry bar,3
+W1,all,no entry and no exit bar,21
+W1,all,no entry bar,17
+W1,all,no exit bar,1
+W2,A,no exit bar,37
+W2,A,no entry and no exit bar,9
+W2,A,no entry bar,1
+W2,B,no exit bar,28
+W2,B,no entry and no exit bar,12
+W2,all,no exit bar,65
+W2,all,no entry and no exit bar,21
+W2,all,no entry bar,1
+W3,A,no exit bar,38
+W3,A,no entry and no exit bar,18
+W3,A,no entry bar,15
+W3,B,no exit bar,28
+W3,B,no entry and no exit bar,24
+W3,B,no entry bar,3
+W3,all,no exit bar,66
+W3,all,no entry and no exit bar,42
+W3,all,no entry bar,18

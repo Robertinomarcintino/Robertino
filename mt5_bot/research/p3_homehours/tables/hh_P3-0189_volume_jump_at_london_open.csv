@@ -1,0 +1,4 @@
+# run P3-0189 | data 8c1cdac9326c644a | EURUSD H1 1999-01-04 .. 2018-12-31 (discovery; part A < 2013-01-01 <= part B) | cost model cm-mt5-0.1 | 2026-12-05 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+weeks,part,bars,volume_ratio_London_08_over_07,volume_ratio_London_09_over_08
+mismatch weeks,B (2013-2018),2447,1.11889,0.884983
+other weeks,B (2013-2018),34250,1.4878,1.10442

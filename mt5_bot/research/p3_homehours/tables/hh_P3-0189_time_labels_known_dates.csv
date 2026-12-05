@@ -1,0 +1,14 @@
+# run P3-0189 | data 8c1cdac9326c644a | EURUSD H1 1999-01-04 .. 2018-12-31 (discovery; part A < 2013-01-01 <= part B) | cost model cm-mt5-0.1 | 2026-12-05 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+case,london_date,london_hour,server_time,bar_exists,open,spread_points,passes_D035
+winter,2015-01-14,5,2015-01-14 07:00:00,True,1.17732,1,True
+winter,2015-01-14,13,2015-01-14 15:00:00,True,1.17534,0,True
+winter,2015-01-14,21,2015-01-14 23:00:00,True,1.17759,1,True
+summer,2015-07-15,5,2015-07-15 07:00:00,True,1.09963,1,True
+summer,2015-07-15,13,2015-07-15 15:00:00,True,1.10191,0,True
+summer,2015-07-15,21,2015-07-15 23:00:00,True,1.09463,1,True
+mismatch March,2015-03-16,5,2015-03-16 08:00:00,True,1.0508,1,True
+mismatch March,2015-03-16,13,2015-03-16 16:00:00,True,1.05455,0,True
+mismatch March,2015-03-16,21,2015-03-17 00:00:00,True,1.05679,34,False
+mismatch late Oct,2015-10-28,5,2015-10-28 08:00:00,True,1.10341,1,True
+mismatch late Oct,2015-10-28,13,2015-10-28 16:00:00,True,1.10877,0,True
+mismatch late Oct,2015-10-28,21,2015-10-29 00:00:00,True,1.09214,39,False

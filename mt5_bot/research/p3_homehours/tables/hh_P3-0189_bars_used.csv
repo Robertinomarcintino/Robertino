@@ -1,0 +1,5 @@
+# run P3-0189 | data 8c1cdac9326c644a | EURUSD H1 1999-01-04 .. 2018-12-31 (discovery; part A < 2013-01-01 <= part B) | cost model cm-mt5-0.1 | 2026-12-05 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+instrument,bars_total,bars_part_A,bars_part_B,first_bar,last_bar,round_trip_commission_price,bars_failing_D035
+EURUSD,124024,86917,37107,1999-01-04 11:00:00,2018-12-31 23:00:00,7e-05,4188
+USDJPY,123928,86814,37114,1999-01-04 08:00:00,2018-12-31 23:00:00,0.0096663,5205
+GBPUSD,123939,86831,37108,1999-01-04 08:00:00,2018-12-31 23:00:00,7e-05,4188

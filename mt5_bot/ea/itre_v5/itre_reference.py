@@ -83,6 +83,25 @@ def trigger_ok(m1, s, pool_x, body_frac=0.55):
     return struct, body, fvg
 
 
+def impulse_ok(m1, s, bars=3, body_frac=0.55):
+    """Multi-bar impulse (owner left the definition to the lead, D-096): `bars` M1 bars in a row that each close in the
+    trade direction and beyond the bar before, joint body (open of the oldest to close of the newest) >= body_frac
+    of the joint range."""
+    hi = max(xh(m1[b], s) for b in range(1, bars + 1))
+    lo = min(xl(m1[b], s) for b in range(1, bars + 1))
+    for b in range(1, bars + 1):
+        if not xc(m1[b], s) > xo(m1[b], s):
+            return False
+        if b < bars and not xc(m1[b], s) > xc(m1[b + 1], s):
+            return False
+    return (xc(m1[1], s) - xo(m1[bars], s)) >= body_frac * (hi - lo)
+
+
+def kz2_box(kz1_start_min, kz2_start_min):
+    """Killzone-2 box (D-096): the session before it, from the start of killzone 1 to the minute before killzone 2."""
+    return kz1_start_min, (kz2_start_min - 1) % 1440
+
+
 def stretch_case(stretch, atr, a=0.75, b=1.35):
     if stretch <= a * atr:
         return "A"

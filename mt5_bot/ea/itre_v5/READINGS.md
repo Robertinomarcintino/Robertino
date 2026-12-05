@@ -7,17 +7,19 @@ Every number and rule in it is used exactly as written and is an input of the bo
 
 This file lists only the places where the rulebook is silent, has two possible readings, or needs something
 the Strategy Tester does not offer. Each item is **mine, not the owner's**, until he confirms it (D-089).
-No result is reported as a result of his rule while an item marked OPEN is unanswered.
+Q1–Q5 were answered in O-068 (see the table).
 
-## Asked of the owner (OPEN)
+## Asked of the owner — answered in O-068
 
-| # | Place | What is missing | Filled in for now (mine) |
+| # | Place | His answer | What is built (the lead's decision by his word, D-096) |
 |---|---|---|---|
-| Q1 | §2.2, Step 2 pool A | One pre-session box per instrument is given (gold 01:05–08:59, Japan 19:00–01:59). Which box gives the session low/high in killzone 2? | The same box, still subject to the "not closed through" check; plus the M15 fractals. Switch `InpKZ2UsesBox`. |
-| Q2 | Step 4.2 third bullet | "FVG OR Multi-Bar Impulse": only the FVG formula is given. | FVG required (the only defined form). |
-| Q3 | Step 5.3 point 5 | Stagnation exit: tested once at 40 minutes or at every M5 close from 40 minutes on? | Every M5 close from 40 minutes after the fill, while stage 1 is not done. Switch `InpStagnationOnce`. |
-| Q4 | Step 0.1 | When does risk return from 0.25% to 0.50%? | When equity is back above peak × 0.95. |
-| Q5 | §4.1 | Test deposit; delay 25 or 50 ms; the window 2022.01.01–2026.12.01 overlaps the periods the project kept unseen (from 2022-12-01, and sealed from 2025-12-01). | Nothing run until he answers. 70/30 by calendar days: in-sample to 2025.06.10, out-of-sample from 2025.06.10. |
+| Q1 | Killzone-2 box | "best logical decision" | The session before killzone 2: from the start of killzone 1 to the minute before killzone 2 (gold 09:00–14:29, Japan 02:00–16:29). Reason: the rulebook's own table calls killzone 1 "London sweeping Asia" and killzone 2 "NY sweeping London". `InpKZ2BoxMode`. |
+| Q2 | "FVG OR Multi-Bar Impulse" | "look for multi bar impulse and use best logic" | Impulse = 3 M1 bars in a row that each close in the trade direction and beyond the bar before, with the joint body (open of the oldest to close of the newest) at least 0.55 of the joint range. 3 is the FVG's own bar count, 0.55 the rulebook's displacement ratio; no new number. The limit price of case B keeps the rulebook's formula. `InpAllowMultiBarImpulse`, `InpImpulseBars`. |
+| Q3 | Stagnation exit | "Idk what you mean by that" | Tested at every M5 close from minute 40 on while stage 1 is not done (the lead's reading; explained to him again). `InpStagnationOnce`. |
+| Q4 | Throttle recovery | "use the best logic" | Risk is 0.25% while equity is at or below peak − 5%, 0.50% otherwise: the rulebook's condition read at every tick, no added number. |
+| Q5 | Test setup | "change the date for unseen part as well" | Window as the rulebook has it; the project's unseen period follows his 70/30 split (unseen from 2025.06.11). Deposit 100,000 and delay 50 ms are the lead's. See `TEST_PROTOCOL.md`. |
+
+All of these are the lead's choices made on the owner's word, fixed before any run.
 
 ## Readings that follow the text as literally as possible (mine)
 

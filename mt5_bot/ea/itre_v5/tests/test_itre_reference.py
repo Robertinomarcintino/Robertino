@@ -171,3 +171,24 @@ def test_trail_ratchet_invariants():
     # short mirror: x-space values are negated prices
     new = R.trail_new_sl(-1, entry, risk, cur_sl=1999.55, price=1989.0, fractal_x=-1994.0, chand_x=-1988.0, atr=atr, point=pt)
     assert abs(new - 1992.8) < 1e-9
+
+
+def test_impulse_three_bars_long_and_short():
+    up = [None, bar(102.0, 103.1, 101.9, 103.0), bar(101.0, 102.1, 100.9, 102.0), bar(100.0, 101.1, 99.9, 101.0)]
+    assert R.impulse_ok(up, 1)                       # joint body 3.0 of joint range 3.2
+    dn = [None, bar(101.0, 101.1, 99.9, 100.0), bar(102.0, 102.1, 100.9, 101.0), bar(103.0, 103.1, 101.9, 102.0)]
+    assert R.impulse_ok(dn, -1) and not R.impulse_ok(dn, 1)
+    # one bar closes against the direction: no impulse
+    mixed = [None, up[1], bar(102.0, 102.1, 100.9, 101.0), up[3]]
+    assert not R.impulse_ok(mixed, 1)
+    # closes rise but wicks are long: joint body below 55% of joint range
+    wicky = [None, bar(100.4, 103.0, 99.0, 100.6), bar(100.2, 103.0, 99.0, 100.4), bar(100.0, 103.0, 99.0, 100.2)]
+    assert not R.impulse_ok(wicky, 1)
+    # close not beyond the close before
+    flat = [None, bar(101.9, 102.1, 101.8, 102.0), bar(101.0, 102.1, 100.9, 102.0), bar(100.0, 101.1, 99.9, 101.0)]
+    assert not R.impulse_ok(flat, 1)
+
+
+def test_kz2_box_is_the_session_before():
+    assert R.kz2_box(9 * 60, 14 * 60 + 30) == (540, 869)        # gold: 09:00 .. 14:29
+    assert R.kz2_box(2 * 60, 16 * 60 + 30) == (120, 989)        # Japan: 02:00 .. 16:29

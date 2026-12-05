@@ -155,7 +155,8 @@ EXPECT = {
     "InpTrailChandAtr": "1.2", "InpTrailChandBars": "4", "InpTrailMinPoints": "2", "InpStagnationMinutes": "40",
     "InpStagnationMaxR": "0.50",
     # switches asked of the owner (Q1..Q3) and safety defaults
-    "InpKZ2UsesBox": "true", "InpStagnationOnce": "false", "InpAllowRealAccount": "false",
+    "InpKZ2BoxMode": "ITRE_KZ2BOX_SESSION_BEFORE", "InpAllowMultiBarImpulse": "true", "InpImpulseBars": "3",
+    "InpStagnationOnce": "false", "InpAllowRealAccount": "false",
     "InpReleaseLock": "false", "InpTesterRunWithoutNewsFile": "false", "InpRequireHedging": "true",
     "InpNewsFile": "itre_calendar.csv",
 }

@@ -1,0 +1,32 @@
+# ITRE-v5 — test protocol (frozen before the first run)
+
+Source: owner's rulebook §4 (O-067) and his answers O-068. Bot file `ITRE_v5.mq5`, 2255 lines, sha256 `22841d5001f1d3f34ec21c8cc0a55c04ba3f1bf2ed4f8965e76303bcaba89f2f`
+(inputs at default). A change to the bot after a run is a new variant, counted in N.
+
+| Item | Value | Whose |
+|---|---|---|
+| Symbol | XAUUSD first (the rulebook's primary engine); JPN225 afterwards as its own run | rulebook / order mine |
+| Chart timeframe | M5 | rulebook ("recommended M5 or M1") |
+| Model | Every tick based on real ticks | rulebook |
+| Delay | 50 ms | rulebook gives 25 or 50; choice mine |
+| Deposit | 100,000 USD | mine (not given; as in his last run) |
+| Window | 2022.01.01 – 2026.12.01 | rulebook, confirmed O-068 |
+| In-sample (70% of 1,795 days) | 2022.01.01 – 2025.06.10 | rulebook's split, date computed |
+| Unseen (30%) | 2025.06.11 – 2026.12.01 | rulebook's split; O-068: the project's unseen date follows it |
+| News file | `itre_calendar.csv` from his terminal's calendar | reading M5 |
+
+Order of runs
+1. Compile both files (0 errors).
+2. Calendar export script, once.
+3. In-sample run, XAUUSD, defaults. Counted (N + 1).
+4. Rulebook §4.3 perturbation on the in-sample period: one run with the M5 penetration bounds and the EMA periods all
+   10% lower (0.108 / 0.765; EMA 45 / 45 / 180) and one with all 10% higher (0.132 / 0.935; EMA 55 / 55 / 220).
+   Counted (N + 2). The rulebook's test: profit factor must not fall below 1.30.
+5. Unseen run, once, only on the owner's word, with nothing changed after step 3 for the purpose of passing.
+
+Benchmarks on the unseen run, exactly as the rulebook gives them: profit factor >= 1.55; maximum equity drawdown
+<= 6.5% at 0.50% risk; recovery factor >= 3.5; win rate >= 45% with average win / average loss >= 2.1.
+A success is called only if all of them hold on the unseen run (D-039). Every result is reported in full, negative ones too.
+
+Data handling: the in-sample journal comes through command 11. The unseen run includes dates from 2025-12-01 on, which
+this project does not load here; its result is read from the owner's screenshot of the Backtest tab (summary figures only).

@@ -338,6 +338,7 @@ Format: `date | type | id | what | result / decision`. Types: OWNER, DECISION, R
 | 2026-12-05 | OWNER | O-075 | "when should I run it?" Answer: now; steps for the in-sample run given as fixed in `ea/itre_v5/TEST_PROTOCOL.md` (ITRE_v5, XAUUSD, M5, 2022.01.01 to 2025.06.10, every tick based on real ticks, 50 ms, 100,000 USD, inputs at default). Leverage is not fixed in the protocol: left at the value the tester shows, read from the journal afterwards (mine, not his). |
 | 2026-12-05 | OWNER | O-076 | "but I havent run this one yet. when I can test it?" Answer: now, nothing else is needed first (bot installed and compiled, calendar file written); the steps of the in-sample run repeated in full. |
 | 2026-12-05 | OWNER | O-077 | Screenshot of the Strategy Tester, tab Overview (tiles Single, Indicator, Visualize, Stress & Delays, optimizations, Market scanner, Math calculations, View previous results): "what are all of this others types? should I apply any or click on page settings?" Answer: none of the tiles; click the tab Settings and fill it in as in the protocol. |
+| 2026-12-05 | OWNER | O-078 | Screenshot of the tester's Settings tab in indicator mode (first field reads "Indicator:", list shows Examples / Free Indicators): "where is ITRE_V5?" Answer: the tester is in indicator mode (tile Indicator); go to Overview, click the tile Single, then the first field reads "Expert:" and lists `ITRE_v5.ex5`. |
 
 ## Open issues
 

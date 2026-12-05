@@ -86,3 +86,39 @@ def test_segments_runs():
     d = pd.DataFrame({"week": [1, 2, 3, 4, 5], "monday": list("abcde"), "kind": ["a_winter"] * 3 + ["b_summer"] * 2, "s": [0, 0, 1, 1, 0]})
     g = TB.segments(d, "s")
     assert list(g["weeks"]) == [2, 2, 1] and list(g["s"]) == [0, 1, 0]
+
+
+# --- P1-TB02 -----------------------------------------------------------------------------------------------------------------
+def _week(mon, first_h, last_wd, last_h, drop=()):
+    """Hourly bars of one synthetic server week: Monday ``first_h`` .. weekday ``last_wd`` hour ``last_h``."""
+    t0 = _epoch(mon.year, mon.month, mon.day)
+    t1 = t0 + 86400 * last_wd + 3600 * last_h
+    return [x for x in range(t0 + 3600 * first_h, t1 + 1, 3600) if x not in drop]
+
+
+def test_classify_weeks_patterns_and_inheritance():
+    m = dt.date(2019, 1, 7)
+    wk = lambda i: m + dt.timedelta(days=7 * i)                         # noqa: E731
+    t = (_week(wk(0), 0, 4, 23) + _week(wk(1), 1, 5, 0) + _week(wk(2), 0, 4, 22)       # NY+7, NY+8, other (inherits NY+8)
+         + _week(wk(3), 0, 4, 23) + _week(wk(4), 1, 4, 23))                            # NY+7, other (inherits NY+7)
+    r = TB.classify_weeks(np.array(t, np.int64))
+    assert list(r["pattern"]) == ["NY+7", "NY+8", "other", "NY+7", "other"]
+    assert list(r["clock"]) == ["NY+7", "NY+8", "NY+8", "NY+7", "NY+7"]
+    assert r["bars"].iloc[0] == 5 * 24 and r["first_wd"].iloc[1] == 0 and r["first_hour"].iloc[1] == 1
+
+
+def test_classify_weeks_mismatch_flag_and_leading_other():
+    t = _week(dt.date(2019, 3, 18), 1, 4, 23) + _week(dt.date(2019, 3, 25), 0, 4, 23) + _week(dt.date(2019, 4, 1), 0, 4, 23)
+    r = TB.classify_weeks(np.array(t, np.int64))
+    assert list(r["mismatch"]) == [True, True, False]                # US summer since 10 Mar, UK summer from 31 Mar
+    assert r["clock"].iloc[0] == "" and r["pattern"].iloc[0] == "other"
+
+
+def test_tb02_script_loads_only_structure():
+    import ast
+    from pathlib import Path
+    src = (Path(TB.__file__).parent / "run_timebase2.py").read_text(encoding="utf-8")
+    calls = [n for n in ast.walk(ast.parse(src)) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr in ("load_bars", "load_unit", "read_structure", "load_bars_bin")]
+    assert len(calls) == 1 and calls[0].func.attr == "load_bars"
+    kw = {k.arg: k.value for k in calls[0].keywords}
+    assert isinstance(kw["period"], ast.Constant) and kw["period"].value == "structure"

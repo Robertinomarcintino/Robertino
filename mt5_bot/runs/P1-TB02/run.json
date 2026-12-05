@@ -1,0 +1,33 @@
+{
+  "run_id": "P1-TB02",
+  "started_utc": "2026-12-05T19:23:17Z",
+  "script": "research/p1_timebase/run_timebase2.py",
+  "arguments": [],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "22f692df2b3723e3923a2c7ef33ffd7d164daeb2",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p1_timebase/tables/tb_P1-TB02_confirmation_weeks.csv",
+    "/home/user/Robertino/mt5_bot/research/p1_timebase/tables/tb_P1-TB02_discovery_2017_2018_weeks.csv",
+    "/home/user/Robertino/mt5_bot/research/p1_timebase/tables/tb_P1-TB02_partial_weeks.csv",
+    "/home/user/Robertino/mt5_bot/research/p1_timebase/tables/tb_P1-TB02_class_counts_by_year.csv",
+    "/home/user/Robertino/mt5_bot/research/p1_timebase/tables/tb_P1-TB02_other_weeks.csv",
+    "/home/user/Robertino/mt5_bot/research/p1_timebase/tables/tb_P1-TB02_class_changes.csv",
+    "/home/user/Robertino/mt5_bot/research/p1_timebase/tables/tb_P1-TB02_mismatch_weeks.csv"
+  ],
+  "study": "P1-TB02-confirmation-clock-bar-times",
+  "source": "real",
+  "counted": false,
+  "period_read": "structure (time column only)",
+  "addendum16_sha256": "509eb8a470fd517d0687229ea6c9200597cadb155ce847a67c2e848528ca492c",
+  "measurement_only": "bar times; no price, no volume",
+  "finished_utc": "2026-12-05T19:23:17Z",
+  "notes": {
+    "bar_time_range": "2017-01-02 .. 2022-11-30 (bar times only)",
+    "confirmation_weeks": 203,
+    "share_other_confirmation": 0.009852216748768473,
+    "wall_seconds": 0.1
+  }
+}

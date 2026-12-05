@@ -76,3 +76,23 @@ London wall-clock hour to server hour of these bars, per block (normal weeks: se
 - **2013-2018:** the rule is NOT constant. 2013-01 to 2014-11-17 as 2007-2012 (strong). **2014-11-24 to 2017-06-12 and 2017-11-06 to 2018-02-19 the stamps are one hour later than that: London 08:00 = server 11 (London + 3 = New York + 8)**, in both seasons, with the EU-type mismatch behaviour still visible up to 2016 (London fixed, US earlier). 2017-06-19 to 2017-10-23 and 2018-02-26 to 2018-12-17 back at London + 2. Confidence that the shifted periods exist: strong (66 + 74 normal weeks, week edges agree); about the mismatch rule in 2017-2018: weak (6 weeks, the 3 clean-ish ones point to New York + 7).
 
 Does not fit: (i) the shifts of 2014-11, 2017-06, 2017-11 and 2018-02 are not daylight-saving dates and one of them lasts only the winter; cause unknown, not explained by tick volume; (ii) the 2013-2018 summer London-type step is 10 for ALL3 but 9 for EURUSD and USDJPY because two regimes are pooled; (iii) the week opens at 01:00 until 2016 although stamps say New York + 7; (iv) the shift test is relative to the 2008-2012 profile, so it proves "same as 2008-2012", and the absolute anchor (New York + 7 = London + 2) rests on the steps at 9 / 15 and on the 2017-06+ week edges; (v) 1-3 week cells are noisy and the mismatch counts are small (weeks per cell in the csv); no test of significance was made.
+
+# P1-TB02: clock of the confirmation period from bar times only
+
+Run **P1-TB02** (not counted; `run_timebase2.py`, tables `tb_P1-TB02_*.csv`). Rule exactly as in addendum 16 (sha256 509eb8a4...2492c asserted): per server week of EURUSD H1, first and last bar; first Mon 00:00 + last Fri 23:00 = "NY+7"; first Mon 01:00 + last Sat 00:00 = "NY+8"; anything else = "other" and takes the clock of the nearest earlier week with a pattern (the chain runs over 2017-2022 without a break, so the first 2019 weeks inherit from 2018). Bars read only with `dl.load_bars(..., period="structure")` (time column), times from 2022-12-01 on dropped at once. Weeks = Mondays 2019-01-07 .. 2022-11-21 (203 weeks). Partial weeks (Monday 2018-12-31: Mon 00:00 .. Fri 23:00, 96 bars; Monday 2022-11-28: Mon 00:00 .. Wed 23:00, 72 bars) are left unclassified (`partial_weeks.csv`). Mismatch weeks (US and UK summer time differ) by zoneinfo.
+
+| set | year | weeks | NY+7 | NY+8 | other |
+|---|---|---|---|---|---|
+| confirmation | 2019 | 52 | 52 | 0 | 0 |
+| confirmation | 2020 | 52 | 50 | 0 | 2 |
+| confirmation | 2021 | 52 | 52 | 0 | 0 |
+| confirmation | 2022 | 47 | 47 | 0 | 0 |
+| confirmation | all | 203 | 201 | 0 | 2 (1.0%) |
+| discovery (comparison) | 2017 | 52 | 26 | 22 | 4 |
+| discovery (comparison) | 2018 | 52 | 51 | 0 | 1 |
+
+- "Other" share in the confirmation period: 2 of 203 = 1.0%, far below the 10% stop. Both are 2020-12-21 and 2020-12-28 (Mon 00:00 .. Thu 23:00, 96 bars: Christmas weeks closing early); they inherit NY+7.
+- Changes of class along time: none in 2019-01-07 .. 2022-11-21 (all NY+7). In the discovery comparison one change: NY+8 up to the week of 2017-06-12, NY+7 from 2017-06-19, as in P1-TB01.
+- Mismatch weeks in the confirmation period (14: 2019-03-11/18/25, 2019-10-28, 2020-03-09/16/23, 2020-10-26, 2021-03-15/22, 2021-11-01, 2022-03-14/21, 2022-10-31): all 14 are Mon 00:00 .. Fri 23:00, NY+7 (one has 119 bars). Discovery 2017-2018 mismatch weeks: 2018-03-12/19 and 2018-10-29 and 2017-10-30 NY+7; 2017-03-13/20 first Mon 01:00, last Fri 23:00 = "other" (inherit NY+8).
+- Against P1-TB01: the discovery edge result is reproduced (NY+8 weeks until 2017-06-12, NY+7 afterwards). Odd: the volume test of P1-TB01 put the +1 hour shift also in 2017-11-06 .. 2018-02-19, but those weeks have Mon 00:00 .. Fri 23:00 (NY+7) edges, so the edge pattern and the volume clock part ways there (the edge rule would call them NY+7). Also 2017-12-25 and 2018-01-01 (Tue 01:00 start, holiday weeks) and 2017-11-27 (Mon 00:00 .. Thu 23:00) are "other".
+- Limit (as in the addendum): the mismatch-week behaviour of the NY+7 pattern rests on the 2018 weeks; here it is confirmed by edges only (the edges are identical in mismatch and normal weeks), and edges alone do not separate "New York + 7 fixed" from a European clock for those weeks (in 2007-2016 the European clock showed a Fri 22:00 last bar in about a quarter of them; none of the 14 here does).

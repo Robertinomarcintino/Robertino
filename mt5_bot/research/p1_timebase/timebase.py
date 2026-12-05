@@ -189,3 +189,32 @@ def segments(df: pd.DataFrame, col: str) -> pd.DataFrame:
         rows.append({"from_monday": x["monday"].iloc[0], "to_monday": x["monday"].iloc[-1], "weeks": len(x), col: x[col].iloc[0],
                      "kinds": "".join("W" if k == "a_winter" else "s" for k in x["kind"])})
     return pd.DataFrame(rows)
+
+
+# ----------------------------------------------------------------------------------------------------------------------------------
+# P1-TB02: classification of server weeks by bar times only (addendum 16, "Clock of the confirmation period")
+def classify_weeks(t: np.ndarray) -> pd.DataFrame:
+    """One row per server week (Monday date) of the bar times ``t``: first bar (weekday, hour), last bar, bars, pattern, class.
+    pattern: 'NY+7' (first Mon 00:00 and last Fri 23:00), 'NY+8' (first Mon 01:00 and last Sat 00:00), else 'other'.
+    class: the pattern if it is one of the two, else the class of the nearest earlier week that had a pattern ('' before the first one).
+    A week in which US and UK summer time differ (c_spring / d_autumn of ``week_kind``) is flagged ``mismatch``."""
+    c = calendar(np.asarray(t, np.int64)).sort_values("t")
+    g = c.groupby("week")
+    first, last = g.head(1).set_index("week"), g.tail(1).set_index("week")
+    w = pd.DataFrame({"first_wd": first["wd"], "first_hour": first["hour"], "last_wd": last["wd"], "last_hour": last["hour"], "bars": g.size(), "kind": first["kind"]})
+    pat = np.where((w["first_wd"] == 0) & (w["first_hour"] == 0) & (w["last_wd"] == 4) & (w["last_hour"] == 23), "NY+7",
+                   np.where((w["first_wd"] == 0) & (w["first_hour"] == 1) & (w["last_wd"] == 5) & (w["last_hour"] == 0), "NY+8", "other"))
+    w["pattern"] = pat
+    cur, cls = "", []
+    for p in pat:
+        if p != "other":
+            cur = p
+        cls.append(cur)
+    w["clock"] = cls
+    w["mismatch"] = w["kind"].isin(["c_spring", "d_autumn"])
+    w["monday"] = [str(dt.date(1970, 1, 1) + dt.timedelta(days=int(x))) for x in w.index]
+    return w.reset_index()
+
+
+def name_edge(wd, hour) -> str:
+    return "%s %02d:00" % (["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][int(wd)], int(hour))

@@ -1,0 +1,22 @@
+# run P1-TB02 | data 8c1cdac9326c644a | EURUSD H1 2017-01-02 .. 2022-11-30 (bar times only) | cost model cm-mt5-0.1 | 2026-12-05 | loader period structure | addendum16 509eb8a470fd517d
+monday,year,kind,mismatch,first_bar,last_bar,bars,pattern,clock,set
+2019-03-11,2019,c_spring,True,Mon 00:00,Fri 23:00,120,NY+7,NY+7,confirmation
+2019-03-18,2019,c_spring,True,Mon 00:00,Fri 23:00,120,NY+7,NY+7,confirmation
+2019-03-25,2019,c_spring,True,Mon 00:00,Fri 23:00,120,NY+7,NY+7,confirmation
+2019-10-28,2019,d_autumn,True,Mon 00:00,Fri 23:00,120,NY+7,NY+7,confirmation
+2020-03-09,2020,c_spring,True,Mon 00:00,Fri 23:00,120,NY+7,NY+7,confirmation
+2020-03-16,2020,c_spring,True,Mon 00:00,Fri 23:00,119,NY+7,NY+7,confirmation
+2020-03-23,2020,c_spring,True,Mon 00:00,Fri 23:00,120,NY+7,NY+7,confirmation
+2020-10-26,2020,d_autumn,True,Mon 00:00,Fri 23:00,120,NY+7,NY+7,confirmation
+2021-03-15,2021,c_spring,True,Mon 00:00,Fri 23:00,120,NY+7,NY+7,confirmation
+2021-03-22,2021,c_spring,True,Mon 00:00,Fri 23:00,120,NY+7,NY+7,confirmation
+2021-11-01,2021,d_autumn,True,Mon 00:00,Fri 23:00,120,NY+7,NY+7,confirmation
+2022-03-14,2022,c_spring,True,Mon 00:00,Fri 23:00,120,NY+7,NY+7,confirmation
+2022-03-21,2022,c_spring,True,Mon 00:00,Fri 23:00,120,NY+7,NY+7,confirmation
+2022-10-31,2022,d_autumn,True,Mon 00:00,Fri 23:00,120,NY+7,NY+7,confirmation
+2017-03-13,2017,c_spring,True,Mon 01:00,Fri 23:00,119,other,NY+8,discovery_2017_2018
+2017-03-20,2017,c_spring,True,Mon 01:00,Fri 23:00,119,other,NY+8,discovery_2017_2018
+2017-10-30,2017,d_autumn,True,Mon 00:00,Fri 23:00,120,NY+7,NY+7,discovery_2017_2018
+2018-03-12,2018,c_spring,True,Mon 00:00,Fri 23:00,120,NY+7,NY+7,discovery_2017_2018
+2018-03-19,2018,c_spring,True,Mon 00:00,Fri 23:00,120,NY+7,NY+7,discovery_2017_2018
+2018-10-29,2018,d_autumn,True,Mon 00:00,Fri 23:00,120,NY+7,NY+7,discovery_2017_2018

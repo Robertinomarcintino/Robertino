@@ -1,0 +1,3 @@
+# run P1-TB02 | data 8c1cdac9326c644a | EURUSD H1 2017-01-02 .. 2022-11-30 (bar times only) | cost model cm-mt5-0.1 | 2026-12-05 | loader period structure | addendum16 509eb8a470fd517d
+set,last_week_old_class,old_class,first_week_new_class,new_class
+discovery_2017_2018,2017-06-12,NY+8,2017-06-19,NY+7

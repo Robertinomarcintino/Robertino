@@ -309,3 +309,24 @@ def test_random_control_same_counts_one_at_a_time():
     ie, ix = out["ie"][o], out["ix"][o]
     assert np.all(ix > ie) and np.all(ie[1:] > ix[:-1])                       # one at a time
     assert np.all(out["entry"] == cl[out["ie"]])
+
+
+def test_plain_python_port_gives_the_same_trades():
+    from research.p3_unicorn import verify_independent as VI
+    rng = np.random.default_rng(5)
+    n = 12000
+    cl = 100 + np.cumsum(rng.normal(0, 1.0, n))
+    op = np.r_[cl[0], cl[:-1]] + rng.normal(0, 0.3, n)
+    hi = np.maximum(op, cl) + np.abs(rng.normal(0, 0.6, n))
+    lo = np.minimum(op, cl) - np.abs(rng.normal(0, 0.6, n))
+    for kw in (dict(swing=4, atr_len=5, atr_sl=10, sl_len=20), dict(swing=3, atr_len=4, atr_sl=8, sl_len=12, max_fvg=3, use_ob=3, max_ob=5, del_after=10)):
+        tr = U.simulate(op, hi, lo, cl, **kw)[0]
+        pr = VI.run(op, hi, lo, cl, **kw)
+        assert len(tr["side"]) == len(pr) > 10
+        for k, p in enumerate(pr):
+            assert (tr["side"][k], tr["i_entry"][k]) == (p["dir"], p["ie"])
+            assert tr["stop"][k] == pytest.approx(p["sl"]) and tr["target"][k] == pytest.approx(p["tp"])
+            if p["exit"] is None:
+                assert tr["i_exit"][k] == -1
+            else:
+                assert tr["i_exit"][k] == p["ix"] and tr["exit"][k] == pytest.approx(p["exit"])

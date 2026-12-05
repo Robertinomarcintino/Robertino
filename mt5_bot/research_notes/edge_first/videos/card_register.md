@@ -177,3 +177,9 @@ By data need (an entry that names two kinds is counted under both, so the number
 - V17: for V17-B to V17-G the notes do not say whether the figures come from the locked years or from the first period, so they are labelled "test on market data". The $719 figure's unit (per year, per trade) is unclear in the words. V17-H has no rule; the locked-years share figures are given for the timeframe comparison.
 - Lengths of V03, V05, V07 and V15 are the end of the caption file, because the notes do not give the video length.
 - V04: the notes call the profile examples pictures the speaker built to match his words, so they are labelled "none" and not "examples only".
+
+## Entries the owner has marked (added by the lead)
+
+| Entry | Owner's words | Date, log row | Standing |
+|---|---|---|---|
+| V10-A (one indicator gives the side, a second one gives the entry signal in that direction; stop 1.5 ATR, target 3 ATR) | "the idea of combining 2 indicators like that for confirmation as on video is interesting and worth testing in the future." | 2026-12-05, O-131 | Marked for a later test, not scheduled. The video's own figures come from simulated charts. Before any test the values the video does not give (market, bar size, ATR length, the settings of both indicators, what happens when neither stop nor target is reached, costs) are put to the owner; none is filled in. |

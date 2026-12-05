@@ -59,3 +59,13 @@ Owner, O-083, with the dates typed into his tester: "i will use this dates". Thi
 | Too few trades | as Amendment 1 (fewer than 100 closed trades: "too few trades to judge"; one repeat on 2022.01.01 – 2025.06.10, counted) | mine |
 
 2021.07.29 – 2025.06.10 is not touched by the first run.
+
+## Amendment 3 (2026-12-05, before any run) — back to the dates the calendar file covers
+
+Owner, O-085: "okay lets do it as on calendar". Read by the lead as: test dates that the news file of today
+(2021.12.01 – 2026.12.04) already covers, so that the calendar script need not run again. The reading and the dates
+are the lead's ("mine, not yours") until he types them into the tester.
+
+Amendments 1 and 2 are withdrawn; no run was made under them. The first run uses the dates frozen at the top of this
+file: in-sample 2022.01.01 – 2025.06.10, unseen 2025.06.11 – 2026.12.01 (once, on his word). The 100-trade repeat rule
+of Amendment 1 is withdrawn with it (the repeat it named is this same window).

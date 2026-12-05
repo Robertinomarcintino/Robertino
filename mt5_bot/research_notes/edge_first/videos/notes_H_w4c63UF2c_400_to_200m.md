@@ -7,7 +7,7 @@ Written 2026-12-05 by the Market analysis module. Desk reading only. No market d
 ## 1. Source and limits
 
 - Channel "Revelio Trading", published 2026-10-21, length 13:19. What was read: the full caption file (345 lines, 0:00 to 13:08) and the info file (title, description, chapter list, sources, hashtags). The pictures were read separately (see the companion file); a few figures below are taken from on-screen result tables and are marked "(screen)".
-- All claims are the video's own. None was checked here. This includes the title story: neither "$400" nor "$200M" is said anywhere in the spoken words. The words say the group of apprentices is credited with "more than $100 million" in profits (2:04), and the maker says there is no audited information on that (2:00). A Wikipedia page shown at about 0:55-1:10 (screen) highlights "over $150 million in four years". The title figure is therefore not supported by the video itself.
+- All claims are the video's own. None was checked here. This includes the title story: neither "$400" nor "$200M" is said anywhere in the spoken words. The words say the group of apprentices is credited with "more than $100 million" in profits (2:04), and the maker says there is no audited information on that (2:00). A Wikipedia page shown at about 2:05-2:15 (screen) highlights "over $150 million in four years". The title figure is therefore not supported by the video itself.
 - Auto-captions. Possibly garbled: "sharp ratio" means Sharpe ratio (6:16, 8:05). "Swap fees" means overnight financing charged on a leveraged position held overnight (the maker's own term, 6:54). Times of day (4:30 p.m., 6:00 p.m., 5:00 p.m. New York) and the result numbers in the words agree with the on-screen text wherever I could read it, so I trust them. Where words and screen differ (profit factor "1.8" at 6:13 against 1.88 on screen: a rounding or cut-off; the $100 million against $150 million above) the screen is the more exact one for results, because it is typed text, while the words are a machine transcript.
 - The video ends with a free indicator (open code, on a public charting site) and a plain disclaimer. Promotion: the indicator link, a plug for the comments. No course or paid product is offered in the words. Noted, not followed.
 - Names: the well-known trader whose rules the video is about is Richard Dennis (named once here). Other people are named in the video only by role; they are left out here.
@@ -58,7 +58,7 @@ Written 2026-12-05 by the Market analysis module. Desk reading only. No market d
 | Position size | 2% risk per trade, "calculated on the high water mark" = 2% of the highest equity ever reached. How "risk" is measured (distance to the fixed stop is the natural reading, mine, not said), lot rounding, leverage and margin limits, and a cap on total open risk across the five markets: NOT GIVEN | 5:40-5:50 |
 | Pyramiding | None (the original added to winners) | 5:30-5:41 |
 | Filters | None stated. (No trend filter, no skip rule.) | 3:56-4:05 |
-| Indicator names and settings | Four editable values: days for the highest high (default 20), days for the lowest low (default 10), ATR length (default 20 on screen), ATR multiple (default 2 on screen). Day-trading switch with close time (default 4:30 p.m.) and reopen time (default 6:00 p.m.) | 9:35-10:28 |
+| Indicator names and settings | Four editable values: days for the highest high (original 20), days for the lowest low (original 10), ATR length, ATR multiple (the words give no default for the last two; the values in the dialog are too small to read; the rule cards give 20 and 2). Day-trading switch with close time (default 4:30 p.m.) and reopen time (default 6:00 p.m.) | 9:35-10:28 |
 | Swap and spread | Spread "paid again" in the day version; swap saved. The values per market: NOT GIVEN in the words (partly on screen, section 5) | 7:30-7:36 |
 | Weekend, holiday handling | NOT GIVEN | |
 | Trades per day, daily loss limit | NOT GIVEN | |
@@ -89,7 +89,7 @@ The maker's own backtest (all from the words; the screen is in the companion fil
 | All five markets profitable; Bitcoin profit factor 3.01 on 66 trades | 6:35-6:45 |
 | Swap fees almost half a million dollars over the test | 6:50-6:56 |
 | Day version: 31.2% a year against 27.3%; max drawdown 37.9% against 37.6% | 7:45-7:58 |
-| Day version: profit factor 2.11 (words say "1.88" to "2.11"); Sharpe 1.04 to 1.31 | 7:58-8:08 |
+| Day version: profit factor 1.88 to 2.11; Sharpe 1.04 to 1.31 | 7:58-8:08 |
 | Day version: same two losing years; Bitcoin profit factor 3.01 to 2.72; all others improve | 8:09-8:27 |
 | Nasdaq example: last trade small profit; a loss; an older trade gained more than 17% in under 2 months | 10:46-11:35 |
 | Stocks: "incredibly good" first impression (no numbers) | 11:36-11:42 |
@@ -152,7 +152,7 @@ Only ideas that can in principle be written as exact rules and tested on old pri
 - Data a test would need: aligned daily or intraday series for all five markets over the same dates.
 
 **Card D. Parameter choices (20, 10, 20 and 2) as a fixed set.**
-- Reason given: these are the original values (9:44-9:54); the maker lets the user change them but gives no reason to prefer other values.
+- Reason given: 20 and 10 are called the original values (9:44-9:54); 20 and 2 for the ATR are from the rules (4:14-4:19); the maker lets the user change them but gives no reason to prefer other values.
 - Exact rules given: the four values only.
 - Values NOT GIVEN: whether other values were tried and how they performed. Any test of other values counts as extra variants (counts toward N).
 - Data a test would need: as Card A.

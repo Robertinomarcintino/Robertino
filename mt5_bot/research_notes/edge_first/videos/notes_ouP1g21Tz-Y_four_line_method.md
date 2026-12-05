@@ -67,7 +67,7 @@ Written 2026-12-05 by the Market analysis module. Desk reading only. No market d
 | Trades per day, daily loss limit | NOT GIVEN. "Most days you're done before your coffee gets cold" (0:27) | 0:27 |
 | Indicators | None on the chart in the hand method. With the toolkit: see section 5 | |
 
-Small contradiction inside the words (mine): the first 15-minute candle is described as "the opening candle" and as the thing that "decides" the day (4:00); the confirmation candle is then candle 2. In the long example the confirmation happens at candle 2 (7:30-7:39). The target "opposite side of the range" while the long entry is at the swing low means target is the range high, which is above the range low line that the first candle already crossed (7:11-7:14). Distance of the stop therefore depends on how far candle 2 pokes below the line. Not stated.
+Points the words leave open (mine): the long example's candle 1 already crosses the range low and goes on to the swing low (7:11-7:16), so "inside the range" is not what the first candle does; the stop distance depends on how far candle 2 pokes past the line, which is not limited. In the long example the stop was below the confirmation candle (7:51); the target was the range high (7:55), not the swing high.
 
 ## 5. Indicator names and settings given in the words
 

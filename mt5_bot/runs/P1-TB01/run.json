@@ -1,0 +1,41 @@
+{
+  "run_id": "P1-TB01",
+  "started_utc": "2026-12-05T19:07:49Z",
+  "script": "research/p1_timebase/run_timebase.py",
+  "arguments": [],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "90c6939029e6b2ebb3857568da52dfb8c0361e7e",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p1_timebase/tables/tb_P1-TB01_bars_used.csv",
+    "/home/user/Robertino/mt5_bot/research/p1_timebase/tables/tb_P1-TB01_steps_by_year_kind.csv",
+    "/home/user/Robertino/mt5_bot/research/p1_timebase/tables/tb_P1-TB01_steps_by_block_kind.csv",
+    "/home/user/Robertino/mt5_bot/research/p1_timebase/tables/tb_P1-TB01_profile_by_year_kind.csv",
+    "/home/user/Robertino/mt5_bot/research/p1_timebase/tables/tb_P1-TB01_profile_by_block_kind.csv",
+    "/home/user/Robertino/mt5_bot/research/p1_timebase/tables/tb_P1-TB01_expected_server_hours.csv",
+    "/home/user/Robertino/mt5_bot/research/p1_timebase/tables/tb_P1-TB01_week_edges_by_year_kind.csv",
+    "/home/user/Robertino/mt5_bot/research/p1_timebase/tables/tb_P1-TB01_week_edges_by_block_kind.csv",
+    "/home/user/Robertino/mt5_bot/research/p1_timebase/tables/tb_P1-TB01_first_bar_of_week.csv",
+    "/home/user/Robertino/mt5_bot/research/p1_timebase/tables/tb_P1-TB01_last_bar_of_week.csv",
+    "/home/user/Robertino/mt5_bot/research/p1_timebase/tables/tb_P1-TB01_eurusd_weeks_with_monday_0000.csv"
+  ],
+  "study": "P1-timebase-tick-volume-clock",
+  "source": "real",
+  "broken_bar_rule": "D-046",
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "counted": false,
+  "measurement_only": "tick volume and bar times; no price, no return, no rule",
+  "finished_utc": "2026-12-05T19:07:51Z",
+  "notes": {
+    "date_range": "1999-01-04 .. 2018-12-31",
+    "instruments": [
+      "EURUSD",
+      "GBPUSD",
+      "USDJPY"
+    ],
+    "wall_seconds": 3.4,
+    "unit": "server hour as stamped; week = Monday-based, kind from zoneinfo at Wednesday noon; year = year of the Monday"
+  }
+}

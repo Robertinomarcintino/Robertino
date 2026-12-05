@@ -157,6 +157,8 @@ def main(argv=None):
             s.append({"setup": v, "part": part, "rows": len(x), "def_mean_r_above_ctrl_median": int((x["def_mean_r"] > x["ctrl_mean_r_median"]).sum()), "def_mean_r_above_ctrl_p95": int((x["def_mean_r"] > x["ctrl_mean_r_p95"]).sum()),
                       "def_mean_r_below_ctrl_p05": int((x["def_mean_r"] < x["ctrl_mean_r_p05"]).sum()), "median_pctile_mean_r": float(x["pctile_def_mean_r"].median())})
         P(md(pd.DataFrame(s)))
+        thin = cb[cb["n_per_set_mean"] < 0.9 * cb["n_definition"]]
+        P("Control sets with fewer trades than the definition (n_per_set_mean < 90%% of n_definition): %d of %d control rows. Reading: the hold times of the controls are drawn from the definition's own held-bars column, which contains 0 (a short whose stop is hit at the ask open of its own entry bar, spread wider than 1.5 A); a drawn hold of 0 gives a random position without an exit, which blocks every later random entry of that instrument and set (kernel.py: kend = j - 1 gives free_from = n). These control rows are therefore NOT comparable with the definition and are not evidence for or against it. Definition results, parts and survivors do not use the controls.\n" % (len(thin), len(cb)))
         P("Per row:\n")
         P(md(cb, ["tf", "cell", "setup", "part", "n_definition", "def_mean_r", "ctrl_mean_r_p05", "ctrl_mean_r_median", "ctrl_mean_r_p95", "pctile_def_mean_r", "def_pf", "ctrl_pf_median", "pctile_def_pf"]))
     P("### Exits and stop-distance extremes: see tables/exits.csv and tables/stop_distance_and_r_extremes.csv of %s\n" % a.run_b)

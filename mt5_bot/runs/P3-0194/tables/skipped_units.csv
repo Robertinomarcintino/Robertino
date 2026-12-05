@@ -1,0 +1,16 @@
+# run P3-0194 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; M15 history rule; D-046) | cost model cm-mt5-0.1 | 2026-12-05 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | addendum 17 sha256 e87bf30308d5624fad60e13bc6b2973d64143735bce107398e2b790dbd587e37 | cell list sha256 4946a75db8b439e0500ea1a92ca55e0125fef7a33c549d584a25bfe1bc698522
+tf,track,group,symbol,error
+H4,long,commodity,Copper,NoHistory (D-034): no qualifying year for Copper on H4
+H4,long,commodity,Soybeans,NoHistory (D-034): no qualifying year for Soybeans on H4
+H4,long,commodity,Wheat,NoHistory (D-034): no qualifying year for Wheat on H4
+H4,long,commodity,(cell),"cell dropped (D-034): 4 instruments left, minimum 5"
+H4,long,crypto,BTCAUD,NoHistory (D-034): no qualifying year for BTCAUD on H4
+H4,long,crypto,BTCEUR,NoHistory (D-034): no qualifying year for BTCEUR on H4
+H4,long,crypto,ETHEUR,NoHistory (D-034): no qualifying year for ETHEUR on H4
+H4,long,crypto,ETHGBP,NoHistory (D-034): no qualifying year for ETHGBP on H4
+H4,long,crypto,(cell),"cell dropped (D-034): 1 instruments left, minimum 5"
+H4,recent,crypto,ETCUSD,NoHistory (D-034): no qualifying year for ETCUSD on H4
+H4,recent,crypto,ETHAUD,NoHistory (D-034): no qualifying year for ETHAUD on H4
+H4,recent,crypto,(cell),"cell dropped (D-034): 3 instruments left, minimum 5"
+H4,long,index,US500,NoHistory (D-034): no qualifying year for US500 on H4
+H1,long,index,US500,NoHistory (D-034): no qualifying year for US500 on H1

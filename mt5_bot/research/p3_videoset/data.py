@@ -75,7 +75,8 @@ def prep(symbol: str, tf: str):
     assert u.frame.attrs.get("broken_bar_rule") == "D-046", "D-046 not applied to %s %s" % (symbol, tf)
     pr = u.frame.attrs.get("price_rule") or {}
     assert pr.get("rules_version") == D.LOADER_RULES, "%s %s: price rules %r" % (symbol, tf, pr.get("rules_version"))
-    assert u.frame.attrs.get("period") == "discovery" and int(u.t.max()) < dl.RECENT_DISCOVERY_END < dl.SEALED_FROM
+    hi = dl.period_bounds(dl.track_of(row["file_name"]), "discovery", name=symbol)[1]
+    assert int(u.t.max()) < hi <= dl.RECENT_DISCOVERY_END < dl.SEALED_FROM, "%s %s: bars beyond the discovery period of the unit's track" % (symbol, tf)
     return u
 
 

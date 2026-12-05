@@ -59,7 +59,7 @@ class Log:
             f.write(line + "\n")
 
 
-def process_row(meta: dict, members: list, key1: int, do_controls: bool, bench_fn=None) -> dict:
+def process_row(meta: dict, members: list, key1: int, do_controls: bool, do_bench: bool = False, n_ctrl: int = D.CTRL_SETS, n_bench: int = D.BENCH_SETS) -> dict:
     """One counted row.
     meta: variant_id, v, tf, track, group, cell, label (row id or cell text).
     members: [{symbol, unit, bnd, bsource}] the instruments of the row (units are research.p3_search2.conv.Unit).
@@ -80,11 +80,11 @@ def process_row(meta: dict, members: list, key1: int, do_controls: bool, bench_f
     out = {"head": head, "a": a, "results": res, "wide": wide1, "instrument": AN.instrument_rows(a, symbols, bounds, head), "year": AN.year_rows(a, head), "exit": AN.exit_rows(a, head, v),
            "fin": AN.fin_rows(a, head), "extreme": AN.extreme_rows(a, head), "funnel": funnel, "control": [], "bench": None}
     if do_controls and v in ("V2", "V3") and len(a["r"]):
-        out["control"] = AN.control_rows(v, a, [m["unit"] for m in members], bounds, symbols, head, key1)
-    if bench_fn is not None and len(wide1) and bool(wide1["pass_A"].iloc[0]):
+        out["control"] = AN.control_rows(v, a, [m["unit"] for m in members], bounds, symbols, head, key1, n_ctrl)
+    if do_bench and len(wide1) and bool(wide1["pass_A"].iloc[0]):
         w = wide1.iloc[0]
         obs = {"mean_A": float(w["mean_r_A"]), "t_A": float(w["t_weekly_A"]), "mean_B": float(w["mean_r_B"]), "t_B": float(w["t_weekly_B"])}
-        out["bench"] = AN.benchmark_row(v, a, [m["unit"] for m in members], bounds, obs, head, key1, 7)
+        out["bench"] = AN.benchmark_row(v, a, [m["unit"] for m in members], bounds, obs, head, key1, 7, n_bench)
     return out
 
 

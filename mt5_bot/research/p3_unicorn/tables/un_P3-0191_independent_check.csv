@@ -1,0 +1,4 @@
+# run P3-0191 | data ef36f95c383a8610 | NAS100 + XAUUSD M1 1998-04-22 .. 2018-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-05 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+symbol,slice_bars,trades_numba,trades_plain_python,identical
+NAS100,40000,71,71,True
+XAUUSD,40000,50,50,True

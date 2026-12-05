@@ -1,0 +1,6 @@
+# run P3-0191 | data ef36f95c383a8610 | NAS100 + XAUUSD M1 1998-04-22 .. 2018-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-05 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+symbol,part,first_bar,last_bar,bars,bars_in_one_minute_months,boundary_rule,share_bars_before_fixed_2013,one_minute_months_start,commission_established,round_trip_commission_price
+NAS100,A,2008-08-06 00:00:00,2018-05-31 23:58:00,345101,335410,quantile,0.00243055,2017-06-01 01:00:00,True,0
+NAS100,B,2018-06-01 01:00:00,2018-12-31 23:58:00,202512,202512,quantile,0.00243055,2017-06-01 01:00:00,True,0
+XAUUSD,A,1998-04-22 00:00:00,2018-05-31 23:58:00,350543,338344,quantile,0.00693374,2017-06-01 01:00:00,False,0
+XAUUSD,B,2018-06-01 01:00:00,2018-12-31 23:58:00,206876,206876,quantile,0.00693374,2017-06-01 01:00:00,False,0

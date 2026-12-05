@@ -1,0 +1,4 @@
+# run P3-0191 | data ef36f95c383a8610 | NAS100 + XAUUSD M1 1998-04-22 .. 2018-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-05 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+symbol,bars,trades_total,trades_closed,swing_highs_made,swing_lows_made,order_blocks_made,order_blocks_over_3.5ATR,breakers_made,breakers_deleted,fvg_made,fvg_closed_through,fvg_untouched_200,fvg_dropped_by_cap_20,match_pairs_while_waiting_all_bars,setups_with_overlap,entries_skipped_stop_undefined,trade_open_at_data_end
+NAS100,547613,1066,1065,17841,17841,14875,137,14445,14190,20179,16941,3238,0,1298,1066,0,1
+XAUUSD,557419,1041,1040,19011,19012,15365,230,14770,14482,15848,13400,2447,0,1313,1041,0,1

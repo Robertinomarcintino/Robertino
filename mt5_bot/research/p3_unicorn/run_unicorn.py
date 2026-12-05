@@ -38,6 +38,7 @@ from research.p3_trend import trend as T  # noqa: E402
 from research.p3_unicorn import control as CT  # noqa: E402
 from research.p3_unicorn import costs as K  # noqa: E402
 from research.p3_unicorn import unicorn as U  # noqa: E402
+from research.p3_unicorn import verify_independent as VI  # noqa: E402
 
 ADDENDUM = MT5 / "library" / "00_phase3_programme_addendum15.md"
 ADDENDUM_SHA = "0bf1442f69d424573ad0672162320d62c9228170945a27fb0ac1d2d90f9c3c51"
@@ -51,6 +52,7 @@ EXPECTED_RUN = "P3-0191"
 SYMBOLS = ("NAS100", "XAUUSD")
 TRACK = "long"
 DRY = bool(os.environ.get("UNICORN_DRY"))
+CHECK_BARS = 40000
 ERA_MIN_BARS = 10000          # a calendar month with at least this many bars is a one-minute month (a month of one-minute bars holds about 25 000 to 30 000)
 RULES_TEXT = {
     s: ("S3ax | UN-1 | %s M1 | ICT Unicorn | Flux Charts v3.0 (PUB;cbda48fef60248c29f075c095ab23081) all defaults: swing 10, OB cap 3.5 x ATR(10), FVG Normal 1.5 same type no gap, newest 20 OB per side, 20 FVG, "
@@ -167,7 +169,7 @@ def main():
     run.update(study="S3ax-unicorn", source="real", loader_rules=LOADER_RULES, m1_rules_sha256=M1_RULES_SHA, addendum15_sha256=a_sha, counted=True, n_definitions=2, dry=DRY)
     footer = runlog.figure_footer(run.run_id, dh, "NAS100 + XAUUSD M1 " + rng_all + " (discovery)") + " | " + LOADER_RULES
     outs = []
-    rows, yrows, crows, drows, kcounts, bars_rows, odd_rows, trade_frames, reg_rows = [], [], [], [], [], [], [], [], []
+    rows, yrows, crows, drows, kcounts, bars_rows, odd_rows, trade_frames, reg_rows, check_rows = [], [], [], [], [], [], [], [], [], []
     for si, s in enumerate(SYMBOLS):
         sd = syms[s]
         n = len(sd.t)
@@ -219,6 +221,16 @@ def main():
             drows.append({"symbol": s, "draw": k, "entries_wanted": sum(x[3] for x in strata), "entries_placed": len(cd), "skipped_bars": out["n_skipped_bars"]})
             for scp, sc, g in scopes(cd):
                 crows.append({"symbol": s, "draw": k, "part": scp, "scope": sc, **block(g)})
+        # independent check: the plain-python port on a slice of one-minute bars (state starts at the slice's first bar in both) must give the same trades
+        i0 = int(np.searchsorted(sd.t, sd.m1_start))
+        sl = slice(i0, i0 + CHECK_BARS)
+        trs = U.simulate(sd.o[sl], sd.h[sl], sd.l[sl], sd.c[sl])[0]
+        prs = VI.run(sd.o[sl], sd.h[sl], sd.l[sl], sd.c[sl])
+        same = len(trs["side"]) == len(prs) and all(
+            (int(trs["side"][k]), int(trs["i_entry"][k]), int(trs["i_exit"][k]) if p_["exit"] is not None else -1) == (p_["dir"], p_["ie"], p_["ix"] if p_["exit"] is not None else -1)
+            and abs(trs["stop"][k] - p_["sl"]) < 1e-9 and abs(trs["target"][k] - p_["tp"]) < 1e-9 for k, p_ in enumerate(prs))
+        check_rows.append({"symbol": s, "slice_bars": CHECK_BARS, "trades_numba": len(trs["side"]), "trades_plain_python": len(prs), "identical": bool(same)})
+        assert same, "plain-python port differs from unicorn.py on %s" % s
         odd_rows.append({"symbol": s, "median_risk_atr50": d["risk_atr50"].median(), "p10_risk_atr50": d["risk_atr50"].quantile(0.1), "p90_risk_atr50": d["risk_atr50"].quantile(0.9),
                          "median_risk_pct": d["risk_pct"].median(), "p90_risk_pct": d["risk_pct"].quantile(0.9),
                          "trades_in_one_minute_months": int((d["era"] == "M1").sum()), "trading_days_in_one_minute_months": int(len(np.unique(sd.t[sd.t >= sd.m1_start] // 86400))),
@@ -273,6 +285,7 @@ def main():
     outs.append(write_table(pd.DataFrame(drows), tabs, "un_%s_control_placement.csv" % run.run_id, footer))
     outs.append(write_table(pd.DataFrame(kcounts), tabs, "un_%s_state_counts.csv" % run.run_id, footer))
     outs.append(write_table(pd.DataFrame(bars_rows), tabs, "un_%s_bars_used.csv" % run.run_id, footer))
+    outs.append(write_table(pd.DataFrame(check_rows), tabs, "un_%s_independent_check.csv" % run.run_id, footer))
     outs.append(write_table(pd.DataFrame(odd_rows), tabs, "un_%s_oddities.csv" % run.run_id, footer))
     # bars per year and share of one-minute spacing
     by = []

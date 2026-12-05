@@ -1,0 +1,64 @@
+{
+  "run_id": "P3-0191",
+  "started_utc": "2026-12-05T19:24:59Z",
+  "script": "research/p3_unicorn/run_unicorn.py",
+  "arguments": [],
+  "data_hash": "ef36f95c383a861024abfca4be772708bba3750f698a1611df1a0e065f30fddf",
+  "export_name": "mt5bot_export_m1",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "59b3d56199ae4611e4033f34f422ad2a1f14d41a",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_unicorn/tables/un_P3-0191_summary.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_unicorn/tables/un_P3-0191_by_year.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_unicorn/tables/un_P3-0191_control_summary.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_unicorn/tables/un_P3-0191_vs_control.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_unicorn/tables/un_P3-0191_control_draws.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_unicorn/tables/un_P3-0191_control_placement.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_unicorn/tables/un_P3-0191_state_counts.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_unicorn/tables/un_P3-0191_bars_used.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_unicorn/tables/un_P3-0191_independent_check.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_unicorn/tables/un_P3-0191_oddities.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_unicorn/tables/un_P3-0191_bars_per_year.csv",
+    "/home/user/Robertino/mt5_bot/runs/P3-0191/trades_UN-1_P3-0191.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_unicorn/tables/un_P3-0191_trades.csv.gz",
+    "/home/user/Robertino/mt5_bot/reports/registry_stage3ax.csv.gz"
+  ],
+  "study": "S3ax-unicorn",
+  "source": "real",
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "m1_rules_sha256": "885492623f07f45985034d61a938dda6afb0323dea2f11ed17f23887c37479c4",
+  "addendum15_sha256": "0bf1442f69d424573ad0672162320d62c9228170945a27fb0ac1d2d90f9c3c51",
+  "counted": true,
+  "n_definitions": 2,
+  "dry": false,
+  "finished_utc": "2026-12-05T19:25:04Z",
+  "notes": {
+    "date_range": "1998-04-22 .. 2018-12-31",
+    "range_A": {
+      "NAS100": "2008-08-06 .. 2018-05-31",
+      "XAUUSD": "1998-04-22 .. 2018-05-31"
+    },
+    "range_B": {
+      "NAS100": "2018-06-01 .. 2018-12-31",
+      "XAUUSD": "2018-06-01 .. 2018-12-31"
+    },
+    "boundary_epoch": {
+      "NAS100": 1527811200,
+      "XAUUSD": 1527811200
+    },
+    "boundary_rule": {
+      "NAS100": "quantile",
+      "XAUUSD": "quantile"
+    },
+    "one_minute_months_start": {
+      "NAS100": "2017-06-01 01:00:00",
+      "XAUUSD": "2017-06-01 01:00:00"
+    },
+    "n_definitions_counted": 2,
+    "wall_seconds": 6.7,
+    "registry_detail": "/home/user/Robertino/mt5_bot/reports/registry_stage3ax.csv.gz",
+    "control_seed": 20261221,
+    "control_draws": 20
+  }
+}

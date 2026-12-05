@@ -92,7 +92,7 @@ vtt_to_text() {
   ' "$1"
 }
 
-ok=0; bad=0; n=0
+ok=0; bad=0; n=0; fetched=0; slow=0
 while IFS= read -r raw || [ -n "$raw" ]; do
   url="$(printf '%s' "$raw" | tr -d '\r' | sed -e 's/#.*$//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
   [ -n "$url" ] || continue
@@ -109,20 +109,36 @@ while IFS= read -r raw || [ -n "$raw" ]; do
     ok=$((ok + 1))
     continue
   fi
+  if [ "$slow" -eq 1 ]; then
+    echo "$n. $id  left for the next run"
+    echo "LEFT $id: YouTube asked to slow down" >> "$LOGF"
+    bad=$((bad + 1))
+    continue
+  fi
+  [ "$fetched" -gt 0 ] && sleep "${MT5BOT_PAUSE:-25}"
+  fetched=$((fetched + 1))
   mkdir -p "$D"
   TMPD="$(mktemp -d)"
   echo "$n. $id  fetching ..."
-  "$YTDLP" --no-playlist --skip-download --no-simulate --no-warnings --ignore-config \
-    --write-subs --write-auto-subs --sub-langs "en,en-orig,en-US,en-GB" --sub-format vtt \
-    --print-to-file "%(title)s" "$TMPD/title.txt" \
-    --print-to-file "%(channel)s" "$TMPD/channel.txt" \
-    --print-to-file "%(upload_date)s" "$TMPD/date.txt" \
-    --print-to-file "%(duration_string)s" "$TMPD/length.txt" \
-    --print-to-file "%(description)s" "$TMPD/description.txt" \
-    -o "$TMPD/v.%(ext)s" "https://www.youtube.com/watch?v=$id" > "$TMPD/out.txt" 2>&1
-  rc=$?
-  VTT="$(ls "$TMPD"/v.en*.vtt 2>/dev/null | head -1)"
-  if [ -s "$TMPD/title.txt" ]; then
+  # One caption language per request ("en"; if the video has none under that name, "en-orig"), with pauses,
+  # so YouTube is not asked too often.
+  for lang in en en-orig; do
+    "$YTDLP" --no-playlist --skip-download --no-simulate --no-warnings --ignore-config \
+      --sleep-requests 1 --sleep-subtitles 5 \
+      --write-subs --write-auto-subs --sub-langs "$lang" --sub-format vtt \
+      --print-to-file "%(title)s" "$TMPD/title.txt" \
+      --print-to-file "%(channel)s" "$TMPD/channel.txt" \
+      --print-to-file "%(upload_date)s" "$TMPD/date.txt" \
+      --print-to-file "%(duration_string)s" "$TMPD/length.txt" \
+      --print-to-file "%(description)s" "$TMPD/description.txt" \
+      -o "$TMPD/v.%(ext)s" "https://www.youtube.com/watch?v=$id" > "$TMPD/out.txt" 2>&1
+    rc=$?
+    VTT="$(ls "$TMPD"/v.*.vtt 2>/dev/null | head -1)"
+    if [ -n "$VTT" ] && [ -s "$VTT" ]; then break; fi
+    if grep -q "429" "$TMPD/out.txt"; then break; fi
+    sleep 5
+  done
+  if [ -s "$TMPD/title.txt" ] && [ ! -s "$D/info.txt" ]; then
     {
       echo "link: https://www.youtube.com/watch?v=$id"
       echo "title: $(head -1 "$TMPD/title.txt")"
@@ -137,13 +153,14 @@ while IFS= read -r raw || [ -n "$raw" ]; do
   if [ -n "$VTT" ] && [ -s "$VTT" ]; then
     vtt_to_text "$VTT" > "$D/transcript.txt"
   fi
-  # The small preview frames (one picture every few seconds); only if YouTube offers them. Not needed for success.
-  if [ ! -s "$D/frames.mhtml" ]; then
-    "$YTDLP" --no-playlist --no-warnings --ignore-config -f sb0 -o "$TMPD/frames.%(ext)s" \
-      "https://www.youtube.com/watch?v=$id" >> "$TMPD/out.txt" 2>&1
-    [ -s "$TMPD/frames.mhtml" ] && cp "$TMPD/frames.mhtml" "$D/frames.mhtml"
-  fi
   if [ -s "$D/transcript.txt" ] && [ -s "$D/info.txt" ]; then
+    # The small preview frames (one picture every few seconds); only if YouTube offers them. Not needed for success.
+    if [ ! -s "$D/frames.mhtml" ]; then
+      sleep 3
+      "$YTDLP" --no-playlist --no-warnings --ignore-config -f sb0 -o "$TMPD/frames.%(ext)s" \
+        "https://www.youtube.com/watch?v=$id" >> "$TMPD/frames_out.txt" 2>&1
+      [ -s "$TMPD/frames.mhtml" ] && cp "$TMPD/frames.mhtml" "$D/frames.mhtml"
+    fi
     echo "   OK ($(wc -l < "$D/transcript.txt" | tr -d ' ') lines of speech$([ -s "$D/frames.mhtml" ] && echo ', frames'))"
     echo "OK $id" >> "$LOGF"
     ok=$((ok + 1))
@@ -154,18 +171,28 @@ while IFS= read -r raw || [ -n "$raw" ]; do
     echo "FAILED $id: $why" >> "$LOGF"
     [ -s "$D/info.txt" ] || rmdir "$D" 2>/dev/null
     bad=$((bad + 1))
+    if grep -q "429" "$TMPD/out.txt"; then
+      slow=1
+      echo "   YouTube asks to slow down. The remaining videos are left for the next run."
+    fi
   fi
   rm -rf "$TMPD"
 done < "$LINKS"
 
 echo
 echo "Videos with text: $ok.  Not fetched: $bad."
+if [ "$ok" -eq 0 ] && [ "$slow" -eq 1 ]; then
+  echo "PROBLEM: YouTube asked to slow down before any video was fetched. Run this file again in a few hours."
+  finish 1
+fi
 if [ "$ok" -eq 0 ]; then
   echo "PROBLEM: no video could be fetched. Send a screenshot of this window."
   finish 1
 fi
 echo "Next: open GitHub Desktop, choose robertino-mt5-data, write a summary, click Commit, then Push."
-if [ "$bad" -gt 0 ]; then
+if [ "$slow" -eq 1 ]; then
+  echo "DONE WITH GAPS: YouTube asked to slow down. Run this file again in a few hours; it only fetches what is missing."
+elif [ "$bad" -gt 0 ]; then
   echo "DONE WITH GAPS: $bad video(s) could not be fetched; the rest is ready."
 else
   echo "ALL DONE"

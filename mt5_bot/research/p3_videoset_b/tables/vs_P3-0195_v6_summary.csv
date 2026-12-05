@@ -1,0 +1,5 @@
+# run P3-0195 | data 8c1cdac9326c644a | NAS100 D1 2009-01-02 .. 2018-12-31 | EURUSD H1 1999-01-04 .. 2018-12-31 (discovery; part A < 2013-01-01 <= part B) | cost model cm-mt5-0.1 | 2026-12-05 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+part,weekdays_in_part,trades,days_skipped,days_skipped_clock_weeks,stopped_trades,stop_price_exits,gap_exits,stopped_share,mean_gross_bp,mean_net_bp,cost_roundtrip_bp,spread_bp,comm_bp,t_weekly_gross,t_weekly_net,n_weeks,win_rate_net,n_years,years_pos_gross,years_pos_net,share_years_pos_net,share_years_pos_gross,mean_net_bp_stopped,mean_net_bp_time_exit,pass_A,pass_B
+A,3651,3635,16,0,33,33,0,0.0090784,2.39071,1.79676,0.593944,0,0.593944,5.04099,3.79223,731,0.534801,14,13,11,0.785714,0.928571,-100.636,2.73521,True,
+B,1565,1538,27,15,4,4,0,0.00260078,2.75205,2.16372,0.588329,0,0.588329,5.09712,4.00831,311,0.542913,6,6,6,1,1,-100.648,2.43181,,True
+all,5216,5173,43,15,37,37,0,0.00715252,2.49814,1.90586,0.592275,0,0.592275,6.75497,5.15765,1041,0.537212,20,19,17,0.85,0.95,-100.638,2.64459,,

@@ -1,0 +1,11 @@
+# run P3-0195 | data 8c1cdac9326c644a | NAS100 D1 2009-01-02 .. 2018-12-31 | EURUSD H1 1999-01-04 .. 2018-12-31 (discovery; part A < 2013-01-01 <= part B) | cost model cm-mt5-0.1 | 2026-12-05 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+part,reason,days
+A,no entry and no exit bar,9
+A,no entry bar,6
+A,no exit bar,1
+B,clock of the week not decidable (addendum 16),15
+B,no entry and no exit bar,12
+all,no entry and no exit bar,21
+all,clock of the week not decidable (addendum 16),15
+all,no entry bar,6
+all,no exit bar,1

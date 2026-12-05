@@ -1,0 +1,19 @@
+# run P3-0195 | data 8c1cdac9326c644a | NAS100 D1 2009-01-02 .. 2018-12-31 | EURUSD H1 1999-01-04 .. 2018-12-31 (discovery; part A < 2013-01-01 <= part B) | cost model cm-mt5-0.1 | 2026-12-05 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+source,part,trades,mean_gross_bp,mean_net_bp,t_weekly_net,win_rate_net,note
+"P3-0192 W1c: sell 05:00, buy back 13:00 London, no stop",A,3627,2.07867,1.48456,2.37864,0.526882,sell-leg result in bp
+"P3-0192 W1c: sell 05:00, buy back 13:00 London, no stop",B,1535,3.20218,2.61381,3.49226,0.532248,sell-leg result in bp
+"P3-0192 W1c: sell 05:00, buy back 13:00 London, no stop",all,5162,2.41276,1.82036,3.70101,0.528477,sell-leg result in bp
+"P3-0189 EURUSD price change 05:00-13:00 London (old clock, before costs)",A,3627,-2.13295,,-3.38109,,"price change, up = positive (a sell gains the negative of it)"
+"P3-0189 EURUSD price change 05:00-13:00 London (old clock, before costs)",B,1550,-2.41729,,-3.32784,,"price change, up = positive (a sell gains the negative of it)"
+"P3-0189 EURUSD price change 05:00-13:00 London (old clock, before costs)",all,5177,-2.21808,,-4.50439,,"price change, up = positive (a sell gains the negative of it)"
+P3-0192 mean H1 return of the bar opening at London 09:00,A,3636,0.402465,,1.71752,,"price change of one bar, before costs, up = positive"
+P3-0192 mean H1 return of the bar opening at London 09:00,B,1538,-0.634546,,-2.00581,,"price change of one bar, before costs, up = positive"
+P3-0192 mean H1 return of the bar opening at London 10:00,A,3638,-0.112209,,-0.477268,,"price change of one bar, before costs, up = positive"
+P3-0192 mean H1 return of the bar opening at London 10:00,B,1538,-0.335449,,-1.29247,,"price change of one bar, before costs, up = positive"
+P3-0192 mean H1 return of the bar opening at London 11:00,A,3639,-2.42652,,-10.8837,,"price change of one bar, before costs, up = positive"
+P3-0192 mean H1 return of the bar opening at London 11:00,B,1538,-0.866372,,-3.33071,,"price change of one bar, before costs, up = positive"
+P3-0192 mean H1 return of the bar opening at London 12:00,A,3637,-0.0900346,,-0.380692,,"price change of one bar, before costs, up = positive"
+P3-0192 mean H1 return of the bar opening at London 12:00,B,1538,-0.973768,,-3.28856,,"price change of one bar, before costs, up = positive"
+"P3-0195 V6: sell 09:00, buy back 13:00 London, stop 1%",A,3635,2.39071,1.79676,3.79223,0.534801,"sell-leg result in bp, this run"
+"P3-0195 V6: sell 09:00, buy back 13:00 London, stop 1%",B,1538,2.75205,2.16372,4.00831,0.542913,"sell-leg result in bp, this run"
+"P3-0195 V6: sell 09:00, buy back 13:00 London, stop 1%",all,5173,2.49814,1.90586,5.15765,0.537212,"sell-leg result in bp, this run"

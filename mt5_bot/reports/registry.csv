@@ -395,3 +395,4 @@ CZ34-S3AV:P3-0187,P3-0187,2026-12-04,3,s3av_trail_apart,b9c6f2aeb02fa88575366284
 CZ34-S3AV:P3-0188,P3-0188,2026-12-04,3,s3av_trail_apart,b9c6f2aeb02fa88575366284d314ddabdf9ee4e1a47dd7c7b5ad7659ace6d488,all,H4,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,150,,,,,,,,
 HOMEHRS-S3AW:P3-0190,P3-0190,2026-12-05,3,s3aw_home_hours,5e44c18763eeb87e58ed4592af1657786afbbf66fcc22a451af7465a19e26929,EURUSD,H1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,3,,,,,,,,
 UNICORN-S3AX:P3-0191,P3-0191,2026-12-05,3,s3ax_unicorn,b235315125c0ee0b5f5ff4412ab8faa42777a56497b6f4ff92a5c74c8a865d70,NAS100/XAUUSD,M1,both,discovery,ef36f95c383a8610,cm-mt5-0.1,2,,,,,,,,
+HOMEHRS-S3AY:P3-0192,P3-0192,2026-12-05,3,s3ay_home_hours_clock,daeeebd59dda4a8ce34be3581856fde7eba5b72ac9849827dd5487e6b7e9d88d,EURUSD,H1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,3,,,,,,,,

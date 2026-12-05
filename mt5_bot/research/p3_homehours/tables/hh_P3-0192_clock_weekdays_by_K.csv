@@ -1,0 +1,6 @@
+# run P3-0192 | data 8c1cdac9326c644a | EURUSD H1 1999-01-04 .. 2018-12-31 (discovery; part A < 2013-01-01 <= part B) | cost model cm-mt5-0.1 | 2026-12-05 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+"K (None = skipped week, NY = New York + 7 h)",weekdays
+2,4240
+3,740
+NY,221
+None,15

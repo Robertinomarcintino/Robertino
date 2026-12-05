@@ -235,3 +235,173 @@ By calendar year (mean price change, bp):
 6. Not done, because not asked: no random benchmark, no figure, no run without the mismatch weeks, no test on confirmation, validation or sealed data (none loaded; the latest bar is 2018-12-31 23:00:00).
 
 Files: `run_homehours.py` (both runs), `homehours.py` (time conversion and trades), `make_findings.py` (this file), `tables/hh_P3-0189_*`, `tables/hh_P3-0190_*`, `runs/P3-0189/run.json`, `runs/P3-0190/run.json`, `reports/registry_stage3aw.csv.gz` (3 definitions), one summary row `HOMEHRS-S3AW:P3-0190` (n_trades = 3 definitions, the convention of the other sections) in `reports/registry.csv`.
+
+
+---
+
+# s3ay (measured clock), run P3-0192
+
+Addendum 16 (sha256 asserted in the run script), counted definitions W1c, W2c, W3c (N + 3); same cell, parts A / B (boundary 2013-01-01), cost code and statistics as s3aw (P3-0190); only the mapping London hour to server bar differs: server hour = London hour + K by week of the Monday (K = 2 up to Monday 2014-11-17, 3 from 2014-11-24 to 2017-06-12, 2 from 2017-06-19 to 2017-10-23, 3 from 2017-11-06 to 2018-02-19, New York + 7 h by the zone database from 2018-02-26; weeks of 2017-03-13, 2017-03-20 and 2017-10-30 skipped). Data hash `8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0`, date range 1999-01-04 .. 2018-12-31 (part A 1999-01-04 .. 2012-12-31, part B 2013-01-01 .. 2018-12-31). Every number below is read from `tables/hh_P3-0192_*` (run P3-0192).
+
+**Falsifier (W1c not positive after costs in both parts, or positive in fewer than 60% of the calendar years): NOT met, W1c is not falsified.** W1c is positive after costs in part A (+1.48 bp, 3627 trades) and part B (+2.61 bp, 1535 trades) and in 18 of 20 calendar years (90%; part A 86%, part B 100%) (P3-0192).
+
+**Survivor rule of section 3c as applied in s3aw (bp per trade after costs, thresholds mean > 0 and t >= 3, n >= 200 in A; t >= 2, n >= 60 in B): met by W3c.** W1c: part A fail (mean +1.48 bp, t 2.38, n 3627), part B pass (mean +2.61 bp, t 3.49, n 1535); W2c: part A fail (mean +2.14 bp, t 2.79, n 3618), part B fail (mean +1.28 bp, t 1.21, n 1497); W3c: part A pass (mean +1.81 bp, t 3.82, n 7245), part B pass (mean +1.95 bp, t 3.11, n 3032).
+
+## Main table (P3-0192)
+
+| definition | part | trades | legs skipped | days with a skipped leg | gross bp/trade | cost of one round trip bp | net bp/trade | weekly t gross | weekly t net | % years positive (net) | years |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| W1c | A | 3627 | 24 | 24 | 2.08 | 0.59 | 1.48 | 3.33 | 2.38 | 86 | 14 |
+| W1c | B | 1535 | 30 | 30 | 3.20 | 0.59 | 2.61 | 4.28 | 3.49 | 100 | 6 |
+| W1c | all | 5162 | 54 | 54 | 2.41 | 0.59 | 1.82 | 4.90 | 3.70 | 90 | 20 |
+| W2c | A | 3618 | 33 | 33 | 2.73 | 0.59 | 2.14 | 3.56 | 2.79 | 64 | 14 |
+| W2c | B | 1497 | 68 | 68 | 1.86 | 0.59 | 1.28 | 1.76 | 1.21 | 67 | 6 |
+| W2c | all | 5115 | 101 | 101 | 2.48 | 0.59 | 1.88 | 3.97 | 3.02 | 65 | 20 |
+| W3c | A | 7245 | 57 | 46 | 2.40 | 0.59 | 1.81 | 5.07 | 3.82 | 79 | 14 |
+| W3c | B | 3032 | 98 | 71 | 2.54 | 0.59 | 1.95 | 4.05 | 3.11 | 100 | 6 |
+| W3c | all | 10277 | 155 | 117 | 2.44 | 0.59 | 1.85 | 6.40 | 4.85 | 85 | 20 |
+
+The charged spread was at most 0.00 bp in any trade; the cost of one round trip is the commission (about 0.59 bp). Weekly t as in s3aw (bp per trade, ISO week of the entry).
+
+## Skipped legs, whole sample (P3-0192)
+
+| definition | reason | legs |
+|---|---|---|
+| W1c | no entry and no exit bar | 21 |
+| W1c | no entry bar | 17 |
+| W1c | clock of the week not decidable (addendum 16) | 15 |
+| W1c | no exit bar | 1 |
+| W2c | no exit bar | 64 |
+| W2c | no entry and no exit bar | 20 |
+| W2c | clock of the week not decidable (addendum 16) | 15 |
+| W2c | no entry bar | 2 |
+| W3c | no exit bar | 65 |
+| W3c | no entry and no exit bar | 41 |
+| W3c | clock of the week not decidable (addendum 16) | 30 |
+| W3c | no entry bar | 19 |
+
+The three undecidable weeks account for 15 weekdays each leg (W1c 15, W2c 15, W3c 30 legs); the rest are days without a bar at the hour, as in s3aw. Weekdays by clock (P3-0192; the blank row is the skipped weeks):
+
+| K (None = skipped week, NY = New York + 7 h) | weekdays |
+|---|---|
+| 2 | 4240 |
+| 3 | 740 |
+| NY | 221 |
+|  | 15 |
+
+## Weeks whose clock differs from the s3aw mapping against weeks where it is the same (description, not counted; P3-0192)
+
+A trade is 'changed' when its entry or exit bar is not the bar the New-York-plus-7 mapping of s3aw used for the same London hour and day.
+
+| definition | part | weeks | trades | mean_gross_bp | mean_net_bp | t_weekly_net |
+|---|---|---|---|---|---|---|
+| W1c | A | clock changed against s3aw | 140 | 2.03 | 1.47 | 0.39 |
+| W1c | A | clock the same as s3aw | 3487 | 2.08 | 1.48 | 2.35 |
+| W1c | B | clock changed against s3aw | 735 | 4.24 | 3.62 | 2.86 |
+| W1c | B | clock the same as s3aw | 800 | 2.25 | 1.69 | 2.02 |
+| W1c | all | clock changed against s3aw | 875 | 3.89 | 3.28 | 2.69 |
+| W1c | all | clock the same as s3aw | 4287 | 2.11 | 1.52 | 2.83 |
+| W2c | A | clock changed against s3aw | 134 | 0.41 | -0.15 | -0.03 |
+| W2c | A | clock the same as s3aw | 3484 | 2.82 | 2.22 | 2.87 |
+| W2c | B | clock changed against s3aw | 708 | 2.60 | 1.98 | 1.08 |
+| W2c | B | clock the same as s3aw | 789 | 1.20 | 0.65 | 0.56 |
+| W2c | all | clock changed against s3aw | 842 | 2.25 | 1.64 | 0.96 |
+| W2c | all | clock the same as s3aw | 4273 | 2.52 | 1.93 | 2.89 |
+| W3c | A | clock changed against s3aw | 274 | 1.23 | 0.68 | 0.29 |
+| W3c | A | clock the same as s3aw | 6971 | 2.45 | 1.85 | 3.83 |
+| W3c | B | clock changed against s3aw | 1443 | 3.44 | 2.82 | 2.72 |
+| W3c | B | clock the same as s3aw | 1589 | 1.73 | 1.17 | 1.59 |
+| W3c | all | clock changed against s3aw | 1717 | 3.09 | 2.47 | 2.61 |
+| W3c | all | clock the same as s3aw | 8560 | 2.32 | 1.73 | 4.14 |
+
+## Side by side: s3aw (read from the logged table of P3-0190, not recomputed) and s3ay (P3-0192)
+
+| definition | part | trades_s3aw | gross_bp_s3aw | net_bp_s3aw | t_net_s3aw | years_pos_s3aw | trades_s3ay | gross_bp_s3ay | net_bp_s3ay | t_net_s3ay | years_pos_s3ay |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| W1c | A | 3627 | 2.13 | 1.54 | 2.44 | 86 | 3627 | 2.08 | 1.48 | 2.38 | 86 |
+| W1c | B | 1550 | 2.42 | 1.83 | 2.52 | 100 | 1535 | 3.20 | 2.61 | 3.49 | 100 |
+| W1c | all | 5177 | 2.22 | 1.63 | 3.30 | 90 | 5162 | 2.41 | 1.82 | 3.70 | 90 |
+| W2c | A | 3604 | 2.91 | 2.31 | 3.03 | 64 | 3618 | 2.73 | 2.14 | 2.79 | 64 |
+| W2c | B | 1525 | 1.33 | 0.74 | 0.71 | 50 | 1497 | 1.86 | 1.28 | 1.21 | 67 |
+| W2c | all | 5129 | 2.44 | 1.84 | 2.97 | 60 | 5115 | 2.48 | 1.88 | 3.02 | 65 |
+| W3c | A | 7231 | 2.52 | 1.92 | 4.04 | 71 | 7245 | 2.40 | 1.81 | 3.82 | 79 |
+| W3c | B | 3075 | 1.88 | 1.29 | 2.09 | 83 | 3032 | 2.54 | 1.95 | 3.11 | 100 |
+| W3c | all | 10306 | 2.33 | 1.73 | 4.55 | 75 | 10277 | 2.44 | 1.85 | 4.85 | 85 |
+
+## Result by weekday (P3-0192, bp per trade)
+
+| definition | weekday | n A | n B | gross bp A | gross bp B | net bp A | net bp B |
+|---|---|---|---|---|---|---|---|
+| W1c | Mon | 725 | 308 | 4.38 | 1.79 | 3.79 | 1.20 |
+| W1c | Tue | 725 | 308 | -0.09 | 2.79 | -0.68 | 2.20 |
+| W1c | Wed | 725 | 308 | 1.46 | 5.29 | 0.87 | 4.71 |
+| W1c | Thu | 725 | 307 | 1.84 | 2.30 | 1.24 | 1.71 |
+| W1c | Fri | 727 | 304 | 2.80 | 3.84 | 2.21 | 3.25 |
+| W2c | Mon | 724 | 308 | 1.77 | 3.85 | 1.18 | 3.26 |
+| W2c | Tue | 727 | 306 | 3.90 | 1.37 | 3.31 | 0.78 |
+| W2c | Wed | 728 | 304 | 1.20 | 3.75 | 0.60 | 3.16 |
+| W2c | Thu | 725 | 304 | 4.32 | 0.52 | 3.73 | -0.07 |
+| W2c | Fri | 714 | 275 | 2.45 | -0.41 | 1.86 | -1.00 |
+| W3c | Mon | 1449 | 616 | 3.08 | 2.82 | 2.49 | 2.23 |
+| W3c | Tue | 1452 | 614 | 1.91 | 2.08 | 1.31 | 1.49 |
+| W3c | Wed | 1453 | 612 | 1.33 | 4.53 | 0.73 | 3.94 |
+| W3c | Thu | 1450 | 611 | 3.08 | 1.41 | 2.49 | 0.83 |
+| W3c | Fri | 1441 | 579 | 2.63 | 1.82 | 2.03 | 1.24 |
+
+## Result by calendar year (P3-0192, bp per trade)
+
+| year | part | W1c n | W1c gross | W1c net | W2c n | W2c gross | W2c net | W3c n | W3c gross | W3c net |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1999 | A | 253 | 4.82 | 4.17 | 256 | 0.48 | -0.18 | 509 | 2.64 | 1.98 |
+| 2000 | A | 260 | 4.17 | 3.41 | 260 | 2.15 | 1.39 | 520 | 3.16 | 2.40 |
+| 2001 | A | 260 | 5.65 | 4.87 | 260 | 4.51 | 3.73 | 520 | 5.08 | 4.30 |
+| 2002 | A | 260 | 2.17 | 1.43 | 261 | 7.45 | 6.70 | 521 | 4.81 | 4.07 |
+| 2003 | A | 261 | 1.55 | 0.93 | 261 | 9.31 | 8.69 | 522 | 5.43 | 4.81 |
+| 2004 | A | 262 | -1.55 | -2.11 | 262 | 1.91 | 1.35 | 524 | 0.18 | -0.38 |
+| 2005 | A | 260 | 1.96 | 1.39 | 260 | -1.05 | -1.61 | 520 | 0.45 | -0.11 |
+| 2006 | A | 258 | 2.02 | 1.46 | 259 | 5.09 | 4.53 | 517 | 3.56 | 3.00 |
+| 2007 | A | 258 | 1.96 | 1.45 | 255 | 3.44 | 2.93 | 513 | 2.70 | 2.18 |
+| 2008 | A | 258 | 2.58 | 2.11 | 257 | 0.35 | -0.13 | 515 | 1.47 | 0.99 |
+| 2009 | A | 259 | 0.56 | 0.06 | 256 | 2.62 | 2.12 | 515 | 1.58 | 1.08 |
+| 2010 | A | 260 | 1.66 | 1.13 | 256 | -0.56 | -1.09 | 516 | 0.56 | 0.03 |
+| 2011 | A | 259 | -0.45 | -0.95 | 257 | -0.39 | -0.89 | 516 | -0.42 | -0.92 |
+| 2012 | A | 259 | 2.08 | 1.54 | 258 | 2.73 | 2.19 | 517 | 2.41 | 1.86 |
+| 2013 | B | 258 | 1.29 | 0.77 | 255 | 2.80 | 2.27 | 513 | 2.04 | 1.51 |
+| 2014 | B | 258 | 2.91 | 2.38 | 253 | -1.81 | -2.34 | 511 | 0.57 | 0.04 |
+| 2015 | B | 258 | 4.39 | 3.76 | 251 | 2.81 | 2.18 | 509 | 3.61 | 2.98 |
+| 2016 | B | 259 | 4.44 | 3.80 | 255 | 2.43 | 1.80 | 514 | 3.44 | 2.81 |
+| 2017 | B | 243 | 2.96 | 2.34 | 235 | 6.25 | 5.63 | 478 | 4.58 | 3.96 |
+| 2018 | B | 259 | 3.20 | 2.61 | 248 | -1.04 | -1.64 | 507 | 1.13 | 0.53 |
+
+## Mean H1 return by London hour on the measured clock, per part (description, not counted; P3-0192; s3aw columns from P3-0189)
+
+| london_hour | n_A | mean_bp_A | t_weekly_A | n_B | mean_bp_B | t_weekly_B | mean_bp_A_s3aw | mean_bp_B_s3aw |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 3623 | -0.96 | -5.57 | 1534 | -0.05 | -0.31 | -0.83 | 0.31 |
+| 1 | 3628 | -0.42 | -2.28 | 1534 | 0.03 | 0.18 | -0.41 | -0.09 |
+| 2 | 3629 | 0.74 | 5.02 | 1534 | 0.42 | 2.31 | 0.74 | 0.15 |
+| 3 | 3627 | 0.92 | 6.58 | 1533 | 0.45 | 2.19 | 0.80 | 0.47 |
+| 4 | 3626 | 0.36 | 3.12 | 1534 | 0.01 | 0.10 | 0.41 | 0.17 |
+| 5 | 3628 | 0.17 | 1.22 | 1535 | 0.08 | 0.69 | 0.11 | 0.08 |
+| 6 | 3633 | 0.46 | 2.62 | 1535 | -0.15 | -0.75 | 0.49 | 0.24 |
+| 7 | 3637 | -0.03 | -0.12 | 1538 | -0.34 | -1.18 | 0.03 | -0.60 |
+| 8 | 3638 | -0.40 | -1.39 | 1538 | 0.02 | 0.05 | -0.42 | 0.01 |
+| 9 | 3636 | 0.40 | 1.72 | 1538 | -0.63 | -2.01 | 0.51 | -0.34 |
+| 10 | 3638 | -0.11 | -0.48 | 1538 | -0.34 | -1.29 | -0.26 | -0.48 |
+| 11 | 3639 | -2.43 | -10.88 | 1538 | -0.87 | -3.33 | -2.34 | -0.40 |
+| 12 | 3637 | -0.09 | -0.38 | 1538 | -0.97 | -3.29 | -0.21 | -0.89 |
+| 13 | 3641 | -0.06 | -0.16 | 1538 | 0.56 | 1.10 | -0.03 | -0.43 |
+| 14 | 3639 | 0.80 | 2.83 | 1536 | -0.16 | -0.40 | 0.79 | -0.14 |
+| 15 | 3635 | -0.84 | -2.36 | 1538 | -0.10 | -0.21 | -0.69 | 0.30 |
+| 16 | 3638 | 0.60 | 2.09 | 1537 | 0.37 | 1.26 | 0.57 | 0.04 |
+| 17 | 3639 | 0.56 | 2.38 | 1536 | 0.64 | 2.37 | 0.61 | 0.39 |
+| 18 | 3636 | 0.81 | 3.78 | 1532 | 0.22 | 0.72 | 0.77 | 0.45 |
+| 19 | 3631 | 0.59 | 2.78 | 1532 | 0.16 | 0.54 | 0.52 | 0.41 |
+| 20 | 3632 | 0.32 | 2.04 | 1532 | 0.07 | 0.37 | 0.39 | 0.15 |
+| 21 | 3619 | 0.34 | 2.42 | 1498 | -0.48 | -3.08 | 0.23 | -0.15 |
+| 22 | 3364 | -0.72 | -5.80 | 1243 | 0.34 | 2.38 | -0.65 | -0.24 |
+| 23 | 2904 | -0.29 | -1.98 | 1227 | 0.64 | 3.54 | -0.38 | 0.49 |
+
+Bars in the three undecidable weeks are left out of this table. Part A is mostly K = 2 (before 2013 it equals the s3aw clock except in the weeks when US and UK summer time differ), part B is mostly K = 3.
+
+Files: `run_homehours_c.py`, `homehours.py` (new `clock_k`, `london_to_server_epoch_c`, `server_epoch_to_london_hour_c`, optional `mapper` of `build_trades`; the s3aw path is unchanged), `make_findings_c.py`, `tables/hh_P3-0192_*` (per-trade file `hh_P3-0192_trades.csv.gz` is git-ignored), `runs/P3-0192/run.json`, `reports/registry_stage3ay.csv.gz`, row `HOMEHRS-S3AY:P3-0192` in `reports/registry.csv`.

@@ -133,3 +133,82 @@ def test_weekdays_only():
 def test_addendum_is_the_frozen_one():
     p = MT5 / "library" / "00_phase3_programme_addendum14.md"
     assert hashlib.sha256(p.read_bytes()).hexdigest() == "6efdc545c91dcf164ba11ef159eadebe1b908eaaae9b0ae7dfff21f1a9712098"
+
+
+# ------------------------------------------------------------------------------------------ s3ay (addendum 16): the measured clock
+def cs(y, mo, d, h):
+    """server epoch of a naive server date-time"""
+    return srv(y, mo, d, h)
+
+
+@pytest.mark.parametrize("monday, k", [
+    (D(2014, 11, 17), 2), (D(2014, 11, 24), 3),                  # K 2 -> 3
+    (D(2017, 3, 6), 3), (D(2017, 3, 27), 3), (D(2017, 6, 12), 3), (D(2017, 6, 19), 2),
+    (D(2017, 10, 23), 2), (D(2017, 11, 6), 3), (D(2018, 2, 19), 3), (D(2018, 2, 26), "NY"),
+    (D(2010, 6, 7), 2), (D(2003, 3, 3), 2)])
+def test_clock_k_at_boundary_mondays(monday, k):
+    assert HH.clock_k(monday) == k
+    assert HH.clock_k(monday + dt.timedelta(days=4)) == k        # the Friday of the week has the Monday's K
+    if k not in (None, "NY"):
+        assert HH.london_to_server_epoch_c(monday, 5) == cs(monday.year, monday.month, monday.day, 5 + k)
+        assert HH.london_to_server_epoch_c(monday, 13) == cs(monday.year, monday.month, monday.day, 13 + k)
+
+
+def test_clock_both_sides_of_each_change():
+    assert HH.clock_k(D(2014, 11, 21)) == 2 and HH.clock_k(D(2014, 11, 24)) == 3       # Friday of the last K=2 week, Monday of the first K=3 week
+    assert HH.clock_k(D(2017, 6, 16)) == 3 and HH.clock_k(D(2017, 6, 19)) == 2
+    assert HH.clock_k(D(2017, 10, 27)) == 2 and HH.clock_k(D(2017, 11, 6)) == 3
+    assert HH.clock_k(D(2018, 2, 23)) == 3 and HH.clock_k(D(2018, 2, 26)) == "NY"
+
+
+def test_london_21_with_k3_is_server_midnight_of_the_next_day():
+    assert HH.london_to_server_epoch_c(D(2015, 3, 3), 21) == cs(2015, 3, 4, 0)
+
+
+def test_mismatch_week_before_2014_differs_from_new_york_plus_7_by_one_hour():
+    day = D(2012, 3, 12)                         # US on EDT since 11 Mar 2012, UK on GMT until 25 Mar: New York + 7 gives London + 3
+    assert HH.london_to_server_epoch(day, 5) == cs(2012, 3, 12, 8)
+    assert HH.london_to_server_epoch_c(day, 5) == cs(2012, 3, 12, 7)          # measured: K = 2
+    day = D(2012, 1, 16)                         # normal week: both agree
+    assert HH.london_to_server_epoch_c(day, 13) == HH.london_to_server_epoch(day, 13) == cs(2012, 1, 16, 15)
+
+
+def test_2018_mismatch_week_equals_new_york_plus_7():
+    for day in (D(2018, 3, 12), D(2018, 3, 19), D(2018, 10, 29), D(2018, 7, 16)):
+        for h in (5, 13, 21):
+            assert HH.london_to_server_epoch_c(day, h) == HH.london_to_server_epoch(day, h)
+    assert HH.london_to_server_epoch_c(D(2018, 3, 12), 5) == cs(2018, 3, 12, 8)
+
+
+def test_three_weeks_are_skipped_and_counted():
+    for monday in (D(2017, 3, 13), D(2017, 3, 20), D(2017, 10, 30)):
+        for i in range(5):
+            day = monday + dt.timedelta(days=i)
+            assert HH.clock_k(day) is None and HH.london_to_server_epoch_c(day, 5) is None
+    t = np.array([cs(2017, 3, 13, 8), cs(2017, 3, 13, 16)], np.int64)
+    n = len(t)
+    tr, sk = HH.build_trades(t, np.ones(n), np.zeros(n), np.ones(n, bool), 0.0, [D(2017, 3, 13)], "W1", mapper=HH.london_to_server_epoch_c)
+    assert len(tr) == 0 and len(sk) == 1 and "not decidable" in sk["reason"].iloc[0]
+
+
+def test_old_mapping_and_old_build_trades_unchanged():
+    assert HH.london_to_server_epoch(D(2015, 3, 16), 21) == cs(2015, 3, 17, 0)
+    assert HH.london_to_server_epoch(D(2016, 3, 14), 5) == cs(2016, 3, 14, 8)
+    assert HH.london_to_server_epoch(D(2015, 1, 14), 13) == cs(2015, 1, 14, 15)
+    t = np.array([cs(2015, 1, 14, 7), cs(2015, 1, 14, 15)], np.int64)
+    o = np.array([1.2, 1.1])
+    tr, sk = HH.build_trades(t, o, np.zeros(2), np.ones(2, bool), 0.0, [D(2015, 1, 14)], "W1")
+    assert len(tr) == 1 and len(sk) == 0 and tr["side"].iloc[0] == -1
+
+
+def test_server_epoch_to_london_hour_c_inverts_the_clock():
+    for day in (D(2012, 3, 12), D(2015, 3, 3), D(2017, 7, 5), D(2017, 12, 5), D(2018, 3, 12), D(2018, 7, 17)):
+        for h in (5, 13, 21):
+            te = HH.london_to_server_epoch_c(day, h)
+            assert HH.server_epoch_to_london_hour_c(te) == (h, day)
+    assert HH.server_epoch_to_london_hour_c(cs(2017, 3, 14, 10)) is None
+
+
+def test_addendum_16_is_the_frozen_one():
+    p = MT5 / "library" / "00_phase3_programme_addendum16.md"
+    assert hashlib.sha256(p.read_bytes()).hexdigest() == "509eb8a470fd517d0687229ea6c9200597cadb155ce847a67c2e848528ca492c"

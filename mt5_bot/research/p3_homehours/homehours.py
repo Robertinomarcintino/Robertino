@@ -69,7 +69,60 @@ def weekdays(first: dt.date, last: dt.date) -> list:
     return out
 
 
-def build_trades(t, o, sp, ok, comm, days, defn: str, costs: bool = True) -> tuple:
+# ---------------------------------------------------------------------------------------------------------------- addendum 16 (s3ay): the measured clock of the bars
+CLOCK_SKIP_MONDAYS = (dt.date(2017, 3, 13), dt.date(2017, 3, 20), dt.date(2017, 10, 30))      # clock not decidable in P1-TB01: no trade, counted as skipped
+CLOCK_STEPS = ((dt.date(2014, 11, 17), 2), (dt.date(2017, 6, 12), 3), (dt.date(2017, 10, 23), 2), (dt.date(2018, 2, 19), 3))   # (last Monday of the stretch, K)
+CLOCK_NY_FROM = dt.date(2018, 2, 26)                                                          # from this Monday: server = New York + 7 h (zone database)
+
+
+def clock_k(day: dt.date):
+    """Addendum 16: K of the week of ``day`` (week of its Monday): server hour = London wall-clock hour + K. None = week without a decidable clock (skipped);
+    'NY' = from Monday 2018-02-26 on, server = New York + 7 h by the zone database."""
+    monday = day - dt.timedelta(days=day.weekday())
+    if monday in CLOCK_SKIP_MONDAYS:
+        return None
+    if monday >= CLOCK_NY_FROM:
+        return "NY"
+    for last, k in CLOCK_STEPS:
+        if monday <= last:
+            return k
+    raise AssertionError(monday)
+
+
+def london_to_server_epoch_c(day: dt.date, hour: int):
+    """Measured clock (addendum 16): server epoch of the bar that starts at London wall-clock ``hour`` of ``day`` + K hours on the same calendar day (naive server time); None in a skipped week."""
+    k = clock_k(day)
+    if k is None:
+        return None
+    if k == "NY":
+        return london_to_server_epoch(day, hour)
+    return int((dt.datetime(day.year, day.month, day.day, tzinfo=dt.timezone.utc) + dt.timedelta(hours=hour + k)).timestamp())
+
+
+def server_epoch_to_london_hour_c(t: int):
+    """(London hour, London date) of a bar open under the measured clock; None in a skipped week."""
+    t = int(t)
+    srv = dt.datetime.fromtimestamp(t, dt.timezone.utc)
+    k0 = clock_k(srv.date())
+    if k0 == "NY":
+        ld = server_epoch_to_london(t)
+        return ld.hour, ld.date()
+    k = k0
+    for _ in range(2):
+        if k is None:
+            return None
+        lt = srv - dt.timedelta(hours=k)
+        k = clock_k(lt.date())
+        if k == "NY":
+            ld = server_epoch_to_london(t)
+            return ld.hour, ld.date()
+    if k is None:
+        return None
+    lt = srv - dt.timedelta(hours=k)
+    return lt.hour, lt.date()
+
+
+def build_trades(t, o, sp, ok, comm, days, defn: str, costs: bool = True, mapper=None) -> tuple:
     """Trades of one definition on one instrument. Returns (DataFrame of trades, DataFrame of skipped legs).
     t, o: bar open times (server epoch) and bid opens; sp: spread in price per bar; ok: D-035 entry test per bar; comm: round-trip commission in price units.
     With costs=False the D-035 entry test is not applied and the cost columns are zero (description only)."""
@@ -78,7 +131,11 @@ def build_trades(t, o, sp, ok, comm, days, defn: str, costs: bool = True) -> tup
     for day in days:
         mm = dst_mismatch(day)
         for leg, (side, he, hx) in enumerate(DEFS[defn]):
-            te, tx = london_to_server_epoch(day, he), london_to_server_epoch(day, hx)
+            mp = mapper or london_to_server_epoch
+            te, tx = mp(day, he), mp(day, hx)
+            if te is None or tx is None:
+                skips.append({"day": day, "leg": "W1" if side < 0 else "W2", "reason": "clock of the week not decidable (addendum 16)"})
+                continue
             ie, ix = int(np.searchsorted(t, te)), int(np.searchsorted(t, tx))
             has_e = ie < len(t) and t[ie] == te
             has_x = ix < len(t) and t[ix] == tx

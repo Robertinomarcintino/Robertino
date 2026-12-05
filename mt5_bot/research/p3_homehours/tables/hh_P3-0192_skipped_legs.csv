@@ -1,0 +1,312 @@
+# run P3-0192 | data 8c1cdac9326c644a | EURUSD H1 1999-01-04 .. 2018-12-31 (discovery; part A < 2013-01-01 <= part B) | cost model cm-mt5-0.1 | 2026-12-05 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+day,leg,reason,part,year,definition
+1999-01-04,W1,no entry bar,A,1999,W1c
+1999-01-05,W1,no entry bar,A,1999,W1c
+1999-01-06,W1,no entry bar,A,1999,W1c
+1999-01-07,W1,no entry bar,A,1999,W1c
+1999-07-12,W1,no entry bar,A,1999,W1c
+1999-07-28,W1,no entry bar,A,1999,W1c
+1999-08-26,W1,no exit bar,A,1999,W1c
+2001-01-01,W1,no entry bar,A,2001,W1c
+2002-01-01,W1,no entry bar,A,2002,W1c
+2006-11-16,W1,no entry bar,A,2006,W1c
+2006-12-25,W1,no entry and no exit bar,A,2006,W1c
+2007-01-01,W1,no entry and no exit bar,A,2007,W1c
+2007-12-25,W1,no entry and no exit bar,A,2007,W1c
+2007-12-26,W1,no entry bar,A,2007,W1c
+2008-01-01,W1,no entry and no exit bar,A,2008,W1c
+2008-01-02,W1,no entry bar,A,2008,W1c
+2008-12-25,W1,no entry and no exit bar,A,2008,W1c
+2008-12-26,W1,no entry bar,A,2008,W1c
+2009-01-01,W1,no entry and no exit bar,A,2009,W1c
+2009-12-25,W1,no entry and no exit bar,A,2009,W1c
+2010-01-01,W1,no entry and no exit bar,A,2010,W1c
+2011-12-26,W1,no entry bar,A,2011,W1c
+2012-12-25,W1,no entry and no exit bar,A,2012,W1c
+2012-12-26,W1,no entry bar,A,2012,W1c
+2013-01-01,W1,no entry and no exit bar,B,2013,W1c
+2013-12-25,W1,no entry and no exit bar,B,2013,W1c
+2013-12-26,W1,no entry bar,B,2013,W1c
+2014-01-01,W1,no entry and no exit bar,B,2014,W1c
+2014-12-25,W1,no entry and no exit bar,B,2014,W1c
+2014-12-26,W1,no entry bar,B,2014,W1c
+2015-01-01,W1,no entry and no exit bar,B,2015,W1c
+2015-01-02,W1,no entry bar,B,2015,W1c
+2015-12-25,W1,no entry and no exit bar,B,2015,W1c
+2016-01-01,W1,no entry and no exit bar,B,2016,W1c
+2016-07-01,W1,no entry and no exit bar,B,2016,W1c
+2017-03-13,W1,clock of the week not decidable (addendum 16),B,2017,W1c
+2017-03-14,W1,clock of the week not decidable (addendum 16),B,2017,W1c
+2017-03-15,W1,clock of the week not decidable (addendum 16),B,2017,W1c
+2017-03-16,W1,clock of the week not decidable (addendum 16),B,2017,W1c
+2017-03-17,W1,clock of the week not decidable (addendum 16),B,2017,W1c
+2017-03-20,W1,clock of the week not decidable (addendum 16),B,2017,W1c
+2017-03-21,W1,clock of the week not decidable (addendum 16),B,2017,W1c
+2017-03-22,W1,clock of the week not decidable (addendum 16),B,2017,W1c
+2017-03-23,W1,clock of the week not decidable (addendum 16),B,2017,W1c
+2017-03-24,W1,clock of the week not decidable (addendum 16),B,2017,W1c
+2017-10-30,W1,clock of the week not decidable (addendum 16),B,2017,W1c
+2017-10-31,W1,clock of the week not decidable (addendum 16),B,2017,W1c
+2017-11-01,W1,clock of the week not decidable (addendum 16),B,2017,W1c
+2017-11-02,W1,clock of the week not decidable (addendum 16),B,2017,W1c
+2017-11-03,W1,clock of the week not decidable (addendum 16),B,2017,W1c
+2017-12-01,W1,no entry and no exit bar,B,2017,W1c
+2017-12-25,W1,no entry and no exit bar,B,2017,W1c
+2018-01-01,W1,no entry and no exit bar,B,2018,W1c
+2018-12-25,W1,no entry and no exit bar,B,2018,W1c
+1999-02-26,W2,no exit bar,A,1999,W2c
+1999-04-02,W2,no exit bar,A,1999,W2c
+1999-08-26,W2,no entry bar,A,1999,W2c
+1999-10-01,W2,no exit bar,A,1999,W2c
+2001-01-01,W2,no exit bar,A,2001,W2c
+2006-12-25,W2,no entry and no exit bar,A,2006,W2c
+2007-01-01,W2,no entry and no exit bar,A,2007,W2c
+2007-09-14,W2,no exit bar,A,2007,W2c
+2007-11-02,W2,no exit bar,A,2007,W2c
+2007-12-24,W2,no exit bar,A,2007,W2c
+2007-12-25,W2,no entry and no exit bar,A,2007,W2c
+2007-12-31,W2,no exit bar,A,2007,W2c
+2008-01-01,W2,no entry and no exit bar,A,2008,W2c
+2008-03-28,W2,no exit bar,A,2008,W2c
+2008-12-24,W2,no exit bar,A,2008,W2c
+2008-12-25,W2,no entry and no exit bar,A,2008,W2c
+2008-12-31,W2,no exit bar,A,2008,W2c
+2009-01-01,W2,no entry and no exit bar,A,2009,W2c
+2009-03-20,W2,no exit bar,A,2009,W2c
+2009-12-24,W2,no exit bar,A,2009,W2c
+2009-12-25,W2,no entry and no exit bar,A,2009,W2c
+2009-12-31,W2,no exit bar,A,2009,W2c
+2010-01-01,W2,no entry and no exit bar,A,2010,W2c
+2010-03-26,W2,no exit bar,A,2010,W2c
+2010-10-08,W2,no exit bar,A,2010,W2c
+2010-10-29,W2,no exit bar,A,2010,W2c
+2010-11-05,W2,no exit bar,A,2010,W2c
+2011-06-17,W2,no exit bar,A,2011,W2c
+2011-09-09,W2,no exit bar,A,2011,W2c
+2011-11-11,W2,no exit bar,A,2011,W2c
+2012-12-24,W2,no exit bar,A,2012,W2c
+2012-12-25,W2,no entry and no exit bar,A,2012,W2c
+2012-12-31,W2,no exit bar,A,2012,W2c
+2013-01-01,W2,no entry and no exit bar,B,2013,W2c
+2013-03-22,W2,no exit bar,B,2013,W2c
+2013-03-29,W2,no exit bar,B,2013,W2c
+2013-12-24,W2,no exit bar,B,2013,W2c
+2013-12-25,W2,no entry and no exit bar,B,2013,W2c
+2013-12-31,W2,no exit bar,B,2013,W2c
+2014-01-01,W2,no entry and no exit bar,B,2014,W2c
+2014-03-14,W2,no exit bar,B,2014,W2c
+2014-03-21,W2,no exit bar,B,2014,W2c
+2014-03-28,W2,no exit bar,B,2014,W2c
+2014-10-31,W2,no exit bar,B,2014,W2c
+2014-12-24,W2,no exit bar,B,2014,W2c
+2014-12-25,W2,no entry and no exit bar,B,2014,W2c
+2014-12-31,W2,no exit bar,B,2014,W2c
+2015-01-01,W2,no entry and no exit bar,B,2015,W2c
+2015-02-25,W2,no exit bar,B,2015,W2c
+2015-03-13,W2,no exit bar,B,2015,W2c
+2015-03-20,W2,no exit bar,B,2015,W2c
+2015-03-27,W2,no exit bar,B,2015,W2c
+2015-08-12,W2,no exit bar,B,2015,W2c
+2015-10-30,W2,no exit bar,B,2015,W2c
+2015-12-24,W2,no exit bar,B,2015,W2c
+2015-12-25,W2,no entry and no exit bar,B,2015,W2c
+2015-12-31,W2,no exit bar,B,2015,W2c
+2016-01-01,W2,no entry and no exit bar,B,2016,W2c
+2016-03-18,W2,no exit bar,B,2016,W2c
+2016-03-25,W2,no exit bar,B,2016,W2c
+2016-06-30,W2,no exit bar,B,2016,W2c
+2016-07-01,W2,no entry bar,B,2016,W2c
+2016-11-04,W2,no exit bar,B,2016,W2c
+2017-03-13,W2,clock of the week not decidable (addendum 16),B,2017,W2c
+2017-03-14,W2,clock of the week not decidable (addendum 16),B,2017,W2c
+2017-03-15,W2,clock of the week not decidable (addendum 16),B,2017,W2c
+2017-03-16,W2,clock of the week not decidable (addendum 16),B,2017,W2c
+2017-03-17,W2,clock of the week not decidable (addendum 16),B,2017,W2c
+2017-03-20,W2,clock of the week not decidable (addendum 16),B,2017,W2c
+2017-03-21,W2,clock of the week not decidable (addendum 16),B,2017,W2c
+2017-03-22,W2,clock of the week not decidable (addendum 16),B,2017,W2c
+2017-03-23,W2,clock of the week not decidable (addendum 16),B,2017,W2c
+2017-03-24,W2,clock of the week not decidable (addendum 16),B,2017,W2c
+2017-10-30,W2,clock of the week not decidable (addendum 16),B,2017,W2c
+2017-10-31,W2,clock of the week not decidable (addendum 16),B,2017,W2c
+2017-11-01,W2,clock of the week not decidable (addendum 16),B,2017,W2c
+2017-11-02,W2,clock of the week not decidable (addendum 16),B,2017,W2c
+2017-11-03,W2,clock of the week not decidable (addendum 16),B,2017,W2c
+2017-11-10,W2,no exit bar,B,2017,W2c
+2017-11-17,W2,no exit bar,B,2017,W2c
+2017-11-24,W2,no exit bar,B,2017,W2c
+2017-11-30,W2,no exit bar,B,2017,W2c
+2017-12-01,W2,no entry and no exit bar,B,2017,W2c
+2017-12-08,W2,no exit bar,B,2017,W2c
+2017-12-15,W2,no exit bar,B,2017,W2c
+2017-12-22,W2,no exit bar,B,2017,W2c
+2017-12-25,W2,no entry and no exit bar,B,2017,W2c
+2017-12-29,W2,no exit bar,B,2017,W2c
+2018-01-01,W2,no entry and no exit bar,B,2018,W2c
+2018-01-05,W2,no exit bar,B,2018,W2c
+2018-01-12,W2,no exit bar,B,2018,W2c
+2018-01-19,W2,no exit bar,B,2018,W2c
+2018-01-26,W2,no exit bar,B,2018,W2c
+2018-02-02,W2,no exit bar,B,2018,W2c
+2018-02-09,W2,no exit bar,B,2018,W2c
+2018-02-16,W2,no exit bar,B,2018,W2c
+2018-02-23,W2,no exit bar,B,2018,W2c
+2018-03-16,W2,no exit bar,B,2018,W2c
+2018-03-23,W2,no exit bar,B,2018,W2c
+2018-11-02,W2,no exit bar,B,2018,W2c
+2018-12-25,W2,no entry and no exit bar,B,2018,W2c
+1999-01-04,W1,no entry bar,A,1999,W3c
+1999-01-05,W1,no entry bar,A,1999,W3c
+1999-01-06,W1,no entry bar,A,1999,W3c
+1999-01-07,W1,no entry bar,A,1999,W3c
+1999-02-26,W2,no exit bar,A,1999,W3c
+1999-04-02,W2,no exit bar,A,1999,W3c
+1999-07-12,W1,no entry bar,A,1999,W3c
+1999-07-28,W1,no entry bar,A,1999,W3c
+1999-08-26,W1,no exit bar,A,1999,W3c
+1999-08-26,W2,no entry bar,A,1999,W3c
+1999-10-01,W2,no exit bar,A,1999,W3c
+2001-01-01,W1,no entry bar,A,2001,W3c
+2001-01-01,W2,no exit bar,A,2001,W3c
+2002-01-01,W1,no entry bar,A,2002,W3c
+2006-11-16,W1,no entry bar,A,2006,W3c
+2006-12-25,W1,no entry and no exit bar,A,2006,W3c
+2006-12-25,W2,no entry and no exit bar,A,2006,W3c
+2007-01-01,W1,no entry and no exit bar,A,2007,W3c
+2007-01-01,W2,no entry and no exit bar,A,2007,W3c
+2007-09-14,W2,no exit bar,A,2007,W3c
+2007-11-02,W2,no exit bar,A,2007,W3c
+2007-12-24,W2,no exit bar,A,2007,W3c
+2007-12-25,W1,no entry and no exit bar,A,2007,W3c
+2007-12-25,W2,no entry and no exit bar,A,2007,W3c
+2007-12-26,W1,no entry bar,A,2007,W3c
+2007-12-31,W2,no exit bar,A,2007,W3c
+2008-01-01,W1,no entry and no exit bar,A,2008,W3c
+2008-01-01,W2,no entry and no exit bar,A,2008,W3c
+2008-01-02,W1,no entry bar,A,2008,W3c
+2008-03-28,W2,no exit bar,A,2008,W3c
+2008-12-24,W2,no exit bar,A,2008,W3c
+2008-12-25,W1,no entry and no exit bar,A,2008,W3c
+2008-12-25,W2,no entry and no exit bar,A,2008,W3c
+2008-12-26,W1,no entry bar,A,2008,W3c
+2008-12-31,W2,no exit bar,A,2008,W3c
+2009-01-01,W1,no entry and no exit bar,A,2009,W3c
+2009-01-01,W2,no entry and no exit bar,A,2009,W3c
+2009-03-20,W2,no exit bar,A,2009,W3c
+2009-12-24,W2,no exit bar,A,2009,W3c
+2009-12-25,W1,no entry and no exit bar,A,2009,W3c
+2009-12-25,W2,no entry and no exit bar,A,2009,W3c
+2009-12-31,W2,no exit bar,A,2009,W3c
+2010-01-01,W1,no entry and no exit bar,A,2010,W3c
+2010-01-01,W2,no entry and no exit bar,A,2010,W3c
+2010-03-26,W2,no exit bar,A,2010,W3c
+2010-10-08,W2,no exit bar,A,2010,W3c
+2010-10-29,W2,no exit bar,A,2010,W3c
+2010-11-05,W2,no exit bar,A,2010,W3c
+2011-06-17,W2,no exit bar,A,2011,W3c
+2011-09-09,W2,no exit bar,A,2011,W3c
+2011-11-11,W2,no exit bar,A,2011,W3c
+2011-12-26,W1,no entry bar,A,2011,W3c
+2012-12-24,W2,no exit bar,A,2012,W3c
+2012-12-25,W1,no entry and no exit bar,A,2012,W3c
+2012-12-25,W2,no entry and no exit bar,A,2012,W3c
+2012-12-26,W1,no entry bar,A,2012,W3c
+2012-12-31,W2,no exit bar,A,2012,W3c
+2013-01-01,W1,no entry and no exit bar,B,2013,W3c
+2013-01-01,W2,no entry and no exit bar,B,2013,W3c
+2013-03-22,W2,no exit bar,B,2013,W3c
+2013-03-29,W2,no exit bar,B,2013,W3c
+2013-12-24,W2,no exit bar,B,2013,W3c
+2013-12-25,W1,no entry and no exit bar,B,2013,W3c
+2013-12-25,W2,no entry and no exit bar,B,2013,W3c
+2013-12-26,W1,no entry bar,B,2013,W3c
+2013-12-31,W2,no exit bar,B,2013,W3c
+2014-01-01,W1,no entry and no exit bar,B,2014,W3c
+2014-01-01,W2,no entry and no exit bar,B,2014,W3c
+2014-03-14,W2,no exit bar,B,2014,W3c
+2014-03-21,W2,no exit bar,B,2014,W3c
+2014-03-28,W2,no exit bar,B,2014,W3c
+2014-10-31,W2,no exit bar,B,2014,W3c
+2014-12-24,W2,no exit bar,B,2014,W3c
+2014-12-25,W1,no entry and no exit bar,B,2014,W3c
+2014-12-25,W2,no entry and no exit bar,B,2014,W3c
+2014-12-26,W1,no entry bar,B,2014,W3c
+2014-12-31,W2,no exit bar,B,2014,W3c
+2015-01-01,W1,no entry and no exit bar,B,2015,W3c
+2015-01-01,W2,no entry and no exit bar,B,2015,W3c
+2015-01-02,W1,no entry bar,B,2015,W3c
+2015-02-25,W2,no exit bar,B,2015,W3c
+2015-03-13,W2,no exit bar,B,2015,W3c
+2015-03-20,W2,no exit bar,B,2015,W3c
+2015-03-27,W2,no exit bar,B,2015,W3c
+2015-08-12,W2,no exit bar,B,2015,W3c
+2015-10-30,W2,no exit bar,B,2015,W3c
+2015-12-24,W2,no exit bar,B,2015,W3c
+2015-12-25,W1,no entry and no exit bar,B,2015,W3c
+2015-12-25,W2,no entry and no exit bar,B,2015,W3c
+2015-12-31,W2,no exit bar,B,2015,W3c
+2016-01-01,W1,no entry and no exit bar,B,2016,W3c
+2016-01-01,W2,no entry and no exit bar,B,2016,W3c
+2016-03-18,W2,no exit bar,B,2016,W3c
+2016-03-25,W2,no exit bar,B,2016,W3c
+2016-06-30,W2,no exit bar,B,2016,W3c
+2016-07-01,W1,no entry and no exit bar,B,2016,W3c
+2016-07-01,W2,no entry bar,B,2016,W3c
+2016-11-04,W2,no exit bar,B,2016,W3c
+2017-03-13,W1,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-03-13,W2,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-03-14,W1,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-03-14,W2,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-03-15,W1,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-03-15,W2,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-03-16,W1,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-03-16,W2,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-03-17,W1,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-03-17,W2,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-03-20,W1,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-03-20,W2,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-03-21,W1,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-03-21,W2,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-03-22,W1,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-03-22,W2,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-03-23,W1,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-03-23,W2,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-03-24,W1,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-03-24,W2,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-10-30,W1,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-10-30,W2,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-10-31,W1,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-10-31,W2,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-11-01,W1,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-11-01,W2,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-11-02,W1,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-11-02,W2,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-11-03,W1,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-11-03,W2,clock of the week not decidable (addendum 16),B,2017,W3c
+2017-11-10,W2,no exit bar,B,2017,W3c
+2017-11-17,W2,no exit bar,B,2017,W3c
+2017-11-24,W2,no exit bar,B,2017,W3c
+2017-11-30,W2,no exit bar,B,2017,W3c
+2017-12-01,W1,no entry and no exit bar,B,2017,W3c
+2017-12-01,W2,no entry and no exit bar,B,2017,W3c
+2017-12-08,W2,no exit bar,B,2017,W3c
+2017-12-15,W2,no exit bar,B,2017,W3c
+2017-12-22,W2,no exit bar,B,2017,W3c
+2017-12-25,W1,no entry and no exit bar,B,2017,W3c
+2017-12-25,W2,no entry and no exit bar,B,2017,W3c
+2017-12-29,W2,no exit bar,B,2017,W3c
+2018-01-01,W1,no entry and no exit bar,B,2018,W3c
+2018-01-01,W2,no entry and no exit bar,B,2018,W3c
+2018-01-05,W2,no exit bar,B,2018,W3c
+2018-01-12,W2,no exit bar,B,2018,W3c
+2018-01-19,W2,no exit bar,B,2018,W3c
+2018-01-26,W2,no exit bar,B,2018,W3c
+2018-02-02,W2,no exit bar,B,2018,W3c
+2018-02-09,W2,no exit bar,B,2018,W3c
+2018-02-16,W2,no exit bar,B,2018,W3c
+2018-02-23,W2,no exit bar,B,2018,W3c
+2018-03-16,W2,no exit bar,B,2018,W3c
+2018-03-23,W2,no exit bar,B,2018,W3c
+2018-11-02,W2,no exit bar,B,2018,W3c
+2018-12-25,W1,no entry and no exit bar,B,2018,W3c
+2018-12-25,W2,no entry and no exit bar,B,2018,W3c

@@ -1,0 +1,34 @@
+# run P3-0192 | data 8c1cdac9326c644a | EURUSD H1 1999-01-04 .. 2018-12-31 (discovery; part A < 2013-01-01 <= part B) | cost model cm-mt5-0.1 | 2026-12-05 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+definition,part,reason,legs
+W1c,A,no entry bar,14
+W1c,A,no entry and no exit bar,9
+W1c,A,no exit bar,1
+W1c,B,clock of the week not decidable (addendum 16),15
+W1c,B,no entry and no exit bar,12
+W1c,B,no entry bar,3
+W1c,all,no entry and no exit bar,21
+W1c,all,no entry bar,17
+W1c,all,clock of the week not decidable (addendum 16),15
+W1c,all,no exit bar,1
+W2c,A,no exit bar,23
+W2c,A,no entry and no exit bar,9
+W2c,A,no entry bar,1
+W2c,B,no exit bar,41
+W2c,B,clock of the week not decidable (addendum 16),15
+W2c,B,no entry and no exit bar,11
+W2c,B,no entry bar,1
+W2c,all,no exit bar,64
+W2c,all,no entry and no exit bar,20
+W2c,all,clock of the week not decidable (addendum 16),15
+W2c,all,no entry bar,2
+W3c,A,no exit bar,24
+W3c,A,no entry and no exit bar,18
+W3c,A,no entry bar,15
+W3c,B,no exit bar,41
+W3c,B,clock of the week not decidable (addendum 16),30
+W3c,B,no entry and no exit bar,23
+W3c,B,no entry bar,4
+W3c,all,no exit bar,65
+W3c,all,no entry and no exit bar,41
+W3c,all,clock of the week not decidable (addendum 16),30
+W3c,all,no entry bar,19

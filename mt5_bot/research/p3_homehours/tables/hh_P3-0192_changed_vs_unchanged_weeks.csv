@@ -1,0 +1,20 @@
+# run P3-0192 | data 8c1cdac9326c644a | EURUSD H1 1999-01-04 .. 2018-12-31 (discovery; part A < 2013-01-01 <= part B) | cost model cm-mt5-0.1 | 2026-12-05 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061
+definition,part,weeks,trades,mean_gross_bp,mean_net_bp,t_weekly_net
+W1c,A,clock changed against s3aw,140,2.02545,1.47388,0.392291
+W1c,A,clock the same as s3aw,3487,2.0808,1.48499,2.34949
+W1c,B,clock changed against s3aw,735,4.24308,3.62236,2.85565
+W1c,B,clock the same as s3aw,800,2.24585,1.68721,2.01667
+W1c,all,clock changed against s3aw,875,3.88826,3.2786,2.68774
+W1c,all,clock the same as s3aw,4287,2.1116,1.52272,2.8349
+W2c,A,clock changed against s3aw,134,0.406504,-0.146674,-0.0317726
+W2c,A,clock the same as s3aw,3484,2.81939,2.22313,2.86694
+W2c,B,clock changed against s3aw,708,2.59957,1.97695,1.0816
+W2c,B,clock the same as s3aw,789,1.20414,0.646108,0.555759
+W2c,all,clock changed against s3aw,842,2.25056,1.63899,0.964706
+W2c,all,clock the same as s3aw,4273,2.52114,1.93193,2.89305
+W3c,A,clock changed against s3aw,274,1.2337,0.681344,0.287703
+W3c,A,clock the same as s3aw,6971,2.44994,1.8539,3.83273
+W3c,B,clock changed against s3aw,1443,3.4367,2.81505,2.7158
+W3c,B,clock the same as s3aw,1589,1.7286,1.17026,1.58786
+W3c,all,clock changed against s3aw,1717,3.08514,2.47455,2.60843
+W3c,all,clock the same as s3aw,8560,2.31604,1.72699,4.14217

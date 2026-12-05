@@ -72,7 +72,8 @@ Written reading: NAS100, D1. At each close the target share is (number of the si
 closes that the close is above) / 3 (type of average not given: simple is the LEAD'S). A change of the share is
 executed at the next open. Reported in percent of the account, not in R: return a year, largest drawdown, their
 ratio, the same for always fully invested, the number of changes, costs (spread and commission on every change) and,
-separately, the financing of the long position by nights x today's swap table (§3z, Z-10). It has no stop, so it
+separately, the financing of the long position by nights x today's swap table as it is (the second of the
+financing treatments of §3z; overstated where the price has since risen, I-027). It has no stop, so it
 cannot become a candidate at the gate whatever it shows; it is counted and reported in full.
 
 ### V6. EUR/USD short in the London morning (register V01-B; the same video's forex strategy, third trade)
@@ -118,8 +119,9 @@ Reported: mean R and profit factor of the definition next to the median and the 
 
 ## Judging
 Per row, on trades: parts A and B, trades, mean R after costs, profit factor, win rate, t of weekly sums, share of
-instruments positive, long and short separately, by year; for D1 rows also the financing estimate by nights (§3z,
-Z-10, table swap) and the mean R after it. Survivor rule §3c unchanged (part A mean R > 0, t >= 3, at least 200
+instruments positive, long and short separately, by year; for D1 rows also the nights held per trade, the financing
+estimate by nights x today's swap table as it is (the second of the financing treatments of §3z, I-027) and the
+mean R after it. Survivor rule §3c unchanged (part A mean R > 0, t >= 3, at least 200
 trades (60 on D1), positive in at least 60% of instruments; part B mean R > 0, t >= 2, at least 60 trades (30 on D1),
 60% of instruments). Every part-A passer of block B gets the §3c random benchmark (500 sets) and the count expected
 by chance is reported. What would prove a definition wrong, written now: its as-stated row is not positive after

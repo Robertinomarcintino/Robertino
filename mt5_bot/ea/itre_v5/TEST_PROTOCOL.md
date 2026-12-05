@@ -45,3 +45,17 @@ He gave the length (2 years), not the dates. Dates below are the lead's, "mine, 
 
 Everything else in this protocol stays as frozen above. The rulebook's own window (2022.01.01 – 2026.12.01, 70/30) is
 therefore not what the first run uses: the first run is a two-year in-sample run on the owner's word.
+
+## Amendment 2 (2026-12-05, before any run) — owner's dates
+
+Owner, O-083, with the dates typed into his tester: "i will use this dates". This replaces the dates of Amendment 1.
+
+| Item | Value | Whose |
+|---|---|---|
+| In-sample (first run) | 2019.01.01 – 2021.07.28 | his, exactly as typed |
+| Unseen | 2025.06.11 – 2026.12.01, unchanged, run once, only on his word | rulebook's split / D-096 |
+| Perturbation runs (step 4) | same dates as the first run | follows |
+| News file | must be made again with `InpStartDate = 2018.12.01`: the file written on 2026-12-05 starts 2021.12.01, and the bot only warns when the file ENDS before the test, not when it STARTS after it. A run on these dates with the old file would have no news shield and would not be a run of the rulebook. Checked afterwards on the journal line "[NEWS] tester: N high-importance events loaded ... first ..., last ...". | lead |
+| Too few trades | as Amendment 1 (fewer than 100 closed trades: "too few trades to judge"; one repeat on 2022.01.01 – 2025.06.10, counted) | mine |
+
+2021.07.29 – 2025.06.10 is not touched by the first run.

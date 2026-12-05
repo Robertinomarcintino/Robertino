@@ -594,3 +594,28 @@ def test_cell_list_is_the_one_of_s3ar():
 
 def test_rules_text_is_defined_for_every_definition():
     assert set(D.RULES_TEXT) == set(D.DEFS) == {"V1", "V2", "V3", "V4"}
+
+
+# ------------------------------------------------------------------------------------------ controls rerun (D-117): a drawn hold of 0 bars is taken as 1
+def test_rerun_hold_pool_takes_zero_as_one_and_a_zero_hold_no_longer_blocks_later_entries():
+    from research.p3_videoset import run_controls_rerun as RR
+    assert list(RR.hold_pool([0, 1, 5, 0])) == [1, 1, 5, 1]
+    n = 4000
+    o, h, l, c = walk(n, 31, vol=0.01)
+    A = atr20(h, l, c)
+    sp = np.full(n, 0.02)
+    ok = np.ones(n, bool)
+    t = 1_500_000_000 + 86400 * np.arange(n, dtype=np.int64)
+    tr, res, sig = run("V2", o, h, l, c, A=A, sp=sp, ok=ok)
+    bnd = int(t[2500])
+    real = [CT.counts_of(tr["side"], t[tr["ie"]], bnd)]
+    e = S.ema(c, 200)
+    filt = [(c > e, c < e)]
+    u = {"t": t, "o": o, "h": h, "l": l, "c": c, "A": A, "sp": sp, "ok": ok, "comm": 0.0}
+    held = tr["held"].astype(np.int64).copy()
+    held[: max(5, len(held) // 10)] = 0                                                  # a pool with many zeros, as in the first controls
+    bad = CT.run_controls([u], filt, [bnd], real, held, 1.5, 10, key1=3)
+    good = CT.run_controls([u], filt, [bnd], real, RR.hold_pool(held), 1.5, 10, key1=3)
+    nA, nB = real[0]["nlA"] + real[0]["nsA"], real[0]["nlB"] + real[0]["nsB"]
+    assert bad[:, 0, 0].mean() < 0.8 * nA                                              # the defect: zeros blocked the set
+    assert good[:, 0, 0].mean() == nA and good[:, 1, 0].mean() == nB                    # corrected: as many trades per set as the definition has

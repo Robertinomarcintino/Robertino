@@ -70,6 +70,7 @@ def main(argv=None):
     ap.add_argument("--runs-root", default=None)
     ap.add_argument("--run-a", default=D.RUN_A)
     ap.add_argument("--run-b", default=D.RUN_B)
+    ap.add_argument("--run-c", default="P3-0196")
     ap.add_argument("--out", default=str(HERE / "findings.md"))
     a = ap.parse_args(argv)
     root = a.runs_root or runlog.default_runs_root()
@@ -162,6 +163,37 @@ def main(argv=None):
         P("Per row:\n")
         P(md(cb, ["tf", "cell", "setup", "part", "n_definition", "def_mean_r", "ctrl_mean_r_p05", "ctrl_mean_r_median", "ctrl_mean_r_p95", "pctile_def_mean_r", "def_pf", "ctrl_pf_median", "pctile_def_pf"]))
     P("### Exits and stop-distance extremes: see tables/exits.csv and tables/stop_distance_and_r_extremes.csv of %s\n" % a.run_b)
+    # ------------------------------------------------------------------ controls rerun
+    dc = Path(root) / a.run_c
+    if (dc / "run.json").exists():
+        mc = json.load(open(dc / "run.json"))
+        P("## Controls rerun, %s (decision %s)\n" % (a.run_c, mc.get("decision")))
+        P("Run %s: status %s, started %s, finished %s, wall %s s; not counted, no registry rows; data hash %s; addendum sha256 %s." % (a.run_c, mc.get("status"), mc.get("started_utc"), mc.get("finished_utc"),
+                                                                                                                                        mc["notes"].get("wall_seconds"), str(mc.get("data_hash_full"))[:16], mc.get("addendum17_sha256", D.ADDENDUM_SHA)))
+        P("Correction (the only change against the first controls): %s. Reason: %s" % (mc.get("correction"), mc.get("correction_reason")))
+        P("Inputs: the definitions' trades of %s (tables/trades.csv.gz) and %s (trade files in %s); nothing of those runs was recomputed. Smoke before the logged run: %s.\n" % (
+            D.RUN_A, D.RUN_B, mc["notes"].get("block_B_trades_dir"), mc["notes"].get("smoke_before_logged_run")))
+        for blk, fn in (("A", "controls_v2_v3_blockA.csv"), ("B", "controls_v2_v3_blockB.csv")):
+            cc = rd(dc, fn)
+            if cc is None or not len(cc):
+                continue
+            cc = cc.copy()
+            cc["trades_equal"] = (cc["n_per_set_mean"] - cc["n_definition"]).abs() < 1e-9
+            P("### Block %s controls (%d sets): definition against the sets\n" % (blk, int(cc["n_sets"].iloc[0])))
+            P("Trades per set equal to the definition's number in %d of %d rows; rows where they differ are listed after the table.\n" % (int(cc["trades_equal"].sum()), len(cc)))
+            cols = ["group", "setup", "tf"] if blk == "A" else ["cell", "setup", "tf"]
+            P(md(cc, cols + ["part", "n_definition", "n_per_set_mean", "def_mean_r", "ctrl_mean_r_p05", "ctrl_mean_r_median", "ctrl_mean_r_p95", "pctile_def_mean_r", "def_pf", "ctrl_pf_p05", "ctrl_pf_median", "ctrl_pf_p95", "pctile_def_pf"]))
+            dif = cc[~cc["trades_equal"]]
+            P("Rows where trades per set differ from the definition:\n")
+            P(md(dif, cols + ["part", "n_definition", "n_per_set_mean"]))
+            sm = []
+            for (v, part), x in cc.groupby(["setup", "part"]):
+                sm.append({"setup": v, "part": part, "rows": len(x), "def_mean_r_above_p95": int((x["def_mean_r"] > x["ctrl_mean_r_p95"]).sum()), "def_mean_r_above_median": int((x["def_mean_r"] > x["ctrl_mean_r_median"]).sum()),
+                           "def_mean_r_below_p05": int((x["def_mean_r"] < x["ctrl_mean_r_p05"]).sum()), "def_pf_above_p95": int((x["def_pf"] > x["ctrl_pf_p95"]).sum())})
+            P("Rows where the definition lies above the 95%% point of the sets (block %s):\n" % blk)
+            P(md(pd.DataFrame(sm)))
+            tot = cc[cc["part"].isin(["A", "B"])]
+            P("Parts A and B together: %d of %d row-parts above the 95%% point of mean R.\n" % (int((tot["def_mean_r"] > tot["ctrl_mean_r_p95"]).sum()), len(tot)))
     P("## Readings of the addendum that had to be chosen\n")
     for r_ in D.READINGS:
         P("- " + r_)

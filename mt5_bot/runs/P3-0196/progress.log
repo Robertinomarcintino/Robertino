@@ -1,0 +1,27 @@
+23:36:32 run P3-0196 started (smoke=False); controls of V2 / V3 rows, correction: a drawn holding time of 0 bars is taken as 1 bar (decision D-117)
+23:36:33 block A A2 V2 D1: 7 instruments, 695 trades read
+23:36:34 block A A3 V2 H4: 6 instruments, 1860 trades read
+23:36:35 block A A4 V2 H1: 6 instruments, 7192 trades read
+23:36:35 block A A5 V3 D1: 7 instruments, 644 trades read
+23:36:35 block A A6 V3 H4: 6 instruments, 1770 trades read
+23:36:36 block A A7 V3 H1: 6 instruments, 6952 trades read
+23:37:14 block B cell D1:long:commodity: 6 control rows
+23:37:14 block B cell D1:recent:commodity: 6 control rows
+23:37:14 block B cell D1:recent:crypto: 6 control rows
+23:37:14 block B cell D1:long:fx_cross: 6 control rows
+23:37:14 block B cell D1:long:fx_major_minor: 6 control rows
+23:37:14 block B cell D1:long:index: 6 control rows
+23:37:14 block B cell H4:recent:commodity: 6 control rows
+23:37:14 block B cell H4:long:fx_cross: 6 control rows
+23:37:14 block B cell H4:long:fx_major_minor: 6 control rows
+23:37:14 block B cell H4:long:index: 6 control rows
+23:37:14 block B cell H1:long:fx_cross: 6 control rows
+23:37:14 block B cell H1:long:fx_major_minor: 6 control rows
+23:37:14 block B cell H1:long:index: 6 control rows
+23:37:14 block B cell H1:mixed:commodity_metal: 6 control rows
+23:37:14 block B cell M15:long:fx_cross: 6 control rows
+23:37:14 block B cell M15:long:fx_major_minor: 6 control rows
+23:37:14 block B cell M15:long:index: 6 control rows
+23:37:14 controls_v2_v3_blockA.csv: 18 rows, 0 with trades per set below 90% of the definition's
+23:37:14 controls_v2_v3_blockB.csv: 102 rows, 0 with trades per set below 90% of the definition's
+23:37:14 done, wall 42s

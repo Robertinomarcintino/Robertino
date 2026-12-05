@@ -1,0 +1,55 @@
+{
+  "run_id": "P3-0196",
+  "started_utc": "2026-12-05T23:36:32Z",
+  "script": "research/p3_videoset/run_controls_rerun.py",
+  "arguments": [
+    "--smoke-note",
+    "one scratch smoke run of this script (10 sets per row) on the trades of P3-0193 / P3-0194 before this run; nothing was changed because of its figures"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "ab40f76610afe945b84b8c022f0dd8ab84ce59c8",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/runs/P3-0196/tables/controls_v2_v3_blockA.csv",
+    "/home/user/Robertino/mt5_bot/runs/P3-0196/tables/controls_v2_v3_blockB.csv"
+  ],
+  "study": "S3az-videos-part1-controls-rerun",
+  "source": "real",
+  "counted": false,
+  "decision": "D-117",
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "correction": "a drawn holding time of 0 bars is taken as 1 bar (decision D-117)",
+  "correction_reason": "In P3-0193 / P3-0194 the hold pool (the definitions' held-bars column) contained 0 (a short whose stop is hit at the ask open of its own entry bar). A drawn hold of 0 gave a random position without an exit, which blocked every later random entry of that instrument and set, so the control sets held far fewer trades than the definition (18 of 18 block A rows, 6 of 102 block B rows) and part B of the H1 rows was empty.",
+  "reads_runs": [
+    "P3-0193",
+    "P3-0194"
+  ],
+  "addendum17_sha256": "e87bf30308d5624fad60e13bc6b2973d64143735bce107398e2b790dbd587e37",
+  "data_hash_full": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "cell_list_file_sha256": "4946a75db8b439e0500ea1a92ca55e0125fef7a33c549d584a25bfe1bc698522",
+  "finished_utc": "2026-12-05T23:37:14Z",
+  "notes": {
+    "wall_seconds": 41.5,
+    "smoke": false,
+    "correction": "a drawn holding time of 0 bars is taken as 1 bar (decision D-117)",
+    "correction_reason": "In P3-0193 / P3-0194 the hold pool (the definitions' held-bars column) contained 0 (a short whose stop is hit at the ask open of its own entry bar). A drawn hold of 0 gave a random position without an exit, which blocked every later random entry of that instrument and set, so the control sets held far fewer trades than the definition (18 of 18 block A rows, 6 of 102 block B rows) and part B of the H1 rows was empty.",
+    "decision": "D-117",
+    "reads_runs": [
+      "P3-0193",
+      "P3-0194"
+    ],
+    "block_B_trades_dir": "/tmp/claude-0/-home-user/d20c07a9-a7b0-516a-8c59-730b82d3dd32/scratchpad/videoset/trades_B/P3-0194",
+    "n_sets_controls": 100,
+    "control_seed_base": 20261221,
+    "rows_block_A": 18,
+    "rows_block_B": 102,
+    "counted": false,
+    "registry_rows": 0,
+    "smoke_before_logged_run": "one scratch smoke run of this script (10 sets per row) on the trades of P3-0193 / P3-0194 before this run; nothing was changed because of its figures",
+    "addendum17_sha256": "e87bf30308d5624fad60e13bc6b2973d64143735bce107398e2b790dbd587e37",
+    "data_hash_full": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+    "cell_list_file_sha256": "4946a75db8b439e0500ea1a92ca55e0125fef7a33c549d584a25bfe1bc698522"
+  }
+}

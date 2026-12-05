@@ -1,8 +1,10 @@
-# Register of possible edge cards from the 17 videos
+# Register of possible edge cards from the 18 videos
 
 Compiled on 2026-12-05 by the Market analysis module from the 17 notes files. Every entry is the video's own claim; nothing here was tested or checked, and no value was filled in. A cell says NOT GIVEN where the video leaves a value open; text marked "(mine)" is a clarifying word from the notes, not from the video. Speakers' names are left out. Entries are listed in the notes' own order. No ranking and no advice on what to test.
 
-## The 17 videos
+Extended on 2026-12-05 with video 18 (entries V18-A to V18-E, rows written by the Market analysis module from its notes of that video, added by the lead). The sections "Entries that are the same idea in different videos" and "What I could not place" still cover the first 17 videos only.
+
+## The 18 videos
 
 | Short id | Video id | Short title | Length | Evidence the video itself shows |
 |---|---|---|---|---|
@@ -23,6 +25,7 @@ Compiled on 2026-12-05 by the Market analysis module from the 17 notes files. Ev
 | V15 | PpysVy2NNQ4 | Scalping interview | about 1:09:57 (end of captions) | examples only: charts shown after the fact; hit rates only said; no fills or statements |
 | V16 | n6iGHe39udE | Ultimate day trading | 14:18 | examples only: schematics and two real-chart examples; account claim with no conditions |
 | V17 | z97PnFIPoFg | 100,000 price action strategies | 17:11 | test with unseen years: about 5 years of 1-minute NQ and ES, last two years locked, costs and slippage included, over 300 million simulated trades on real bars |
+| V18 | qgFzxaffb04 | See into the future with this indicator (Voss predictive filter) | 7:43 | examples only: hand-picked chart screenshots and drawn sine waves; no test, no signal count, no costs; market and bar size not given |
 
 ## All entries
 
@@ -124,6 +127,11 @@ Data tags in the last column: daily bars; hourly or 4-hour bars; minute bars (1 
 | V17-F | New York session only: trade 8:00 to 16:00 Eastern | NQ and ES futures, one contract; almost 5 years of 1-minute data (about 3.6 million bars), dates and source NOT GIVEN; charts from 1 minute to daily; Eastern time | Trade only 8:00 to 16:00 Eastern. | whether signal time or fill time is used; daylight-saving handling; how a 4-hour bar crossing the boundary is treated | test on market data: Edge per trade "significantly" better; about +$270 a year on screen, digits uncertain (video's claim); locked-years status NOT GIVEN | [data need not stated in notes] Time-stamped bars with a known time zone |
 | V17-G | Skip trades that go the same way as a run of three or more days | NQ and ES futures, one contract; almost 5 years of 1-minute data (about 3.6 million bars), dates and source NOT GIVEN; charts from 1 minute to daily | Skip trades in the direction of a run of 3 or more days. | what a "day run" is (consecutive closes or net move); measured from which time; direction test | test on market data: Said to add money everywhere checked; about +$2xx a year on screen, digits uncertain (video's claim); locked-years status NOT GIVEN | [daily bars] Daily bars aligned to the trade time |
 | V17-H | Timeframe observation: higher charts give fewer trades, so costs weigh less | NQ and ES futures, one contract; almost 5 years of 1-minute data (about 3.6 million bars), dates and source NOT GIVEN; charts from 1 minute to daily; 1-minute, 5-minute, 15-minute, 1-hour, 4-hour, daily | No rule; a comparison of the same rule across timeframes. | any rule (it is only a comparison across timeframes) | test with unseen years: Locked years: share of common versions that made money about 10% on 1-minute up to about 45% on 4-hour; costs about 40% of gross profit on 1-minute (screen 46.0%) against 3.9% on daily (video's claim) | [minute bars (1 to 15 minute); hourly or 4-hour bars; daily bars] The same rule run on several resamples |
+| V18-A | Voss line crossing the band-pass line as the signal: down through it = sell, up through it = buy | NOT GIVEN as a rule (charts shown, symbol and bar size not readable) | Voss line crosses down through the filter line = sell (red fill); crosses up = buy (green fill). Claim: the Voss line is built ahead of the filter line, so waiting for the cross adds less lag than a moving-average cross. | market and bar size; period (10 shown as an example only); predict (3 or less); bandwidth (0.1 spoken); default settings; entry price; exit; stop; target; whether the cross is read on the closed bar; whether the lines change after the bar has closed | examples only: Hand-picked chart screenshots with circles on cross points; no count of signals, no win rate; costs not mentioned (video's claim) | [data need not stated in notes] Price bars of any market and bar size with enough history for the filter to settle; the public indicator code |
+| V18-B | Voss line beyond the threshold bands (overbought / oversold), traded without waiting for a cross | NOT GIVEN as a rule | Act when the Voss line moves above or below the purple threshold lines, like RSI overbought and oversold. Direction (reversal) is implied, not stated for this rule (mine). Video warns this can enter too early. | channel threshold value; how the bands are calculated; market and bar size; entry price; exit; stop; target; settings as in V18-A | examples only: Chart screenshots with "Overbought" and "Oversold" labels and circles; no counts or results (video's claim) | [data need not stated in notes] As V18-A, plus the band formula from the code |
+| V18-C | Band excursion first, then the cross through the filter line as confirmation | NOT GIVEN as a rule | Wait until the Voss line has crossed beyond the bands, then wait for it to cross the filter line; trade that cross. | maximum time between excursion and cross; threshold value; exit; stop; target; market and bar size; settings | examples only: Same chart screenshots as V18-A and V18-B; no counts (video's claim) | [data need not stated in notes] As V18-B |
+| V18-D | Lead claim: the Voss line peaks before the band-pass line peaks, by about "predict" bars | NOT GIVEN | No trading rule. Voss-line peaks occur before band-pass peaks; predict value 3 recommended as a maximum, 10 shown as less stable. | what counts as a turning point; the size of the lead on real markets; whether the lead holds against raw price tops and bottoms (only the band-pass line is compared on screen) | examples only: A two-line plot and sine-wave drawings (drawings are not market data); no measurement (video's claim) | [data need not stated in notes] Price bars and the indicator code; a definition of turning point |
+| V18-E | Limitation: the indicator fails in a heavily trending market (good entries one way, bad the other way) | NOT GIVEN | No runnable rule. "Be aware of its failure when the market is trending heavily"; if it captures too small a move, raise the period. | a test for "trending"; what to do instead; the period to use in trends | examples only: One chart of a steady rise with "Bad sell signals" and circles (video's claim) | [data need not stated in notes] Price bars and an owner definition of "trending" |
 
 ## Entries that are the same idea in different videos
 
@@ -140,17 +148,17 @@ Data tags in the last column: daily bars; hourly or 4-hour bars; minute bars (1 
 
 ## Counts
 
-Number of entries in total: 94 (V01 8, V02 5, V03 3, V04 12, V05 3, V06 4, V07 3, V08 4, V09 4, V10 6, V11 3, V12 6, V13 13, V14 3, V15 4, V16 5, V17 8).
+Number of entries in total: 99 (V01 8, V02 5, V03 3, V04 12, V05 3, V06 4, V07 3, V08 4, V09 4, V10 6, V11 3, V12 6, V13 13, V14 3, V15 4, V16 5, V17 8, V18 5).
 
 By evidence label (one label per entry, as given in the table):
 
 - none: 26 (V01-H, V04-A, V04-B, V04-C, V04-D, V04-E, V04-F, V04-G, V04-H, V04-I, V04-J, V04-K, V04-L, V05-B, V05-C, V08-B, V08-C, V08-D, V11-A, V11-C, V15-C, V15-D, V16-A, V16-B, V16-D, V16-E)
-- examples only: 18 (V02-A, V02-B, V02-C, V02-D, V02-E, V03-A, V03-B, V03-C, V05-A, V07-A, V07-B, V07-C, V08-A, V09-D, V11-B, V15-A, V15-B, V16-C)
+- examples only: 23 (V02-A, V02-B, V02-C, V02-D, V02-E, V03-A, V03-B, V03-C, V05-A, V07-A, V07-B, V07-C, V08-A, V09-D, V11-B, V15-A, V15-B, V16-C, V18-A, V18-B, V18-C, V18-D, V18-E)
 - test on market data: 35 (V06-A, V06-B, V06-C, V06-D, V09-A, V09-B, V09-C, V12-A, V12-B, V12-C, V12-D, V12-E, V12-F, V13-A, V13-B, V13-C, V13-D, V13-E, V13-F, V13-G, V13-H, V13-I, V13-J, V13-K, V13-L, V13-M, V14-A, V14-B, V14-C, V17-B, V17-C, V17-D, V17-E, V17-F, V17-G)
 - test with unseen years: 9 (V01-A, V01-B, V01-C, V01-D, V01-E, V01-F, V01-G, V17-A, V17-H)
 - test on simulated charts: 6 (V10-A, V10-B, V10-C, V10-D, V10-E, V10-F)
 
-By data need (an entry that names two kinds is counted under both, so the numbers add up to more than 94):
+By data need (an entry that names two kinds is counted under both, so the numbers add up to more than 99):
 
 - daily bars: 17
 - hourly or 4-hour bars: 12
@@ -158,7 +166,7 @@ By data need (an entry that names two kinds is counted under both, so the number
 - intraday bars, size not stated: 10
 - tick or volume-by-price data: 12
 - order book: 0
-- data need not stated in notes: 28
+- data need not stated in notes: 33
 
 ## What I could not place
 

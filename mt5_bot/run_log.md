@@ -399,6 +399,7 @@ Format: `date | type | id | what | result / decision`. Types: OWNER, DECISION, R
 | 2026-12-05 | N-COUNT | N | **N = 75,899** after T-IT-1 (+1: ITRE-v5 in-sample run). Threshold survivors 5, candidates sent to confirmation 0 of 30. | `reports/registry.csv`, row `OWN-ITRE-v5-T-IT-1`. |
 | 2026-12-05 | OWNER | O-111 | Video link 10: `https://www.youtube.com/watch?v=jK1LxA9kJ_U`. | Title from YouTube's public title service: "5 AI Indicators on TradingView, Tested: Which Ones Actually Learn?" (channel TradeIQ). Not read yet. Added to the built-in list of `export/mac/12_fetch_video_transcripts.command`; it comes with the next run on his Mac together with the five missing ones (links 1, 4, 6, 8, 9). |
 | 2026-12-05 | OWNER | O-112 | Video link 11: `https://www.youtube.com/watch?v=Cj2-u2XplpA`. | Title and channel as YouTube's public title service returns them in one line: "The Hidden Trend Filter Most Traders Miss / EMA on RSI / RSI Pro" (where the title ends and the channel name begins was not separated). Not read yet. Added to the built-in list of `export/mac/12_fetch_video_transcripts.command` (now 11 links; 4 read, 7 to fetch). |
+| 2026-12-05 | OWNER | O-113 | Video link 12: `https://www.youtube.com/watch?v=7gx3OPJYazQ`. | Title from YouTube's public title service: "Best TradingView Strategy? 3 Free Trend Indicators Combined" (channel Technical Trading). Not read yet. Added to the built-in list of `export/mac/12_fetch_video_transcripts.command` (now 12 links; 4 read, 8 to fetch). |
 
 ## Open issues
 

@@ -127,9 +127,11 @@ while IFS= read -r raw || [ -n "$raw" ]; do
   mkdir -p "$D"
   TMPD="$(mktemp -d)"
   echo "$n. $id  fetching ..."
-  # One caption language per request ("en"; if the video has none under that name, "en-orig"), with pauses,
-  # so YouTube is not asked too often.
-  for lang in en en-orig; do
+  # One caption track per request, with pauses. First "en-orig" (the captions as YouTube made them from the
+  # sound): YouTube serves that track freely. Plain "en" on such a video goes through YouTube's translation
+  # service, which answers "429 Too Many Requests" after very few requests; it is asked only if "en-orig" gave
+  # nothing (a video with captions typed by its author has them under "en").
+  for lang in en-orig en; do
     "$YTDLP" --no-playlist --skip-download --no-simulate --no-warnings --ignore-config \
       --sleep-requests 1 --sleep-subtitles 5 \
       --write-subs --write-auto-subs --sub-langs "$lang" --sub-format vtt \

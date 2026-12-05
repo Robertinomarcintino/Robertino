@@ -30,3 +30,18 @@ A success is called only if all of them hold on the unseen run (D-039). Every re
 
 Data handling: the in-sample journal comes through command 11. The unseen run includes dates from 2025-12-01 on, which
 this project does not load here; its result is read from the owner's screenshot of the Backtest tab (summary figures only).
+
+## Amendment 1 (2026-12-05, before any run) — owner's shorter window
+
+Owner, O-082: "we can do shorter there is no point to do it on 6 years. even 2 years provide enough data".
+He gave the length (2 years), not the dates. Dates below are the lead's, "mine, not yours" until he types them into the tester.
+
+| Item | Value | Whose |
+|---|---|---|
+| In-sample | 2023.06.11 – 2025.06.10 (the two years directly before the unseen part) | length his, dates mine |
+| Unseen | 2025.06.11 – 2026.12.01, unchanged, run once, only on his word | rulebook's split / D-096 |
+| Perturbation runs (step 4) | same in-sample dates as above | follows |
+| Too few trades | fewer than 100 closed trades in the in-sample run: reported as "too few trades to judge", and the in-sample run is repeated once from 2022.01.01 to 2025.06.10 (counted, N + 1) | mine (the rulebook gives no minimum) |
+
+Everything else in this protocol stays as frozen above. The rulebook's own window (2022.01.01 – 2026.12.01, 70/30) is
+therefore not what the first run uses: the first run is a two-year in-sample run on the owner's word.

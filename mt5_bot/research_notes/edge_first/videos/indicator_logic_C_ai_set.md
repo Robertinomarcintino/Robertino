@@ -1,7 +1,7 @@
 Written 2026-12-06 by the Market analysis module from the publications' open source through the owner's TradingView connection; logic paraphrased, code not copied; nothing tested.
 Third-party source is kept outside this repository. STATUS: the TradingView daily quota was exhausted before any of these was looked up. Every entry is NOT FETCHED (no search made). Authors are as given in the video notes.
 
-Update 2026-12-06 (O-160): entry 4 (AI Trend Detector) has since been read from the source the owner pasted; it needs two libraries that are not held (I-048). The other entries are still NOT FETCHED.
+Update 2026-12-06 (O-160): entry 4 (AI Trend Detector) has since been read from the source the owner pasted; it needs two libraries that are not held (I-048). Entry 5 (Pattern Scanner AI) likewise (O-161); it is self-contained. The other entries are still NOT FETCHED.
 
 # C. AI / machine-learning set
 
@@ -28,7 +28,27 @@ Update 2026-12-06 (O-160): entry 4 (AI Trend Detector) has since been read from 
 - Against the video (jK1LxA9kJ_U, its number 1): "30 bars, 3 inputs per bar, label after 8 bars, retrain every 4 bars on last 60 examples, zones below 18 and above 65": equal to the published defaults (30, 3, 8, 4, 60, 18.2, 65). The video itself reports the triangles alone as "no edge" and uses them as timing under the SuperTrend AI colour (register V10-A).
 - Used in: jK1LxA9kJ_U (#1; trigger of the combination V10-A).
 
-## 5. Pattern Scanner AI, AlgoCode - NOT FETCHED. Used in: jK1LxA9kJ_U (#3).
+## 5. Pattern Scanner AI (AlgoCode)
+- Publication: "Pattern Scanner AI AlgoCode" (short title "PS AI AlgoCode"); a comment line in the source says v2.3. No copyright or licence line; the author's name is part of the title. Source pasted by the owner from the platform's source view on 2026-12-06 (O-161), not fetched through the connection: script id not known. Access: open. Self-contained (no imports).
+- Pine version: 6. Source lines: 314. Stored outside this repository.
+- Nothing in the code learns: it is fixed rules on swing points (the video's own caption says the same: "no machine learning - pure rules").
+- Inputs (defaults): Pivot left 5; Pivot right 5; Level equality tolerance mode ATR; Tolerance 1.0 ATR (percent mode 1.0%, not default); Min. pattern height 0.5 ATR; Max. pattern width 200 bars; Min. pattern width 10 bars; Min. R:R 0.8; Pause between signals 10 bars; Breakout buffer 0.05 ATR; Require candle body close beyond level true; Require volume above average false (factor 1.2 of the 20-bar average); Add retest entry level true; Retest offset 0.25 ATR; Stop buffer beyond extreme 0.25 ATR; Target 2 = 1.618 x pattern height; all four pattern families on; display switches. Fixed in the code: ATR over 14 bars.
+- Logic in words (defaults):
+  1. Swing highs and lows with 5 bars either side (each known 5 bars after it happened). The last 20 of each are kept with their bar.
+  2. Two levels are "equal" when they differ by at most 1.0 ATR (the ATR of the current bar).
+  3. Break below a level: the close is under the level minus 0.05 ATR, the previous close was not, and the lower end of the candle body is under the level. Break above: the mirror.
+  4. A setup counts only if: at least 10 bars since the last signal; width from the pattern's first point to now between 10 and 200 bars; entry-to-stop distance at least 0.25 ATR and entry-to-target distance at least 0.5 ATR; target distance / stop distance plus 0.15 at least 0.8 (measured WITHOUT the stop buffer).
+  5. Double top: the last two swing highs equal, the last swing low lies between them in time and below both; neckline = that low; height = average of the two highs minus the neckline; signal = break below the neckline; entry = neckline, stop = the higher top, target = neckline minus height. Double bottom: the mirror.
+  6. Triple top: the last three swing highs equal (first with second, second with third); neckline = the lower of the last two swing lows; height = average of the last two highs minus the neckline; break below. Triple bottom: the mirror.
+  7. Head and shoulders: the middle of the last three swing highs is above both others by more than the tolerance and the outer two are equal; neckline = average of the last two swing lows; height = head minus neckline; break below; stop = the head. Inverse: the mirror.
+  8. Wedges: with the last three swing highs and lows, the newest high-low range is under 0.7 of the range three swings back and that older range is above 0.5 ATR. Rising wedge (highs and lows each rising) plus a break below the last swing low = short, stop the last swing high, target the last low minus the older range. Falling wedge: the mirror, long.
+  9. Only the double top / bottom checks that the low (high) lies between the two tops (bottoms) in time; the triple, head-and-shoulders and wedge rules take the last swings without that order check.
+  10. Levels shown with a signal: entry = the broken level; stop = the pattern's extreme plus or minus 0.25 ATR; target 1 = one pattern height from the entry; target 2 = 1.618 heights; retest level = entry moved back 0.25 ATR; the label's R:R uses the stop WITH the buffer.
+  11. Several patterns can signal on one bar; each is drawn; the alert names the first in a fixed order. One triangle per side marks the signal bar.
+- Look-ahead and repainting: no request to another bar size. The swings are used only after their 5 confirming bars, so a signal uses known points. The pattern outline and (when switched on) the swing dots are drawn back at the swing bars: drawing only. Uses the close and open of the still-open bar until it closes; the alert can fire inside the open bar. Changes after the bar has closed: no.
+- Against the video (jK1LxA9kJ_U, its number 3): "swing = 5 candles each side; double top = highs within 1 ATR; target 1 = pattern height; target 2 = 1.6 times height; minimum reward-to-risk 0.8 (changed to 1.2 in its second run)": equal to the published defaults (5 / 5, 1.0 ATR, one height, 1.618, 0.8). The video's own numbers are from simulated data (its description and a caption say so).
+- Used in: jK1LxA9kJ_U (#3; register V10-D).
+
 ## 6. AI Neural Trend Predictor, identityKa (per the video info; the lead's list had no author) - NOT FETCHED. Used in: jK1LxA9kJ_U (#4).
 ## 7. Machine Learning Neural Network Engine, author not given - NOT FETCHED. Used in: 7BTHM000us4 (rank 3).
 ## 8. Support and Resistance Logistic Regression, Flux Charts (handle possibly fluxchart) - NOT FETCHED. Used in: 7BTHM000us4 (rank 1).

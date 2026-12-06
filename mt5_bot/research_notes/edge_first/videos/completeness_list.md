@@ -456,6 +456,8 @@ Verdict: **INCOMPLETE**. Run on bars held: **YES - any real OHLC bars**.
 
 Verdict: **INCOMPLETE**. Run on bars held: **YES - any real OHLC bars**.
 
+Update 2026-12-06 (O-161): the source of Pattern Scanner AI by AlgoCode (v2.3 per its comment line) is now held (indicator_logic_C section 5). GIVEN BY OPEN CODE: every pattern rule, the break rule, the validity checks, entry, stop (extreme plus 0.25 ATR), target 1 (one height), target 2 (1.618 heights), minimum R:R 0.8, pause 10 bars, ATR 14. Indicator settings and the pattern definitions are no longer missing. Market, bar size and costs of the video stay missing (the video's data are simulated).
+
 ### V10-E | video jK1LxA9kJ_U | Pro Scalper AI: composite oscillator with latched signal, early buy at cross of 25
 
 | Part | Content |

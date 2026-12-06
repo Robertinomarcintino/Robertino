@@ -30,8 +30,8 @@ META = {
         "bearish_change": {"kind": "event", "desc": "slope turns down: yhat1 falling now and rising one bar ago; signal role"},
         "bullish_cross": {"kind": "event", "desc": "yhat2 crosses over yhat1; signal role"},
         "bearish_cross": {"kind": "event", "desc": "yhat2 crosses under yhat1; signal role"},
-        "alert_turn_bearish": {"kind": "event", "desc": "the script's alert titled 'Bearish Color Change' (variable named alertBullish in the source): bearish cross in smooth mode, else bearish slope change"},
-        "alert_turn_bullish": {"kind": "event", "desc": "the script's alert titled 'Bullish Color Change' (variable named alertBearish in the source): bullish cross in smooth mode, else bullish slope change"},
+        "alert_turn_bearish": {"kind": "event", "desc": "the script's alert titled 'Bearish Color Change' (the first of the script's two alert variables): bearish cross in smooth mode, else bearish slope change"},
+        "alert_turn_bullish": {"kind": "event", "desc": "the script's alert titled 'Bullish Color Change' (the second of the script's two alert variables): bullish cross in smooth mode, else bullish slope change"},
         "alert_stream": {"kind": "value", "desc": "the script's hidden 'Alert Stream' plot: -1 on alert_turn_bullish, +1 on alert_turn_bearish, else 0 (sign is the reverse of the colour direction, as written in the source)"},
     },
 }
@@ -70,8 +70,8 @@ def compute(bars: dict, source: str = "c", bandwidth: float = 8.0, rel_weight: f
     rate_state = np.where(na, 0.0, np.where(is_bull, 1.0, -1.0))
     cross_state = np.where(na, 0.0, np.where(bull_smooth, 1.0, -1.0))
     trend = cross_state if smooth_colors else rate_state
-    a_bull = bear_x if smooth_colors else bear_chg        # variable named alertBullish in the source (titled 'Bearish Color Change')
-    a_bear = bull_x if smooth_colors else bull_chg        # variable named alertBearish in the source (titled 'Bullish Color Change')
+    a_bull = bear_x if smooth_colors else bear_chg        # first alert variable of the script (its alert is titled 'Bearish Color Change')
+    a_bear = bull_x if smooth_colors else bull_chg        # second alert variable of the script (its alert is titled 'Bullish Color Change')
     stream = np.where(a_bear, -1.0, np.where(a_bull, 1.0, 0.0))
     return {
         "yhat1": y1, "yhat2": y2, "trend": trend, "rate_state": rate_state, "cross_state": cross_state,

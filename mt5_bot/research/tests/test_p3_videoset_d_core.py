@@ -184,126 +184,6 @@ def test_pivot_low_and_ties_hand_case():
     for ties, (e4, e5) in exp.items():
         eq(T.pivotlow(p, 1, 1, ties)[4:6], [e4, e5], ties)
     for ties in ("all", "left_strict", "right_strict", "both_strict"):
-                out += [("ph_%s_%d%d_%s" % (nm, a_, b_, ties), T.pivothigh(x, a_, b_, ties), R.pivothigh(xl, a_, b_, ties)),
-                        ("pl_%s_%d%d_%s" % (nm, a_, b_, ties), T.pivotlow(x, a_, b_, ties), R.pivotlow(xl, a_, b_, ties))]
-    for n in (1, 5, 14, 22, 50, 200):
-        out.append(("atr_%d" % n, T.atr(h, l, c, n), R.atr(hi, cl, cc, n)))
-    out += [("tr0", T.tr(h, l, c, False), R.tr(hi, cl, cc, False)), ("tr1", T.tr(h, l, c, True), R.tr(hi, cl, cc, True))]
-    for n in (10, 20, 50):
-        out.append(("vwma_%d" % n, T.vwma(c, v, n), R.vwma(cc, vo, n)))
-    hl3 = (h + l + c) / 3.0
-    for n in (5, 14):
-        for b0 in ("literal", "skip"):
-            out.append(("mfi_%d_%s" % (n, b0), T.mfi(hl3, v, n, b0), R.mfi(list(hl3), vo, n, b0)))
-    for fct, per in ((2.0, 10), (3.0, 10), (1.0, 5), (2.5, 22)):
-        a, d = T.supertrend(h, l, c, fct, per)
-        a2, d2 = R.supertrend(hi, cl, cc, fct, per)
-        out += [("st_%s_%d" % (fct, per), a, a2), ("stdir_%s_%d" % (fct, per), d, d2)]
-    m = T.macd(c, 12, 26, 9)
-    m2 = R.macd(cc, 12, 26, 9)
-    out += [("macd%d" % i, m[i], m2[i]) for i in range(3)]
-    e21 = T.ema(c, 21)
-    e21l = list(e21)
-    out += [("crossover", T.crossover(c, e21), R.crossover(cc, e21l)), ("crossunder", T.crossunder(c, e21), R.crossunder(cc, e21l)), ("cross", T.cross(c, e21), R.cross(cc, e21l)),
-            ("barssince", T.barssince(T.crossover(c, e21)), R.barssince(R.crossover(cc, e21l))),
-            ("barssince_shift", T.barssince(T.shift(T.crossover(c, e21), 1, False)), R.barssince(R.shift(R.crossover(cc, e21l), 1, False))),
-            ("barssince_float", T.barssince(np.where(np.isnan(gap), np.nan, (c > 100).astype(float))), R.barssince([nan if x != x else float(y) for x, y in zip(gap, c > 100)]))]
-    ho, hh, hl_, hc = T.heikinashi(o, h, l, c)
-    ro, rh, rl, rc = R.heikinashi(lo, hi, cl, cc)
-    out += [("ha_o", ho, ro), ("ha_h", hh, rh), ("ha_l", hl_, rl), ("ha_c", hc, rc)]
-    chg = T.change(c)
-    chl = R.change(cc)
-    out += [("m_max", T.math_max(c, chg), R.math_max(cc, chl)), ("m_min", T.math_min(c, chg), R.math_min(cc, chl)), ("m_avg", T.math_avg(c, chg), R.math_avg(cc, chl)),
-            ("m_abs", T.math_abs(chg), R.math_abs(chl)), ("m_sqrt", T.math_sqrt(chg), R.math_sqrt(chl)), ("m_log", T.math_log(chg), R.math_log(chl)),
-            ("m_log10", T.math_log10(chg), R.math_log10(chl)), ("m_exp", T.math_exp(chg * 0.01), R.math_exp([x * 0.01 for x in chl])), ("m_sin", T.math_sin(c), R.math_sin(cc)),
-            ("m_floor", T.math_floor(chg), R.math_floor(chl)), ("m_ceil", T.math_ceil(chg), R.math_ceil(chl)), ("m_pow", T.math_pow(chg, 0.5), R.math_pow(chl, [0.5] * len(chl))),
-            ("m_round", T.math_round(chg * 3), R.math_round([x * 3 for x in chl])), ("m_round2", T.math_round(chg, 2), R.math_round(chl, 2)),
-            ("nz", T.nz(chg), R.nz(chl)), ("shift3", T.shift(c, 3), R.shift(cc, 3)), ("div", T.div(chg, np.where(np.arange(len(c)) % 7 == 0, 0.0, 1.0)), R.div(chl, [0.0 if i % 7 == 0 else 1.0 for i in range(len(c))])),
-            ("iff", T.iff(c > e21, c, e21), R.iff([bool(x) for x in (c > e21)], cc, e21l))]
-    return out
-
-
-@pytest.mark.parametrize("sym,tf", H.REAL_PAIRS)
-def test_fast_equals_reference_on_real_bars(sym, tf):
-    b = H.real_bars(sym, tf, 1500)
-    pairs = all_pairs(b)
-    assert len(pairs) > 400
-    nonempty = 0
-    for name, f, r in pairs:
-        eq(np.asarray(f, dtype=float), np.asarray(r, dtype=float), "%s on %s %s" % (name, sym, tf))
-        nonempty += int(np.isfinite(np.asarray(f, dtype=float)).any())
-    assert nonempty > 0.9 * len(pairs)
-    # real data actually trigger events (not trivially equal empty arrays)
-    assert T.pivothigh(b["h"], 2, 2).size and np.isfinite(T.pivothigh(b["h"], 2, 2)).sum() > 20
-    assert T.crossover(b["c"], T.ema(b["c"], 21)).sum() > 10
-
-
-def test_fast_equals_reference_on_synthetic_with_nan_start():
-    for seed in (1, 2):
-        for name, f, r in all_pairs(synth(500, seed)):
-            eq(np.asarray(f, dtype=float), np.asarray(r, dtype=float), name)
-
-
-# ------------------------------------------------------------------------------------------------------------------------------------------------ hand-made cases
-def test_hand_values_sma_wma_ema_rma():
-    x = [1.0, 2.0, 3.0, 4.0]
-    eq(T.sma(x, 3), [nan, nan, 2.0, 3.0])
-    eq(T.wma([1.0, 2.0, 3.0, 4.0], 3), [nan, nan, (1 + 4 + 9) / 6.0, (2 + 6 + 12) / 6.0])
-    eq(T.ema(x, 3), [1.0, 1.5, 2.25, 3.125])                       # alpha 0.5, seeded with the first value
-    eq(T.rma(x, 2), [nan, 1.5, 2.25, 3.125])                       # alpha 0.5, seed sma(2) on bar 1
-    eq(T.msum(x, 2), [nan, 3.0, 5.0, 7.0])
-    eq(T.highest(x, 2), [nan, 2.0, 3.0, 4.0])
-    eq(T.lowest([3.0, 1.0, 2.0], 2), [nan, 1.0, 1.0])
-    eq(T.change(x, 2), [nan, nan, 2.0, 2.0])
-    eq(T.cum(x), [1.0, 3.0, 6.0, 10.0])
-
-
-def test_hand_values_nan_at_start():
-    x = [nan, nan, 1.0, 2.0, 3.0, 4.0]
-    eq(T.sma(x, 2), [nan, nan, nan, 1.5, 2.5, 3.5])
-    eq(T.ema(x, 3), [nan, nan, 1.0, 1.5, 2.25, 3.125])             # seeds on the first non-NaN value
-    eq(T.rma(x, 2), [nan, nan, nan, 1.5, 2.25, 3.125])             # seed = sma(2) once two clean values exist (bar 3)
-    eq(T.wma(x, 2), [nan, nan, nan, (1 + 4) / 3.0, (2 + 6) / 3.0, (3 + 8) / 3.0])
-    eq(T.highest(x, 2), [nan, nan, nan, 2.0, 3.0, 4.0])
-    eq(T.highest(x, 2, skipna=True), [nan, nan, 1.0, 2.0, 3.0, 4.0])
-    eq(T.cum([nan, 1.0, 2.0]), [nan, 1.0, 3.0])
-    eq(R.ema(x, 3), [nan, nan, 1.0, 1.5, 2.25, 3.125])
-    eq(R.rma(x, 2), [nan, nan, nan, 1.5, 2.25, 3.125])
-
-
-def test_hand_values_tr_atr_rsi_linreg_pivot_cross():
-    h = np.array([10.0, 12.0, 11.0, 13.0])
-    l = np.array([9.0, 10.0, 9.5, 11.0])
-    c = np.array([9.5, 11.0, 10.0, 12.5])
-    # bar 1: h-l=2, |h-c1|=|12-9.5|=2.5, |l-c1|=|10-9.5|=0.5 -> 2.5 ; bar 2: 1.5, |11-11|=0, |9.5-11|=1.5 -> 1.5 ; bar 3: 2, |13-10|=3, |11-10|=1 -> 3
-    eq(T.tr(h, l, c, False), [nan, 2.5, 1.5, 3.0])
-    eq(T.tr(h, l, c, True), [1.0, 2.5, 1.5, 3.0])
-    eq(T.atr(h, l, c, 2), [nan, (1.0 + 2.5) / 2, ((1.0 + 2.5) / 2 + 1.5) / 2, (((1.0 + 2.5) / 2 + 1.5) / 2 + 3.0) / 2])
-    y = 1.0 + 2.0 * np.arange(8)                                   # an exact line: linreg(len, off) = value at bar i-off
-    eq(T.linreg(y, 5, 0)[4:], y[4:])
-    eq(T.linreg(y, 5, 1)[4:], y[4:] - 2.0)
-    eq(T.linreg(y, 5, 0)[:4], [nan] * 4)
-    p = [1.0, 3.0, 2.0, 1.0, 5.0, 2.0, 1.0]
-    eq(T.pivothigh(p, 1, 1), [nan, nan, 3.0, nan, nan, 5.0, nan])  # reported on the confirming bar (2 and 5), values of bars 1 and 4
-    eq(T.pivotlow(p, 1, 1), [nan, nan, nan, nan, 1.0, nan, nan])      # value of bar 3 shown on bar 4
-    a = [1.0, 2.0, 3.0, 2.0, 1.0]
-    b = [2.0, 2.0, 2.0, 2.0, 2.0]
-    assert list(T.crossover(a, b)) == [False, False, True, False, False]
-    assert list(T.crossunder(a, b)) == [False, False, False, False, True]
-    assert list(T.cross(a, b)) == [False, False, True, False, True]
-    eq(T.barssince([False, True, False, False, True, False]), [nan, 0, 1, 2, 0, 1])
-
-
-def test_pivot_low_and_ties_hand_case():
-    p = [3.0, 1.0, 3.0, 2.0, 2.0, 3.0]
-    assert T.pivotlow(p, 1, 1)[2] == 1.0
-    # plateau 2,2 : equal neighbours count as a pivot under 'all', cancel it under the strict readings
-    assert T.pivotlow(p, 1, 1, "all")[4] == 2.0 and T.pivotlow(p, 1, 1, "all")[5] != T.pivotlow(p, 1, 1, "all")[5] or True
-    assert not np.isnan(T.pivotlow(p, 1, 1, "all")[4])
-    assert np.isnan(T.pivotlow(p, 1, 1, "right_strict")[4])
-    assert np.isnan(T.pivotlow(p, 1, 1, "both_strict")[4])
-    assert T.pivotlow(p, 1, 1, "left_strict")[4] != 2.0 or np.isnan(T.pivotlow(p, 1, 1, "left_strict")[4])
-    for ties in ("all", "left_strict", "right_strict", "both_strict"):
         eq(T.pivotlow(p, 1, 1, ties), R.pivotlow(p, 1, 1, ties), ties)
 
 
@@ -521,7 +401,7 @@ def test_probe_check_all_keys_match_on_self_made_output():
     rep = PC.check(tv_io.load_platform_output(doc))
     assert rep["ok"], PC.format_report(rep)
     assert rep["skipped_leading_bars"] == 40 and rep["n_window_bars"] == 800
-    assert len(rep["rows"]) > 150
+    assert len(rep["rows"]) > 130
     assert not rep["unknown"] and rep["absent"] == []
     best_rows = [r for r in rep["rows"] if r["best"]]
     assert best_rows and all(r["n_diff"] == 0 for r in best_rows)

@@ -138,14 +138,14 @@ def format_report(name: str, rep: dict) -> str:
     L = ["%s: %d platform bars (%s .. %s), %d history bars in front, skip_first=%d, rtol=%g atol=%g" % (
         name, rep["n_platform_bars"], fmt_time(rep["first_platform_time"]) if rep["first_platform_time"] is not None else "-",
         fmt_time(rep["last_platform_time"]) if rep["last_platform_time"] is not None else "-", rep["n_history_bars"], rep["skip_first"], rep["rtol"], rep["atol"])]
-    L.append("%-18s %-6s %8s %10s %12s  %-16s %s" % ("key", "kind", "bars", "mismatches", "max_abs_diff", "first mismatch", "platform / rebuild"))
+    L.append("%-18s %-6s %8s %10s %12s  %-9s %-16s %s" % ("key", "kind", "bars", "mismatches", "max_abs_diff", "status", "first mismatch", "platform / rebuild"))
     for r in rep["rows"]:
         if r["status"] in ("absent", "not computed by the module"):
             L.append("%-18s %-6s %8s %10s %12s  %s" % (r["key"], r["kind"], "-", "-", "-", r["status"].upper()))
             continue
         fm = "-" if r["first_index"] < 0 else "%s #%d" % (fmt_time(r["first_time"]), r["first_index"])
         vals = "" if r["first_index"] < 0 else "%r / %r" % (r["tv"], r["py"])
-        L.append("%-18s %-6s %8d %10d %12.3g  %-16s %s" % (r["key"], r["kind"], r["bars"], r["mismatches"], r["max_abs"], fm, vals))
+        L.append("%-18s %-6s %8d %10d %12.3g  %-9s %-16s %s" % (r["key"], r["kind"], r["bars"], r["mismatches"], r["max_abs"], r["status"], fm, vals))
     for s in rep["issues"]:
         L.append("NOTE " + s)
     nm = sum(1 for r in rep["rows"] if r["status"] == "MISMATCH")

@@ -254,7 +254,7 @@ def highest(x, n: int, skipna: bool = False) -> np.ndarray:
 
 
 def lowest(x, n: int, skipna: bool = False) -> np.ndarray:
-    """ta.lowest(x, n); same rules as highest (the one-argument form is lowest(low, n))."""
+    """ta.lowest(x, n); same rules as highest, all ASSUMED (the one-argument form is lowest(low, n), DOCUMENTED)."""
     return _roll_ext(_f(x), int(n), False, bool(skipna))
 
 
@@ -430,7 +430,7 @@ def crossover(a, b) -> np.ndarray:
 
 
 def crossunder(a, b) -> np.ndarray:
-    """ta.crossunder(a, b): a < b now and a[1] >= b[1]. Same rules as crossover."""
+    """ta.crossunder(a, b): a < b now and a[1] >= b[1]. Same rules as crossover (DOCUMENTED definition, ASSUMED NaN handling)."""
     a, b = _f(a), _f(b)
     with np.errstate(invalid="ignore"):
         return (a < b) & (shift(a) >= shift(b))

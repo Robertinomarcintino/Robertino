@@ -384,6 +384,8 @@ Verdict: **INCOMPLETE**. Run on bars held: **NO - needs pre-market bars; not hel
 
 Verdict: **INCOMPLETE**. Run on bars held: **YES - video names no fixed pair; 15-minute and 1-hour bars held**.
 
+Update 2026-12-06 (O-172, D-129): "no indicator code read" above was wrong. The script was read on 2026-12-05 (`../ICT_three_setups_rules.md` Setup 1) and its source is now held (owner's paste). GIVEN BY OPEN CODE: the range = highest high and lowest low of the last (higher-timeframe minutes / chart minutes) bars, frozen when the previous trade has closed; a break = any wick beyond it; entry = break of the 10-bar extreme the other way, at that level; stop = the 10-bar extreme plus or minus 3.5 x ATR(5) (Risk "Low", the default); target = 0.9 of the risk; one trade at a time; no expiry; no hours. GIVEN BY THE VIDEO'S PANEL: Entry Method Adaptive (not the default Classic), swing length 10, higher timeframe 1 hour, Wick, Dynamic. New points: in Adaptive the side is not decided by which side was broken but by which side has won more so far in the script's own window; the script's target (0.9 of the risk) is not the "one to two" of the hand rule. Still missing: the Risk value in the video's panel (not readable); market; costs; size. History: I-050.
+
 ### V09-B | video 6K2lZiXUEto | ICT Silver Bullet: sweep, structure shift, enter inside fair value gap in three windows
 
 | Part | Content |
@@ -394,6 +396,8 @@ Verdict: **INCOMPLETE**. Run on bars held: **YES - video names no fixed pair; 15
 
 Verdict: **INCOMPLETE**. Run on bars held: **NO - needs 5-minute or finer bars**.
 
+Update 2026-12-06 (D-129): "no indicator code read" above was wrong. The script (ICT Silver Bullet, Flux Charts, version 1.0) was read on 2026-12-05; its rules as coded are in `../ICT_three_setups_rules.md` Setup 2. The text itself was not kept and is to be read again by its known id. The verdict on bars (5-minute or finer needed) stands.
+
 ### V09-C | video 6K2lZiXUEto | ICT Unicorn: fair value gap inside a same-direction breaker block
 
 | Part | Content |
@@ -403,6 +407,8 @@ Verdict: **INCOMPLETE**. Run on bars held: **NO - needs 5-minute or finer bars**
 | MISSING | market/instrument: market; bar size/timeframe: timeframe as a rule; level/swing/zone definition: order block definition; when a block counts as broken; signal definition: gap size; entry price: entry price; target: reward-to-risk ('defined'); stop: stop distance; position size: size; costs: costs; test period: test period |
 
 Verdict: **INCOMPLETE**. Run on bars held: **YES - 1-hour bars held (video's example is 1 hour)**.
+
+Update 2026-12-06 (D-129): "no indicator code read" above was wrong. The script (ICT Unicorn, Flux Charts, version 3.0) was read on 2026-12-05; its rules as coded are in `../ICT_three_setups_rules.md` Setup 3, its source is held (manifest row 18), and it was run once as coded, all defaults, on one-minute bars of two markets in P3-0191. That run was not on the video's example (Tesla, 1 hour) and its rebuild has not been compared with the platform.
 
 ### V09-D | video 6K2lZiXUEto | Three-confirmation rule: order block tapped, gap filled, break of structure
 

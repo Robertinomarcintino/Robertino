@@ -2,7 +2,7 @@
 
 Written 2026-12-06 by the lead (O-167: "store all data of this indicators"). This file holds no third-party code. The source files are stored character for character outside this public repository, in the project's private storage, folder `owner_private/indicators/videos/`. The checksum (SHA-256) of each stored file is given so that any later copy can be proven identical. The logic of each script is written in words in the three `indicator_logic_*.md` files next to this one. Settings are the defaults of the code (D-123).
 
-## Held: 16 scripts
+## Held: 18 scripts
 
 | # | Script | Author | Version | How obtained | Lines | Licence line in the source | Complete on its own | Status for testing | Logic in words | SHA-256 of the stored file |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -22,21 +22,21 @@ Written 2026-12-06 by the lead (O-167: "store all data of this indicators"). Thi
 | 14 | Support and Resistance Logistic Regression | Flux Charts (handle fluxchart) | not numbered in the source | pasted by the owner (O-169) | 258 | Mozilla Public License 2.0 | yes | usable; its score depends on where the chart's history begins | indicator_logic_C section 8 | `73bbc7ff7f832a0e50f866de514c5f4b40467b2cd4c9c7d6e0beb83d0fa01707` |
 | 15 | AI-SuperTrend (KNN Machine Learning) | SatohK | not numbered in the source | pasted by the owner (O-170) | 277 | Mozilla Public License 2.0 | yes | usable | indicator_logic_C section 2 | `db93a302ccbe97b8c783fa274f9fe5c36961e1fea742b29cca89186b175e3866` |
 | 16 | Machine Learning Neural Network Engine | Julien_Exe | not numbered in the source | pasted by the owner (O-171) | 366 | none in the paste | yes | usable on daily bars only (its own default refuses other bar sizes); its values depend on where the chart's history begins and on the feed's volume | indicator_logic_C section 7 | `d41d99588750a81df89271f9d366ba2ad595a46cb31b44774df0e9ffb9f046f1` |
+| 17 | ICT Turtle Soup | Flux Charts (handle fluxchart) | 1.0 (the only version the connection showed on 2026-12-05); not numbered in the source | pasted by the owner (O-172); first read through the chart-platform connection on 2026-12-05 (text not kept then) | 432 | Mozilla Public License 2.0 | yes | usable on a chart smaller than its higher timeframe; the original processes only the last 4,900 bars, so its past trades depend on the loading day (I-050) | `research_notes/edge_first/ICT_three_setups_rules.md` Setup 1 | `47b3cd51e9f4e424f3725683db08703c3aa2514aeac3a9c31f0f3ec743589951` |
+| 18 | ICT Unicorn | Flux Charts (handle fluxchart) | 3.0 (as the connection showed it) | read through the chart-platform connection on 2026-12-05; copy kept since, moved into the private storage on 2026-12-06 | 1455 | Mozilla Public License 2.0 | yes | usable; the original processes only the last 3,000 bars (I-050); run once as coded in P3-0191 (rebuild checked by reading and a second port, not yet against the platform) | `research_notes/edge_first/ICT_three_setups_rules.md` Setup 3 | `a253199b1015e731ed25c8b84fee0214b2d8a387d890a58a550bf277cefe9bbf` |
 
-Usable for testing now: 15. Blocked: 1 (AI Trend Detector).
+Usable for testing now: 17. Blocked: 1 (AI Trend Detector).
 
-## Named in the videos, source not held: 11
+## Named in the videos, source not held: 9
 
-The owner reported on 2026-12-06 (O-166) that these were not uploaded because he did not find them. They are to be looked for through his chart-platform connection, a few per day within its daily allowance. Until a source is held, nothing is taken from the script and no test uses it.
+Correction 2026-12-06 (D-129): the list given to the owner under O-154 wrongly named the three Flux Charts ICT scripts as not held; all three had been read through the connection on 2026-12-05 (C-EDGE-3) and the Unicorn text was still kept. The owner reported on 2026-12-06 (O-166) that these were not uploaded because he did not find them. They are to be looked for through his chart-platform connection, a few per day within its daily allowance. Until a source is held, nothing is taken from the script and no test uses it.
 
 | Script | Author as the video gives it | Video |
 |---|---|---|
 | Ultimate RSI | LuxAlgo | tSTd_kvNFGw (rank 5) |
 | Quantifica Voss | Quantifica | qgFzxaffb04 |
 | SuperTrend AI (Clustering) | LuxAlgo | jK1LxA9kJ_U (#2), 7gx3OPJYazQ (tested alone) |
-| ICT Turtle Soup | Flux Charts | 6K2lZiXUEto |
-| ICT Silver Bullet | Flux Charts | 6K2lZiXUEto |
-| ICT Unicorn | Flux Charts | 6K2lZiXUEto |
+| ICT Silver Bullet | Flux Charts | 6K2lZiXUEto. Its logic was read through the connection on 2026-12-05 (`ICT_three_setups_rules.md` Setup 2, version 1.0); the text was not kept and is to be read again by its known id |
 | Turtle Breakout | the channel of the video | H_w4c63UF2c |
 | UT Bot Alerts | QuantNomad | 7gx3OPJYazQ (tested alone) |
 | TMA Overlay | blurred on screen, read as ArtyFXC | 7gx3OPJYazQ (tested alone) |

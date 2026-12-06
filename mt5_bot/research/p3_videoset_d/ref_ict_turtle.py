@@ -66,36 +66,36 @@ def compute(bars: dict, tf_minutes=None, mss_len: int = 10, higher_tf_minutes: f
             if last is not None and R.isn(last.exit_price):
                 create = False
             if create:
-                ts = Setup("Waiting For Liquidity Break", time)
+                ts = Setup("w_break", time)
                 ts.hi, ts.lo = high12[i], low12[i]
                 last = ts
             if last is not None:
-                if last.state == "Waiting For Liquidity Break":
+                if last.state == "w_break":
                     if time > last.start_time:
                         if (C[i] if breakout == "Close" else L[i]) < last.lo:
                             if entry_method == "Classic" or high_breaks > low_breaks:
-                                last.sweep = ("Sellside", last.lo, time)
-                                last.entry_type = "Long"
+                                last.sweep = ("low_side", last.lo, time)
+                                last.entry_type = "long"
                             elif high_breaks <= low_breaks:
-                                last.sweep = ("Sellside", last.lo, time)
-                                last.entry_type = "Short"
-                            last.state = "Waiting For Execution"
+                                last.sweep = ("low_side", last.lo, time)
+                                last.entry_type = "short"
+                            last.state = "w_exec"
                             grab_sell = True
                         elif (C[i] if breakout == "Close" else H[i]) > last.hi:
                             if entry_method == "Classic" or high_breaks <= low_breaks:
-                                last.sweep = ("Buyside", last.hi, time)
-                                last.entry_type = "Short"
+                                last.sweep = ("high_side", last.hi, time)
+                                last.entry_type = "short"
                             elif high_breaks > low_breaks:
-                                last.sweep = ("Buyside", last.hi, time)
-                                last.entry_type = "Long"
-                            last.state = "Waiting For Execution"
+                                last.sweep = ("high_side", last.hi, time)
+                                last.entry_type = "long"
+                            last.state = "w_exec"
                             grab_buy = True
-                if last.state == "Waiting For Execution":
+                if last.state == "w_exec":
                     if time > last.sweep[2]:
-                        if last.entry_type == "Short":
+                        if last.entry_type == "short":
                             if (C[i] if breakout == "Close" else L[i]) < R.back(low_mss, i, 1):
                                 sell = True
-                                last.state = "Entry Taken"
+                                last.state = "in_trade"
                                 last.entry_time = time
                                 last.entry_price = C[i] if breakout == "Close" else R.back(low_mss, i, 1)
                                 if tpsl_method == "Fixed":
@@ -107,7 +107,7 @@ def compute(bars: dict, tf_minutes=None, mss_len: int = 10, higher_tf_minutes: f
                         else:
                             if (C[i] if breakout == "Close" else H[i]) > R.back(high_mss, i, 1):
                                 buy = True
-                                last.state = "Entry Taken"
+                                last.state = "in_trade"
                                 last.entry_time = time
                                 last.entry_price = C[i] if breakout == "Close" else R.back(high_mss, i, 1)
                                 if tpsl_method == "Fixed":
@@ -116,86 +116,86 @@ def compute(bars: dict, tf_minutes=None, mss_len: int = 10, higher_tf_minutes: f
                                 else:
                                     last.sl = low_mss[i] - atr[i] * mult
                                     last.tp = last.entry_price + (abs(last.entry_price - last.sl) * rr)
-            if last is not None and last.state == "Entry Taken":
+            if last is not None and last.state == "in_trade":
                 e = last.entry_price
                 if tpsl_method == "Fixed":
-                    if last.entry_type == "Long" and ((H[i] / e) - 1) * 100 >= tp_percent:
+                    if last.entry_type == "long" and ((H[i] / e) - 1) * 100 >= tp_percent:
                         tpt = True
                         last.exit_price = e * (1 + tp_percent / 100.0)
                         last.exit_time = time
-                        last.state = "Take Profit"
+                        last.state = "tp_hit"
                         high_breaks += 1
-                    if last.entry_type == "Short" and ((L[i] / e) - 1) * 100 <= -tp_percent:
+                    if last.entry_type == "short" and ((L[i] / e) - 1) * 100 <= -tp_percent:
                         tpt = True
                         last.exit_price = e * (1 - tp_percent / 100.0)
                         last.exit_time = time
-                        last.state = "Take Profit"
+                        last.state = "tp_hit"
                         low_breaks += 1
-                    if last.entry_type == "Long" and ((L[i] / e) - 1) * 100 <= -sl_percent:
+                    if last.entry_type == "long" and ((L[i] / e) - 1) * 100 <= -sl_percent:
                         slt = True
                         last.exit_price = e * (1 - sl_percent / 100.0)
                         last.exit_time = time
-                        last.state = "Stop Loss"
+                        last.state = "sl_hit"
                         high_breaks -= 1
-                    if last.entry_type == "Short" and ((H[i] / e) - 1) * 100 >= sl_percent:
+                    if last.entry_type == "short" and ((H[i] / e) - 1) * 100 >= sl_percent:
                         slt = True
                         last.exit_price = e * (1 + sl_percent / 100.0)
                         last.exit_time = time
-                        last.state = "Stop Loss"
+                        last.state = "sl_hit"
                         low_breaks -= 1
                 else:
-                    if last.entry_type == "Long" and ((max_tp_last_hour and H[i] >= last.hi) or H[i] >= last.tp):
+                    if last.entry_type == "long" and ((max_tp_last_hour and H[i] >= last.hi) or H[i] >= last.tp):
                         tpt = True
                         top = max(last.hi, last.tp)
                         last.exit_price = top if H[i] >= top else min(last.hi, last.tp)
                         last.exit_time = time
-                        last.state = "Take Profit"
+                        last.state = "tp_hit"
                         high_breaks += 1
-                    if last.entry_type == "Short" and ((max_tp_last_hour and L[i] <= last.lo) or L[i] <= last.tp):
+                    if last.entry_type == "short" and ((max_tp_last_hour and L[i] <= last.lo) or L[i] <= last.tp):
                         tpt = True
                         bot = min(last.lo, last.tp)
                         last.exit_price = bot if L[i] <= bot else max(last.lo, last.tp)
                         last.exit_time = time
-                        last.state = "Take Profit"
+                        last.state = "tp_hit"
                         low_breaks += 1
-                    if last.entry_type == "Long" and L[i] <= last.sl:
+                    if last.entry_type == "long" and L[i] <= last.sl:
                         slt = True
                         last.exit_price = last.sl
                         last.exit_time = time
-                        last.state = "Stop Loss"
+                        last.state = "sl_hit"
                         high_breaks -= 1
-                    if last.entry_type == "Short" and H[i] >= last.sl:
+                    if last.entry_type == "short" and H[i] >= last.sl:
                         slt = True
                         last.exit_price = last.sl
                         last.exit_time = time
-                        last.state = "Stop Loss"
+                        last.state = "sl_hit"
                         low_breaks -= 1
         # render block: runs on every bar
         if last is not None:
-            if last.state == "Stop Loss" and time >= last.exit_time:
-                if last.entry_type == "Long":
+            if last.state == "sl_hit" and time >= last.exit_time:
+                if last.entry_type == "long":
                     r_bot_sl = True
                 else:
                     r_top_sl = True
-                last.state = "Done"
-            if last.state == "Take Profit":
-                if last.entry_type == "Long":
+                last.state = "closed"
+            if last.state == "tp_hit":
+                if last.entry_type == "long":
                     r_top_tp = True
                 else:
                     r_bot_tp = True
-                last.state = "Done"
+                last.state = "closed"
         row = {"buy": buy, "sell": sell, "tp_tick": tpt, "sl_tick": slt, "grab_buyside": grab_buy, "grab_sellside": grab_sell,
                "mark_sl_top": r_top_sl, "mark_sl_bottom": r_bot_sl, "mark_tp_top": r_top_tp, "mark_tp_bottom": r_bot_tp}
-        sc = {"Waiting For Liquidity Break": 1, "Waiting For Execution": 2, "Entry Taken": 3, "Done": 4}
-        sign = lambda s: 1.0 if s == "Long" else -1.0   # noqa: E731
+        sc = {"w_break": 1, "w_exec": 2, "in_trade": 3, "closed": 4}
+        sign = lambda s: 1.0 if s == "long" else -1.0   # noqa: E731
         if last is None:
             row.update(state_code=0.0, pos_side=0.0, plan_side=0.0)
             for k in ("range_high", "range_low", "liq_level", "liq_top", "liq_bottom", "entry_price", "sl_level", "tp_level", "exit_price"):
                 row[k] = NAN
         else:
             row["state_code"] = float(sc[last.state])
-            row["pos_side"] = sign(last.entry_type) if last.state == "Entry Taken" else 0.0
-            row["plan_side"] = sign(last.entry_type) if last.state in ("Waiting For Execution", "Entry Taken") else 0.0
+            row["pos_side"] = sign(last.entry_type) if last.state == "in_trade" else 0.0
+            row["plan_side"] = sign(last.entry_type) if last.state in ("w_exec", "in_trade") else 0.0
             row["range_high"], row["range_low"] = last.hi, last.lo
             if last.sweep is not None:
                 lv = last.sweep[1]

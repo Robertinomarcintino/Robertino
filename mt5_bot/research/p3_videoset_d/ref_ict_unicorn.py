@@ -69,7 +69,7 @@ def _pine_for(a, b):
 
 
 def _overlap_touch(ob, f, now):
-    """doBBFVGTouch: breaker block against FVG, area overlap in (time ms, price) > 0."""
+    """Breaker block against FVG, area overlap in (time ms, price) > 0."""
     if not ob.breaker:
         return False
     xa1, xa2, ya1, ya2 = float(ob.break_time), float(now + 1), ob.top, ob.bottom
@@ -103,7 +103,7 @@ def compute(bars: dict, swing_len: int = 10, fvg_sensitivity: str = "Normal", re
     hi_t, lo_t = R.highest(H, tpsl_len), R.lowest(L, tpsl_len)
 
     swing_type = 0
-    swing_hist = []          # swingType history for swingType[1]
+    swing_hist = []          # swing state history (previous-bar value)
     top, bottom = Swing(), Swing()
     bull_list, bear_list = [], []
     info_list = []           # FVG info list
@@ -157,7 +157,7 @@ def compute(bars: dict, swing_len: int = 10, fvg_sensitivity: str = "Normal", re
                 # (the box top above is the high of the candle holding the lowest low; ties go to the older candle)
                 size = abs(bt - bb)
                 if size <= atr[i] * max_atr_mult:
-                    bull_list.insert(0, OBInfo(bt, bb, "Bull", None))
+                    bull_list.insert(0, OBInfo(bt, bb, "bull", None))
                     if len(bull_list) > max_obs:
                         bull_list.pop()
             # ---- bearish order blocks
@@ -183,7 +183,7 @@ def compute(bars: dict, swing_len: int = 10, fvg_sensitivity: str = "Normal", re
                         bb2 = R.back(L, i, q)
                 size = abs(tb - bb2)
                 if size <= atr[i] * max_atr_mult:
-                    bear_list.insert(0, OBInfo(tb, bb2, "Bear", None))
+                    bear_list.insert(0, OBInfo(tb, bb2, "bear", None))
                     if len(bear_list) > max_obs:
                         bear_list.pop()
 
@@ -260,41 +260,41 @@ def compute(bars: dict, swing_len: int = 10, fvg_sensitivity: str = "Normal", re
             if last is not None and R.isn(last.exit_price):
                 create = False
             if create:
-                last = Uni("Waiting For FVG-BB Overlap", time)
+                last = Uni("w_overlap", time)
             if last is not None:
-                if last.state == "Waiting For FVG-BB Overlap":
+                if last.state == "w_overlap":
                     for f in all_fvg:
                         for ob in all_ob:
                             if ob.breaker:
-                                if (ob.ob_type == "Bear" and f.is_bull) or (ob.ob_type == "Bull" and not f.is_bull):
+                                if (ob.ob_type == "bear" and f.is_bull) or (ob.ob_type == "bull" and not f.is_bull):
                                     if _overlap_touch(ob, f, time) and (time == f.start_time or time == ob.break_time):
-                                        last.state = "FVG-BB Overlap"
-                                        last.direction = "Bull" if f.is_bull else "Bear"
+                                        last.state = "overlap"
+                                        last.direction = "bull" if f.is_bull else "bear"
                                         last.retrace_to = f.max if f.is_bull else f.min
                                         last.fvg = f
                                         last.ob = ob
-                    if last.state == "FVG-BB Overlap":
-                        row["overlap_bull" if last.direction == "Bull" else "overlap_bear"] = True
-                if last.state == "FVG-BB Overlap":
+                    if last.state == "overlap":
+                        row["overlap_bull" if last.direction == "bull" else "overlap_bear"] = True
+                if last.state == "overlap":
                     if not require_retracement:
-                        last.state = "Enter Position"
+                        last.state = "enter"
                         last.enter_bar = i
                     else:
-                        last.state = "Require Retracement"
-            if last is not None and last.state == "Require Retracement":
-                if last.direction == "Bull" and L[i] < last.retrace_to:
-                    last.state = "Enter Position"
+                        last.state = "w_retrace"
+            if last is not None and last.state == "w_retrace":
+                if last.direction == "bull" and L[i] < last.retrace_to:
+                    last.state = "enter"
                     last.enter_bar = i
-                if last.direction == "Bear" and H[i] > last.retrace_to:
-                    last.state = "Enter Position"
+                if last.direction == "bear" and H[i] > last.retrace_to:
+                    last.state = "enter"
                     last.enter_bar = i
-            if last is not None and last.state == "Enter Position" and i >= last.enter_bar + entry_wait:
-                last.state = "Entry Taken"
+            if last is not None and last.state == "enter" and i >= last.enter_bar + entry_wait:
+                last.state = "in_trade"
                 last.entry_time = time
                 last.entry_price = C[i]
                 e = last.entry_price
-                if last.direction == "Bull":
-                    last.entry_type = "Long"
+                if last.direction == "bull":
+                    last.entry_type = "long"
                     buy = True
                     if tpsl_method == "Fixed":
                         last.sl = e * (1 - sl_percent / 100.0)
@@ -306,7 +306,7 @@ def compute(bars: dict, swing_len: int = 10, fvg_sensitivity: str = "Normal", re
                         last.sl = lo_t[i] - atr_u[i] * unicorn_sl_offset
                         last.tp = e + (abs(e - last.sl) * unicorn_rr)
                 else:
-                    last.entry_type = "Short"
+                    last.entry_type = "short"
                     sell = True
                     if tpsl_method == "Fixed":
                         last.sl = e * (1 + sl_percent / 100.0)
@@ -317,61 +317,61 @@ def compute(bars: dict, swing_len: int = 10, fvg_sensitivity: str = "Normal", re
                     else:
                         last.sl = hi_t[i] + atr_u[i] * unicorn_sl_offset
                         last.tp = e - (abs(e - last.sl) * unicorn_rr)
-            if last is not None and last.state == "Entry Taken" and time > last.entry_time:
+            if last is not None and last.state == "in_trade" and time > last.entry_time:
                 e = last.entry_price
                 if tpsl_method == "Fixed":
-                    if last.entry_type == "Long" and ((H[i] / e) - 1) * 100 >= tp_percent:
+                    if last.entry_type == "long" and ((H[i] / e) - 1) * 100 >= tp_percent:
                         tpt = True
                         last.exit_price = e * (1 + tp_percent / 100.0)
                         last.exit_time = time
-                        last.state = "Take Profit"
-                    if last.entry_type == "Short" and ((L[i] / e) - 1) * 100 <= -tp_percent:
+                        last.state = "tp_hit"
+                    if last.entry_type == "short" and ((L[i] / e) - 1) * 100 <= -tp_percent:
                         tpt = True
                         last.exit_price = e * (1 - tp_percent / 100.0)
                         last.exit_time = time
-                        last.state = "Take Profit"
-                    if last.entry_type == "Long" and ((L[i] / e) - 1) * 100 <= -sl_percent:
+                        last.state = "tp_hit"
+                    if last.entry_type == "long" and ((L[i] / e) - 1) * 100 <= -sl_percent:
                         slt = True
                         last.exit_price = e * (1 - sl_percent / 100.0)
                         last.exit_time = time
-                        last.state = "Stop Loss"
-                    if last.entry_type == "Short" and ((H[i] / e) - 1) * 100 >= sl_percent:
+                        last.state = "sl_hit"
+                    if last.entry_type == "short" and ((H[i] / e) - 1) * 100 >= sl_percent:
                         slt = True
                         last.exit_price = e * (1 + sl_percent / 100.0)
                         last.exit_time = time
-                        last.state = "Stop Loss"
+                        last.state = "sl_hit"
                 else:
-                    if last.entry_type == "Long" and H[i] >= last.tp:
+                    if last.entry_type == "long" and H[i] >= last.tp:
                         tpt = True
                         last.exit_price = last.tp
                         last.exit_time = time
-                        last.state = "Take Profit"
-                    if last.entry_type == "Short" and L[i] <= last.tp:
+                        last.state = "tp_hit"
+                    if last.entry_type == "short" and L[i] <= last.tp:
                         tpt = True
                         last.exit_price = last.tp
                         last.exit_time = time
-                        last.state = "Take Profit"
-                    if last.entry_type == "Long" and L[i] <= last.sl:
+                        last.state = "tp_hit"
+                    if last.entry_type == "long" and L[i] <= last.sl:
                         slt = True
                         last.exit_price = last.sl
                         last.exit_time = time
-                        last.state = "Stop Loss"
-                    if last.entry_type == "Short" and H[i] >= last.sl:
+                        last.state = "sl_hit"
+                    if last.entry_type == "short" and H[i] >= last.sl:
                         slt = True
                         last.exit_price = last.sl
                         last.exit_time = time
-                        last.state = "Stop Loss"
+                        last.state = "sl_hit"
         # ---- render block (every bar)
         if last is not None:
-            if last.state == "Stop Loss" and time >= last.exit_time:
-                row["mark_sl_bottom" if last.entry_type == "Long" else "mark_sl_top"] = True
-                last.state = "Done"
-            if last.state == "Take Profit":
-                row["mark_tp_top" if last.entry_type == "Long" else "mark_tp_bottom"] = True
-                last.state = "Done"
+            if last.state == "sl_hit" and time >= last.exit_time:
+                row["mark_sl_bottom" if last.entry_type == "long" else "mark_sl_top"] = True
+                last.state = "closed"
+            if last.state == "tp_hit":
+                row["mark_tp_top" if last.entry_type == "long" else "mark_tp_bottom"] = True
+                last.state = "closed"
         row["buy"], row["sell"], row["tp_tick"], row["sl_tick"] = buy, sell, tpt, slt
-        sc = {"Waiting For FVG-BB Overlap": 1, "FVG-BB Overlap": 2, "Require Retracement": 3, "Enter Position": 4, "Entry Taken": 5, "Done": 6}
-        sgn = lambda d: 1.0 if d in ("Bull", "Long") else -1.0   # noqa: E731
+        sc = {"w_overlap": 1, "overlap": 2, "w_retrace": 3, "enter": 4, "in_trade": 5, "closed": 6}
+        sgn = lambda d: 1.0 if d in ("bull", "long") else -1.0   # noqa: E731
         row["fvg_active_n"] = float(len(info_list)) if in_window else 0.0
         if last is None:
             row.update(state_code=0.0, pos_side=0.0, plan_side=0.0)
@@ -379,8 +379,8 @@ def compute(bars: dict, swing_len: int = 10, fvg_sensitivity: str = "Normal", re
                 row[k] = NAN
         else:
             row["state_code"] = float(sc[last.state])
-            row["pos_side"] = sgn(last.entry_type) if last.state == "Entry Taken" else 0.0
-            row["plan_side"] = sgn(last.direction) if last.state in ("Require Retracement", "Enter Position", "Entry Taken") else 0.0
+            row["pos_side"] = sgn(last.entry_type) if last.state == "in_trade" else 0.0
+            row["plan_side"] = sgn(last.direction) if last.state in ("w_retrace", "enter", "in_trade") else 0.0
             if last.fvg is not None:
                 row["fvg_top"], row["fvg_bottom"] = last.fvg.max, last.fvg.min
                 row["bb_top"], row["bb_bottom"] = last.ob.top, last.ob.bottom

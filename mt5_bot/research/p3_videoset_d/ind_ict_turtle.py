@@ -2,11 +2,11 @@
 """ICT "turtle soup" setup tracker (fast port). Engineering rebuild, no strategy, no statistics, no result.
 
 How the script works (own words):
- * range: highest high / lowest low over the last `barLength` CHART bars, where barLength = (higher bar size in minutes) / (chart bar size in minutes). There is NO request.security call: the higher
+ * range: highest high / lowest low over the last N CHART bars, where N = (higher bar size in minutes) / (chart bar size in minutes). There is NO request.security call: the higher
    bar size only sets a bar count. The chart bar size is therefore an input of this port (`tf_minutes`, never inferred). The original stops with an error if the higher size is not larger than the chart size.
  * one setup object at a time (the newest). A new one is created on a bar when there is none or the previous one has an exit price; it freezes the range of its creation bar. It waits for a break of the
    frozen range (low / close under the range low is tested first, then high / close over the range high) on a LATER bar; the break bar fixes the planned side (classic: fade the break; adaptive: the
-   side is chosen from the running win / loss counters). It then waits for a later bar that breaks the previous bar's `mssOffset`-bar extreme in the planned direction, enters on that bar, and from the
+   side is chosen from the running win / loss counters). It then waits for a later bar that breaks the previous bar's `mss_len`-bar extreme in the planned direction, enters on that bar, and from the
    entry bar onward (the entry bar included) tests take profit and stop loss on every bar.
  * everything runs only for bars with bar_index > last_bar_index - 4900 (window); counters start at zero there. Default here: window = the last `window_bars` bars of the bars given; from_bar0=True
    processes from bar 0 instead.

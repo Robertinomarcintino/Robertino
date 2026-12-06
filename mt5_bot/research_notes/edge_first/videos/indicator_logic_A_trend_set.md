@@ -34,7 +34,18 @@ Third-party source is kept outside this repository. Scope: the indicators of vid
 - Used in: video 7gx3OPJYazQ (setup 3, 2-minute and 1-hour use); video tSTd_kvNFGw (rank 2).
 
 ## 3. Chandelier Exit (everget)
-- Access: not found. Two searches (public scope): "Chandelier Exit" and "Chandelier" returned 20 publications, none by handle everget. Seen instead (not fetched, not the requested author): Chandelier Exit by KivancOzbilgic (open, two versions), Willybob (open), SwiftEdge, QuantAlgo, MarkitTick, others; two protected/invite-only ones. Nothing was read for this entry.
+- Publication: Chandelier Exit (short title CE). Author: everget (the source's own copyright line names him). Source pasted by the owner from the platform's source view on 2026-12-06 (O-155), not fetched through the connection, so the script id and the publication's version number are not known. Access: open.
+- Licence line: GPL-3.0. Pine version: 6. Source lines: 58. Stored outside this repository.
+- Inputs (defaults): ATR Period 22; ATR Multiplier 3.0; Use Close Price for Extremums true; Show Buy/Sell Labels true; Highlight State true; Await Bar Confirmation true (alerts only).
+- Logic in words:
+  1. Band width = multiplier x ATR over the period (the platform's ATR: Wilder smoothing of the true range).
+  2. Long stop candidate = highest close of the last 22 bars (highest high when the close switch is off) minus the band width. If the previous bar's close was above the previous bar's long stop, the long stop is the larger of the candidate and the previous long stop (it can only rise); otherwise the candidate stands as it is.
+  3. Short stop candidate = lowest close of the last 22 bars (lowest low when the switch is off) plus the band width. If the previous close was below the previous short stop, the short stop is the smaller of the candidate and the previous one (it can only fall); otherwise the candidate.
+  4. Direction starts as up. It turns up when the close is above the previous bar's short stop, down when the close is below the previous bar's long stop, otherwise it stays. The up test is evaluated first.
+  5. Buy signal = direction up now and down on the previous bar. Sell signal = the mirror. The drawn line is the long stop while up and the short stop while down.
+  6. First bars: where no previous stop exists the current candidate stands in for it. Before 22 bars exist the highest / lowest and the ATR are not available.
+- Look-ahead and repainting: no request to another bar size, no negative offset, no pivots, no re-fitting. Uses the close of the still-open bar, so on the open bar a flip can appear and vanish until the close. Changes after the bar has closed: no. The bar-confirmation switch concerns alerts only.
+- Against the videos: tSTd_kvNFGw (rank 7) states 22 candles, 3 ATR, highest close (lowest close for shorts): equal to the published defaults. 7gx3OPJYazQ gives no settings ("the 4-minute Chandelier Exit turns down"): the published defaults apply (D-123), and "turns down" is the publication's own Sell signal (direction flips from up to down).
 - Used in: video 7gx3OPJYazQ (helper exit, 4-minute chart); video tSTd_kvNFGw (rank 7).
 
 ## 4. CM_Ultimate_MA_MTF_V2 ("Ultimate MA")

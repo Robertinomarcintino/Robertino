@@ -7,6 +7,7 @@ Written by the Market analysis module as a desk task. No market data, no test, n
 - Each entry has three lines: GIVEN IN VIDEO (words, with m:ss time stamps; or pictures, with the pictures file named), GIVEN BY OPEN CODE, MISSING. Every value a computer needs sits in exactly one of the three.
 - GIVEN BY OPEN CODE is used only for indicators whose published code was read (Supertrend, AlphaTrend, Ultimate MA, Sling Shot). Each use says which basis applies: the video says default settings, or the video names no setting.
 - Indicators not read: Chandelier Exit (everget, not found), OTT, Hull Suite, Nadaraya-Watson, Ultimate RSI, Zero-Lag MA, Quantifica Voss, all AI/ML scripts (quota exhausted, NOT FETCHED). Nothing is taken from them.
+- Update 2026-12-06 (O-155): Chandelier Exit by everget has since been read (source pasted by the owner). The entries V13-E and V12-B carry an update line; their cells are left as first written.
 - "Examples only" in the register is an evidence label. An entry with a stated rule is listed here even when its evidence is examples only. Entries with no tradable rule (claims, statistics, comparisons) are skipped; they are listed by id in the last section.
 - Bars held (YES/NO): daily, 1-hour (4-hour built from them) and 15-minute bars of the broker's instruments up to 2018 (some to 2021); no 1- to 5-minute bars, no futures contracts, no order-book or volume-profile data. Whether the broker offers a given instrument was not checked here. Where the video names no bar size, YES means held bars are not excluded. The video's own test periods often run past 2018-2021; the held bars cannot cover them.
 - Time stamps are m:ss from the notes (V02: h:mm:ss). Time zone readings of "New York" for V12 windows other than 9:30 are the notes' reading, not the speaker's words.
@@ -513,6 +514,8 @@ Verdict: **INCOMPLETE**. Run on bars held: **NO - needs 1-minute NQ bars (also n
 
 Verdict: **INCOMPLETE**. Run on bars held: **NO - needs 1-minute NQ bars including the 24-hour session**.
 
+Update 2026-12-06 (O-155): the source of Chandelier Exit by everget is now held (indicator_logic_A section 3). Its period and multiplier are available as published defaults (22, 3.0, close), and 'turns down' is the publication's Sell signal. The other missing items stand (among them 4-minute and 1-minute bars, I-047).
+
 ### V12-C | video 7gx3OPJYazQ | AlphaTrend 2-minute signal, ADX 2-minute at least 20, 9:30 to 11:30 New York, long and short
 
 | Part | Content |
@@ -582,6 +585,8 @@ Verdict: **INCOMPLETE**. Run on bars held: **YES - daily bars with tick volume f
 | MISSING | ATR length: ATR length of the 1.5 ATR stop; market/instrument: which instrument stands for each market; data source; signal definition: what the opposite signal is while the filter blocks it; whether to reverse; entry price: same-bar stop and exit handling; whether stop is tested on high/low; indicator settings: 200 EMA price source; costs: cost numbers for gold, forex, stocks; test period: start of the 1-hour and 4-hour data for non-crypto; ATR length: ATR length of the 3 ATR trail (default not read); signal definition: whether the 3 ATR trail and the 1.5 ATR initial stop coexist |
 
 Verdict: **INCOMPLETE**. Run on bars held: **YES - daily bars; instruments not checked**.
+
+Update 2026-12-06 (O-155): the source of Chandelier Exit by everget is now held (indicator_logic_A section 3). GIVEN BY OPEN CODE: ATR period 22, multiplier 3.0, extremes taken on the close, platform ATR (Wilder); signal = the publication's Buy / Sell (direction flip). The item 'ATR length of the 3 ATR trail (default not read)' is no longer missing. The other missing items stand.
 
 ### V13-F | video tSTd_kvNFGw | Hull Suite colour flip with 200 EMA filter
 

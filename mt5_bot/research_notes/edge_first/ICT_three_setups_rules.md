@@ -172,6 +172,7 @@ Step by step:
 
 ### 1. Indicator read
 - Title: "ICT Unicorn | Flux Charts". Author: fluxchart. Script id: `PUB;cbda48fef60248c29f075c095ab23081`. Version shown: **3.0**. Publication date: NOT SHOWN. Likes: 5,609.
+- Update 2026-12-06 by the lead (O-173): the owner pasted this script's source from the platform's source view. It is the same text, character for character (line endings aside), as the one read here on 2026-12-05 (1,455 lines; manifest row 18). So the publication has not changed between the two days, and P3-0191 was built on the text the owner sees. The video's panel (pictures file, 11:17 to 11:37) reads sensitivity Normal, swing length 10, TP / SL Method Unicorn: the defaults; the state of "Require Retracement" is not readable there (default off).
 - **OPEN source** (Pine v5). The source is about 1,450 lines; I read the inputs, the swing, order block, FVG, breaker, entry and exit code in full.
 - Other Unicorn scripts (LunqFX, TradingFinder, others) exist; not those.
 

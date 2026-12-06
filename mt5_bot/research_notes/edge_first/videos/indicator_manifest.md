@@ -2,7 +2,7 @@
 
 Written 2026-12-06 by the lead (O-167: "store all data of this indicators"). This file holds no third-party code. The source files are stored character for character outside this public repository, in the project's private storage, folder `owner_private/indicators/videos/`. The checksum (SHA-256) of each stored file is given so that any later copy can be proven identical. The logic of each script is written in words in the three `indicator_logic_*.md` files next to this one. Settings are the defaults of the code (D-123).
 
-## Held: 15 scripts
+## Held: 16 scripts
 
 | # | Script | Author | Version | How obtained | Lines | Licence line in the source | Complete on its own | Status for testing | Logic in words | SHA-256 of the stored file |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -21,10 +21,11 @@ Written 2026-12-06 by the lead (O-167: "store all data of this indicators"). Thi
 | 13 | AI Neural Trend Predictor | identityKa | not numbered in the source | pasted by the owner (O-164) | 104 | none | yes | usable | indicator_logic_C section 6 | `04192277285e8551fbd24d66e32d97d37e68dda7b70dd896bb7e17e8efbbb07a` |
 | 14 | Support and Resistance Logistic Regression | Flux Charts (handle fluxchart) | not numbered in the source | pasted by the owner (O-169) | 258 | Mozilla Public License 2.0 | yes | usable; its score depends on where the chart's history begins | indicator_logic_C section 8 | `73bbc7ff7f832a0e50f866de514c5f4b40467b2cd4c9c7d6e0beb83d0fa01707` |
 | 15 | AI-SuperTrend (KNN Machine Learning) | SatohK | not numbered in the source | pasted by the owner (O-170) | 277 | Mozilla Public License 2.0 | yes | usable | indicator_logic_C section 2 | `db93a302ccbe97b8c783fa274f9fe5c36961e1fea742b29cca89186b175e3866` |
+| 16 | Machine Learning Neural Network Engine | Julien_Exe | not numbered in the source | pasted by the owner (O-171) | 366 | none in the paste | yes | usable on daily bars only (its own default refuses other bar sizes); its values depend on where the chart's history begins and on the feed's volume | indicator_logic_C section 7 | `d41d99588750a81df89271f9d366ba2ad595a46cb31b44774df0e9ffb9f046f1` |
 
-Usable for testing now: 14. Blocked: 1 (AI Trend Detector).
+Usable for testing now: 15. Blocked: 1 (AI Trend Detector).
 
-## Named in the videos, source not held: 12
+## Named in the videos, source not held: 11
 
 The owner reported on 2026-12-06 (O-166) that these were not uploaded because he did not find them. They are to be looked for through his chart-platform connection, a few per day within its daily allowance. Until a source is held, nothing is taken from the script and no test uses it.
 
@@ -33,7 +34,6 @@ The owner reported on 2026-12-06 (O-166) that these were not uploaded because he
 | Ultimate RSI | LuxAlgo | tSTd_kvNFGw (rank 5) |
 | Quantifica Voss | Quantifica | qgFzxaffb04 |
 | SuperTrend AI (Clustering) | LuxAlgo | jK1LxA9kJ_U (#2), 7gx3OPJYazQ (tested alone) |
-| Machine Learning Neural Network Engine | not given | 7BTHM000us4 (rank 3) |
 | ICT Turtle Soup | Flux Charts | 6K2lZiXUEto |
 | ICT Silver Bullet | Flux Charts | 6K2lZiXUEto |
 | ICT Unicorn | Flux Charts | 6K2lZiXUEto |

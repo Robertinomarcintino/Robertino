@@ -698,6 +698,8 @@ Update 2026-12-06 (O-169): the source of Support and Resistance Logistic Regress
 
 Verdict: **INCOMPLETE**. Run on bars held: **YES - daily bars; the model definition is the blocker**.
 
+Update 2026-12-06 (O-171): the source of Machine Learning Neural Network Engine by Julien_Exe is now held (indicator_logic_C section 7). GIVEN BY OPEN CODE: the six measurements, the 6-5-1 network and its learning step, the fixed formula beside it, the share given to the network, the crisis alarm, entry threshold 0.55, exit threshold 0.39, 3 and 2 confirming bars, the LONG / WATCH / CASH states. How the states are computed and the thresholds are no longer missing. New points: in the code WATCH is a warning while still long, not an exit; the video exits at WATCH or CASH, which is the video's rule and can be built from the code. Still missing: when to enter again after an exit at WATCH; market; costs; size. The script refuses any chart that is not daily (default), as the video says. Its values depend on where the chart's history begins and on the feed's volume.
+
 ### V15-A | video PpysVy2NNQ4 | Quad-oversold reversal: four stochastics below 20 plus divergence on the fast one, buy the turn up
 
 | Part | Content |

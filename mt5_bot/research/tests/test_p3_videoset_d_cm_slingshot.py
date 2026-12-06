@@ -1,0 +1,42 @@
+import numpy as np
+import pytest
+
+from research.p3_videoset_d import harness as H, ind_cm_slingshot as F, ref_cm_slingshot as R
+
+
+@pytest.mark.parametrize("sym,tf", H.REAL_PAIRS)
+def test_fast_equals_reference(sym, tf):
+    b = H.real_bars(sym, tf, 2500)
+    f, r = F.compute(b), R.compute(b)
+    assert set(f) >= set(F.META["outputs"])
+    for k in F.META["outputs"]:
+        H.assert_nan_equal(f[k], r[k], k)
+
+
+def test_meta():
+    assert H.validate_meta(F.META) == []
+    H.verify_source(F.META)
+
+
+def test_signals_not_empty():
+    tot = {k: 0 for k, o in F.META["outputs"].items() if o["kind"] == "event"}
+    for sym, tf in H.REAL_PAIRS:
+        f = F.compute(H.real_bars(sym, tf, 2500))
+        for k in tot:
+            tot[k] += int(np.asarray(f[k]).sum())
+    assert all(v > 0 for v in tot.values()), tot
+
+
+def test_handmade_nan_start():
+    n = 12
+    c = np.array([np.nan, np.nan, 10, 10, 10, 11, 12, 11, 9, 8, 9, 12], float)
+    b = {"t": np.arange(n, dtype=np.int64) * 86400, "o": c.copy(), "h": c + 1, "l": c - 1, "c": c, "v": np.ones(n)}
+    f, r = F.compute(b, slow_len=4, fast_len=2), R.compute(b, slow_len=4, fast_len=2)
+    for k in F.META["outputs"]:
+        H.assert_nan_equal(f[k], r[k], k)
+    assert np.isnan(f["ema_fast"][:2]).all() and not np.isnan(f["ema_fast"][2])
+    assert (f["trend"][:2] == 0).all()
+    assert not f["entry_up"][:2].any() and not f["pullback_up"][:2].any()
+    # bar 5: fast EMA (2) = 10.667 > slow EMA (4) = 10.4, previous close 10 < current fast, close 11 > fast: conservative long entry (the previous close is compared with the CURRENT fast EMA)
+    assert f["entry_up"][5] and not f["pullback_up"][5]
+    assert f["letter_b_level"][5] == 8.0   # low - true range, true range = max(2, |12-10|, |10-10|) = 2

@@ -1,13 +1,37 @@
 Written 2026-12-06 by the Market analysis module from the publications' open source through the owner's TradingView connection; logic paraphrased, code not copied; nothing tested.
 Third-party source is kept outside this repository. STATUS: the TradingView daily quota was exhausted before any of these was looked up. Every entry is NOT FETCHED (no search made). Authors are as given in the video notes.
 
-Update 2026-12-06 (O-160): entry 4 (AI Trend Detector) has since been read from the source the owner pasted; it needs two libraries that are not held (I-048). Entry 5 (Pattern Scanner AI) likewise (O-161); it is self-contained. Entry 6 (AI Neural Trend Predictor) likewise (O-164); self-contained. The other entries are still NOT FETCHED.
+Update 2026-12-06 (O-160): entry 4 (AI Trend Detector) has since been read from the source the owner pasted; it needs two libraries that are not held (I-048). Entry 5 (Pattern Scanner AI) likewise (O-161); it is self-contained. Entry 6 (AI Neural Trend Predictor) likewise (O-164); self-contained. Entry 3 (Pro Scalper AI, version 1.0.1) likewise (O-165); self-contained; version of the video not confirmed (I-049). The other entries are still NOT FETCHED.
 
 # C. AI / machine-learning set
 
 ## 1. SuperTrend AI (Clustering), LuxAlgo - NOT FETCHED. Used in: jK1LxA9kJ_U (#2).
 ## 2. AI SuperTrend (KNN Machine Learning), author not given in the video words - NOT FETCHED. Used in: 7BTHM000us4 (rank 2).
-## 3. Pro Scalper AI, BullByte - NOT FETCHED. Used in: jK1LxA9kJ_U (#5).
+## 3. Pro Scalper AI (BullByte)
+- Publication: "Pro Scalper AI [BullByte]". Author: BullByte (the source's copyright line). The source ends with a change log headed VERSION 1.0.1. Source pasted by the owner from the platform's source view on 2026-12-06 (O-165), not fetched through the connection: script id not known. Access: open. Self-contained (no imports).
+- Licence line: Mozilla Public License 2.0. Pine version: 6. Source lines: 470. Stored outside this repository.
+- VERSION POINT (I-049): the change log of 1.0.1 says the volatility part of the oscillator was corrected, a "constant bearish bias" removed, and that "bullish and bearish signal balance changes as a result" against earlier versions. The video (published 2026-10-28) reports strong buys winning 44% and strong sells 26%. Which version the video ran is not known, so "the exact version of the video" is NOT confirmed for this script.
+- The source says of itself that its "AI Bias" is a linear-regression projection, "not an AI model or a trained machine-learning system"; that part is switched off by default.
+- Inputs (defaults): higher-timeframe trend filter off (15 minutes when on); MACD filter off; Pinbar filter off; ADX Length 14; DI Length 14; ATR Length 14; HMA Length 21; Momentum Mode Stochastic RSI (menu: Stochastic RSI, Fisher RSI, Williams %R); Stoch RSI Length 12, %K 3, %D 3; Fisher RSI Length 14; Williams %R Length 14; TDI RSI 13 and signal 7 (dashboard only); Trend Weight 0.3; Momentum Weight 0.3; Volatility Weight 0.2; Volume Weight 0.2; Base Upper Threshold 25; Base Lower Threshold -25; Dynamic Threshold Multiplier 0.5; Oscillator Std Dev Lookback 50; Adaptive Hysteresis on; Base Hysteresis Gap 1.0; Hysteresis Volatility Multiplier 1.0; Dynamic Weighting on; Max Volatility Factor 2.0; Max Trend Factor 1.5; Volume Lookback 50; AI Forecast off (length 20, 2 bars ahead, shift 1.5, smoothing on); Latching on.
+- Logic in words (defaults):
+  1. Every calculation uses closed bars only: on a still-open bar each price is replaced by the previous bar's value.
+  2. Trend part: +DI and -DI over 14 and ADX over 14 (Wilder smoothing); side = which DI is larger; strength = (ADX - 20) / 20 limited to 0..1; trend part = side x strength.
+  3. Momentum part (Stochastic RSI): RSI over 12, its position inside its own 12-bar high-low range, smoothed 3 then 3; scaled to -1..+1.
+  4. Volume part: on-balance volume built in the code, placed inside its own 50-bar range and scaled to -1..+1 (flat range = 0; no volume = left out).
+  5. Volatility: ATR over 14 divided by the close. It has no side; it only enters the divisor.
+  6. Dynamic weights: trend weight 0.3 x (ADX / 25, limited to 0..1.5); volatility weight 0.2 x ((ATR / close) / 0.005, limited to 0..2.0); momentum 0.3 and volume 0.2 fixed.
+  7. Oscillator = 100 x (trend weight x trend + momentum weight x momentum + volume weight x volume) / (sum of all weights in use, the volatility weight included).
+  8. Dynamic levels: upper = 25 + 0.5 x standard deviation of the oscillator over 50 bars; lower = the mirror.
+  9. Hysteresis gap = 1.0 + 1.0 x standard deviation of the one-bar changes of the oscillator over 50 bars. A zone switches on beyond its level plus the gap and off only inside its level minus the gap. Base zones use 25 / -25, strong zones use the dynamic levels.
+  10. Local trend: close above or below a Hull average over 21 (the script's own Hull function, half length and root length rounded).
+  11. Strong Buy = strong buy zone on, close above the Hull average, ADX above 20 (plus the optional filters when on). Strong Sell = the mirror. Early Buy = base buy zone on and strong buy zone not on. Early Sell = the mirror.
+  12. Latching (on): the shown state stays until a defined change: Early Buy becomes Long on a Strong Buy or falls back to neutral when its condition ends; Long stays until a Strong Sell (then Short) or an Early Sell; the mirror for the sell side. Markers are drawn on every bar of a state, so the first bar of a state is the signal.
+  13. The script defines no alert.
+  14. Off by default: the higher-timeframe filter (previous completed higher-timeframe Hull average, requested the standard non-repainting way), the MACD (12, 26, 9) and Pinbar filters, the regression "AI Bias" that shifts the levels by 1.5.
+- Look-ahead and repainting: closed-bar data throughout; states change on closed bars only; no negative offset, no pivots. The optional higher-timeframe request takes the previous completed bar. Changes after the bar has closed: no.
+- Against the video (jK1LxA9kJ_U, its number 5; register V10-E): weights 0.3 (up to x1.5), 0.2 (up to x2), 0.3, 0.2; levels 25; ADX 20; higher-timeframe filter 15 minutes: equal to the defaults of this version. See the version point above.
+- Used in: jK1LxA9kJ_U (#5; register V10-E).
+
 ## 4. AI Trend Detector (Adaptive Signals) (Alien_Algorithms)
 - Publication: "AI Trend Detector | Adaptive Signals [NeuraLib Machine Learning]" (short title "AI Trend Detector [Alien_Algorithms]"). Author: Alien_Algorithms (the source's copyright line). Source pasted by the owner from the platform's source view on 2026-12-06 (O-160), not fetched through the connection: script id and version number not known. Access: open.
 - Licence line: Creative Commons BY-NC-SA 4.0 (non-commercial, share-alike; the header names the author for commercial licensing). Pine version: 6. Source lines: 424. Stored outside this repository.

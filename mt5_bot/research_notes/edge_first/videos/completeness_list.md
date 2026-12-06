@@ -470,6 +470,8 @@ Update 2026-12-06 (O-161): the source of Pattern Scanner AI by AlgoCode (v2.3 pe
 
 Verdict: **INCOMPLETE**. Run on bars held: **YES - any real OHLC bars with volume (on-balance volume is an input)**.
 
+Update 2026-12-06 (O-165): the source of Pro Scalper AI by BullByte, version 1.0.1, is now held (indicator_logic_C section 3). GIVEN BY OPEN CODE: every part of the oscillator, the weights, the levels, the hysteresis, the Strong / Early conditions and the latching. Indicator settings and the signal definition are no longer missing. New open point (I-049): the change log of 1.0.1 says the balance of buy and sell signals changed against earlier versions, and which version the video ran is not known.
+
 ### V11-A | video Cj2-u2XplpA | RSI crosses its own 50-EMA, filtered by both above/below 50
 
 | Part | Content |

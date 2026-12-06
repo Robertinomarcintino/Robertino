@@ -341,12 +341,13 @@ def rma(x, n: int) -> np.ndarray:
 
 def tr(h, l, c, handle_na: bool = False) -> np.ndarray:
     """ta.tr / ta.tr(handle_na): max(h-l, |h-c[1]|, |l-c[1]|). On bar 0 there is no previous close: handle_na=False gives NaN (DOCUMENTED: the variable `ta.tr` / v4 `tr`), handle_na=True gives h-l
-    (DOCUMENTED; ta.atr uses the True form). Probe keys tr0 / tr1."""
+    on every bar whose previous close is NaN (DOCUMENTED; ta.atr uses the True form). Probe keys tr0 / tr1."""
     h, l, c = _f(h), _f(l), _f(c)
     pc = shift(c, 1)
-    out = np.maximum(h - l, np.maximum(np.abs(h - pc), np.abs(l - pc)))   # NaN on bar 0
+    out = np.maximum(h - l, np.maximum(np.abs(h - pc), np.abs(l - pc)))   # NaN wherever the previous close is NaN (bar 0 always)
     if handle_na and len(out):
-        out[0] = h[0] - l[0]
+        no_prev = np.isnan(pc)                                             # corrected 2026-12-06: every bar without a previous close, not only bar 0 (as pine_ref)
+        out[no_prev] = (h - l)[no_prev]
     return out
 
 

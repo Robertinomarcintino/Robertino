@@ -11,6 +11,8 @@ here under the indicator's section, in this form, and nothing is decided silentl
 
 Own words only; no third-party source text. Sections follow the table in README.md.
 
+> Lead, 2026-12-06: the points of each indicator are kept in `open_points/<short>.md` (one file per indicator, written by the group that rebuilt it). The empty sections below are the index only.
+
 ## 1. supertrend
 
 _No open points recorded yet._

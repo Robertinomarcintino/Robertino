@@ -473,3 +473,17 @@ def test_instrument_builds_copy_with_source_unchanged_and_refuses_repo(tmp_path)
         INS.build(meta, {"x": "x"})
     with pytest.raises(AssertionError):
         INS.build(dict(meta, source_sha256="1" * 64), plots)
+
+
+def test_tr_handle_na_after_nan_start():
+    """Lead's correction 2026-12-06: with handle_na the true range is high-low on every bar without a previous close, in both forms."""
+    import numpy as np
+    from research.p3_videoset_d import pine_ta as T, pine_ref as R
+    h = np.array([np.nan, np.nan, 5.0, 6.0, 7.0]); l = h - 1.0; c = h - 0.5
+    fast = T.tr(h, l, c, True)
+    ref = np.array(R.tr(list(h), list(l), list(c), True), dtype=float)
+    np.testing.assert_allclose(fast[2:], [1.0, 1.5, 1.5])
+    np.testing.assert_allclose(fast[2:], ref[2:])
+    assert np.isnan(fast[:2]).all() and np.isnan(ref[:2]).all()
+    a_fast = T.atr(h, l, c, 2); a_ref = np.array(R.atr(list(h), list(l), list(c), 2), dtype=float)
+    np.testing.assert_allclose(a_fast[3:], a_ref[3:]); assert np.isnan(a_fast[:3]).all() and np.isnan(a_ref[:3]).all()

@@ -674,6 +674,8 @@ Update 2026-12-06 (O-159): the source of Zero-Lag MA Trend Levels by ChartPrime 
 
 Verdict: **INCOMPLETE**. Run on bars held: **YES - bars are fine; the probability model itself is not reproducible from the video**.
 
+Update 2026-12-06 (O-170): the source of AI-SuperTrend (KNN Machine Learning) by SatohK is now held (indicator_logic_C section 2). GIVEN BY OPEN CODE: SuperTrend ATR 10 and factor 2.0, the twelve measurements, the neighbour rule (10 nearest of at most 101 past bars), the printed probability at each flip, the script's own threshold 0.9. SuperTrend parameters and the settings are no longer missing. The video's 70% is the video's own number and can be applied to the printed probability. Finding: the printed number is a vote on which trend similar past bars were in, not on what followed them.
+
 ### V14-B | video 7BTHM000us4 | Support/resistance retest at a level with probability above 70%, 2R target
 
 | Part | Content |

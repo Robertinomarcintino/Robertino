@@ -40,10 +40,10 @@ def _var_func(S, length):
         p = R.back(S, i, 1)
         ud1.append(S[i] - p if S[i] > p else 0.0)
         dd1.append(p - S[i] if S[i] < p else 0.0)
-    vUD, vDD = R.msum(ud1, 9), R.msum(dd1, 9)
+    up_sum, down_sum = R.msum(ud1, 9), R.msum(dd1, 9)
     valpha = 2 / (length + 1)
     for i in range(len(S)):
-        num, den = vUD[i] - vDD[i], vUD[i] + vDD[i]
+        num, den = up_sum[i] - down_sum[i], up_sum[i] + down_sum[i]
         q = NAN if den == 0 else num / den
         cmo = _nz(q)
         prev = _nz(R.back(out, i, 1))
@@ -98,13 +98,13 @@ def compute(bars, src="close", length=2, percent=1.4, mav="VAR"):
     MA = _get_ma(S, length, mav)
     LS, SS, DR, OTT = [], [], [], []
     for i in range(n):
-        fark = MA[i] * percent * 0.01
-        ls = MA[i] - fark
+        band_w = MA[i] * percent * 0.01
+        ls = MA[i] - band_w
         lsp = _nz(R.back(LS, i, 1), ls)
         if MA[i] > lsp:
             ls = _mx(ls, lsp)
         LS.append(ls)
-        ss = MA[i] + fark
+        ss = MA[i] + band_w
         ssp = _nz(R.back(SS, i, 1), ss)
         if MA[i] < ssp:
             ss = _mn(ss, ssp)

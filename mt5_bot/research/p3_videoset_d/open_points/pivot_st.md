@@ -15,7 +15,7 @@
 - **Reading used:** literal port. The "is this value true" test on a price is taken as non-na and non-zero.
 - **Status:** settled by the source.
 
-- **Point:** start-up. The bands are na until both a pivot exists and the ATR exists (ATR from bar `atr_period - 1`); comparisons with na are false, so the trend stays at its initial +1 and the trailing line is na. `Trailingsl` (`trail`) is na until then.
+- **Point:** start-up. The bands are na until both a pivot exists and the ATR exists (ATR from bar `atr_period - 1`); comparisons with na are false, so the trend stays at its initial +1 and the trailing line is na. `trail` is na until then.
 - **Reading used:** literal port.
 - **How the platform comparison settles it:** `trend`, `trail`, `center` in the first bars of a window starting at the script's first bar (needs the platform's calculation to start there or a long warm-up; the centre line is a long-memory recursion with weight 2/3, so after about 30 pivots a different start no longer matters at 1e-12? No: the weight decays by 2/3 per pivot, 1e-12 needs about 70 pivots).
 - **Status:** open.

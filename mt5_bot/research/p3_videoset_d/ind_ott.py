@@ -127,9 +127,9 @@ def compute(bars, src="close", length=2, percent=1.4, mav="VAR"):
     s = _source(bars, src)
     n = len(s)
     ma = moving_average(s, length, mav)
-    fark = ma * percent * 0.01
-    ls_raw = ma - fark
-    ss_raw = ma + fark
+    band_w = ma * percent * 0.01
+    ls_raw = ma - band_w
+    ss_raw = ma + band_w
     ls = np.full(n, np.nan)
     ss = np.full(n, np.nan)
     d = np.ones(n)

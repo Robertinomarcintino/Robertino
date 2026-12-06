@@ -30,12 +30,12 @@ def compute(bars, pivot_period=2, factor=3, atr_period=10, show_pivot=False, sho
     TUp, TDn, Trend, support, resistance = [], [], [], [], []
     for i in range(n):
         ph, pl = PH[i], PL[i]
-        lastpp = ph if _tf(ph) else (pl if _tf(pl) else NAN)
-        if _tf(lastpp):
+        last_pivot = ph if _tf(ph) else (pl if _tf(pl) else NAN)
+        if _tf(last_pivot):
             if center != center:
-                center = lastpp
+                center = last_pivot
             else:
-                center = (center * 2 + lastpp) / 3
+                center = (center * 2 + last_pivot) / 3
         Up = center - factor * A[i]
         Dn = center + factor * A[i]
         tu1, td1 = R.back(TUp, i, 1), R.back(TDn, i, 1)

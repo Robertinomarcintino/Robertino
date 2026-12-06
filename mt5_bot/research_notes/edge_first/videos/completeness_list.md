@@ -608,6 +608,8 @@ Verdict: **INCOMPLETE**. Run on bars held: **YES - daily bars**.
 
 Verdict: **INCOMPLETE**. Run on bars held: **YES - daily bars**.
 
+Update 2026-12-06 (O-156): the source of Optimized Trend Tracker by KivancOzbilgic is now held (indicator_logic_B section 1). GIVEN BY OPEN CODE: source close, period 2, percent 1.4, average type VAR with its fixed 9-bar momentum window, the line used is OTT of two bars earlier, default signal = support line crossing that line. Indicator settings are no longer missing. The other missing items stand.
+
 ### V13-H | video tSTd_kvNFGw | Alligator lips cross jaw with 200 EMA filter
 
 | Part | Content |

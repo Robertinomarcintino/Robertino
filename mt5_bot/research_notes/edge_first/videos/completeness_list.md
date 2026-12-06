@@ -684,6 +684,8 @@ Verdict: **INCOMPLETE**. Run on bars held: **YES - bars are fine; the probabilit
 
 Verdict: **INCOMPLETE**. Run on bars held: **YES - bars are fine; the probability model is not reproducible from the video**.
 
+Update 2026-12-06 (O-169): the source of Support and Resistance Logistic Regression by Flux Charts is now held (indicator_logic_C section 8). GIVEN BY OPEN CODE: swing length 14, the two marks, the respect and break rule, target respects 3, the score rule, threshold 0.7, the retest event with its 3-bar pause. Pivot and retest definitions and the settings are no longer missing. Still missing: the stop distance ('just beyond' the level), market, bar size, costs. New point: the score depends on where the chart's history begins.
+
 ### V14-C | video 7BTHM000us4 | Long-only state follower on the daily chart
 
 | Part | Content |

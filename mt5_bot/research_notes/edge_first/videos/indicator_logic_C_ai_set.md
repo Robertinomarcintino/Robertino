@@ -1,7 +1,7 @@
 Written 2026-12-06 by the Market analysis module from the publications' open source through the owner's TradingView connection; logic paraphrased, code not copied; nothing tested.
 Third-party source is kept outside this repository. STATUS: the TradingView daily quota was exhausted before any of these was looked up. Every entry is NOT FETCHED (no search made). Authors are as given in the video notes.
 
-Update 2026-12-06 (O-160): entry 4 (AI Trend Detector) has since been read from the source the owner pasted; it needs two libraries that are not held (I-048). Entry 5 (Pattern Scanner AI) likewise (O-161); it is self-contained. Entry 6 (AI Neural Trend Predictor) likewise (O-164); self-contained. Entry 3 (Pro Scalper AI, version 1.0.1) likewise (O-165); self-contained; version of the video not confirmed (I-049). The other entries are still NOT FETCHED.
+Update 2026-12-06 (O-160): entry 4 (AI Trend Detector) has since been read from the source the owner pasted; it needs two libraries that are not held (I-048). Entry 5 (Pattern Scanner AI) likewise (O-161); it is self-contained. Entry 6 (AI Neural Trend Predictor) likewise (O-164); self-contained. Entry 3 (Pro Scalper AI, version 1.0.1) likewise (O-165); self-contained; version of the video not confirmed (I-049). Entry 8 (Support and Resistance Logistic Regression) likewise (O-169); self-contained. The other entries are still NOT FETCHED.
 
 # C. AI / machine-learning set
 
@@ -89,5 +89,19 @@ Update 2026-12-06 (O-160): entry 4 (AI Trend Detector) has since been read from 
 - Used in: jK1LxA9kJ_U (#4; register V10-C).
 
 ## 7. Machine Learning Neural Network Engine, author not given - NOT FETCHED. Used in: 7BTHM000us4 (rank 3).
-## 8. Support and Resistance Logistic Regression, Flux Charts (handle possibly fluxchart) - NOT FETCHED. Used in: 7BTHM000us4 (rank 1).
+## 8. Support and Resistance Logistic Regression (Flux Charts)
+- Publication: "Support and Resistance Logistic Regression | Flux Charts" (short title "S&R (Logistic Regression) | Flux Charts"). Author handle: fluxchart (the source's copyright line). Source pasted by the owner from the platform's source view on 2026-12-06 (O-169), not fetched through the connection: script id and version number not known. Access: open. Self-contained (no imports).
+- Licence line: Mozilla Public License 2.0. Pine version: 6. Source lines: 258. Stored outside this repository.
+- Inputs (defaults): Pivot Length 14; Target Respects 3; Probability Threshold 0.7; Hide Far Lines true (display); Show Prediction Labels true; Show Retests false; Show Breaks false; style inputs. Fixed in the code: learning step 0.008; pause between retests 3 bars; RSI and ATR over the pivot length (14).
+- Logic in words (defaults):
+  1. Swing highs and lows with 14 bars either side; each is known 14 bars after it happened. A swing low becomes a support level, a swing high a resistance level. Every level is kept and followed, not only the ones later shown.
+  2. Two yes/no marks per level, taken at its swing bar: RSI over 14 above 50 (+1) or not (-1); candle body larger than the 14-bar ATR (+1) or not (-1). (The ATR used is that of the bar on which the swing is confirmed.)
+  3. Following a level, on closed bars: support: a bar whose low is under the level and whose close is above it "respects" the level (count + 1); a bar whose low is under it and whose close is not above it ends the level (break). Resistance: the mirror with high and close.
+  4. Score of a new level, computed once when it is confirmed: three weights start at 1; one pass over ALL earlier levels of the same kind on the chart (the new one included); each is labelled "respected" if its count has reached 3, else not; after each the RSI weight and the body weight are moved by 0.008 x (model output + loss) x that level's mark (the base weight never moves); the score is the model output for the new level's two marks after the pass. With two yes/no marks there are only four possible inputs. The update is the script's own rule, not a standard fit.
+  5. A level with score at or above 0.7 is "detected": it is drawn with its percentage, and only such levels give events.
+  6. Events (alerts; the R and B labels are off by default): retest = a respecting bar on a detected level, at most one per 3 bars; break = the bar that ends a detected level.
+- Look-ahead and repainting: no request to another bar size. Swings are used only after their 14 confirming bars; the lines are drawn back to the swing's time (drawing only). Events are set on closed bars and the score is fixed when the level is confirmed. BUT the score depends on every earlier swing since the first bar of the chart, so it depends on where the loaded history begins: the same level can get a different score on a chart with more or less history. Changes after the bar has closed, for one fixed history: no.
+- Against the video (7BTHM000us4, rank 1; register V14-B): "probability that price will respect each level"; entry on a retest label at a level above 70%; stop "just beyond" the level (distance not given); target 2 times the risk. The 70% equals the default threshold 0.7; the retest is the script's own retest event. Pivot length and target respects are not given in words; the defaults give them (D-123). The stop distance stays not given by video or code.
+- Used in: 7BTHM000us4 (rank 1; register V14-B).
+
 ## 9. Price Action Toolkit, Flux Charts - NOT FETCHED. The notes I searched did not mention it; not verified where it is named.

@@ -6,6 +6,8 @@ The machine-readable twin is `mt5_bot/research/p3_videoset_d/roles.py` (dictiona
 
 How to read it. An indicator can be used in three roles: **direction** (a lasting up / down state), **signal** (a buy mark paired with its sell mark) and **zone** (a level, band or box where price may be retested, bounce or break). A signal pair is listed only once per distinct kind of mark; marks that are identical to another one at the published settings are not counted twice (they are in the 'not used' list of the indicator, with the reason). Bar numbers start at 0 on the first bar of the data.
 
+Short glossary: **ATR** = average true range, the typical size of a bar's movement; **EMA / SMA** = exponential / simple moving average; **pivot** = a local high or low that is only recognised some bars after it happened (the confirming bar); **trailing band / stop** = a line that follows price and only moves in one direction until price breaks it; **mark** = a buy / sell symbol or alert that the script itself shows; **undefined** = the value does not exist yet (not enough bars).
+
 ## 1. Summary table
 
 | indicator | direction states | signal pairs | zones | own stop / target | bar sizes | warm-up bars (default) | uses volume |
@@ -40,14 +42,19 @@ Own stop / target means: the script itself computes an entry, stop or target lev
 ## 2. Questions for the lead (nothing was decided for these)
 
 1. **ai_neural_trend**: ai_suggestion is trend_dir switched to 0 by the choppiness rule; is it a separate direction test or a filter on trend_dir? Listed as a direction entry (kind side).
-2. **cm_ultima**: ma_cross (the two averages cross, either direction, drawn as a cross symbol if its switch is on) has no up / down split in the code; listed in unused. Its direction could be read from ma1 versus ma2 by the lead.
-3. **ai_st_knn**: last_signal_dir (direction of the last gated probability signal, internal gate state) and bar_bias (+1 when prob_up > prob_down, else -1: the bar-colour side) are lasting up / down states of kind side; left in unused until the lead says whether they are direction tests.
-4. **ai_st_knn**: raw_long / raw_short (probability crosses the threshold, before the gate) and long_signal / short_signal (after the gate) are internal flags that the script does not plot; left in unused. major_long / major_short are the script's alerts and marks.
-5. **ml_nn_engine**: watch (1 while long and (raw exit or risk >= 0.55)) is a lasting state of kind side but a warning, not a direction; left in unused.
-6. **ml_nn_engine**: crisis_alarm / crisis_alert / crisis_fast_leg / crisis_slow_leg (stress marks that force cash) and raw_entry / raw_exit (unconfirmed conditions) are not buy / sell marks; left in unused.
-7. **pattern_scan**: the script pairs only 'any bearish' with 'any bullish'. The four per-pattern pairs use the mirror names (flag PAIRED_BY_NAME); the lead decides whether they count as separate signal tests or as parts of the first pair.
-8. **ict_turtle**: pos_side / plan_side are the script's own trade tracking (they follow its own entry and exit rules); listed as direction because the porter tags them 'Direction'. The lead decides whether they are direction tests.
-9. **ict_unicorn**: pos_side / plan_side are the script's own trade tracking; listed as direction because the porter tags pos_side 'Direction'. The lead decides whether they are direction tests.
+2. **alphatrend**: alert_candle_over / alert_candle_under (a candle's low crosses over the line / its high crosses under it) are an over / under pair in the script but are listed as zone events (price against the line); should they also count as a signal pair?
+3. **cm_ultima**: ma_cross (the two averages cross, either direction, drawn as a cross symbol if its switch is on) has no up / down split in the code; listed in unused. Its direction could be read from ma1 versus ma2 by the lead.
+4. **tma_overlay**: the rebuild's own output description tags session_analysis / session_main 'zone role (time filter)'; the lead decides whether a time filter belongs in the zone count (not counted here). Also: should the four averages count as four zones or as one ribbon?
+5. **ai_st_knn**: last_signal_dir (direction of the last gated probability signal, internal gate state) and bar_bias (+1 when prob_up > prob_down, else -1: the bar-colour side) are lasting up / down states of kind side; left in unused until the lead says whether they are direction tests.
+6. **ai_st_knn**: raw_long / raw_short (probability crosses the threshold, before the gate) and long_signal / short_signal (after the gate) are internal flags that the script does not plot; left in unused. major_long / major_short are the script's alerts and marks.
+7. **ml_nn_engine**: watch (1 while long and (raw exit or risk >= 0.55)) is a lasting state of kind side but a warning, not a direction; left in unused.
+8. **ml_nn_engine**: crisis_alarm / crisis_alert / crisis_fast_leg / crisis_slow_leg (stress marks that force cash) and raw_entry / raw_exit (unconfirmed conditions) are not buy / sell marks; left in unused.
+9. **pattern_scan**: the script pairs only 'any bearish' with 'any bullish'. The four per-pattern pairs use the mirror names (flag PAIRED_BY_NAME); the lead decides whether they count as separate signal tests or as parts of the first pair.
+10. **sr_logreg**: may support retest / resistance retest be read as buy / sell? No mapping is made here (signal is empty).
+11. **ict_turtle**: pos_side / plan_side are the script's own trade tracking (they follow its own entry and exit rules); listed as direction because the rebuild's own output description tags them 'Direction'. The lead decides whether they are direction tests.
+12. **ict_turtle**: grab_buyside / grab_sellside (the range high / low is broken) are tagged 'Signal' in the rebuild's output description, but the script marks them as range breaks and the traded side after a break depends on the entry method (adaptive method: win / loss counters); listed as zone events, not as a buy / sell pair.
+13. **ict_unicorn**: pos_side / plan_side are the script's own trade tracking; listed as direction because the rebuild's own output description tags pos_side 'Direction'. The lead decides whether they are direction tests.
+14. **ict_unicorn**: overlap_bull / overlap_bear (setup found, earlier than the entry) are tagged 'Signal' in the rebuild's output description and are listed as a second signal pair; the lead decides whether they count as marks besides buy / sell.
 
 ## 3. Where the start-up length comes from, and what was measured
 
@@ -154,7 +161,7 @@ Supertrend: two ATR bands around the mid price; the state flips when the close e
 - `sell_label`: identical to sell at the published defaults (the show switch is on); equality checked bar by bar on the three standard pairs
 - `change`: either-direction event: equals buy or sell (one flag for both); not a buy / sell pair
 
-**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair)**
+**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair). Marks: first bar on which the mark happened. A number or state that exists on every bar from the start (a counter, a state code) shows 0.**
 
 | output | first bar |
 |---|---|
@@ -215,7 +222,7 @@ Chandelier Exit: stops hung from the highest close / lowest close of the look-ba
 - `sell_label`: identical to sell at the published defaults (the show switch is on); equality checked bar by bar on the three standard pairs
 - `change`: either-direction event: equals buy or sell (one flag for both); not a buy / sell pair
 
-**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair)**
+**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair). Marks: first bar on which the mark happened. A number or state that exists on every bar from the start (a counter, a state code) shows 0.**
 
 | output | first bar |
 |---|---|
@@ -269,7 +276,7 @@ UT Bot: ATR trailing stop that ratchets while price stays on one side and jumps 
 
 - The length-one EMA used for the cross test equals the source, so the cross is simply source versus stop.
 
-**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair)**
+**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair). Marks: first bar on which the mark happened. A number or state that exists on every bar from the start (a counter, a state code) shows 0.**
 
 | output | first bar |
 |---|---|
@@ -328,7 +335,7 @@ Pivot Point SuperTrend: ATR bands around a centre line built from confirmed pivo
 - `change`: either-direction event: equals buy or sell (one flag for both); not a buy / sell pair
 - `line_state`: colour of the trailing line: equals the state except that it is 0 on a flip bar and on the first bar (150 bars differ from trend on EURUSD D1); colour only
 
-**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair)**
+**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair). Marks: first bar on which the mark happened. A number or state that exists on every bar from the start (a counter, a state code) shows 0.**
 
 | output | first bar |
 |---|---|
@@ -401,7 +408,7 @@ Optimized Trend Tracker: a trailing line of an adaptive moving average, pushed a
 - `line_cross`: either-direction event: equals buy or sell (one flag for both); not a buy / sell pair (moving average crossing the OTT line)
 - `price_cross`: either-direction event: equals buy or sell (one flag for both); not a buy / sell pair (price crossing the OTT line)
 
-**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair)**
+**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair). Marks: first bar on which the mark happened. A number or state that exists on every bar from the start (a counter, a state code) shows 0.**
 
 | output | first bar |
 |---|---|
@@ -463,7 +470,7 @@ Hull Suite: Hull moving average of the close drawn as two lines (now and two bar
 - Half-length for an odd length is taken as a cut (floor) by assumption (frac_len switch); the default length 55 is odd, so this assumption is active at the defaults (mhull differs between 27 and 28 as half length).
 - The script has no label marks; the cross events are its alerts.
 
-**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair)**
+**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair). Marks: first bar on which the mark happened. A number or state that exists on every bar from the start (a counter, a state code) shows 0.**
 
 | output | first bar |
 |---|---|
@@ -482,7 +489,7 @@ AI Neural Trend Predictor: Hull average plus / minus ATR as a ratcheting line (n
 | name in the code | means up | means down | means neither | what it is |
 |---|---|---|---|---|
 | `trend_dir` | +1 | -1 | - | up / down state; flips when the close ends beyond the line; starts up |
-| `ai_suggestion` | +1 | -1 | 0 | dashboard suggestion: 0 ('dangerous') while the choppiness ratio is below 0.8, otherwise the same as trend_dir |
+| `ai_suggestion` | +1 | -1 | 0 | dashboard suggestion: 0 (a no-trade warning) while the choppiness ratio is below 0.8, otherwise the same as trend_dir |
 
 **Signal pairs (1)**
 
@@ -514,7 +521,7 @@ AI Neural Trend Predictor: Hull average plus / minus ATR as a ratcheting line (n
 - volatility_ratio / is_choppy / ai_suggestion are shown by the script only on the last bar (dashboard) but are computed on every bar and are exposed per bar.
 - The line depends on the first bar of history only until the first flip (ratchet), then on the ATR memory only.
 
-**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair)**
+**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair). Marks: first bar on which the mark happened. A number or state that exists on every bar from the start (a counter, a state code) shows 0.**
 
 | output | first bar |
 |---|---|
@@ -564,6 +571,7 @@ AlphaTrend: stepping line placed under / over price by a multiple of the average
 
 **Notes**
 
+- QUESTION: alert_candle_over / alert_candle_under (a candle's low crosses over the line / its high crosses under it) are an over / under pair in the script but are listed as zone events (price against the line); should they also count as a signal pair?
 - The first buy label needs an earlier buy cross AND an earlier sell cross (counters undefined until the first event), so labels start later than the raw crosses.
 - The line can sit at exactly 0.0 for a stretch at the start (previous value replaced by 0 and the 'keep lower' rule), see open points.
 - At the defaults alert_buy / alert_sell equal buy_label / sell_label; alert_buy_conf equals alert_buy shifted one bar on the three standard pairs; the three '_c' alerts equal their plain versions shifted one bar (checked).
@@ -576,7 +584,7 @@ AlphaTrend: stepping line placed under / over price by a multiple of the average
 - `alert_candle_over_c`: same as alert_candle_over one bar later (checked)
 - `alert_candle_under_c`: same as alert_candle_under one bar later (checked)
 
-**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair)**
+**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair). Marks: first bar on which the mark happened. A number or state that exists on every bar from the start (a counter, a state code) shows 0.**
 
 | output | first bar |
 |---|---|
@@ -652,7 +660,7 @@ Ultimate MA (multi-time-frame moving average, two averages, eight types).
 - `ma1_color`: colour state of ma1: equals ma_dir at the default (colouring switch on), 0 when the switch is off
 - `ma2_color`: colour of the second average, which the script takes from the FIRST average's slope: equals ma_dir at the default
 
-**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair)**
+**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair). Marks: first bar on which the mark happened. A number or state that exists on every bar from the start (a counter, a state code) shows 0.**
 
 | output | first bar |
 |---|---|
@@ -714,7 +722,7 @@ Sling Shot: two EMAs (62 / 38, fixed), trend by their order, pullback and conser
 
 - `ma_state`: line colour state: equals trend except on exact equality (bar 0) where it is 0; colour only
 
-**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair)**
+**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair). Marks: first bar on which the mark happened. A number or state that exists on every bar from the start (a counter, a state code) shows 0.**
 
 | output | first bar |
 |---|---|
@@ -776,7 +784,7 @@ Nadaraya-Watson rational-quadratic kernel estimate of the close, coloured by slo
 - `alert_turn_bearish`: identical to bearish_change at the default colouring (equals bearish_cross in smooth mode)
 - `alert_turn_bullish`: identical to bullish_change at the default colouring (equals bullish_cross in smooth mode)
 
-**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair)**
+**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair). Marks: first bar on which the mark happened. A number or state that exists on every bar from the start (a counter, a state code) shows 0.**
 
 | output | first bar |
 |---|---|
@@ -838,7 +846,7 @@ Zero-Lag MA Trend Levels: zero-lag average against an EMA, a box at every cross,
 - In the original the retest conditions live in a local scope; the output-only copy recomputes them (a mismatch there is first a question of the copy).
 - Before the ATR exists a box has one undefined edge (up box: bottom; down box: top).
 
-**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair)**
+**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair). Marks: first bar on which the mark happened. A number or state that exists on every bar from the start (a counter, a state code) shows 0.**
 
 | output | first bar |
 |---|---|
@@ -897,12 +905,13 @@ TMA overlay: four smoothed averages (21 / 50 / 100 / 200), trend fill by EMA(2) 
 
 **Notes**
 
-- session_analysis / session_main are TIME windows (kind value, 1 inside the shaded session in the local time of the chosen zone, default America/Chicago), not price levels; they are not counted as zones. QUESTION: the porter tags them 'zone role (time filter)'; the lead decides whether a time filter belongs in the zone count.
+- session_analysis / session_main are TIME windows (kind value, 1 inside the shaded session in the local time of the chosen zone, default America/Chicago), not price levels; they are not counted as zones.
+- QUESTION: the rebuild's own output description tags session_analysis / session_main 'zone role (time filter)'; the lead decides whether a time filter belongs in the zone count (not counted here). Also: should the four averages count as four zones or as one ribbon?
 - The session flags need bar open times as true UTC seconds and the platform's time-zone rules; if the project's time stamps are broker time, the flags must not be used until the offset is known.
 - ema_2 is an invisible line used only for the fill; not listed as a zone.
 - The averages and the 21 / 50 / 100 / 200 lengths are fixed in the script.
 
-**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair)**
+**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair). Marks: first bar on which the mark happened. A number or state that exists on every bar from the start (a counter, a state code) shows 0.**
 
 | output | first bar |
 |---|---|
@@ -966,7 +975,7 @@ ML Adaptive SuperTrend: supertrend whose ATR is replaced by the nearest of three
 - `vol_mid_alert`: volatility-regime change (medium); not directional
 - `vol_low_alert`: volatility-regime change (low); not directional
 
-**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair)**
+**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair). Marks: first bar on which the mark happened. A number or state that exists on every bar from the start (a counter, a state code) shows 0.**
 
 | output | first bar |
 |---|---|
@@ -1046,7 +1055,7 @@ AI SuperTrend (k-nearest-neighbour vote on four normalised features decides whic
 - `long_signal`: internal flag after the gate, not plotted by the script
 - `short_signal`: internal flag after the gate, not plotted by the script
 
-**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair)**
+**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair). Marks: first bar on which the mark happened. A number or state that exists on every bar from the start (a counter, a state code) shows 0.**
 
 | output | first bar |
 |---|---|
@@ -1091,7 +1100,7 @@ ML Neural Network Engine: online-trained small network blended with a fixed stru
 
 | kind of mark | buy side | sell side | what it is |
 |---|---|---|---|
-| long entry pulse | `long_entry` | none | cash to long transition (LONG pulse and alert). The script has no sell mark: the opposite transition is the move to cash, listed in own_exit |
+| long entry pulse | `long_entry` | none | cash to long transition (long pulse mark and alert). The script has no sell mark: the opposite transition is the move to cash, listed in own_exit |
 
 **Zones (4)**
 
@@ -1104,7 +1113,7 @@ ML Neural Network Engine: online-trained small network blended with a fixed stru
 
 **Own entry / stop / target levels:** none.
 
-**Own exit / outcome marks:** move to cash (`cash_exit`): long to cash transition (CASH pulse and alert); also forced at once by a crisis alarm
+**Own exit / outcome marks:** move to cash (`cash_exit`): long to cash transition (cash pulse mark and alert); also forced at once by a crisis alarm
 
 **Bar sizes allowed with the published settings:** daily only. Reason: the script stops with a runtime error on any chart that is not a one-day chart; the rebuild raises RuntimeError unless enforce_daily=False (then it runs on any bar size and all lengths become bar counts, not days).
 
@@ -1134,7 +1143,7 @@ Measured under: EURUSD D1 with the published defaults; XAUUSD H4 and NAS100 H1 w
 - `raw_entry`: unconfirmed entry condition (needs several confirmations before long_entry): not a mark
 - `raw_exit`: unconfirmed exit condition: not a mark
 
-**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair)**
+**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair). Marks: first bar on which the mark happened. A number or state that exists on every bar from the start (a counter, a state code) shows 0.**
 
 | output | first bar |
 |---|---|
@@ -1199,8 +1208,8 @@ Pro Scalper: composite oscillator (trend, momentum, volatility, volume) against 
 |---|---|---|---|
 | strong signal (latched; default mode) [LASTING] | `lat_strong_buy` | `lat_strong_sell` | triangle drawn on EVERY bar while the latched strong state holds (a lasting mark, not a one-bar mark) |
 | early signal (latched; default mode) [LASTING] | `lat_early_buy` | `lat_early_sell` | diamond drawn on EVERY bar while the latched early state holds (lasting mark) |
-| strong signal, first bar (onset of the latched state) [DERIVED] | `strong_buy_start` | `strong_sell_start` | first bar on which the active signal becomes strong buy / strong sell; made by the porter, not a source mark |
-| early signal, first bar (onset of the latched state) [DERIVED] | `early_buy_start` | `early_sell_start` | first bar on which the active signal becomes early buy / early sell; made by the porter |
+| strong signal, first bar (onset of the latched state) [DERIVED] | `strong_buy_start` | `strong_sell_start` | first bar on which the active signal becomes strong buy / strong sell; made by the rebuild author, not a source mark |
+| early signal, first bar (onset of the latched state) [DERIVED] | `early_buy_start` | `early_sell_start` | first bar on which the active signal becomes early buy / early sell; made by the rebuild author |
 | strong signal, immediate (only when latching is off) [EMPTY_AT_DEFAULTS] | `imm_strong_buy` | `imm_strong_sell` | circle on the bar where the strong condition holds; never plotted with the published defaults (latching on), so empty at the defaults |
 | early signal, immediate (only when latching is off) [EMPTY_AT_DEFAULTS] | `imm_early_buy` | `imm_early_sell` | cross on the bar where the early condition holds; empty at the defaults |
 
@@ -1223,7 +1232,7 @@ None.
 **Notes**
 
 - No exit or outcome mark exists in the source.
-- The latched marks are drawn on every bar of the state; the one-bar events are the porter's *_start keys (DERIVED).
+- The latched marks are drawn on every bar of the state; the one-bar events are the rebuild author's *_start keys (DERIVED).
 - dyn_upper / dyn_lower / adj_* are levels on the OSCILLATOR scale (about -100..100), not price levels: no price zone exists, zone is empty.
 - The strong / early states move between neutral, early and strong in the way described in the open points (a strong state only goes to the opposite or an early state).
 - Buy and sell states of the same strength are paired by the script's own plot pairs (same shape, opposite colour).
@@ -1236,7 +1245,7 @@ None.
 - `cond_early_buy`: early-buy condition before latching; not plotted
 - `cond_early_sell`: early-sell condition before latching; not plotted
 
-**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair)**
+**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair). Marks: first bar on which the mark happened. A number or state that exists on every bar from the start (a counter, a state code) shows 0.**
 
 | output | first bar |
 |---|---|
@@ -1333,7 +1342,7 @@ None.
 - `pivot_high_mark`: optional pivot dots (show_piv, default off): empty at the defaults; not buy / sell marks
 - `pivot_low_mark`: optional pivot dots (show_piv, default off)
 
-**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair)**
+**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair). Marks: first bar on which the mark happened. A number or state that exists on every bar from the start (a counter, a state code) shows 0.**
 
 | output | first bar |
 |---|---|
@@ -1399,14 +1408,15 @@ None.
 
 **Notes**
 
-- The script has no lasting trend state and no buy / sell marks: direction and signal are empty. Its marks are retests and breaks of levels (zone role); they are listed as zone events. QUESTION: the lead decides whether support retest / resistance retest may be read as buy / sell; no mapping is made here.
+- The script has no lasting trend state and no buy / sell marks: direction and signal are empty. Its marks are retests and breaks of levels (zone role); they are listed as zone events.
+- QUESTION: may support retest / resistance retest be read as buy / sell? No mapping is made here (signal is empty).
 - sup_near / sup_far / res_near / res_far / sup_open_n / res_open_n are DERIVED summaries of the script's line list (the script has no fixed slots); res_score_all / sup_score_all (score of every pivot) are not available in the output-only copy.
 - pivot_high / pivot_low carry the price of EVERY confirmed pivot on its confirming bar (the level of each potential line); the script's own retest / break marks exist only for regression pivots.
 - A retest or break flag is true on a closed bar only; an equal close at a touched support counts as a break (strict 'close above' test).
 - The chart hides levels more than 7 ATR from the LAST close; that rule uses the last bar and is not applied to the per-bar outputs.
 - START-UP DISAGREEMENT (formula vs measured): bars_default 28 (= 2 * pivot_len) is the earliest bar on which a pivot can be confirmed; the first confirmed pivot of either kind was measured at bar 38 (EURUSD D1), 42 (XAUUSD H4) and 42 (NAS100 H1): first occurrence in the market, not a start-up rule. First open support / resistance level (score above threshold): see sup_open_n / res_open_n (support 378 / 573 / 71, resistance 53 / 42 / 56).
 
-**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair)**
+**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair). Marks: first bar on which the mark happened. A number or state that exists on every bar from the start (a counter, a state code) shows 0.**
 
 | output | first bar |
 |---|---|
@@ -1473,10 +1483,11 @@ Measured under: higher_tf_minutes = 10080 (EURUSD D1, one week), 1440 (XAUUSD H4
 - XAUUSD H4 has only 4453 bars, fewer than the 4900-bar window: the window covers bar 0, the range is undefined there, and with the published window NO signal and no range ever appears (measured: all event keys never true, range keys never defined). A measurement with window_bars = length - 400 (NOT the default) gave first events at bar 455 (buy) and 528 (sell) on that pair; this is only to show the start-up and is not the default behaviour.
 - EURUSD D1 and NAS100 H1 have more than 4900 bars, so their window starts at len - 4900 (3518 and 11939) and the first state appears there. bars_default (4900) is a history length (window + N - 1), the measured value is the index where the window starts.
 - The script's alert conditions are gated by 'not the initial run'; buy / sell / tp_tick / sl_tick here are the ticks themselves (what the chart marks show).
-- QUESTION: pos_side / plan_side are the script's own trade tracking (they follow its own entry and exit rules); listed as direction because the porter tags them 'Direction'. The lead decides whether they are direction tests.
+- QUESTION: pos_side / plan_side are the script's own trade tracking (they follow its own entry and exit rules); listed as direction because the rebuild's own output description tags them 'Direction'. The lead decides whether they are direction tests.
+- QUESTION: grab_buyside / grab_sellside (the range high / low is broken) are tagged 'Signal' in the rebuild's output description, but the script marks them as range breaks and the traded side after a break depends on the entry method (adaptive method: win / loss counters); listed as zone events, not as a buy / sell pair.
 - The entry side after a range break depends on win / loss counters (high_breaks, low_breaks) in the adaptive entry method; the default method is 'Classic'.
 
-**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair)**
+**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair). Marks: first bar on which the mark happened. A number or state that exists on every bar from the start (a counter, a state code) shows 0.**
 
 | output | first bar |
 |---|---|
@@ -1548,9 +1559,10 @@ ICT Unicorn: breaker block overlapping a fair value gap gives a setup; optional 
 - The three standard pairs all have more than 3100 bars, so the stuck case does not arise there. bars_default (3100) is a history length, the measured value is the index where the window starts (len - 3000): 5418 / 1453 / 13839; first events follow later (first overlap 5486 / 2344 / 14166).
 - On EURUSD D1 and NAS100 H1 no stop-loss tick / mark occurred in the window (sl_tick, mark_sl_top never true); on XAUUSD H4 mark_sl_bottom first appears at 3753.
 - bb_bull_new / bb_bear_new are list-wide events that the output-only copy cannot read (constant false there).
-- QUESTION: pos_side / plan_side are the script's own trade tracking; listed as direction because the porter tags pos_side 'Direction'. The lead decides whether they are direction tests.
+- QUESTION: pos_side / plan_side are the script's own trade tracking; listed as direction because the rebuild's own output description tags pos_side 'Direction'. The lead decides whether they are direction tests.
+- QUESTION: overlap_bull / overlap_bear (setup found, earlier than the entry) are tagged 'Signal' in the rebuild's output description and are listed as a second signal pair; the lead decides whether they count as marks besides buy / sell.
 
-**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair)**
+**First bar on which each output is defined (D1 / H4 / H1; none = never on that pair). Marks: first bar on which the mark happened. A number or state that exists on every bar from the start (a counter, a state code) shows 0.**
 
 | output | first bar |
 |---|---|

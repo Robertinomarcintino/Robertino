@@ -10,7 +10,7 @@
 
 Conventions
   * Every key named here exists in the indicator's META["outputs"] (checked by `check()`); no mapping is invented. Where a mapping is not obvious, a question for the lead is written into `notes` with the prefix "QUESTION".
-  * Entries of `signal` and `zone` may carry the extra field "flag" (DERIVED = made by the porter, not plotted by the source; EMPTY_AT_DEFAULTS; LASTING = state-like mark) and zone entries a "type"
+  * Entries of `signal` and `zone` may carry the extra field "flag" (DERIVED = made by the rebuild author, not plotted by the source; EMPTY_AT_DEFAULTS; LASTING = state-like mark) and zone entries a "type"
     (trailing_band, moving_average_line, pivot_level, box, setup_level, price_band).
   * An output that is identical to another one at the published defaults is listed once; the copy is in `unused` with that reason (equality was checked bar by bar on the three standard pairs).
   * `warmup["measured_first_valid"]` = {pair: largest first-defined index over ALL keys the roles use} (events: first bar that is true). Because the first occurrence of an event is a property of the market and
@@ -212,7 +212,7 @@ ROLES["ai_neural_trend"] = {
     "title": "AI Neural Trend Predictor: Hull average plus / minus ATR as a ratcheting line (no learning despite the name), with a dashboard rule",
     "direction": [
         _d("trend_dir", 1, -1, None, "up / down state; flips when the close ends beyond the line; starts up"),
-        _d("ai_suggestion", 1, -1, 0, "dashboard suggestion: 0 ('dangerous') while the choppiness ratio is below 0.8, otherwise the same as trend_dir"),
+        _d("ai_suggestion", 1, -1, 0, "dashboard suggestion: 0 (a no-trade warning) while the choppiness ratio is below 0.8, otherwise the same as trend_dir"),
     ],
     "signal": [_s("state flip (mark and alert)", "buy", "sell", "buy = state turns from down to up; sell = state turns from up to down")],
     "zone": [_z("ratcheting line", ["ai_line"], {"flip_up": "buy", "flip_down": "sell"}, "up state: line rises only, below price; down state: line falls only, above price; the flip happens when the close crosses the line", "trailing_band")],
@@ -250,7 +250,8 @@ ROLES["alphatrend"] = {
                                "alert_buy", "alert_sell", "alert_buy_conf", "alert_sell_conf", "alert_price_cross", "alert_candle_over", "alert_candle_under", "alert_price_cross_c", "alert_candle_over_c", "alert_candle_under_c"],
                         "the money flow index of the typical price decides the side of the line; the script's own switch for charts without volume replaces it by an RSI (no_volume=True). Tick volume differs from the platform's volume, which can flip the side on some bars and, because the line has memory, change it from there on"),
     "not_available": [],
-    "notes": ["The first buy label needs an earlier buy cross AND an earlier sell cross (counters undefined until the first event), so labels start later than the raw crosses.",
+    "notes": ["QUESTION: alert_candle_over / alert_candle_under (a candle's low crosses over the line / its high crosses under it) are an over / under pair in the script but are listed as zone events (price against the line); should they also count as a signal pair?",
+              "The first buy label needs an earlier buy cross AND an earlier sell cross (counters undefined until the first event), so labels start later than the raw crosses.",
               "The line can sit at exactly 0.0 for a stretch at the start (previous value replaced by 0 and the 'keep lower' rule), see open points.",
               "At the defaults alert_buy / alert_sell equal buy_label / sell_label; alert_buy_conf equals alert_buy shifted one bar on the three standard pairs; the three '_c' alerts equal their plain versions shifted one bar (checked)."],
     "unused": [_u("alert_buy", _SAME_AS_BUY.format(a="buy_label")), _u("alert_sell", _SAME_AS_BUY.format(a="sell_label")),
@@ -389,7 +390,8 @@ ROLES["tma_overlay"] = {
                   "len4 - 1", 199, ["smma_21", "smma_50", "smma_100", "smma_200", "trend_fill"]),
     "uses_volume": _vol(False),
     "not_available": [],
-    "notes": ["session_analysis / session_main are TIME windows (kind value, 1 inside the shaded session in the local time of the chosen zone, default America/Chicago), not price levels; they are not counted as zones. QUESTION: the porter tags them 'zone role (time filter)'; the lead decides whether a time filter belongs in the zone count.",
+    "notes": ["session_analysis / session_main are TIME windows (kind value, 1 inside the shaded session in the local time of the chosen zone, default America/Chicago), not price levels; they are not counted as zones.",
+              "QUESTION: the rebuild's own output description tags session_analysis / session_main 'zone role (time filter)'; the lead decides whether a time filter belongs in the zone count (not counted here). Also: should the four averages count as four zones or as one ribbon?",
               "The session flags need bar open times as true UTC seconds and the platform's time-zone rules; if the project's time stamps are broker time, the flags must not be used until the offset is known.",
               "ema_2 is an invisible line used only for the fill; not listed as a zone.",
               "The averages and the 21 / 50 / 100 / 200 lengths are fixed in the script."],
@@ -457,7 +459,7 @@ ROLES["ai_st_knn"] = {
 ROLES["ml_nn_engine"] = {
     "title": "ML Neural Network Engine: online-trained small network blended with a fixed structural score gives a bull probability; a long / cash state machine",
     "direction": [_d("model_long", 1, None, 0, "confirmed position state: 1 = long, 0 = cash (flat, not short); the script's variable starts long")],
-    "signal": [_s("long entry pulse", "long_entry", None, "cash to long transition (LONG pulse and alert). The script has no sell mark: the opposite transition is the move to cash, listed in own_exit")],
+    "signal": [_s("long entry pulse", "long_entry", None, "cash to long transition (long pulse mark and alert). The script has no sell mark: the opposite transition is the move to cash, listed in own_exit")],
     "zone": [
         _z("halo band", ["halo_upper", "halo_lower"], {"long_pulse": "long_entry", "cash_pulse": "cash_exit"},
            "EMA34 plus / minus a width that grows with confidence and risk; the long pulse circle is drawn at the lower edge, the cash pulse at the upper edge", "price_band"),
@@ -466,7 +468,7 @@ ROLES["ml_nn_engine"] = {
         _z("structure line EMA 250", ["ema250"], {}, "optional structure line; part of the exit condition", "moving_average_line"),
     ],
     "own_levels": {},
-    "own_exit": [_x("move to cash", ["cash_exit"], "long to cash transition (CASH pulse and alert); also forced at once by a crisis alarm")],
+    "own_exit": [_x("move to cash", ["cash_exit"], "long to cash transition (cash pulse mark and alert); also forced at once by a crisis alarm")],
     "bar_sizes": _bars("daily only", "the script stops with a runtime error on any chart that is not a one-day chart; the rebuild raises RuntimeError unless enforce_daily=False (then it runs on any bar size and all lengths become bar counts, not days)"),
     "warmup": _wu("the features are ready from bar 14 (the RSI slope); the network is trained from bar norm_len + horizon + 60 + 1 on (one step per bar, weights from fixed start values, never reset); its weight in the blend ramps with the number of resolved samples until `warm` samples (150) are resolved, so the model changes for a few hundred bars; before 169 the probability comes from the structural score only",
                   "norm_len + horizon + 60 + 1 (first training bar); full network weight after `warm` resolved samples more", 169, ["bull_prob", "live_skill", "halo_upper"],
@@ -500,8 +502,8 @@ ROLES["pro_scalper"] = {
     "signal": [
         _s("strong signal (latched; default mode)", "lat_strong_buy", "lat_strong_sell", "triangle drawn on EVERY bar while the latched strong state holds (a lasting mark, not a one-bar mark)", "LASTING"),
         _s("early signal (latched; default mode)", "lat_early_buy", "lat_early_sell", "diamond drawn on EVERY bar while the latched early state holds (lasting mark)", "LASTING"),
-        _s("strong signal, first bar (onset of the latched state)", "strong_buy_start", "strong_sell_start", "first bar on which the active signal becomes strong buy / strong sell; made by the porter, not a source mark", "DERIVED"),
-        _s("early signal, first bar (onset of the latched state)", "early_buy_start", "early_sell_start", "first bar on which the active signal becomes early buy / early sell; made by the porter", "DERIVED"),
+        _s("strong signal, first bar (onset of the latched state)", "strong_buy_start", "strong_sell_start", "first bar on which the active signal becomes strong buy / strong sell; made by the rebuild author, not a source mark", "DERIVED"),
+        _s("early signal, first bar (onset of the latched state)", "early_buy_start", "early_sell_start", "first bar on which the active signal becomes early buy / early sell; made by the rebuild author", "DERIVED"),
         _s("strong signal, immediate (only when latching is off)", "imm_strong_buy", "imm_strong_sell", "circle on the bar where the strong condition holds; never plotted with the published defaults (latching on), so empty at the defaults", "EMPTY_AT_DEFAULTS"),
         _s("early signal, immediate (only when latching is off)", "imm_early_buy", "imm_early_sell", "cross on the bar where the early condition holds; empty at the defaults", "EMPTY_AT_DEFAULTS"),
     ],
@@ -517,7 +519,7 @@ ROLES["pro_scalper"] = {
                         "the volume component (weight 0.2, on-balance volume normalised over 50 bars) enters the oscillator; thresholds, hysteresis and every signal follow. Tick volume differs from the platform's volume"),
     "not_available": ["use_htf=True (higher-time-frame trend filter for strong signals): raises NotImplementedError"],
     "notes": ["No exit or outcome mark exists in the source.",
-              "The latched marks are drawn on every bar of the state; the one-bar events are the porter's *_start keys (DERIVED).",
+              "The latched marks are drawn on every bar of the state; the one-bar events are the rebuild author's *_start keys (DERIVED).",
               "dyn_upper / dyn_lower / adj_* are levels on the OSCILLATOR scale (about -100..100), not price levels: no price zone exists, zone is empty.",
               "The strong / early states move between neutral, early and strong in the way described in the open points (a strong state only goes to the opposite or an early state).",
               "Buy and sell states of the same strength are paired by the script's own plot pairs (same shape, opposite colour)."],
@@ -576,7 +578,8 @@ ROLES["sr_logreg"] = {
                   "2 * pivot_len", 28, ["pivot_high", "pivot_low"], agg="min"),
     "uses_volume": _vol(False),
     "not_available": [],
-    "notes": ["The script has no lasting trend state and no buy / sell marks: direction and signal are empty. Its marks are retests and breaks of levels (zone role); they are listed as zone events. QUESTION: the lead decides whether support retest / resistance retest may be read as buy / sell; no mapping is made here.",
+    "notes": ["The script has no lasting trend state and no buy / sell marks: direction and signal are empty. Its marks are retests and breaks of levels (zone role); they are listed as zone events.",
+              "QUESTION: may support retest / resistance retest be read as buy / sell? No mapping is made here (signal is empty).",
               "sup_near / sup_far / res_near / res_far / sup_open_n / res_open_n are DERIVED summaries of the script's line list (the script has no fixed slots); res_score_all / sup_score_all (score of every pivot) are not available in the output-only copy.",
               "pivot_high / pivot_low carry the price of EVERY confirmed pivot on its confirming bar (the level of each potential line); the script's own retest / break marks exist only for regression pivots.",
               "A retest or break flag is true on a closed bar only; an equal close at a touched support counts as a break (strict 'close above' test).",
@@ -613,7 +616,8 @@ ROLES["ict_turtle"] = {
               "XAUUSD H4 has only 4453 bars, fewer than the 4900-bar window: the window covers bar 0, the range is undefined there, and with the published window NO signal and no range ever appears (measured: all event keys never true, range keys never defined). A measurement with window_bars = length - 400 (NOT the default) gave first events at bar 455 (buy) and 528 (sell) on that pair; this is only to show the start-up and is not the default behaviour.",
               "EURUSD D1 and NAS100 H1 have more than 4900 bars, so their window starts at len - 4900 (3518 and 11939) and the first state appears there. bars_default (4900) is a history length (window + N - 1), the measured value is the index where the window starts.",
               "The script's alert conditions are gated by 'not the initial run'; buy / sell / tp_tick / sl_tick here are the ticks themselves (what the chart marks show).",
-              "QUESTION: pos_side / plan_side are the script's own trade tracking (they follow its own entry and exit rules); listed as direction because the porter tags them 'Direction'. The lead decides whether they are direction tests.",
+              "QUESTION: pos_side / plan_side are the script's own trade tracking (they follow its own entry and exit rules); listed as direction because the rebuild's own output description tags them 'Direction'. The lead decides whether they are direction tests.",
+              "QUESTION: grab_buyside / grab_sellside (the range high / low is broken) are tagged 'Signal' in the rebuild's output description, but the script marks them as range breaks and the traded side after a break depends on the entry method (adaptive method: win / loss counters); listed as zone events, not as a buy / sell pair.",
               "The entry side after a range break depends on win / loss counters (high_breaks, low_breaks) in the adaptive entry method; the default method is 'Classic'."],
     "unused": [],
 }
@@ -647,7 +651,8 @@ ROLES["ict_unicorn"] = {
               "The three standard pairs all have more than 3100 bars, so the stuck case does not arise there. bars_default (3100) is a history length, the measured value is the index where the window starts (len - 3000): 5418 / 1453 / 13839; first events follow later (first overlap 5486 / 2344 / 14166).",
               "On EURUSD D1 and NAS100 H1 no stop-loss tick / mark occurred in the window (sl_tick, mark_sl_top never true); on XAUUSD H4 mark_sl_bottom first appears at 3753.",
               "bb_bull_new / bb_bear_new are list-wide events that the output-only copy cannot read (constant false there).",
-              "QUESTION: pos_side / plan_side are the script's own trade tracking; listed as direction because the porter tags pos_side 'Direction'. The lead decides whether they are direction tests."],
+              "QUESTION: pos_side / plan_side are the script's own trade tracking; listed as direction because the rebuild's own output description tags pos_side 'Direction'. The lead decides whether they are direction tests.",
+              "QUESTION: overlap_bull / overlap_bear (setup found, earlier than the entry) are tagged 'Signal' in the rebuild's output description and are listed as a second signal pair; the lead decides whether they count as marks besides buy / sell."],
     "unused": [],
 }
 

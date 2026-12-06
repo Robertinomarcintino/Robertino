@@ -1,6 +1,19 @@
 # PLAN — MetaTrader 5 bot for Pepperstone Razor
 
-**Status: v1.3 — FROZEN 2026-12-03, before any strategy result existed.**
+**Status: v1.4 — 2026-12-06, changed on the owner's instruction (run log O-181, O-182, O-183).**
+Sections 1 to 10 are v1.3 as frozen on 2026-12-03, unchanged. Section 11 is new and governs one
+track only: setups built from the exact rebuilt indicators (run log D-130). It was written before
+any result of that track existed. Results of the earlier tracks exist (N = 75,997 variants, judged
+under v1.3); they are not re-judged, re-labelled or re-run under section 11.
+
+Change from v1.3 (owner's instructions, his words in section 11): for the exact-indicator track a
+setup is judged on one instrument and one timeframe on its own; every setup is tested on the first
+three periods and compared across them; those that qualify go to the sealed period. This removes,
+for that track only, the instrument-group conditions and the one-look rule for the confirmation and
+validation periods. What that costs is stated in section 11.6. Thresholds T1–T9, the score, the
+cost model and the conventions of section 2 are unchanged.
+
+History of v1.3 (FROZEN 2026-12-03, before any strategy result existed):
 
 Change from v1.2: proof test P7 and the cost model are adapted to two facts measured by the phase-2
 bench (run P2-0001): on this server real ticks exist only from 2026-01-02, and before that the
@@ -266,3 +279,114 @@ loosening of this plan, which is not available to the lead at all once results e
 8. Instrument facts come from the exported specifications, never from memory.
 9. Nothing the broker prohibits is built on. Doubtful techniques go to the owner to confirm with
    Pepperstone first.
+
+## 11. Exact-indicator track (v1.4, the owner's design)
+
+Scope: setups built from the indicators rebuilt in `research/p3_videoset_d/` (steps 4 to 6 of run
+log D-130: each indicator alone in every role, every ordered pair, three and more). Nothing in this
+section applies to any other track.
+
+Owner's words:
+- O-181: "test them all on first 3. zones and then compare results. and then which classified on
+  them can go to 4.sealed"
+- O-182: "that strategy can work just on one specific ticker and thats perfectly fine because we
+  need to make it work perfectly on one time frame and one ticker."
+- O-183: on the pass conditions below: "every statistics. more precise, the better."; on learning
+  and warm-up bars: "those learniing bars are not counted to statistics." / "those warm up bars
+  cant be counted to statistics."; on volume: "you need to do 1:1 with pepperstone volume".
+
+### 11.1 Unit
+
+A unit = one setup (exact rules and parameters, declared before it is tested) on ONE instrument and
+ONE timeframe. A direction layer may come from a higher timeframe of the same instrument (only bars
+already closed). A unit does not have to work on any other instrument or timeframe. Not applied to
+this track: the instrument group of section 2 ("≥ 5 instruments"), "on the whole instrument group"
+in section 3.1, test P3, and the 60%-of-instruments condition of the search rule.
+
+### 11.2 Periods
+
+| Zone | Dates (server time) | Use in this track |
+|---|---|---|
+| 1 | start of history → 2018-12-31 (recent-track instruments: → 2021-12-31) | every unit |
+| 2 | 2019-01-01 → 2022-11-30 (recent track: 2022-01-01 → 2022-11-30) | every unit |
+| 3 | 2022-12-01 → 2025-11-30 | every unit |
+| 4 (sealed) | 2025-12-01 → export date | units that classify, once, judge only |
+
+- Zones 2 and 3 are opened to this track by one marker per frozen addendum, not per candidate. The
+  budgets "30 confirmations" and "3 validations" of section 8 do not apply to this track; they stay
+  in force for every other track, and the 0 of 30 and 0 of 3 used so far stay as they are.
+- The code locks are changed to match BEFORE any unit of this track is run on zone 2 or 3. Until
+  that change is logged, the loader refuses those dates as in v1.3.
+- Zone 4 stays physically withheld on the owner's computer exactly as in section 4. Nothing of it
+  is seen before the list of classified units is frozen. It judges; it never chooses or tunes.
+- A trade belongs to the zone of its first entry. Indicators run over the whole history up to the
+  bar in question, so they arrive in each zone already warmed up.
+
+### 11.3 Bars that do not count (owner's rule)
+
+Learning and warm-up bars of an indicator are not counted in any statistic. The length is taken from
+each indicator's own code (for example the bar from which a learning indicator has its full sample
+set, or the bars a script needs before its start-up values exist) and is listed per indicator in the
+addendum before the level runs. A unit's statistics count only trades whose entry bar lies after
+the warm-up end of every indicator in the setup. LEAD'S reading: the lengths come from the code, not
+from results, and are fixed before any run.
+
+### 11.4 "Classified"
+
+LEAD'S values (shown to the owner on 2026-12-06; his answer is O-183 above, read by the lead as:
+these stand as the minimum, and every statistic is reported). A unit classifies when, in EACH of
+zones 1, 2 and 3 separately, on its own instrument and timeframe, net of the costs of section 5:
+1. mean result per trade, in units of risk, is above 0;
+2. it has at least 60 trades (30 on daily bars);
+3. the t-score of its weekly results is at least 2.
+These three are fixed here, before any run. A unit that misses one in one zone does not classify.
+
+### 11.5 Statistics reported
+
+Every unit: trades, mean result per trade, weekly t-score, per zone. Every unit that classifies, per
+zone and in total: trades (long and short); win rate; profit factor; reward-to-risk; mean and median
+result per trade; total net result (units of risk, and account currency at standard sizing); costs
+paid by component and the result before costs; max drawdown; longest losing streak; longest time
+under water; annual return and return ÷ drawdown; share of profitable months and share of the best
+month; result per calendar year; weekly t-score and annualised Sharpe ratio; average holding time,
+time in market, trades per month; average adverse and favourable excursion; the slippage-stress
+result (T8); a 95% interval of the mean result from a bootstrap of the real trades (labelled as
+such); the difference to the neutral benchmark of section 5. Thresholds T1–T9 are shown as met or
+not met for information on zones 1 to 3.
+
+### 11.6 What this design costs (stated before any result)
+
+1. Zones 2 and 3 help to choose, so a result there is no longer proof. The only data no unit has
+   touched is zone 4 (about 12 months) and the later demo period. Limit 2 of section 7 (a 12-month
+   period has limited power, in both directions) now carries the whole judgement.
+2. One instrument gives fewer trades than a group, so every number of a unit is less certain.
+3. Units = setups × instruments × timeframes. A unit with no edge has a mean above 0 in three zones
+   about one time in eight by luck alone (arithmetic, not a result); the t-score condition makes
+   that much rarer but not zero. Therefore, for every level: the number of units run is fixed and
+   logged in the addendum before the run and shown to the owner; every unit counts in N; the number
+   that classified is always reported next to the number expected to classify by luck (from the
+   neutral benchmark of section 5 run through the same three-zone rule); if the two do not clearly
+   differ, the level is reported as "no evidence of an edge", whatever single units show.
+4. The 200,000 limit of section 8 stays for the other tracks. For this track the count of each
+   level is its own budget, fixed in the addendum before the level runs.
+
+### 11.7 The sealed period and "proven" in this track
+
+- All units that classify go to zone 4 (owner's words). The list is frozen and logged first, with
+  the number expected to pass by luck. Each unit is judged there once; nothing is changed after.
+  How the sealed judgement is carried out on the owner's computer is fixed in a separate addendum
+  before zone 4 is opened (open point; the data never leaves his computer).
+- A unit is proven only if on zone 4 it meets T1–T9 on its own instrument and timeframe (T9: at
+  least 60 trades; daily-bar units cannot reach that in 12 months and are reported as "not provable
+  on the sealed period alone", not as passed), P2, P4 and P7 as in the sealed column of section 6,
+  and has no open red-team finding (P6). P3 is not applied. P5 is not a pass test in this track
+  (zones 2 and 3 are selection data here); point 3 of 11.6 takes its place.
+- Thresholds are never loosened after results are seen. A failed unit is not re-run.
+
+### 11.8 Volume
+
+Indicators that use volume are fed the tick volume of the owner's Pepperstone export, bar for bar,
+unchanged (section 4 and rule 2: nothing generated, filled or altered). That is the volume an
+Expert Advisor on his account sees. The comparison of each rebuild with the chart platform is made
+on the platform's Pepperstone symbols, and the difference between the two volume series on the same
+candles is measured and reported.

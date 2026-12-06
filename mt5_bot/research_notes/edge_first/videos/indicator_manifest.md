@@ -2,7 +2,7 @@
 
 Written 2026-12-06 by the lead (O-167: "store all data of this indicators"). This file holds no third-party code. The source files are stored character for character outside this public repository, in the project's private storage, folder `owner_private/indicators/videos/`. The checksum (SHA-256) of each stored file is given so that any later copy can be proven identical. The logic of each script is written in words in the three `indicator_logic_*.md` files next to this one. Settings are the defaults of the code (D-123).
 
-## Held: 19 scripts
+## Held: 20 scripts
 
 | # | Script | Author | Version | How obtained | Lines | Licence line in the source | Complete on its own | Status for testing | Logic in words | SHA-256 of the stored file |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -25,10 +25,11 @@ Written 2026-12-06 by the lead (O-167: "store all data of this indicators"). Thi
 | 17 | ICT Turtle Soup | Flux Charts (handle fluxchart) | 1.0 (the only version the connection showed on 2026-12-05); not numbered in the source | pasted by the owner (O-172); first read through the chart-platform connection on 2026-12-05 (text not kept then) | 432 | Mozilla Public License 2.0 | yes | usable on a chart smaller than its higher timeframe; the original processes only the last 4,900 bars, so its past trades depend on the loading day (I-050) | `research_notes/edge_first/ICT_three_setups_rules.md` Setup 1 | `47b3cd51e9f4e424f3725683db08703c3aa2514aeac3a9c31f0f3ec743589951` |
 | 18 | ICT Unicorn | Flux Charts (handle fluxchart) | 3.0 (as the connection showed it) | read through the chart-platform connection on 2026-12-05; copy kept since, moved into the private storage on 2026-12-06; the owner's paste of 2026-12-06 (O-173) is the same text character for character (line endings aside), so no second file is kept | 1455 | Mozilla Public License 2.0 | yes | usable; the original processes only the last 3,000 bars (I-050); run once as coded in P3-0191 (rebuild checked by reading and a second port, not yet against the platform) | `research_notes/edge_first/ICT_three_setups_rules.md` Setup 3 | `a253199b1015e731ed25c8b84fee0214b2d8a387d890a58a550bf277cefe9bbf` |
 | 19 | UT Bot Alerts | QuantNomad as the video gives it; no author line in the pasted source | not numbered in the source | pasted by the owner (O-174) | 42 | none | yes | usable | indicator_logic_A section 6 | `0bebd35937ee061fa849e918c47703b5bf770da468fa8d44e7aae6830346e707` |
+| 20 | TMA Overlay | read from a blurred picture in the video as ArtyFXC; no author line in the pasted source | not numbered in the source | pasted by the owner (O-175) | 173 | none | yes | usable as three parts (3 Line Strike mark, engulfing mark, trend-fill side); it has no Buy / Sell signal of its own | indicator_logic_A section 7 | `00ab00f1b5be39b6d6b2df2988f4622e46ae67ff8e3995f630d5a48af9cf363b` |
 
-Usable for testing now: 18. Blocked: 1 (AI Trend Detector).
+Usable for testing now: 19. Blocked: 1 (AI Trend Detector).
 
-## Named in the videos, source not held: 8
+## Named in the videos, source not held: 7
 
 Correction 2026-12-06 (D-129): the list given to the owner under O-154 wrongly named the three Flux Charts ICT scripts as not held; all three had been read through the connection on 2026-12-05 (C-EDGE-3) and the Unicorn text was still kept. The owner reported on 2026-12-06 (O-166) that these were not uploaded because he did not find them. They are to be looked for through his chart-platform connection, a few per day within its daily allowance. Until a source is held, nothing is taken from the script and no test uses it.
 
@@ -39,7 +40,6 @@ Correction 2026-12-06 (D-129): the list given to the owner under O-154 wrongly n
 | SuperTrend AI (Clustering) | LuxAlgo | jK1LxA9kJ_U (#2), 7gx3OPJYazQ (tested alone) |
 | ICT Silver Bullet | Flux Charts | 6K2lZiXUEto. Its logic was read through the connection on 2026-12-05 (`ICT_three_setups_rules.md` Setup 2, version 1.0); the text was not kept and is to be read again by its known id |
 | Turtle Breakout | the channel of the video | H_w4c63UF2c |
-| TMA Overlay | blurred on screen, read as ArtyFXC | 7gx3OPJYazQ (tested alone) |
 | ML Adaptive SuperTrend | AlgoAlpha | 7gx3OPJYazQ (tested alone) |
 | Pivot Point Supertrend | LonesomeTheBlue | 7gx3OPJYazQ (tested alone) |
 

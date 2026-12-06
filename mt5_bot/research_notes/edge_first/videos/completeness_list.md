@@ -446,6 +446,8 @@ Verdict: **INCOMPLETE**. Run on bars held: **YES - any real OHLC bars**.
 
 Verdict: **INCOMPLETE**. Run on bars held: **YES - any real OHLC bars**.
 
+Update 2026-12-06 (O-164): the source of AI Neural Trend Predictor by identityKa is now held (indicator_logic_C section 6). GIVEN BY OPEN CODE: Hull average of the close over 14, shield 2.0 x ATR(14), the trailing and flip rule, BUY / SELL = the flip. Indicator settings and the signal definition are no longer missing. Market, bar size, stop, exit and costs of the video stay missing where the entry lists them.
+
 ### V10-D | video jK1LxA9kJ_U | Chart-pattern breakout (double top/bottom, head and shoulders, wedges) with minimum reward-to-risk
 
 | Part | Content |

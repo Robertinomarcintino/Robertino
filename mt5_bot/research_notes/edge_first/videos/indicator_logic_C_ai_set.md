@@ -1,7 +1,7 @@
 Written 2026-12-06 by the Market analysis module from the publications' open source through the owner's TradingView connection; logic paraphrased, code not copied; nothing tested.
 Third-party source is kept outside this repository. STATUS: the TradingView daily quota was exhausted before any of these was looked up. Every entry is NOT FETCHED (no search made). Authors are as given in the video notes.
 
-Update 2026-12-06 (O-160): entry 4 (AI Trend Detector) has since been read from the source the owner pasted; it needs two libraries that are not held (I-048). Entry 5 (Pattern Scanner AI) likewise (O-161); it is self-contained. The other entries are still NOT FETCHED.
+Update 2026-12-06 (O-160): entry 4 (AI Trend Detector) has since been read from the source the owner pasted; it needs two libraries that are not held (I-048). Entry 5 (Pattern Scanner AI) likewise (O-161); it is self-contained. Entry 6 (AI Neural Trend Predictor) likewise (O-164); self-contained. The other entries are still NOT FETCHED.
 
 # C. AI / machine-learning set
 
@@ -49,7 +49,21 @@ Update 2026-12-06 (O-160): entry 4 (AI Trend Detector) has since been read from 
 - Against the video (jK1LxA9kJ_U, its number 3): "swing = 5 candles each side; double top = highs within 1 ATR; target 1 = pattern height; target 2 = 1.6 times height; minimum reward-to-risk 0.8 (changed to 1.2 in its second run)": equal to the published defaults (5 / 5, 1.0 ATR, one height, 1.618, 0.8). The video's own numbers are from simulated data (its description and a caption say so).
 - Used in: jK1LxA9kJ_U (#3; register V10-D).
 
-## 6. AI Neural Trend Predictor, identityKa (per the video info; the lead's list had no author) - NOT FETCHED. Used in: jK1LxA9kJ_U (#4).
+## 6. AI Neural Trend Predictor (identityKa)
+- Publication: "AI Neural Trend Predictor [identityKa]" (short title "AI Trend [identityKa]"). No copyright or licence line; the author's name is part of the title and of the dashboard text. Source pasted by the owner from the platform's source view on 2026-12-06 (O-164), not fetched through the connection: script id and version number not known. Access: open. Self-contained (no imports). Comments in the source are partly in Turkish.
+- Pine version: 5. Source lines: 104. Stored outside this repository.
+- Nothing in the code learns and there is no network: it is a Hull average with an ATR trailing line.
+- Inputs (defaults): AI Reaction Speed 14; Volatility Length 14; Noise Filter Multiplier 2.0; three colours; Show AI Dashboard true.
+- Logic in words (defaults):
+  1. Smoothed price = Hull average of the close over 14 bars.
+  2. Shield = 2.0 x ATR over 14 bars.
+  3. Trailing line. While the direction is up: line = the larger of the previous line and (smoothed price minus shield), so it only rises; when the close is below the line, the direction turns down and the line jumps to smoothed price plus shield. While down: line = the smaller of the previous line and (smoothed price plus shield); when the close is above the line, the direction turns up and the line jumps to smoothed price minus shield. Start: direction up, line 0.
+  4. BUY = the direction is up now and was down on the previous bar; SELL = the mirror. Labels are placed on the line.
+  5. Dashboard only (last bar, not part of the signals): "choppy" when the 14-bar ATR is under 0.8 of the 50-bar simple average of the true range; then the suggestion reads "Dangerous", otherwise LONG or SHORT by direction.
+- Look-ahead and repainting: no request to another bar size, no negative offset, no pivots. Uses the close of the still-open bar until it closes. Changes after the bar has closed: no.
+- Against the video (jK1LxA9kJ_U, its number 4; register V10-C "Hull MA length 14 with 2 ATR shield as trailing line and trend flip"): equal to the published defaults (14, 14, 2.0). The video gives no win-rate figure for it.
+- Used in: jK1LxA9kJ_U (#4; register V10-C).
+
 ## 7. Machine Learning Neural Network Engine, author not given - NOT FETCHED. Used in: 7BTHM000us4 (rank 3).
 ## 8. Support and Resistance Logistic Regression, Flux Charts (handle possibly fluxchart) - NOT FETCHED. Used in: 7BTHM000us4 (rank 1).
 ## 9. Price Action Toolkit, Flux Charts - NOT FETCHED. The notes I searched did not mention it; not verified where it is named.

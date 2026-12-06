@@ -36,3 +36,30 @@ Third-party source is kept outside this repository. Scope: the indicators of vid
 ## 3. Chandelier Exit (everget)
 - Access: not found. Two searches (public scope): "Chandelier Exit" and "Chandelier" returned 20 publications, none by handle everget. Seen instead (not fetched, not the requested author): Chandelier Exit by KivancOzbilgic (open, two versions), Willybob (open), SwiftEdge, QuantAlgo, MarkitTick, others; two protected/invite-only ones. Nothing was read for this entry.
 - Used in: video 7gx3OPJYazQ (helper exit, 4-minute chart); video tSTd_kvNFGw (rank 7).
+
+## 4. CM_Ultimate_MA_MTF_V2 ("Ultimate MA")
+- Publication: CM_Ultimate_MA_MTF_V2. Author handle: ChrisMoody. Script id: PUB;255. Version: not numbered (the tool reports "-1.0"; the script dates from 2014). Access: open.
+- Licence line: none. Pine version: no version line, so Pine v1 (old syntax, study()). Source lines: 97 (excluding the fetch comment line; some are blank).
+- Inputs (defaults): Use current chart resolution true; custom resolution "D" (used only if the first is off); MA length 20; Tilson T3 factor 7 (times 0.1 = 0.7); MA type 1 (1 SMA, 2 EMA, 3 WMA, 4 Hull, 5 VWMA, 6 RMA, 7 TEMA, 8 Tilson T3); highlight price crossing MA1 false; colour by direction true; colour smoothing 2; optional 2nd MA false; highlight crossing MA2 false; 2nd MA length 50; 2nd T3 factor 7; 2nd MA type 1; colour 2nd MA by direction true; show dots on cross of the two MAs false. Two "warning" boolean inputs have no effect.
+- Calculation:
+  1. Source is always the close (no source input).
+  2. MA1 of the chosen type over the length. Hull = WMA of (2 x WMA(len/2) minus WMA(len)) with length rounded square root of len. TEMA = 3 x (EMA1 minus EMA2) plus EMA3, each EMA applied on the previous one. Tilson T3 = a generalised-DEMA step "EMA x (1+f) minus EMA-of-EMA x f" applied three times in a row, f = factor x 0.1. RMA is Wilder smoothing. VWMA uses volume.
+  3. MA2 is the same menu with its own length/type. Quirk: if the 2nd MA type is TEMA (7), the code uses the first MA's EMA chain (length 1st MA), not the 2nd length. Other types use the 2nd length.
+  4. Each MA is passed through a security() request on the chart's own timeframe by default (resolution = current period), or on the custom resolution if the checkbox is off.
+  5. Colour of the MA1 line: green when MA1 is at or above its own value `smoothing` bars ago, red when lower. The 2nd MA's colour uses MA1's up/down flags too (not its own).
+- Signal: no buy/sell labels. The video uses the MA colour (green = up, red = down) as a state; optional yellow bar highlight when a bar opens on one side of MA1 and closes on the other (open below and close above, or the reverse); optional cross dots between MA1 and MA2 using the built-in cross function. State is known at the bar close for the same timeframe.
+- Look-ahead and repainting: uses security() on the chosen resolution with no look-ahead argument written. In Pine v1 the omitted argument has a different default than in current Pine (my recollection of the Pine documentation is that old versions defaulted to look-ahead on; NOT verified here, to be checked by running the script). With the default setting (current chart resolution) the request is on the same timeframe and there is no effect. With a higher timeframe chosen, the value for the still-forming higher-timeframe bar is used and can change until that bar closes; with look-ahead on it can show higher-timeframe values early in historical bars (leak). No negative offsets, no pivots, no re-fitting. Changes after the bar has closed: no on the current resolution; only via the "Use different timeframe" input on higher timeframes.
+- Used in: video 7gx3OPJYazQ (setup 2, colour state as a filter/entry; also in the "ten as it comes" test).
+
+## 5. CM Sling Shot System
+- Publication: CM_SlingShotSystem (searched as "CM Sling Shot System"). Author handle: ChrisMoody. Script id: PUB;595. Version: not numbered (tool reports "-1.0"; created 2014-10-05). Access: open.
+- Licence line: none. Pine version: v1 (no version line, study()). Source lines: 45 (excluding the fetch comment line).
+- Inputs (defaults): show aggressive entry true; show conservative entry true; show trend triangles true; "only choose 1" flag false (has no effect in the code); show conservative entry arrows true; show B/S letters false. No length inputs: the two EMA lengths are fixed in the code.
+- Calculation (all on the chart timeframe, source close):
+  1. Fast EMA of close, length 38. Slow EMA of close, length 62 (standard EMA, recursive).
+  2. Trend state: up when fast >= slow, down when fast < slow (triangles at bottom/top of the chart). The MA colour uses strict greater/less (yellow only when exactly equal).
+  3. Aggressive entry (a pullback alert, yellow bar): up-trend (fast > slow) and the close is below the fast EMA; or down-trend (fast < slow) and the close is above the fast EMA.
+  4. Conservative entry (aqua bar, arrow, optional letter B or S): long when fast > slow, the previous close was below the fast EMA and the current close is above it; short is the mirror (fast < slow, previous close above fast EMA, current close below). Comparison of the previous close uses the current bar's fast EMA value, not the previous bar's.
+- Signal: conservative long / short entry as defined in step 4, known at the close of that bar (the close on a live bar can flip it until the bar closes). The system is a trend-side pullback re-entry, with the 38/62 EMA order as the trend filter.
+- Look-ahead and repainting: no security() or higher-timeframe request, no negative offsets (the shape offsets are 0), no pivots, no re-fitting. Uses the open bar's close until it closes. Changes after the bar has closed: no.
+- Used in: video 7gx3OPJYazQ (named on screen as a "Sling Shot" indicator, listed in the owner's screenshot table).

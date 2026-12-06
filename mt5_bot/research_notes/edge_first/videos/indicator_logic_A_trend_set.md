@@ -74,3 +74,16 @@ Third-party source is kept outside this repository. Scope: the indicators of vid
 - Signal: conservative long / short entry as defined in step 4, known at the close of that bar (the close on a live bar can flip it until the bar closes). The system is a trend-side pullback re-entry, with the 38/62 EMA order as the trend filter.
 - Look-ahead and repainting: no security() or higher-timeframe request, no negative offsets (the shape offsets are 0), no pivots, no re-fitting. Uses the open bar's close until it closes. Changes after the bar has closed: no.
 - Used in: video 7gx3OPJYazQ (named on screen as a "Sling Shot" indicator, listed in the owner's screenshot table).
+
+## 6. UT Bot Alerts (author per the video: QuantNomad)
+- Publication: "UT Bot Alerts". The pasted source carries no copyright or author line; the video 7gx3OPJYazQ names QuantNomad as the author (its picture of the ten indicators). Source pasted by the owner from the platform's source view on 2026-12-06 (O-174), not fetched through the connection: script id, author and version number are not confirmed by the lead. Access: open. Self-contained.
+- Licence line: none. Pine version: 4. Source lines: 42. Stored outside this repository.
+- Inputs (defaults): Key Value 1 ("changes the sensitivity"); ATR Period 10; Signals from Heikin Ashi Candles false.
+- Logic in words (defaults):
+  1. Distance = Key Value x ATR over 10 bars (the platform's ATR) = 1 ATR.
+  2. Trailing line, bar by bar, source = close: if this close and the previous close are both above the previous line, line = the higher of the previous line and (close minus distance), so it only rises; if both are below, line = the lower of the previous line and (close plus distance), so it only falls; otherwise (the close has gone through the line) the line jumps to close minus distance when the close is above the previous line, else to close plus distance. Start: 0.
+  3. Buy = the close crosses above the line (close above the line now, at or below it on the previous bar). Sell = the close crosses below the line. (The code compares the line with a 1-bar average of the close, which is the close itself.) Bars are coloured green above the line, red below.
+  4. Heikin Ashi switch (off by default): the close of Heikin Ashi candles of the same bar size replaces the close, requested without look-ahead. Not used at the defaults.
+- Look-ahead and repainting: none at the defaults; no pivots, no negative offset, no other bar size. Uses the still-open bar's close until it closes. Changes after the bar has closed: no.
+- Against the videos: 7gx3OPJYazQ lists it among the ten indicators run "as they come" at default settings on the Nasdaq future (its picture: the largest loss of the ten, the video's figure); it is not used in any of that video's four setups. tSTd_kvNFGw lists it among "the other 26" (its picture: edge over a coin flip 1.03, the video's figure), tested there in that video's common frame. Neither video states a setting for it; the published defaults are Key Value 1 and ATR 10 (D-123).
+- Used in: 7gx3OPJYazQ (tested alone); tSTd_kvNFGw (one of the other 26). No strategy card of its own in the register.

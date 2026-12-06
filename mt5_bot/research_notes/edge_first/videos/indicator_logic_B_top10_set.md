@@ -69,3 +69,5 @@ Update 2026-12-06 (O-156): entry 1 (Optimized Trend Tracker) has since been read
 
 ## 6. Quantifica Voss, Quantifica - NOT FETCHED (quota). The video description link is tradingview.com/script/toTH4npY-Quantifica-Voss/ (the short code toTH4npY is the public URL id, not the script id). Used in: qgFzxaffb04.
 ## Not looked up, built-in or not an indicator named by author: Williams Alligator, EMA 9/21 cross, Donchian Channels (built-in, tSTd_kvNFGw ranks 9, 3, 1); EMA on RSI (video Cj2-u2XplpA, built-in RSI and EMA, no third-party script named). UT Bot and TMA Overlay (named in 7gx3OPJYazQ as tested alone and not kept; added at the end of the list per instruction, NOT FETCHED, authors not given).
+
+Update 2026-12-06 (O-174): UT Bot Alerts has since been read from the source the owner pasted; its logic is in `indicator_logic_A_trend_set.md` section 6.

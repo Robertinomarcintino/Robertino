@@ -1,7 +1,7 @@
 Written 2026-12-06 by the Market analysis module from the publications' open source through the owner's TradingView connection; logic paraphrased, code not copied; nothing tested.
 Third-party source is kept outside this repository. STATUS: the TradingView daily quota was exhausted at the first get-source call for Optimized Trend Tracker; no further look-ups were made. Every entry below is therefore NOT FETCHED, not 'closed' and not 'not found', except where a search result is quoted.
 
-Update 2026-12-06 (O-156): entry 1 (Optimized Trend Tracker) has since been read from the source the owner pasted. Chandelier Exit (rank 7 of the same video) is in file A, section 3. Entry 2 (Hull Suite) likewise (O-157), entry 3 (Nadaraya-Watson kernel) likewise (O-158). Entries 4 to 6 are still NOT FETCHED.
+Update 2026-12-06 (O-156): entry 1 (Optimized Trend Tracker) has since been read from the source the owner pasted. Chandelier Exit (rank 7 of the same video) is in file A, section 3. Entry 2 (Hull Suite) likewise (O-157), entry 3 (Nadaraya-Watson kernel) likewise (O-158). Entry 5 (Zero-Lag MA Trend Levels) likewise (O-159). Entries 4 (Ultimate RSI) and 6 (Quantifica Voss) are still NOT FETCHED.
 
 # B. Top-10 set (non-AI)
 
@@ -52,6 +52,20 @@ Update 2026-12-06 (O-156): entry 1 (Optimized Trend Tracker) has since been read
 - Used in: tSTd_kvNFGw (rank 8).
 
 ## 4. Ultimate RSI, LuxAlgo - NOT FETCHED (quota). Used in: tSTd_kvNFGw (rank 5).
-## 5. Zero-Lag MA Trend Levels, ChartPrime - NOT FETCHED (quota). Used in: tSTd_kvNFGw (rank 4).
+## 5. Zero-Lag MA Trend Levels (ChartPrime)
+- Publication: "Zero-Lag MA Trend Levels [ChartPrime]". Author: ChartPrime (the source's copyright line). Source pasted by the owner from the platform's source view on 2026-12-06 (O-159), not fetched through the connection: script id and version number not known. Access: open.
+- Licence line: Mozilla Public License 2.0. Pine version: 5. Source lines: 77. Stored outside this repository.
+- Inputs (defaults): Length 15; Trend Levels true; two colours. Fixed in the code, not an input: ATR over 200 bars for the height of the level box.
+- Logic in words (defaults):
+  1. EMA of the close over 15 bars.
+  2. Zero-lag line = EMA over the same 15 bars of [close plus (close minus that EMA)].
+  3. Up signal = the zero-lag line crosses above the EMA; down signal = it crosses below. A small diamond is drawn on the zero-lag line at each signal.
+  4. Colours only: the zero-lag line by its value against three bars earlier; the EMA by which side of the zero-lag line it is on.
+  5. Trend level: at an up signal a box from the zero-lag line down to that line minus one 200-bar ATR; at a down signal a box from the line plus one ATR down to the line. The box carries the close of the signal bar as text and is extended to the right bar by bar until the next signal draws a new one.
+  6. Triangle labels: a down triangle when the high crosses below the bottom of the current box, no signal on this bar or the previous one, and the EMA is above the zero-lag line; an up triangle when the low crosses above the top of the box, no signal on this or the previous bar, and the EMA is below the zero-lag line.
+- Look-ahead and repainting: no request to another bar size, no negative offset in any calculation. One display point: each triangle label is placed on the bar BEFORE the bar on which its condition is met (at that earlier bar's high or low), so on the chart it stands one bar earlier than it could be known. A rebuild must date it to the bar on which the condition is met. The cross signals (diamonds) are not shifted. Uses the close, high and low of the still-open bar until it closes. Changes after the bar has closed: no.
+- Against the video (tSTd_kvNFGw, rank 4): "a 15-period EMA and a zero-lag version; signal when the zero-lag line crosses the EMA; a box is drawn at that price as the trend level"; EMA 15 stated, zero-lag length not given: the code uses the one length input (15) for both (D-123).
+- Used in: tSTd_kvNFGw (rank 4).
+
 ## 6. Quantifica Voss, Quantifica - NOT FETCHED (quota). The video description link is tradingview.com/script/toTH4npY-Quantifica-Voss/ (the short code toTH4npY is the public URL id, not the script id). Used in: qgFzxaffb04.
 ## Not looked up, built-in or not an indicator named by author: Williams Alligator, EMA 9/21 cross, Donchian Channels (built-in, tSTd_kvNFGw ranks 9, 3, 1); EMA on RSI (video Cj2-u2XplpA, built-in RSI and EMA, no third-party script named). UT Bot and TMA Overlay (named in 7gx3OPJYazQ as tested alone and not kept; added at the end of the list per instruction, NOT FETCHED, authors not given).

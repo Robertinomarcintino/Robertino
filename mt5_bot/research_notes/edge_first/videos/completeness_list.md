@@ -654,6 +654,8 @@ Verdict: **INCOMPLETE**. Run on bars held: **YES - daily bars**.
 
 Verdict: **INCOMPLETE**. Run on bars held: **YES - daily bars**.
 
+Update 2026-12-06 (O-159): the source of Zero-Lag MA Trend Levels by ChartPrime is now held (indicator_logic_B section 5). GIVEN BY OPEN CODE: one length input (15) for the EMA and for the zero-lag line, signal = the zero-lag line crossing the EMA, level box of one 200-bar ATR. The zero-lag length is no longer missing. The other missing items stand.
+
 ### V14-A | video 7BTHM000us4 | SuperTrend flip taken only when a printed similar-setups probability is above 70%
 
 | Part | Content |

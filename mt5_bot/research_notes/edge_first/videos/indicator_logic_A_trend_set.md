@@ -119,3 +119,20 @@ Third-party source is kept outside this repository. Scope: the indicators of vid
 - Small faults in the code that do not touch the signals: the table on the chart shows the sizes of the high and the low group swapped; one alert is defined twice. If a group ends up empty its centre has no value; how the platform's loop then behaves is to be seen in the comparison with the original.
 - Against the video: 7gx3OPJYazQ lists it among the ten indicators run "as they come" at default settings, long and short, on the Nasdaq future (its picture: a loss, the video's figure) and among the nine candidates not kept for its fourth setup. The video states no setting; the published defaults are ATR 10, factor 3, training 100 (D-123).
 - Used in: 7gx3OPJYazQ (tested alone). No strategy card of its own in the register.
+
+## 9. Pivot Point SuperTrend (LonesomeTheBlue)
+- Publication: "Pivot Point SuperTrend". Author: LonesomeTheBlue (the source's copyright line; the video 7gx3OPJYazQ gives the same). Source pasted by the owner from the platform's source view on 2026-12-06 (O-177), not fetched through the connection: script id and version number not known. Access: open. Self-contained.
+- Licence line: Mozilla Public License 2.0. Pine version: 4. Source lines: 70. Stored outside this repository.
+- Inputs (defaults): Pivot Point Period 2; ATR Factor 3; ATR Period 10; Show Pivot Points false; Show Buy/Sell Labels true; Show PP Center Line false; Show Support/Resistance false.
+- Logic in words (defaults):
+  1. Pivots: a pivot high is a bar whose high is the highest of the 2 bars before and the 2 bars after it; pivot low likewise. Each is known 2 bars after it happened and is used only from then on.
+  2. Centre line: starts at the first pivot; at every new pivot (high or low; a high is taken first if both fall on one bar) centre = (2 x centre + new pivot price) / 3. Between pivots it stays flat.
+  3. Bands: lower = centre minus 3 x ATR(10); upper = centre plus 3 x ATR(10).
+  4. Trailing bands as in SuperTrend: the lower one only rises while the previous close is above it; the upper one only falls while the previous close is below it.
+  5. Side: up when the close is above the previous upper trailing band; down when the close is below the previous lower trailing band; otherwise unchanged (starts as up). The line shown is the lower band in an up side, the upper band in a down side.
+  6. Buy = the side turns up; Sell = the side turns down. Alerts for both and for any change.
+  7. Support / resistance (off by default): the last pivot low and the last pivot high, drawn 2 bars back in time. Display only.
+- Difference from the ordinary SuperTrend: the bands hang on the centre of recent pivots instead of on the bar's mid price; everything else is the same rule.
+- Look-ahead and repainting: none in the signals. Pivots enter the centre only after their 2 confirming bars. The pivot and level marks are drawn 2 bars back (drawing only, off by default). Uses the still-open bar's close until it closes. Changes after the bar has closed: no. The centre is a running mean since the first pivot, but each new pivot takes a third of the weight, so the first bars of the chart stop mattering after a few dozen pivots.
+- Against the videos: 7gx3OPJYazQ lists it among the ten indicators run "as they come" at default settings, long and short, on the Nasdaq future (its picture: the second largest loss of the ten, the video's figure) and among the nine candidates not kept for its fourth setup. tSTd_kvNFGw shows it in its Buy/Sell group of scripts tested in that video's common frame. Neither states a setting; the published defaults are pivot period 2, factor 3, ATR 10 (D-123).
+- Used in: 7gx3OPJYazQ (tested alone); tSTd_kvNFGw (one of the tested group). No strategy card of its own in the register.

@@ -2,7 +2,7 @@
 
 Written 2026-12-06 by the lead (O-167: "store all data of this indicators"). This file holds no third-party code. The source files are stored character for character outside this public repository, in the project's private storage, folder `owner_private/indicators/videos/`. The checksum (SHA-256) of each stored file is given so that any later copy can be proven identical. The logic of each script is written in words in the three `indicator_logic_*.md` files next to this one. Settings are the defaults of the code (D-123).
 
-## Held: 21 scripts
+## Held: 22 scripts
 
 | # | Script | Author | Version | How obtained | Lines | Licence line in the source | Complete on its own | Status for testing | Logic in words | SHA-256 of the stored file |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -27,10 +27,11 @@ Written 2026-12-06 by the lead (O-167: "store all data of this indicators"). Thi
 | 19 | UT Bot Alerts | QuantNomad as the video gives it; no author line in the pasted source | not numbered in the source | pasted by the owner (O-174) | 42 | none | yes | usable | indicator_logic_A section 6 | `0bebd35937ee061fa849e918c47703b5bf770da468fa8d44e7aae6830346e707` |
 | 20 | TMA Overlay | read from a blurred picture in the video as ArtyFXC; no author line in the pasted source | not numbered in the source | pasted by the owner (O-175) | 173 | none | yes | usable as three parts (3 Line Strike mark, engulfing mark, trend-fill side); it has no Buy / Sell signal of its own | indicator_logic_A section 7 | `00ab00f1b5be39b6d6b2df2988f4622e46ae67ff8e3995f630d5a48af9cf363b` |
 | 21 | Machine Learning Adaptive SuperTrend | AlgoAlpha | not numbered in the source | pasted by the owner (O-176) | 166 | Mozilla Public License 2.0 | yes as far as read: it imports the platform's own library TradingView/ta version 7 but calls only built-in functions (to be confirmed by the comparison with the original) | usable | indicator_logic_A section 8 | `5ebc97585f9754d3702b66f847b12f90c84232e9c998ae282878dd7b337ed054` |
+| 22 | Pivot Point SuperTrend | LonesomeTheBlue | not numbered in the source | pasted by the owner (O-177) | 70 | Mozilla Public License 2.0 | yes | usable | indicator_logic_A section 9 | `219a220b335b99f122d80bf811c86540efdaafd220588fea75759893ded4c46c` |
 
-Usable for testing now: 20. Blocked: 1 (AI Trend Detector).
+Usable for testing now: 21. Blocked: 1 (AI Trend Detector).
 
-## Named in the videos, source not held: 6
+## Named in the videos, source not held: 5
 
 Correction 2026-12-06 (D-129): the list given to the owner under O-154 wrongly named the three Flux Charts ICT scripts as not held; all three had been read through the connection on 2026-12-05 (C-EDGE-3) and the Unicorn text was still kept. The owner reported on 2026-12-06 (O-166) that these were not uploaded because he did not find them. They are to be looked for through his chart-platform connection, a few per day within its daily allowance. Until a source is held, nothing is taken from the script and no test uses it.
 
@@ -41,7 +42,6 @@ Correction 2026-12-06 (D-129): the list given to the owner under O-154 wrongly n
 | SuperTrend AI (Clustering) | LuxAlgo | jK1LxA9kJ_U (#2), 7gx3OPJYazQ (tested alone) |
 | ICT Silver Bullet | Flux Charts | 6K2lZiXUEto. Its logic was read through the connection on 2026-12-05 (`ICT_three_setups_rules.md` Setup 2, version 1.0); the text was not kept and is to be read again by its known id |
 | Turtle Breakout | the channel of the video | H_w4c63UF2c |
-| Pivot Point Supertrend | LonesomeTheBlue | 7gx3OPJYazQ (tested alone) |
 
 Also not held: the two libraries NeuraLib (version 1) and NeuraLib_Models (version 1) by Alien_Algorithms that AI Trend Detector imports (I-048).
 

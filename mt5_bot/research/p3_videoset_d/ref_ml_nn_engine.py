@@ -164,12 +164,12 @@ def compute(bars, response="Balanced", selectivity="Balanced", enforce_daily=Tru
             target_v = NAN
         if can_resolve:
             j = i - horizon
-            tA, tB, tC, tD, tE, tF = f_level[j], f_slope[j], f_curve[j], f_trend[j], f_vol[j], f_press[j]
+            part_a, part_b, part_c, part_d, part_e, part_f = f_level[j], f_slope[j], f_curve[j], f_trend[j], f_vol[j], f_press[j]
             th = [0.0] * N_HID
             for hidden in range(N_HID):
                 activation = b_hid[hidden]
                 for feature in range(N_IN):
-                    activation += w_in[hidden * N_IN + feature] * pick(feature, tA, tB, tC, tD, tE, tF)
+                    activation += w_in[hidden * N_IN + feature] * pick(feature, part_a, part_b, part_c, part_d, part_e, part_f)
                 th[hidden] = tanh_b(activation)
             t_act = b_out
             for hidden in range(N_HID):
@@ -189,7 +189,7 @@ def compute(bars, response="Balanced", selectivity="Balanced", enforce_daily=Tru
             for hidden in range(N_HID):
                 hg = g_hid[hidden]
                 for feature in range(N_IN):
-                    rms_step(w_in, m_in, hidden * N_IN + feature, hg * pick(feature, tA, tB, tC, tD, tE, tF), rate, L2)
+                    rms_step(w_in, m_in, hidden * N_IN + feature, hg * pick(feature, part_a, part_b, part_c, part_d, part_e, part_f), rate, L2)
                 rms_step(b_hid, m_bhid, hidden, hg, rate, 0.0)
         nout = forward(f_level[i], f_slope[i], f_curve[i], f_trend[i], f_vol[i], f_press[i]) if ready else 0.0
         sscore = clamp_(f_level[i] * 0.32 + f_slope[i] * 0.13 + f_curve[i] * 0.10 + f_trend[i] * 0.35 - f_vol[i] * 0.10, -1.0, 1.0)

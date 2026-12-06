@@ -61,7 +61,7 @@ def compute(bars, atr_len=10, factor=3.0, train_len=100, high_pct=0.75, mid_pct=
     lower_s = P.lowest(vol_atr, train_len, skip)
 
     out = {k: [] for k in ("trend", "dir_raw", "st_line", "up_line", "dn_line", "cluster", "atr", "assigned_centroid", "centroid_high", "centroid_mid", "centroid_low",
-                           "size_high", "size_mid", "size_low", "passes", "atr_max", "atr_min")}
+                           "size_high", "size_mid", "size_low", "iterations", "atr_max", "atr_min")}
     dirs, sts, clusters = [], [], []
     lowerband_hist, upperband_hist = [], []
     assigned_hist = []
@@ -145,7 +145,7 @@ def compute(bars, atr_len=10, factor=3.0, train_len=100, high_pct=0.75, mid_pct=
         out["size_high"].append(float(size_a))
         out["size_mid"].append(float(size_b))
         out["size_low"].append(float(size_c))
-        out["passes"].append(float(passes))
+        out["iterations"].append(float(passes))
         out["atr_max"].append(up_)
         out["atr_min"].append(lo_)
     zero = [0.0] * n

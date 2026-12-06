@@ -598,6 +598,8 @@ Update 2026-12-06 (O-155): the source of Chandelier Exit by everget is now held 
 
 Verdict: **INCOMPLETE**. Run on bars held: **YES - daily bars**.
 
+Update 2026-12-06 (O-157): the source of Hull Suite by InSilico is now held (indicator_logic_B section 2). GIVEN BY OPEN CODE: source close, variation Hma, length 55, colour = line against its value two bars earlier. The Hull length is no longer missing. The other missing items stand.
+
 ### V13-G | video tSTd_kvNFGw | Optimized Trend Tracker cross with 200 EMA filter
 
 | Part | Content |

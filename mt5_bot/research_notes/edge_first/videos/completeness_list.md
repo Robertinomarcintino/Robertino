@@ -424,6 +424,8 @@ Verdict: **INCOMPLETE**. Run on bars held: **YES - video names no bar size**.
 
 Verdict: **INCOMPLETE**. Run on bars held: **YES - any real OHLC bars; the network cannot be reproduced without unpublished internals**.
 
+Update 2026-12-06 (O-160): the source of AI Trend Detector by Alien_Algorithms is now held (indicator_logic_C section 4); its defaults equal the numbers the video states. Two things stand in the way of a test (I-048): the network itself is in two imported libraries whose source is not held, and the script trains only inside the last 1,000 bars before the chart's last bar, so its past triangles depend on the loading day and no history over years exists. SuperTrend AI (the side of this setup) is still not read.
+
 ### V10-B | video jK1LxA9kJ_U | SuperTrend with clustered factor: nine factors scored, best group averaged, skip low scores
 
 | Part | Content |

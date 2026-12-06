@@ -1,0 +1,16 @@
+//@version=5
+// Probe 4 of the built-in check (own code, repository file). Plots the bar data and built-ins with the parameter values the 22 held scripts use.
+// Run on any symbol / bar size; ask the platform for at least 900 bars so that the window starts at the first calculated bar.
+indicator("probe builtins ha", overlay = false, calc_bars_count = 900)
+
+plot(bar_index, title = "bi")
+plot(time, title = "tm")
+plot(open, title = "o")
+plot(high, title = "h")
+plot(low, title = "l")
+plot(close, title = "c")
+plot(volume, title = "v")
+plot(request.security(ticker.heikinashi(syminfo.tickerid), timeframe.period, open), title = "ha_o")
+plot(request.security(ticker.heikinashi(syminfo.tickerid), timeframe.period, high), title = "ha_h")
+plot(request.security(ticker.heikinashi(syminfo.tickerid), timeframe.period, low), title = "ha_l")
+plot(request.security(ticker.heikinashi(syminfo.tickerid), timeframe.period, close), title = "ha_c")

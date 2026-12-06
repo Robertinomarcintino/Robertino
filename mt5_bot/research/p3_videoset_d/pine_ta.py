@@ -169,7 +169,7 @@ def math_exp(x):
 
 
 def math_log(x):
-    """math.log (natural); NaN for x < 0 and for x == 0 (ASSUMED; probe m_logneg, m_log0 - the latter may be -inf on the platform)."""
+    """math.log (natural); NaN for x < 0, -inf for x == 0 (numpy behaviour, ASSUMED; probe keys m_logneg, m_log0 - the platform may give NaN for 0)."""
     with np.errstate(all="ignore"):
         r = np.log(_f(x))
     return r
@@ -557,14 +557,21 @@ def _st_k(h, l, c, atrv, factor):
     return st, dr
 
 
-def supertrend(h, l, c, factor: float, period: int):
+def supertrend(h, l, c, factor: float, period: int, warmup: str = "literal"):
     """ta.supertrend(factor, atrPeriod) -> (supertrend, direction); direction -1 = up-trend (line = lower band), +1 = down-trend. A line-by-line port of the reference manual's equivalent code as the
-    author remembers it (DOCUMENTED, to be confirmed by probe keys st21, d21, st31, d31): source hl2, atr = ta.atr(period), bands src -+ factor*atr, band ratchet with the previous close, direction 1 while
-    atr[1] is NaN. The previous band is nz()-ed to 0, previous supertrend is compared with the previous (nz-ed) upper band. Consequence: bands are NaN while atr is NaN, direction = 1 on bars 0..period-1,
-    the line itself is NaN until the first bar where the lower/upper band selected is non-NaN."""
+    author remembers it (DOCUMENTED as remembered, to be confirmed by probe keys st21, d21, st31, d31): source hl2, atr = ta.atr(period), bands src -+ factor*atr, band ratchet with the previous
+    close, previous bands nz()-ed to 0, direction 1 while atr[1] is NaN, line = lower band if direction == -1 else upper band.
+    warmup='literal' (default): exactly that code. Consequence: direction is 1 on bars 0..period-1, the line is 0.0 on bar 0 (nz of a NaN band), NaN on bars 1..period-2 and finite from bar period-1.
+    warmup='na': the line and the direction are NaN on every bar where atr is NaN (bars 0..period-2) - the reading in which the built-in shows nothing during warm-up (ASSUMED alternative; the probe
+    prints which reading matched)."""
     h, l, c = _f(h), _f(l), _f(c)
     a = atr(h, l, c, period)
-    return _st_k(h, l, c, a, float(factor))
+    st, d = _st_k(h, l, c, a, float(factor))
+    if warmup == "na":
+        bad = np.isnan(a)
+        st = np.where(bad, np.nan, st)
+        d = np.where(bad, np.nan, d)
+    return st, d
 
 
 def heikinashi(o, h, l, c):

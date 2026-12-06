@@ -1,0 +1,41 @@
+//@version=5
+// Probe 3 of the built-in check (own code, repository file). Plots the bar data and built-ins with the parameter values the 22 held scripts use.
+// Run on any symbol / bar size; ask the platform for at least 900 bars so that the window starts at the first calculated bar.
+indicator("probe builtins 3", overlay = false, calc_bars_count = 900)
+
+float gapc = bar_index % 50 == 10 ? na : close
+int pp = bar_index % 12
+float tiev = (pp == 2 or pp == 3 or pp == 7 or pp == 8 or pp == 9) ? 1.0 : 0.0
+float ema21v = ta.ema(close, 21)
+float rsi14v = ta.rsi(close, 14)
+float chgv = ta.change(close)
+
+plot(bar_index, title = "bi")
+plot(time, title = "tm")
+plot(open, title = "o")
+plot(high, title = "h")
+plot(low, title = "l")
+plot(close, title = "c")
+plot(volume, title = "v")
+plot(ta.mfi(hlc3, 14), title = "mfi14")
+plot(math.sum(close, 9), title = "sum_c9")
+plot(math.sum(math.abs(ta.change(close)), 10), title = "sum_absch10")
+plot(math.sum(volume, 3), title = "sum_v3")
+plot(math.sum(ta.tr, 14), title = "sum_tr14")
+plot(ta.cum(volume), title = "cum_v")
+plot(ta.cum(ta.change(close)), title = "cum_chg")
+plot(math.round(bar_index % 8 * 0.5 - 2.0), title = "m_round")
+plot(math.sqrt(-close), title = "m_sqrtneg")
+plot(math.log(-close), title = "m_logneg")
+plot(math.log(close * 0), title = "m_log0")
+plot(math.pow(-close, 0.5), title = "m_pow_neg")
+plot(close / (close * 0), title = "m_div0")
+plot((close * 0) / (close * 0), title = "m_div00")
+plot(math.max(close, chgv), title = "m_max_na")
+plot(math.min(close, chgv), title = "m_min_na")
+plot(math.avg(close, chgv), title = "m_avg_na")
+plot(math.sin(bar_index), title = "m_sin")
+plot(math.exp(close * 0.0001), title = "m_exp")
+plot(math.log10(close), title = "m_log10")
+plot(nz(chgv), title = "m_nz")
+plot(close[3], title = "h_c3")

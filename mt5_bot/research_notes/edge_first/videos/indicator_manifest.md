@@ -1,0 +1,49 @@
+# Indicator library: what is stored (manifest)
+
+Written 2026-12-06 by the lead (O-167: "store all data of this indicators"). This file holds no third-party code. The source files are stored character for character outside this public repository, in the project's private storage, folder `owner_private/indicators/videos/`. The checksum (SHA-256) of each stored file is given so that any later copy can be proven identical. The logic of each script is written in words in the three `indicator_logic_*.md` files next to this one. Settings are the defaults of the code (D-123).
+
+## Held: 13 scripts
+
+| # | Script | Author | Version | How obtained | Lines | Licence line in the source | Complete on its own | Status for testing | Logic in words | SHA-256 of the stored file |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Supertrend | KivancOzbilgic | 3.0 | read through the chart-platform connection | 38 | none | yes | usable | indicator_logic_A section 1 | `0e856ec4b920f2adc6adac2efc69e9d875b0d556cd3fbb1ef245141ec64eee2b` |
+| 2 | AlphaTrend | KivancOzbilgic | 3.0 | read through the chart-platform connection | 52 | Mozilla Public License 2.0 | yes | usable | indicator_logic_A section 2 | `04fa48af113037b86212c5e614d4767c63a4b03473c50263f878f9d63c3752cd` |
+| 3 | Chandelier Exit | everget | not numbered in the source | pasted by the owner (O-155) | 57 | GPL-3.0 | yes | usable | indicator_logic_A section 3 | `d505921fb4b9b7933b45a443cd3c13c255b30fa6c6216e7061844d3fb62eceda` |
+| 4 | CM_Ultimate_MA_MTF_V2 | ChrisMoody | not numbered (2014) | read through the chart-platform connection | 98 | none | yes | usable at the default (chart bar size); its other-bar-size switch is not verified | indicator_logic_A section 4 | `70dfa1242855f9129a2aaf97609982da6b2ad83f073ecde1061611dea67eafdc` |
+| 5 | CM Sling Shot System | ChrisMoody | not numbered (2014) | read through the chart-platform connection | 46 | none | yes | usable | indicator_logic_A section 5 | `9d2ebdd8d880536d2eec5976d5ebc262b981682e7581e54412daccdb3cf8e8ad` |
+| 6 | Optimized Trend Tracker | KivancOzbilgic | not numbered in the source (search showed 3.0) | pasted by the owner (O-156) | 122 | Mozilla Public License 2.0 | yes | usable | indicator_logic_B section 1 | `71b89d0071a5625b1ff0650fb12aeccbf43f493d852c8842b131f36d1a85c80c` |
+| 7 | Hull Suite | InSilico | not numbered in the source | pasted by the owner (O-157) | 52 | none | yes | usable; half-length rounding to be settled by the comparison with the original | indicator_logic_B section 2 | `7d54f854626df9b4d951ca6c5aa3cb1594b46e0e7fb68182c40392c6240ed626` |
+| 8 | Nadaraya-Watson: Rational Quadratic Kernel (Non-Repainting) | jdehorty | not numbered in the source | pasted by the owner (O-158) | 68 | Mozilla Public License 2.0 | yes | usable | indicator_logic_B section 3 | `b5b8f79ba25b58d36aa2e23291fa9ba203c312e1320bd213dc904d03f7e88b3f` |
+| 9 | Zero-Lag MA Trend Levels | ChartPrime | not numbered in the source | pasted by the owner (O-159) | 79 | Mozilla Public License 2.0 | yes | usable | indicator_logic_B section 5 | `11fe3b96e098f7bc83c159ba37a55109981deb02255332ee2aa318eeb923b26d` |
+| 10 | Pro Scalper AI | BullByte | 1.0.1 (change log in the source) | pasted by the owner (O-165) | 470 | Mozilla Public License 2.0 | yes | usable as the version of today; the version the video ran is not known (I-049) | indicator_logic_C section 3 | `161d1aab2a6c9d121c7cbffe189b5c91c8ffbc44b013ec51428cf1aa55513b45` |
+| 11 | AI Trend Detector (Adaptive Signals) | Alien_Algorithms | not numbered in the source | pasted by the owner (O-160) | 424 | CC BY-NC-SA 4.0 | NO: imports two libraries not held | blocked (I-048): libraries missing; no fixed history | indicator_logic_C section 4 | `cefe544b0496090c0815ab08bf2693d47d290626d0a66b04e2fa0b73c7bd4b09` |
+| 12 | Pattern Scanner AI | AlgoCode | 2.3 (comment line in the source) | pasted by the owner (O-161) | 314 | none | yes | usable | indicator_logic_C section 5 | `463861006713ae75cdbf47a8adb582ef858f9d35314d576ece891e28cab5777e` |
+| 13 | AI Neural Trend Predictor | identityKa | not numbered in the source | pasted by the owner (O-164) | 104 | none | yes | usable | indicator_logic_C section 6 | `04192277285e8551fbd24d66e32d97d37e68dda7b70dd896bb7e17e8efbbb07a` |
+
+Usable for testing now: 12. Blocked: 1 (AI Trend Detector).
+
+## Named in the videos, source not held: 14
+
+The owner reported on 2026-12-06 (O-166) that these were not uploaded because he did not find them. They are to be looked for through his chart-platform connection, a few per day within its daily allowance. Until a source is held, nothing is taken from the script and no test uses it.
+
+| Script | Author as the video gives it | Video |
+|---|---|---|
+| Ultimate RSI | LuxAlgo | tSTd_kvNFGw (rank 5) |
+| Quantifica Voss | Quantifica | qgFzxaffb04 |
+| SuperTrend AI (Clustering) | LuxAlgo | jK1LxA9kJ_U (#2), 7gx3OPJYazQ (tested alone) |
+| Support and Resistance Logistic Regression | Flux Charts | 7BTHM000us4 (rank 1) |
+| AI SuperTrend (KNN Machine Learning) | not given | 7BTHM000us4 (rank 2) |
+| Machine Learning Neural Network Engine | not given | 7BTHM000us4 (rank 3) |
+| ICT Turtle Soup | Flux Charts | 6K2lZiXUEto |
+| ICT Silver Bullet | Flux Charts | 6K2lZiXUEto |
+| ICT Unicorn | Flux Charts | 6K2lZiXUEto |
+| Turtle Breakout | the channel of the video | H_w4c63UF2c |
+| UT Bot Alerts | QuantNomad | 7gx3OPJYazQ (tested alone) |
+| TMA Overlay | blurred on screen, read as ArtyFXC | 7gx3OPJYazQ (tested alone) |
+| ML Adaptive SuperTrend | AlgoAlpha | 7gx3OPJYazQ (tested alone) |
+| Pivot Point Supertrend | LonesomeTheBlue | 7gx3OPJYazQ (tested alone) |
+
+Also not held: the two libraries NeuraLib (version 1) and NeuraLib_Models (version 1) by Alien_Algorithms that AI Trend Detector imports (I-048).
+
+## Need no source
+The platform's built-in studies named in the videos (Donchian Channels, EMA, RSI, Williams Alligator, ADX, Stochastic, VWAP) are standard formulas. The paid Price Action Toolkit has no open source and is not used.

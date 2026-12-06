@@ -632,6 +632,8 @@ Verdict: **INCOMPLETE**. Run on bars held: **YES - daily bars**.
 
 Verdict: **INCOMPLETE**. Run on bars held: **YES - daily bars**.
 
+Update 2026-12-06 (O-158): the source of the Nadaraya-Watson rational quadratic kernel script by jdehorty is now held (indicator_logic_B section 3). GIVEN BY OPEN CODE: source close, window 8, weighting 8, start bar 25 (27 values used), colour by rate of change, turn = rise after a fall (and the mirror). Indicator settings are no longer missing. The other missing items stand.
+
 ### V13-J | video tSTd_kvNFGw | Range-based RSI (Ultimate RSI) crossing its signal line, trend direction only
 
 | Part | Content |

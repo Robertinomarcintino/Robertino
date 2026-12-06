@@ -71,9 +71,9 @@ META = {
     },
 }
 
-RMS_DECAY = 0.99
-EPSILON = 0.000001
-REGULARIZATION = 0.0002
+DECAY = 0.99
+EPS = 0.000001
+L2 = 0.0002
 N_IN = 6
 N_HID = 5
 _RESP = {"Fast": (60, 5, 0.0045, 100, 2, 1), "Balanced": (100, 8, 0.0030, 150, 3, 2), "Smooth": (160, 13, 0.0018, 220, 5, 3)}
@@ -101,9 +101,9 @@ def _tanh(v):
 @nb.njit(cache=True)
 def _upd(w, m, idx, g, rate, pen):
     pm = m[idx]
-    nm = RMS_DECAY * pm + (1.0 - RMS_DECAY) * g * g
+    nm = DECAY * pm + (1.0 - DECAY) * g * g
     pw = w[idx]
-    nw = pw + rate * g / math.sqrt(nm + EPSILON) - rate * pen * pw
+    nw = pw + rate * g / math.sqrt(nm + EPS) - rate * pen * pw
     m[idx] = nm
     w[idx] = nw
 
@@ -164,13 +164,13 @@ def _learn(F, ready, can, tgt, structural, horizon, rate):
             for h in range(N_HID):
                 hg[h] = og * ow[h] * (1.0 - th[h] * th[h])
             for h in range(N_HID):
-                _upd(ow, om, h, og * th[h], rate, REGULARIZATION)
-            obm = RMS_DECAY * obm + (1.0 - RMS_DECAY) * og * og
-            ob = ob + rate * og / math.sqrt(obm + EPSILON)
+                _upd(ow, om, h, og * th[h], rate, L2)
+            obm = DECAY * obm + (1.0 - DECAY) * og * og
+            ob = ob + rate * og / math.sqrt(obm + EPS)
             for h in range(N_HID):
                 g = hg[h]
                 for k in range(N_IN):
-                    _upd(iw, im, h * N_IN + k, g * f[k], rate, REGULARIZATION)
+                    _upd(iw, im, h * N_IN + k, g * f[k], rate, L2)
                 _upd(hb, hbm, h, g, rate, 0.0)
         out[i] = _predict(iw, hb, ow, ob, F[i]) if ready[i] else 0.0
         if can[i]:
@@ -236,7 +236,7 @@ def compute(bars, response="Balanced", selectivity="Balanced", enforce_daily=Tru
     neural, resolved, me, be = _learn(F, ready, can, tgt, structural, hor, lr)
 
     with np.errstate(invalid="ignore", divide="ignore"):
-        live_skill = np.where(np.isnan(me) | np.isnan(be) | (be <= EPSILON), np.nan, 1.0 - me / be)
+        live_skill = np.where(np.isnan(me) | np.isnan(be) | (be <= EPS), np.nan, 1.0 - me / be)
         warmed = resolved >= warm
         ramp = np.minimum(0.30, resolved * 0.30 / warm)
         infl = np.where(~warmed, ramp, np.where(~np.isnan(live_skill) & (live_skill > 0.0), _clamp(0.45 + live_skill, 0.35, 0.70), 0.20))

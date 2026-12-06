@@ -157,7 +157,7 @@ def compute(bars, atr_len=10, factor=2.0, k=10, learn_window=1000, stride=10, th
     size_now = 0
     for b in range(n):
         if b > nw + stride:
-            distances, labels = [], []
+            dlist, lablist = [], []
             i = stride
             while i <= learn_window + stride:
                 j = b - i
@@ -168,25 +168,25 @@ def compute(bars, atr_len=10, factor=2.0, k=10, learn_window=1000, stride=10, th
                         pj = series[j] if j >= 0 else NAN
                         ds_.append(abs(series[b] - pj))
                     inner = P._pow(ds_[0], p) + P._pow(ds_[1], p) + P._pow(ds_[2], p) + P._pow(ds_[3], p)
-                    distances.append(P._pow(inner, 1 / p))
-                    labels.append(tj)
+                    dlist.append(P._pow(inner, 1 / p))
+                    lablist.append(tj)
                 i += stride
-            size_now = len(distances)
-            if len(distances) >= k:
+            size_now = len(dlist)
+            if len(dlist) >= k:
                 if sort_na == "last":
-                    keyf = lambda ix: (1 if _isn(distances[ix]) else 0, 0.0 if _isn(distances[ix]) else distances[ix])
+                    keyf = lambda ix: (1 if _isn(dlist[ix]) else 0, 0.0 if _isn(dlist[ix]) else dlist[ix])
                 else:
-                    keyf = lambda ix: (0 if _isn(distances[ix]) else 1, 0.0 if _isn(distances[ix]) else distances[ix])
-                sorted_indices = sorted(range(len(distances)), key=keyf)       # python sort is stable
-                dist_sorted = [distances[ix] for ix in sorted_indices]
-                sigma = dist_sorted[min(int(k / 2), len(dist_sorted) - 1)]
+                    keyf = lambda ix: (0 if _isn(dlist[ix]) else 1, 0.0 if _isn(dlist[ix]) else dlist[ix])
+                rank = sorted(range(len(dlist)), key=keyf)       # python sort is stable
+                dsorted = [dlist[ix] for ix in rank]
+                sigma = dsorted[min(int(k / 2), len(dsorted) - 1)]
                 if not _isn(sigma):
                     sigma = max(sigma, 0.0001)
                 su = sd = tot = 0.0
                 for jj in range(k):
-                    idx = sorted_indices[jj]
-                    d = distances[idx]
-                    lbl = labels[idx]
+                    idx = rank[jj]
+                    d = dlist[idx]
+                    lbl = lablist[idx]
                     wt = P._exp(-P._pow(d, w) / (2 * P._pow(sigma, 2)))
                     if lbl == 1:
                         su += wt
@@ -200,7 +200,7 @@ def compute(bars, atr_len=10, factor=2.0, k=10, learn_window=1000, stride=10, th
     thr = [float(threshold)] * n
     raw_l = P.crossover(prob_up, thr)
     raw_s = P.crossover(prob_dn, thr)
-    long_sig, short_sig, last_dir, major = [], [], [], []
+    long_sig, short_sig, gate_dir, major = [], [], [], []
     ld = 0
     ms = 0.0
     for i in range(n):
@@ -220,13 +220,13 @@ def compute(bars, atr_len=10, factor=2.0, k=10, learn_window=1000, stride=10, th
                 ms = direction[i] * -1
         long_sig.append(lsig)
         short_sig.append(ssig)
-        last_dir.append(float(ld))
+        gate_dir.append(float(ld))
         major.append(ms)
     zero = [0.0] * n
     st_long = P.crossunder(direction, zero)
     st_short = P.crossover(direction, zero)
     out = {
-        "major_side": major, "trend": [-d for d in direction], "last_signal_dir": last_dir, "target": target,
+        "major_side": major, "trend": [-d for d in direction], "last_signal_dir": gate_dir, "target": target,
         "bar_bias": [1.0 if prob_up[i] > prob_dn[i] else -1.0 for i in range(n)],
         "major_long": P.crossover(major, zero), "major_short": P.crossunder(major, zero), "st_long_mark": st_long, "st_short_mark": st_short,
         "raw_long": raw_l, "raw_short": raw_s, "long_signal": long_sig, "short_signal": short_sig,

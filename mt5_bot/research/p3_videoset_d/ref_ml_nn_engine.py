@@ -10,11 +10,11 @@ import numpy as np
 from . import pine_ref as P
 
 NAN = float("nan")
-RMS_DECAY = 0.99
-EPSILON = 0.000001
-REGULARIZATION = 0.0002
-INPUT_COUNT = 6
-HIDDEN_COUNT = 5
+DECAY = 0.99
+EPS = 0.000001
+L2 = 0.0002
+N_IN = 6
+N_HID = 5
 
 
 def _isn(v):
@@ -29,30 +29,30 @@ def _mn(a, b):
     return NAN if (_isn(a) or _isn(b)) else (a if a <= b else b)
 
 
-def f_clamp(value, floor, ceiling):
+def clamp_(value, floor, ceiling):
     return _mx(floor, _mn(ceiling, value))
 
 
-def f_safe_ratio(num, den, fallback):
+def safe_div(num, den, fallback):
     if _isn(num) or _isn(den) or abs(den) <= 0.0000000001:
         return fallback
     return num / den
 
 
-def f_tanh(value):
-    bounded = f_clamp(value, -10.0, 10.0)
+def tanh_b(value):
+    bounded = clamp_(value, -10.0, 10.0)
     return 2.0 / (1.0 + P._exp(-2.0 * bounded)) - 1.0
 
 
-def f_sigmoid(value):
-    return 1.0 / (1.0 + P._exp(-f_clamp(value, -30.0, 30.0)))
+def logistic(value):
+    return 1.0 / (1.0 + P._exp(-clamp_(value, -30.0, 30.0)))
 
 
-def f_rms_update(weights, moments, index, gradient, rate, penalty):
+def rms_step(weights, moments, index, gradient, rate, penalty):
     previous_moment = moments[index]
-    next_moment = RMS_DECAY * previous_moment + (1.0 - RMS_DECAY) * gradient * gradient
+    next_moment = DECAY * previous_moment + (1.0 - DECAY) * gradient * gradient
     previous_weight = weights[index]
-    next_weight = previous_weight + rate * gradient / math.sqrt(next_moment + EPSILON) - rate * penalty * previous_weight
+    next_weight = previous_weight + rate * gradient / math.sqrt(next_moment + EPS) - rate * penalty * previous_weight
     moments[index] = next_moment
     weights[index] = next_weight
 
@@ -105,50 +105,50 @@ def compute(bars, response="Balanced", selectivity="Balanced", enforce_daily=Tru
 
     f_level, f_slope, f_curve, f_trend, f_vol, f_press = [], [], [], [], [], []
     for i in range(n):
-        f_level.append(f_clamp(f_safe_ratio(ema21[i] - ema55[i], atr14[i], 0.0) / 3.0, -1.0, 1.0))
-        f_slope.append(f_clamp((rsi14[i] - 50.0) / 50.0, -1.0, 1.0))
-        f_curve.append(f_clamp(f_safe_ratio(C[i] - reg[i], atr14[i], 0.0) / 2.0, -1.0, 1.0))
+        f_level.append(clamp_(safe_div(ema21[i] - ema55[i], atr14[i], 0.0) / 3.0, -1.0, 1.0))
+        f_slope.append(clamp_((rsi14[i] - 50.0) / 50.0, -1.0, 1.0))
+        f_curve.append(clamp_(safe_div(C[i] - reg[i], atr14[i], 0.0) / 2.0, -1.0, 1.0))
         c10 = C[i - 10] if i >= 10 else NAN
-        f_trend.append(f_clamp(f_safe_ratio(C[i] - c10, abs_path[i], 0.0), -1.0, 1.0))
-        f_vol.append(f_clamp(f_safe_ratio(atr14[i], atr_avg[i], 1.0) - 1.0, -1.0, 1.0))
-        rel = f_clamp(f_safe_ratio(usable[i], vol_avg[i], 1.0), 0.0, 3.0)
-        f_press.append(f_clamp(f_safe_ratio(C[i] - O[i], H[i] - L[i], 0.0) * rel / 2.0, -1.0, 1.0))
+        f_trend.append(clamp_(safe_div(C[i] - c10, abs_path[i], 0.0), -1.0, 1.0))
+        f_vol.append(clamp_(safe_div(atr14[i], atr_avg[i], 1.0) - 1.0, -1.0, 1.0))
+        rel = clamp_(safe_div(usable[i], vol_avg[i], 1.0), 0.0, 3.0)
+        f_press.append(clamp_(safe_div(C[i] - O[i], H[i] - L[i], 0.0) * rel / 2.0, -1.0, 1.0))
 
-    input_w = [0.0] * (INPUT_COUNT * HIDDEN_COUNT)
-    hidden_b = [0.0] * HIDDEN_COUNT
-    output_w = [0.0] * HIDDEN_COUNT
-    output_b = 0.0
-    input_m = [0.0] * (INPUT_COUNT * HIDDEN_COUNT)
-    hidden_bm = [0.0] * HIDDEN_COUNT
-    output_m = [0.0] * HIDDEN_COUNT
-    output_bm = 0.0
-    for index in range(INPUT_COUNT * HIDDEN_COUNT):
-        input_w[index] = math.sin((index + 1) * 12.9898) * 0.10
-    for hidden in range(HIDDEN_COUNT):
-        output_w[hidden] = math.sin((hidden + 1) * 7.233) * 0.08
+    w_in = [0.0] * (N_IN * N_HID)
+    b_hid = [0.0] * N_HID
+    w_out = [0.0] * N_HID
+    b_out = 0.0
+    m_in = [0.0] * (N_IN * N_HID)
+    m_bhid = [0.0] * N_HID
+    m_out = [0.0] * N_HID
+    m_bout = 0.0
+    for index in range(N_IN * N_HID):
+        w_in[index] = math.sin((index + 1) * 12.9898) * 0.10
+    for hidden in range(N_HID):
+        w_out[hidden] = math.sin((hidden + 1) * 7.233) * 0.08
 
-    def f_feature(index, a, b, c, d, e, f):
+    def pick(index, a, b, c, d, e, f):
         return a if index == 0 else b if index == 1 else c if index == 2 else d if index == 3 else e if index == 4 else f
 
-    def f_predict(a, b, c, d, e, f):
-        hv = [0.0] * HIDDEN_COUNT
-        for hidden in range(HIDDEN_COUNT):
-            activation = hidden_b[hidden]
-            for feature in range(INPUT_COUNT):
-                activation += input_w[hidden * INPUT_COUNT + feature] * f_feature(feature, a, b, c, d, e, f)
-            hv[hidden] = f_tanh(activation)
-        activation = output_b
-        for hidden in range(HIDDEN_COUNT):
-            activation += output_w[hidden] * hv[hidden]
-        return f_tanh(activation)
+    def forward(a, b, c, d, e, f):
+        hv = [0.0] * N_HID
+        for hidden in range(N_HID):
+            activation = b_hid[hidden]
+            for feature in range(N_IN):
+                activation += w_in[hidden * N_IN + feature] * pick(feature, a, b, c, d, e, f)
+            hv[hidden] = tanh_b(activation)
+        activation = b_out
+        for hidden in range(N_HID):
+            activation += w_out[hidden] * hv[hidden]
+        return tanh_b(activation)
 
     neural, structural_l, bull_l, risk_l, combined_l, skill_l, infl_l, resolved_l, conf_l = [], [], [], [], [], [], [], [], []
     ret10_l, dd63_l, vr_l, fthr_l = [], [], [], []
     crisis_l, leg1_l, leg2_l, rawx_l, rawe_l = [], [], [], [], []
     model_long_l, ec_l, xc_l, tl_l, tc_l, watch_l, disp_l = [], [], [], [], [], [], []
     width_l = []
-    model_error = NAN
-    baseline_error = NAN
+    err_model = NAN
+    err_base = NAN
     resolved = 0
     model_long = True
     entry_count = 0
@@ -159,70 +159,70 @@ def compute(bars, response="Balanced", selectivity="Balanced", enforce_daily=Tru
         atr_h = atr14[i - horizon] if i - horizon >= 0 else NAN
         c_h = C[i - horizon] if i - horizon >= 0 else NAN
         if can_resolve:
-            resolved_target = f_clamp(f_safe_ratio(C[i] - c_h, _mx(atr_h, mintick * 4), 0.0), -1.0, 1.0)
+            target_v = clamp_(safe_div(C[i] - c_h, _mx(atr_h, mintick * 4), 0.0), -1.0, 1.0)
         else:
-            resolved_target = NAN
+            target_v = NAN
         if can_resolve:
             j = i - horizon
             tA, tB, tC, tD, tE, tF = f_level[j], f_slope[j], f_curve[j], f_trend[j], f_vol[j], f_press[j]
-            train_hidden = [0.0] * HIDDEN_COUNT
-            for hidden in range(HIDDEN_COUNT):
-                activation = hidden_b[hidden]
-                for feature in range(INPUT_COUNT):
-                    activation += input_w[hidden * INPUT_COUNT + feature] * f_feature(feature, tA, tB, tC, tD, tE, tF)
-                train_hidden[hidden] = f_tanh(activation)
-            train_act = output_b
-            for hidden in range(HIDDEN_COUNT):
-                train_act += output_w[hidden] * train_hidden[hidden]
-            train_out = f_tanh(train_act)
-            clipped = f_clamp(resolved_target - train_out, -0.50, 0.50)
-            out_grad = clipped * (1.0 - train_out * train_out)
-            hidden_grads = [0.0] * HIDDEN_COUNT
-            for hidden in range(HIDDEN_COUNT):
-                hv = train_hidden[hidden]
-                old_ow = output_w[hidden]
-                hidden_grads[hidden] = out_grad * old_ow * (1.0 - hv * hv)
-            for hidden in range(HIDDEN_COUNT):
-                f_rms_update(output_w, output_m, hidden, out_grad * train_hidden[hidden], rate, REGULARIZATION)
-            output_bm = RMS_DECAY * output_bm + (1.0 - RMS_DECAY) * out_grad * out_grad
-            output_b = output_b + rate * out_grad / math.sqrt(output_bm + EPSILON)
-            for hidden in range(HIDDEN_COUNT):
-                hg = hidden_grads[hidden]
-                for feature in range(INPUT_COUNT):
-                    f_rms_update(input_w, input_m, hidden * INPUT_COUNT + feature, hg * f_feature(feature, tA, tB, tC, tD, tE, tF), rate, REGULARIZATION)
-                f_rms_update(hidden_b, hidden_bm, hidden, hg, rate, 0.0)
-        nout = f_predict(f_level[i], f_slope[i], f_curve[i], f_trend[i], f_vol[i], f_press[i]) if ready else 0.0
-        sscore = f_clamp(f_level[i] * 0.32 + f_slope[i] * 0.13 + f_curve[i] * 0.10 + f_trend[i] * 0.35 - f_vol[i] * 0.10, -1.0, 1.0)
+            th = [0.0] * N_HID
+            for hidden in range(N_HID):
+                activation = b_hid[hidden]
+                for feature in range(N_IN):
+                    activation += w_in[hidden * N_IN + feature] * pick(feature, tA, tB, tC, tD, tE, tF)
+                th[hidden] = tanh_b(activation)
+            t_act = b_out
+            for hidden in range(N_HID):
+                t_act += w_out[hidden] * th[hidden]
+            t_out = tanh_b(t_act)
+            err_c = clamp_(target_v - t_out, -0.50, 0.50)
+            g_out = err_c * (1.0 - t_out * t_out)
+            g_hid = [0.0] * N_HID
+            for hidden in range(N_HID):
+                hv = th[hidden]
+                old_ow = w_out[hidden]
+                g_hid[hidden] = g_out * old_ow * (1.0 - hv * hv)
+            for hidden in range(N_HID):
+                rms_step(w_out, m_out, hidden, g_out * th[hidden], rate, L2)
+            m_bout = DECAY * m_bout + (1.0 - DECAY) * g_out * g_out
+            b_out = b_out + rate * g_out / math.sqrt(m_bout + EPS)
+            for hidden in range(N_HID):
+                hg = g_hid[hidden]
+                for feature in range(N_IN):
+                    rms_step(w_in, m_in, hidden * N_IN + feature, hg * pick(feature, tA, tB, tC, tD, tE, tF), rate, L2)
+                rms_step(b_hid, m_bhid, hidden, hg, rate, 0.0)
+        nout = forward(f_level[i], f_slope[i], f_curve[i], f_trend[i], f_vol[i], f_press[i]) if ready else 0.0
+        sscore = clamp_(f_level[i] * 0.32 + f_slope[i] * 0.13 + f_curve[i] * 0.10 + f_trend[i] * 0.35 - f_vol[i] * 0.10, -1.0, 1.0)
         neural.append(nout)
         structural_l.append(sscore)
         past_pred = neural[i - horizon] if i - horizon >= 0 else NAN
         past_base = structural_l[i - horizon] if i - horizon >= 0 else NAN
         if can_resolve and not _isn(past_pred) and not _isn(past_base):
-            cur_m = abs(resolved_target - past_pred)
-            cur_b = abs(resolved_target - past_base)
-            model_error = cur_m if _isn(model_error) else model_error * 0.98 + cur_m * 0.02
-            baseline_error = cur_b if _isn(baseline_error) else baseline_error * 0.98 + cur_b * 0.02
+            cur_m = abs(target_v - past_pred)
+            cur_b = abs(target_v - past_base)
+            err_model = cur_m if _isn(err_model) else err_model * 0.98 + cur_m * 0.02
+            err_base = cur_b if _isn(err_base) else err_base * 0.98 + cur_b * 0.02
             resolved += 1
-        live_skill = NAN if (_isn(model_error) or _isn(baseline_error) or baseline_error <= EPSILON) else 1.0 - model_error / baseline_error
+        live_skill = NAN if (_isn(err_model) or _isn(err_base) or err_base <= EPS) else 1.0 - err_model / err_base
         warmed = resolved >= warm
         if not warmed:
             infl = _mn(0.30, resolved * 0.30 / warm)
         elif (not _isn(live_skill)) and live_skill > 0.0:
-            infl = f_clamp(0.45 + live_skill, 0.35, 0.70)
+            infl = clamp_(0.45 + live_skill, 0.35, 0.70)
         else:
             infl = 0.20
-        combined = f_clamp(nout * infl + sscore * (1.0 - infl), -1.0, 1.0)
-        bull = f_sigmoid(combined * 2.60)
+        combined = clamp_(nout * infl + sscore * (1.0 - infl), -1.0, 1.0)
+        bull = logistic(combined * 2.60)
 
         c10 = C[i - 10] if i >= 10 else NAN
-        ret10 = f_safe_ratio(C[i], c10, 1.0) - 1.0
-        dd63 = f_safe_ratio(C[i], hi63[i], 1.0) - 1.0
-        vr = f_safe_ratio(atr14[i], atr_avg100[i], 1.0)
-        fast_thr = _mx(0.06, f_safe_ratio(atr14[i], C[i], 0.01) * 6.0)
-        drop_s = f_clamp(-ret10 / fast_thr, 0.0, 1.0)
-        dd_s = f_clamp(-dd63 / 0.14, 0.0, 1.0)
-        vol_s = f_clamp((vr - 1.0) / 1.20, 0.0, 1.0)
-        risk = f_clamp((1.0 - bull) * 0.45 + drop_s * 0.25 + dd_s * 0.15 + vol_s * 0.15, 0.0, 1.0)
+        ret10 = safe_div(C[i], c10, 1.0) - 1.0
+        dd63 = safe_div(C[i], hi63[i], 1.0) - 1.0
+        vr = safe_div(atr14[i], atr_avg100[i], 1.0)
+        fast_thr = _mx(0.06, safe_div(atr14[i], C[i], 0.01) * 6.0)
+        drop_s = clamp_(-ret10 / fast_thr, 0.0, 1.0)
+        dd_s = clamp_(-dd63 / 0.14, 0.0, 1.0)
+        vol_s = clamp_((vr - 1.0) / 1.20, 0.0, 1.0)
+        risk = clamp_((1.0 - bull) * 0.45 + drop_s * 0.25 + dd_s * 0.15 + vol_s * 0.15, 0.0, 1.0)
         leg1 = bool(ret10 <= -fast_thr and vr >= 1.45)
         leg2 = bool(dd63 <= -0.14 and C[i] < ema120[i] and vr >= 1.25)
         crisis = leg1 or leg2
@@ -230,7 +230,7 @@ def compute(bars, response="Balanced", selectivity="Balanced", enforce_daily=Tru
         c20 = C[i - 20] if i >= 20 else NAN
         raw_entry = bool(bull >= entry_thr and C[i] > ema34[i] and (C[i] > c20 or C[i] > ema120[i]))
 
-        previous_long = model_long
+        was_long = model_long
         if ready:
             if model_long:
                 exit_count = exit_count + 1 if raw_exit else 0
@@ -244,10 +244,10 @@ def compute(bars, response="Balanced", selectivity="Balanced", enforce_daily=Tru
                 if entry_count >= entry_n:
                     model_long = True
                     entry_count = 0
-        transition_long = model_long and not previous_long
-        transition_cash = (not model_long) and previous_long
-        watch_state = model_long and (raw_exit or risk >= 0.55)
-        display = (1 if watch_state else 2) if model_long else 0
+        tr_long = model_long and not was_long
+        tr_cash = (not model_long) and was_long
+        watch_on = model_long and (raw_exit or risk >= 0.55)
+        display = (1 if watch_on else 2) if model_long else 0
         confidence = abs(bull - 0.50) * 2.0
         hw = atr14[i] * (0.10 + confidence * 0.32 + risk * 0.18)
 
@@ -256,7 +256,7 @@ def compute(bars, response="Balanced", selectivity="Balanced", enforce_daily=Tru
         ret10_l.append(ret10); dd63_l.append(dd63); vr_l.append(vr); fthr_l.append(fast_thr)
         crisis_l.append(crisis); leg1_l.append(leg1); leg2_l.append(leg2); rawx_l.append(raw_exit); rawe_l.append(raw_entry)
         model_long_l.append(1.0 if model_long else 0.0); ec_l.append(float(entry_count)); xc_l.append(float(exit_count))
-        tl_l.append(bool(transition_long)); tc_l.append(bool(transition_cash)); watch_l.append(1.0 if watch_state else 0.0); disp_l.append(float(display))
+        tl_l.append(bool(tr_long)); tc_l.append(bool(tr_cash)); watch_l.append(1.0 if watch_on else 0.0); disp_l.append(float(display))
         width_l.append(hw)
 
     # honest long / cash comparison of the script (its own display)
@@ -268,12 +268,12 @@ def compute(bars, response="Balanced", selectivity="Balanced", enforce_daily=Tru
         cur = (model_long_l[i - 1] == 1.0) if i > 0 else True
         pre = (model_long_l[i - 2] == 1.0) if i > 1 else True
         c1 = C[i - 1] if i > 0 else NAN
-        overnight = f_safe_ratio(O[i], c1, 1.0) - 1.0 if pre else 0.0
-        intraday = f_safe_ratio(C[i], O[i], 1.0) - 1.0 if cur else 0.0
+        overnight = safe_div(O[i], c1, 1.0) - 1.0 if pre else 0.0
+        intraday = safe_div(C[i], O[i], 1.0) - 1.0 if cur else 0.0
         gross = (1.0 + overnight) * (1.0 + intraday) - 1.0
         tcost = one_way if cur != pre else 0.0
         net = _mx(-0.999, gross - tcost)
-        hold = f_safe_ratio(C[i], c1, 1.0) - 1.0
+        hold = safe_div(C[i], c1, 1.0) - 1.0
         tnow = tlist[i] * 1000
         tprev = tlist[i - 1] * 1000 if i > 0 else 0
         begins = tnow >= audit_start_ms and tprev < audit_start_ms

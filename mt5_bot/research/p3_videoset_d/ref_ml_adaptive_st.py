@@ -55,63 +55,63 @@ def compute(bars, atr_len=10, factor=3.0, train_len=100, high_pct=0.75, mid_pct=
     L = [float(x) for x in bars["l"]]
     C = [float(x) for x in bars["c"]]
     n = len(C)
-    volatility = P.atr(H, L, C, atr_len)
+    vol_atr = P.atr(H, L, C, atr_len)
     skip = window_na == "skip"
-    upper_s = P.highest(volatility, train_len, skip)
-    lower_s = P.lowest(volatility, train_len, skip)
+    upper_s = P.highest(vol_atr, train_len, skip)
+    lower_s = P.lowest(vol_atr, train_len, skip)
 
     out = {k: [] for k in ("trend", "dir_raw", "st_line", "up_line", "dn_line", "cluster", "atr", "assigned_centroid", "centroid_high", "centroid_mid", "centroid_low",
-                           "size_high", "size_mid", "size_low", "iterations", "atr_max", "atr_min")}
+                           "size_high", "size_mid", "size_low", "passes", "atr_max", "atr_min")}
     dirs, sts, clusters = [], [], []
     lowerband_hist, upperband_hist = [], []
     assigned_hist = []
     for i in range(n):
-        vol = volatility[i]
+        vol = vol_atr[i]
         up_, lo_ = upper_s[i], lower_s[i]
-        hv_g = lo_ + (up_ - lo_) * high_pct
-        mv_g = lo_ + (up_ - lo_) * mid_pct
-        lv_g = lo_ + (up_ - lo_) * low_pct
-        iterations = 0
+        g_hi = lo_ + (up_ - lo_) * high_pct
+        g_mid = lo_ + (up_ - lo_) * mid_pct
+        g_lo = lo_ + (up_ - lo_) * low_pct
+        passes = 0
         size_a = size_b = size_c = 0
-        amean, bmean, cmean = [hv_g], [mv_g], [lv_g]
+        cen_hi, cen_mid, cen_lo = [g_hi], [g_mid], [g_lo]
         if (0.0 if _isn(vol) else vol) > 0 and i >= train_len - 1:
             def cont():
-                ca = True if len(amean) == 1 else ne(amean[0], amean[1])
-                cb = True if len(bmean) == 1 else ne(bmean[0], bmean[1])
-                cc = True if len(cmean) == 1 else ne(cmean[0], cmean[1])
+                ca = True if len(cen_hi) == 1 else ne(cen_hi[0], cen_hi[1])
+                cb = True if len(cen_mid) == 1 else ne(cen_mid[0], cen_mid[1])
+                cc = True if len(cen_lo) == 1 else ne(cen_lo[0], cen_lo[1])
                 return ca or cb or cc
             while cont():
-                if iterations >= max_iter:
+                if passes >= max_iter:
                     raise ValueError("k-means pass limit reached")
                 hv, mv, lv = [], [], []
                 for k in range(train_len - 1, -1, -1):
-                    v = volatility[i - k]
-                    e1 = abs(v - amean[0])
-                    e2 = abs(v - bmean[0])
-                    e3 = abs(v - cmean[0])
+                    v = vol_atr[i - k]
+                    e1 = abs(v - cen_hi[0])
+                    e2 = abs(v - cen_mid[0])
+                    e3 = abs(v - cen_lo[0])
                     if e1 < e2 and e1 < e3:
                         hv.insert(0, v)
                     if e2 < e1 and e2 < e3:
                         mv.insert(0, v)
                     if e3 < e1 and e3 < e2:
                         lv.insert(0, v)
-                amean.insert(0, _array_avg(hv))
-                bmean.insert(0, _array_avg(mv))
-                cmean.insert(0, _array_avg(lv))
+                cen_hi.insert(0, _array_avg(hv))
+                cen_mid.insert(0, _array_avg(mv))
+                cen_lo.insert(0, _array_avg(lv))
                 size_a, size_b, size_c = len(hv), len(mv), len(lv)
-                iterations += 1
-        hv_new, mv_new, lv_new = amean[0], bmean[0], cmean[0]
-        distances = [abs(vol - hv_new), abs(vol - mv_new), abs(vol - lv_new)]
-        centroids = [hv_new, mv_new, lv_new]
+                passes += 1
+        hi_final, mid_final, lo_final = cen_hi[0], cen_mid[0], cen_lo[0]
+        distances = [abs(vol - hi_final), abs(vol - mid_final), abs(vol - lo_final)]
+        centroids = [hi_final, mid_final, lo_final]
         cluster = _indexof(distances, _array_min(distances, min_skips_na))
-        assigned = NAN if cluster == -1 else centroids[cluster]
-        assigned_hist.append(assigned)
+        chosen = NAN if cluster == -1 else centroids[cluster]
+        assigned_hist.append(chosen)
         clusters.append(cluster)
 
         # user-defined SuperTrend function, called once per bar
         src = (H[i] + L[i]) / 2.0
-        ub = src + factor * assigned
-        lb = src - factor * assigned
+        ub = src + factor * chosen
+        lb = src - factor * chosen
         plb = 0.0 if (i == 0 or _isn(lowerband_hist[i - 1])) else lowerband_hist[i - 1]
         pub = 0.0 if (i == 0 or _isn(upperband_hist[i - 1])) else upperband_hist[i - 1]
         pclose = C[i - 1] if i > 0 else NAN
@@ -138,14 +138,14 @@ def compute(bars, atr_len=10, factor=3.0, train_len=100, high_pct=0.75, mid_pct=
         out["dn_line"].append(st if C[i] < st else NAN)
         out["cluster"].append(float(cluster))
         out["atr"].append(vol)
-        out["assigned_centroid"].append(assigned)
-        out["centroid_high"].append(hv_new)
-        out["centroid_mid"].append(mv_new)
-        out["centroid_low"].append(lv_new)
+        out["assigned_centroid"].append(chosen)
+        out["centroid_high"].append(hi_final)
+        out["centroid_mid"].append(mid_final)
+        out["centroid_low"].append(lo_final)
         out["size_high"].append(float(size_a))
         out["size_mid"].append(float(size_b))
         out["size_low"].append(float(size_c))
-        out["iterations"].append(float(iterations))
+        out["passes"].append(float(passes))
         out["atr_max"].append(up_)
         out["atr_min"].append(lo_)
     zero = [0.0] * n

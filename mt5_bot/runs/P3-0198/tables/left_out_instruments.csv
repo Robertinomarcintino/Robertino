@@ -1,0 +1,17 @@
+# run P3-0198 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; M15 history rule; D-046) | cost model cm-mt5-0.1 | 2026-12-06 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | addendum 19 sha256 912a533e57d11fbea94fd50bc8e7f6e84a2ad5c658b2f3e3ec781ad0078c2bd8 | cell list sha256 4946a75db8b439e0500ea1a92ca55e0125fef7a33c549d584a25bfe1bc698522
+row,definition,tf,symbol,rule,reason
+VID-V7-F-H4-long:index,V7,H4,US500,loader rule,NoHistory (D-034): no qualifying year for US500 on H4
+VID-V7-F-H1-long:index,V7,H1,US500,loader rule,NoHistory (D-034): no qualifying year for US500 on H1
+VID-V7-F-H1-mixed:commodity_metal,V7,H1,XAUEUR,"plan rule (not affordable, programme flag affordable_H1 = 0)",excluded by the plan's rule on this bar size
+VID-V7-F-H1-mixed:commodity_metal,V7,H1,Cocoa,"plan rule (not affordable, programme flag affordable_H1 = 0)",excluded by the plan's rule on this bar size
+VID-V7-F-H1-mixed:commodity_metal,V7,H1,Coffee,"plan rule (not affordable, programme flag affordable_H1 = 0)",excluded by the plan's rule on this bar size
+VID-V7-F-H1-mixed:commodity_metal,V7,H1,Cotton,"plan rule (not affordable, programme flag affordable_H1 = 0)",excluded by the plan's rule on this bar size
+VID-V7-F-H1-mixed:commodity_metal,V7,H1,Sugar,"plan rule (not affordable, programme flag affordable_H1 = 0)",excluded by the plan's rule on this bar size
+VID-V7-F-H1-mixed:commodity_metal,V7,H1,LDSugar,"plan rule (not affordable, programme flag affordable_H1 = 0)",excluded by the plan's rule on this bar size
+VID-V7-F-H1-mixed:commodity_metal,V7,H1,XAUJPY,"plan rule (not affordable, programme flag affordable_H1 = 0)",excluded by the plan's rule on this bar size
+VID-V7-F-H1-mixed:commodity_metal,V7,H1,XPDUSD,"plan rule (not affordable, programme flag affordable_H1 = 0)",excluded by the plan's rule on this bar size
+VID-V7-F-H1-mixed:commodity_metal,V7,H1,XPTUSD,"plan rule (not affordable, programme flag affordable_H1 = 0)",excluded by the plan's rule on this bar size
+VID-V7-F-H1-mixed:commodity_metal,V7,H1,XAGAUD,"plan rule (not affordable, programme flag affordable_H1 = 0)",excluded by the plan's rule on this bar size
+VID-V7-F-H1-mixed:commodity_metal,V7,H1,XAGEUR,"plan rule (not affordable, programme flag affordable_H1 = 0)",excluded by the plan's rule on this bar size
+VID-V7-F-H1-mixed:commodity_metal,V7,H1,XAGUSD,"plan rule (not affordable, programme flag affordable_H1 = 0)",excluded by the plan's rule on this bar size
+VID-V7-F-H1-mixed:commodity_metal,V7,H1,NatGas,"plan rule (not affordable, programme flag affordable_H1 = 0)",excluded by the plan's rule on this bar size

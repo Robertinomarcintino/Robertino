@@ -1,0 +1,177 @@
+# run P3-0198 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; M15 history rule; D-046) | cost model cm-mt5-0.1 | 2026-12-06 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | addendum 19 sha256 912a533e57d11fbea94fd50bc8e7f6e84a2ad5c658b2f3e3ec781ad0078c2bd8 | cell list sha256 4946a75db8b439e0500ea1a92ca55e0125fef7a33c549d584a25bfe1bc698522
+tf,cell,symbol,n_bars,first_bar,last_bar,comm_known,affordable_flag_of_programme
+D1,long:commodity,Copper,1030,2015-01-02,2018-12-31,False,1
+D1,long:commodity,Soybeans,1515,2013-01-02,2018-12-31,True,1
+D1,long:commodity,SpotCrude,2394,2010-05-02,2018-12-31,True,1
+D1,long:commodity,Wheat,1768,2012-01-03,2018-12-31,True,1
+D1,long:commodity,XAGEUR,1503,2013-03-04,2018-12-31,False,1
+D1,long:commodity,XAGUSD,3141,2007-01-01,2018-12-31,False,1
+D1,long:commodity,XAUAUD,1793,2012-01-02,2018-12-31,False,1
+D1,long:commodity,XAUEUR,1506,2013-03-04,2018-12-31,False,1
+D1,long:commodity,XAUUSD,5231,1999-01-04,2018-12-31,False,1
+D1,long:commodity,XPTUSD,1611,2013-01-02,2018-12-31,False,1
+D1,recent:commodity,Cocoa,1015,2018-01-02,2021-12-31,True,1
+D1,recent:commodity,Coffee,1012,2018-01-02,2021-12-31,True,1
+D1,recent:commodity,Cotton,1015,2018-01-02,2021-12-31,True,1
+D1,recent:commodity,LDSugar,969,2018-01-02,2021-12-31,True,1
+D1,recent:commodity,NatGas,1033,2018-01-02,2021-12-31,True,1
+D1,recent:commodity,SpotBrent,1035,2018-01-02,2021-12-31,True,1
+D1,recent:commodity,Sugar,1013,2018-01-02,2021-12-31,True,1
+D1,recent:commodity,XAGAUD,258,2021-01-04,2021-12-31,False,1
+D1,recent:commodity,XAUCHF,258,2021-01-04,2021-12-31,False,1
+D1,recent:commodity,XAUGBP,258,2021-01-04,2021-12-31,False,1
+D1,recent:commodity,XAUJPY,1030,2018-01-02,2021-12-31,False,1
+D1,recent:commodity,XPDUSD,1029,2018-01-02,2021-12-31,False,1
+D1,recent:crypto,BCHUSD,880,2019-01-02,2021-12-31,False,1
+D1,recent:crypto,ETCUSD,1826,2017-01-01,2021-12-31,False,1
+D1,recent:crypto,ETHAUD,365,2021-01-01,2021-12-31,False,1
+D1,recent:crypto,ETHUSD,885,2019-01-02,2021-12-31,False,1
+D1,recent:crypto,LTCUSD,848,2019-01-02,2021-12-31,False,1
+D1,long:fx_cross,CADCHF,6577,1994-01-03,2018-12-31,True,1
+D1,long:fx_cross,CADJPY,3376,2007-02-12,2018-12-31,True,1
+D1,long:fx_cross,CHFJPY,7331,1992-02-19,2018-12-31,True,1
+D1,long:fx_cross,EURCAD,5027,2000-01-03,2018-12-31,True,1
+D1,long:fx_cross,EURCHF,7061,1994-01-03,2018-12-31,True,1
+D1,long:fx_cross,EURGBP,7120,1994-01-03,2018-12-31,True,1
+D1,long:fx_cross,EURJPY,6967,1994-01-03,2018-12-31,True,1
+D1,long:fx_cross,GBPCAD,3145,2008-01-02,2018-12-31,True,1
+D1,long:fx_cross,GBPCHF,6538,1996-01-02,2018-12-31,True,1
+D1,long:fx_cross,GBPJPY,7071,1994-01-03,2018-12-31,True,1
+D1,long:fx_major_minor,AUDCAD,5353,1999-01-01,2018-12-31,True,1
+D1,long:fx_major_minor,AUDCHF,6383,1995-01-02,2018-12-31,True,1
+D1,long:fx_major_minor,AUDJPY,7030,1994-01-03,2018-12-31,True,1
+D1,long:fx_major_minor,AUDNZD,6587,1994-01-03,2018-12-31,True,1
+D1,long:fx_major_minor,AUDUSD,7093,1994-01-03,2018-12-31,True,1
+D1,long:fx_major_minor,EURAUD,3876,2005-01-03,2018-12-31,True,1
+D1,long:fx_major_minor,EURNZD,5085,1999-08-20,2018-12-31,True,1
+D1,long:fx_major_minor,EURUSD,8418,1989-01-03,2018-12-31,True,1
+D1,long:fx_major_minor,GBPAUD,3146,2008-01-02,2018-12-31,True,1
+D1,long:fx_major_minor,GBPNZD,2234,2011-01-03,2018-12-31,True,1
+D1,long:fx_major_minor,GBPUSD,7098,1994-01-03,2018-12-31,True,1
+D1,long:fx_major_minor,NZDCAD,2974,2008-01-02,2018-12-31,True,1
+D1,long:fx_major_minor,NZDCHF,2987,2008-01-02,2018-12-31,True,1
+D1,long:fx_major_minor,NZDJPY,3227,2007-02-12,2018-12-31,True,1
+D1,long:fx_major_minor,NZDUSD,6967,1994-02-01,2018-12-31,True,1
+D1,long:fx_major_minor,USDCAD,7102,1994-01-03,2018-12-31,True,1
+D1,long:fx_major_minor,USDCHF,8906,1987-01-02,2018-12-31,True,1
+D1,long:fx_major_minor,USDJPY,8902,1987-01-01,2018-12-31,True,1
+D1,long:index,AUS200,2661,2009-01-02,2018-12-31,True,1
+D1,long:index,EUSTX50,1522,2013-01-02,2018-12-28,True,1
+D1,long:index,FRA40,2527,2009-03-18,2018-12-31,True,1
+D1,long:index,GER40,2764,2008-01-05,2018-12-28,True,1
+D1,long:index,HK50,2718,2008-01-07,2018-12-31,True,1
+D1,long:index,JPN225,2823,2008-02-12,2018-12-31,True,1
+D1,long:index,NAS100,2743,2009-01-02,2018-12-31,True,1
+D1,long:index,SCI25,773,2016-01-04,2018-12-31,True,1
+D1,long:index,SPA35,2778,2008-03-11,2018-12-31,True,1
+D1,long:index,UK100,2757,2008-03-06,2018-12-31,True,1
+D1,long:index,US2000,1549,2013-01-02,2018-12-31,True,1
+D1,long:index,US30,2746,2009-01-02,2018-12-31,True,1
+D1,long:index,US500,1562,2013-01-02,2018-12-31,True,1
+D1,long:index,USDX,4883,2000-01-03,2018-12-31,True,1
+H4,recent:commodity,LDSugar,1495,2020-01-02,2021-12-31,True,1
+H4,recent:commodity,NatGas,6704,2017-08-28,2021-12-31,True,1
+H4,recent:commodity,SpotBrent,6668,2017-08-28,2021-12-31,True,1
+H4,recent:commodity,XAUCHF,2583,2020-04-29,2021-12-31,False,1
+H4,recent:commodity,XAUGBP,2583,2020-04-29,2021-12-31,False,1
+H4,recent:commodity,XAUJPY,2604,2020-01-02,2021-12-31,False,1
+H4,long:fx_cross,CADCHF,17812,2007-05-10,2018-12-31,True,1
+H4,long:fx_cross,CADJPY,18694,2007-02-12,2018-12-31,True,1
+H4,long:fx_cross,CHFJPY,31353,1999-01-07,2018-12-31,True,1
+H4,long:fx_cross,EURCAD,18324,2007-05-10,2018-12-31,True,1
+H4,long:fx_cross,EURCHF,31639,1999-01-04,2018-12-31,True,1
+H4,long:fx_cross,EURGBP,31730,1999-01-04,2018-12-31,True,1
+H4,long:fx_cross,EURJPY,30931,1999-01-04,2018-12-31,True,1
+H4,long:fx_cross,GBPCAD,17883,2007-08-21,2018-12-31,True,1
+H4,long:fx_cross,GBPCHF,31461,1999-01-05,2018-12-31,True,1
+H4,long:fx_cross,GBPJPY,31700,1999-01-04,2018-12-31,True,1
+H4,long:fx_major_minor,AUDCAD,18339,2007-05-01,2018-12-31,True,1
+H4,long:fx_major_minor,AUDCHF,18270,2007-05-01,2018-12-31,True,1
+H4,long:fx_major_minor,AUDJPY,31341,1999-01-07,2018-12-31,True,1
+H4,long:fx_major_minor,AUDNZD,18237,2007-05-01,2018-12-31,True,1
+H4,long:fx_major_minor,AUDUSD,31720,1999-01-04,2018-12-31,True,1
+H4,long:fx_major_minor,EURAUD,22787,2004-06-17,2018-12-31,True,1
+H4,long:fx_major_minor,EURNZD,17776,2007-05-14,2018-12-31,True,1
+H4,long:fx_major_minor,EURUSD,31768,1999-01-04,2018-12-31,True,1
+H4,long:fx_major_minor,GBPAUD,17883,2007-08-21,2018-12-31,True,1
+H4,long:fx_major_minor,GBPNZD,13003,2010-05-10,2018-12-31,True,1
+H4,long:fx_major_minor,GBPUSD,31732,1999-01-04,2018-12-31,True,1
+H4,long:fx_major_minor,NZDCAD,17578,2007-08-20,2018-12-31,True,1
+H4,long:fx_major_minor,NZDCHF,17693,2007-08-21,2018-12-31,True,1
+H4,long:fx_major_minor,NZDJPY,18548,2007-02-12,2018-12-31,True,1
+H4,long:fx_major_minor,NZDUSD,30046,2000-01-03,2018-12-31,True,1
+H4,long:fx_major_minor,USDCAD,31728,1999-01-04,2018-12-31,True,1
+H4,long:fx_major_minor,USDCHF,31708,1999-01-04,2018-12-31,True,1
+H4,long:fx_major_minor,USDJPY,31711,1999-01-04,2018-12-31,True,1
+H4,long:index,AUS200,1522,2018-01-02,2018-12-31,True,1
+H4,long:index,EUSTX50,3872,2015-01-02,2018-12-28,True,1
+H4,long:index,FRA40,3909,2015-01-02,2018-12-31,True,1
+H4,long:index,GER40,1003,2018-01-02,2018-12-28,True,1
+H4,long:index,HK50,3987,2015-01-02,2018-12-31,True,1
+H4,long:index,JPN225,4444,2016-01-04,2018-12-31,True,1
+H4,long:index,NAS100,4410,2016-01-04,2018-12-31,True,1
+H4,long:index,UK100,4364,2016-01-04,2018-12-31,True,1
+H4,long:index,US2000,4536,2016-01-04,2018-12-31,True,1
+H4,long:index,US30,4415,2016-01-04,2018-12-31,True,1
+H1,long:fx_cross,CADCHF,69920,2007-05-10,2018-12-31,True,1
+H1,long:fx_cross,CADJPY,73240,2007-02-12,2018-12-31,True,1
+H1,long:fx_cross,CHFJPY,122505,1999-01-07,2018-12-31,True,1
+H1,long:fx_cross,EURCAD,71933,2007-05-10,2018-12-31,True,1
+H1,long:fx_cross,EURCHF,123651,1999-01-04,2018-12-31,True,1
+H1,long:fx_cross,EURGBP,123868,1999-01-04,2018-12-31,True,1
+H1,long:fx_cross,EURJPY,120762,1999-01-04,2018-12-31,True,1
+H1,long:fx_cross,GBPCAD,70027,2007-08-21,2018-12-31,True,1
+H1,long:fx_cross,GBPCHF,122873,1999-01-05,2018-12-31,True,1
+H1,long:fx_cross,GBPJPY,123850,1999-01-04,2018-12-31,True,1
+H1,long:fx_major_minor,AUDCAD,72016,2007-05-01,2018-12-31,True,1
+H1,long:fx_major_minor,AUDCHF,71771,2007-05-01,2018-12-31,True,1
+H1,long:fx_major_minor,AUDJPY,122422,1999-01-07,2018-12-31,True,1
+H1,long:fx_major_minor,AUDNZD,71712,2007-05-01,2018-12-31,True,1
+H1,long:fx_major_minor,AUDUSD,123911,1999-01-04,2018-12-31,True,1
+H1,long:fx_major_minor,EURAUD,89608,2004-06-17,2018-12-31,True,1
+H1,long:fx_major_minor,EURNZD,69845,2007-05-14,2018-12-31,True,1
+H1,long:fx_major_minor,EURUSD,124024,1999-01-04,2018-12-31,True,1
+H1,long:fx_major_minor,GBPAUD,70022,2007-08-21,2018-12-31,True,1
+H1,long:fx_major_minor,GBPNZD,50761,2010-05-10,2018-12-31,True,1
+H1,long:fx_major_minor,GBPUSD,123939,1999-01-04,2018-12-31,True,1
+H1,long:fx_major_minor,NZDCAD,69048,2007-08-20,2018-12-31,True,1
+H1,long:fx_major_minor,NZDCHF,69526,2007-08-21,2018-12-31,True,1
+H1,long:fx_major_minor,NZDJPY,72889,2007-02-12,2018-12-31,True,1
+H1,long:fx_major_minor,NZDUSD,117619,2000-01-03,2018-12-31,True,1
+H1,long:fx_major_minor,USDCAD,123865,1999-01-04,2018-12-31,True,1
+H1,long:fx_major_minor,USDCHF,123854,1999-01-04,2018-12-31,True,1
+H1,long:fx_major_minor,USDJPY,123928,1999-01-04,2018-12-31,True,1
+H1,long:index,AUS200,2643,2018-01-02,2018-12-31,True,1
+H1,long:index,FRA40,13635,2015-01-02,2018-12-31,True,1
+H1,long:index,GER40,2177,2018-01-02,2018-12-28,True,1
+H1,long:index,HK50,13017,2015-01-02,2018-12-31,True,1
+H1,long:index,JPN225,16816,2016-01-04,2018-12-31,True,1
+H1,long:index,NAS100,16839,2016-01-04,2018-12-31,True,1
+H1,long:index,UK100,16670,2016-01-04,2018-12-31,True,1
+H1,long:index,US2000,16162,2016-01-04,2018-12-31,True,1
+H1,long:index,US30,16875,2016-01-04,2018-12-31,True,1
+H1,mixed:commodity_metal,XAUAUD,16847,2016-01-04,2018-12-31,False,1
+H1,mixed:commodity_metal,XAUUSD,16836,2016-01-04,2018-12-31,False,1
+H1,mixed:commodity_metal,SpotBrent,23413,2017-08-28,2021-12-31,True,1
+H1,mixed:commodity_metal,SpotCrude,16903,2016-01-04,2018-12-31,True,1
+H1,mixed:commodity_metal,XAUCHF,9888,2020-04-29,2021-12-31,False,1
+H1,mixed:commodity_metal,XAUGBP,9889,2020-04-29,2021-12-31,False,1
+M15,long:fx_cross,EURCHF,493162,1999-01-04,2018-12-31,True,no flag for M15
+M15,long:fx_cross,EURGBP,487140,1999-01-04,2018-12-31,True,no flag for M15
+M15,long:fx_cross,EURJPY,481823,1999-01-04,2018-12-31,True,no flag for M15
+M15,long:fx_cross,GBPCHF,490136,1999-01-05,2018-12-31,True,no flag for M15
+M15,long:fx_cross,GBPJPY,493883,1999-01-04,2018-12-31,True,no flag for M15
+M15,long:fx_major_minor,AUDUSD,493633,1999-01-04,2018-12-31,True,no flag for M15
+M15,long:fx_major_minor,EURAUD,357810,2004-06-17,2018-12-31,True,no flag for M15
+M15,long:fx_major_minor,EURUSD,494852,1999-01-04,2018-12-31,True,no flag for M15
+M15,long:fx_major_minor,GBPAUD,279996,2007-08-21,2018-12-31,True,no flag for M15
+M15,long:fx_major_minor,GBPUSD,493965,1999-01-04,2018-12-31,True,no flag for M15
+M15,long:fx_major_minor,NZDUSD,468408,2000-01-03,2018-12-31,True,no flag for M15
+M15,long:fx_major_minor,USDCAD,491406,1999-01-04,2018-12-31,True,no flag for M15
+M15,long:fx_major_minor,USDCHF,493553,1999-01-04,2018-12-31,True,no flag for M15
+M15,long:fx_major_minor,USDJPY,494314,1999-01-04,2018-12-31,True,no flag for M15
+M15,long:index,FRA40,24549,2017-01-02,2018-12-31,True,no flag for M15
+M15,long:index,HK50,21509,2017-01-03,2018-12-31,True,no flag for M15
+M15,long:index,NAS100,39014,2017-01-03,2018-12-31,True,no flag for M15
+M15,long:index,US2000,36093,2017-01-03,2018-12-31,True,no flag for M15
+M15,long:index,US30,39098,2017-01-03,2018-12-31,True,no flag for M15

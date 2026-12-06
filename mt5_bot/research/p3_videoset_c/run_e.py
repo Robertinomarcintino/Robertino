@@ -93,8 +93,9 @@ def main(argv=None):
         wide_all.append(r["wide"])
         tf_ = P.trade_frame(r["a"], used, r["head"])
         if len(tf_):
-            D.SCRATCH.mkdir(parents=True, exist_ok=True)
-            tf_.to_csv(D.SCRATCH / ("trades_%s_%s.csv.gz" % (D.RUN_E, vid)), index=False, compression="gzip")
+            tdir = D.SCRATCH / "smoke" if smoke else D.SCRATCH
+            tdir.mkdir(parents=True, exist_ok=True)
+            tf_.to_csv(tdir / ("trades_%s_%s.csv.gz" % (D.RUN_E, vid)), index=False, compression="gzip")
         reg.append(P.registry_row(r["head"], r["a"], run.run_id, dh, date, "video:" + ",".join(used), tf))
         w = r["wide"].iloc[0]
         log("%s %s: %d instruments, %d trades, A %s / mean %.4f / t %.2f, B %s / mean %.4f / t %.2f, survivor=%s (%.0fs)" % (
@@ -126,7 +127,7 @@ def main(argv=None):
     assert reg_df["variant_id"].is_unique and len(reg_df) == len(used_rows)
     reg_df.to_csv(reg_path, index=False, lineterminator="\n", compression="gzip")
     outputs.append(str(reg_path))
-    notes = {"wall_seconds": round(time.time() - t0, 1), "date_range": date_range, "smoke": smoke, "rows_run": len(used_rows), "n_counted": len(used_rows), "n_pass_A": int(wide["pass_A"].sum()),
+    notes = {"smoke_before_logged_run": "scratch smoke runs of this script (E: all rows; F: 2 cells, 20 benchmark sets) and of the control function on one cell, on the same code, before this run; no rule, parameter or list was changed because of their figures", "wall_seconds": round(time.time() - t0, 1), "date_range": date_range, "smoke": smoke, "rows_run": len(used_rows), "n_counted": len(used_rows), "n_pass_A": int(wide["pass_A"].sum()),
              "n_survivors": int(wide["survivor"].sum()), "left_out": [x["row"] + ":" + x["symbol"] for x in left_out], "trades_dir": str(D.SCRATCH), "registry": str(reg_path),
              "labels_in_one_reading_only_total": int(pd.DataFrame(lab_rows)["labels_in_one_reading_only"].sum()), "readings": AT.__doc__, **hashes}
     runlog.finish_run(run, outputs, "ok" if not left_out else "ok_with_left_out_instruments", notes=notes)

@@ -1,0 +1,5 @@
+# run P3-0197 | data 8c1cdac9326c644a | D1 1987-01-01 .. 2021-12-31; H1 1999-01-04 .. 2018-12-31; H4 1999-01-04 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-06 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | addendum 19 sha256 912a533e57d11fbea94fd50bc8e7f6e84a2ad5c658b2f3e3ec781ad0078c2bd8
+tf,track,group,cell,setup,filter,exit,variant_id,n,stop_in_range,min_stop_ATR20,p01_stop_ATR20,median_stop_ATR20,max_stop_ATR20,min_r,max_r,n_r_below_minus_3,n_r_above_plus_10
+D1,video,E1,video:E1,V7,ema200,XS_AT,VID-V7-E1-D1-video,368,1.5,1.103,1.15344,1.44476,2.07798,-2.20202,38.2087,0,5
+H4,video,E2,video:E2,V7,ema200,XS_AT,VID-V7-E2-H4-video,1094,1.5,0.981958,1.10978,1.47626,2.35914,-4.22491,37.4358,3,15
+H1,video,E3,video:E3,V7,ema200,XS_AT,VID-V7-E3-H1-video,3591,1.5,0.877299,1.04525,1.48732,2.55458,-19.19,22.4935,26,51

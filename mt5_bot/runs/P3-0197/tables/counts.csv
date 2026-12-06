@@ -1,0 +1,10 @@
+# run P3-0197 | data 8c1cdac9326c644a | D1 1987-01-01 .. 2021-12-31; H1 1999-01-04 .. 2018-12-31; H4 1999-01-04 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-06 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | addendum 19 sha256 912a533e57d11fbea94fd50bc8e7f6e84a2ad5c658b2f3e3ec781ad0078c2bd8
+scope,tested,passed_A,survivors,expected_passed_A_by_chance,expected_survivors_by_chance,defs_with_no_trade
+all,3,0,0,0.00405,9.315e-05,0
+tf=D1,1,0,0,0.00135,3.105e-05,0
+tf=H1,1,0,0,0.00135,3.105e-05,0
+tf=H4,1,0,0,0.00135,3.105e-05,0
+setup=V7,3,0,0,0.00405,9.315e-05,0
+tf=D1 setup=V7,1,0,0,0.00135,3.105e-05,0
+tf=H1 setup=V7,1,0,0,0.00135,3.105e-05,0
+tf=H4 setup=V7,1,0,0,0.00135,3.105e-05,0

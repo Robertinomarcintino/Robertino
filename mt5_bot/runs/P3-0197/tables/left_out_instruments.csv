@@ -1,0 +1,6 @@
+# run P3-0197 | data 8c1cdac9326c644a | D1 1987-01-01 .. 2021-12-31; H1 1999-01-04 .. 2018-12-31; H4 1999-01-04 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-06 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | addendum 19 sha256 912a533e57d11fbea94fd50bc8e7f6e84a2ad5c658b2f3e3ec781ad0078c2bd8
+row,definition,tf,symbol,rule,reason
+E1,V7,D1,BTCUSD,"plan rule (not affordable, programme flag affordable_D1 = 0)",excluded by the plan's rule on this bar size
+E2,V7,H4,US500,loader rule,NoHistory (D-034): no qualifying year for US500 on H4
+E3,V7,H1,ETHUSD,"plan rule (not affordable, programme flag affordable_H1 = 0)",excluded by the plan's rule on this bar size
+E3,V7,H1,US500,loader rule,NoHistory (D-034): no qualifying year for US500 on H1

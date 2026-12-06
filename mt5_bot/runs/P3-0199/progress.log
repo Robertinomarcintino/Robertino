@@ -1,0 +1,21 @@
+20:11:42 run P3-0199 started (smoke=False); a drawn holding time of 0 bars is taken as 1 bar (decision D-117)
+20:11:43 block E E1: 6 instruments
+20:11:43 block E E2: 6 instruments
+20:11:44 block E E3: 5 instruments
+20:11:58 block F cell D1:long:commodity: 3 control rows
+20:11:58 block F cell D1:recent:commodity: 3 control rows
+20:11:58 block F cell D1:recent:crypto: 3 control rows
+20:11:58 block F cell D1:long:fx_cross: 3 control rows
+20:11:58 block F cell D1:long:fx_major_minor: 3 control rows
+20:11:58 block F cell D1:long:index: 3 control rows
+20:11:58 block F cell H4:recent:commodity: 3 control rows
+20:11:58 block F cell H4:long:fx_cross: 3 control rows
+20:11:58 block F cell H4:long:fx_major_minor: 3 control rows
+20:11:58 block F cell H4:long:index: 3 control rows
+20:11:58 block F cell H1:long:fx_cross: 3 control rows
+20:11:58 block F cell H1:long:fx_major_minor: 3 control rows
+20:11:58 block F cell H1:long:index: 3 control rows
+20:11:58 block F cell H1:mixed:commodity_metal: 3 control rows
+20:11:58 block F cell M15:long:fx_cross: 3 control rows
+20:11:58 block F cell M15:long:fx_major_minor: 3 control rows
+20:11:58 block F cell M15:long:index: 3 control rows

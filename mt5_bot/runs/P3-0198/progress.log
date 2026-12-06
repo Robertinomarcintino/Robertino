@@ -1,0 +1,18 @@
+20:11:26 run P3-0198 started (smoke=False); 17 cells; cell list matches the 17 live cells of P3-0194
+20:11:36 cell D1:long:commodity: 10 of 10 instruments, 273 trades, 0s
+20:11:36 cell D1:recent:commodity: 12 of 12 instruments, 83 trades, 0s
+20:11:36 cell D1:recent:crypto: 5 of 5 instruments, 41 trades, 0s
+20:11:36 cell D1:long:fx_cross: 10 of 10 instruments, 876 trades, 0s
+20:11:36 cell D1:long:fx_major_minor: 18 of 18 instruments, 1406 trades, 0s
+20:11:36 cell D1:long:index: 14 of 14 instruments, 504 trades, 0s
+20:11:36 cell H4:recent:commodity: 6 of 6 instruments, 330 trades, 0s
+20:11:36 cell H4:long:fx_cross: 10 of 10 instruments, 3344 trades, 0s
+20:11:36 cell H4:long:fx_major_minor: 18 of 18 instruments, 5584 trades, 0s
+20:11:36 cell H4:long:index: 10 of 11 instruments, 487 trades, 0s
+20:11:36 cell H1:long:fx_cross: 10 of 10 instruments, 11286 trades, 1s
+20:11:36 cell H1:long:fx_major_minor: 18 of 18 instruments, 19772 trades, 1s
+20:11:36 cell H1:long:index: 9 of 10 instruments, 1588 trades, 0s
+20:11:36 cell H1:mixed:commodity_metal: 6 of 19 instruments, 1269 trades, 0s
+20:11:36 cell M15:long:fx_cross: 5 of 5 instruments, 24611 trades, 1s
+20:11:36 cell M15:long:fx_major_minor: 9 of 9 instruments, 46887 trades, 2s
+20:11:36 cell M15:long:index: 5 of 5 instruments, 2173 trades, 0s

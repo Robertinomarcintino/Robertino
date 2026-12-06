@@ -1,0 +1,19 @@
+# run P3-0197 | data 8c1cdac9326c644a | D1 1987-01-01 .. 2021-12-31; H1 1999-01-04 .. 2018-12-31; H4 1999-01-04 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-06 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | addendum 19 sha256 912a533e57d11fbea94fd50bc8e7f6e84a2ad5c658b2f3e3ec781ad0078c2bd8
+row,tf,symbol,boundary_epoch,boundary_date,boundary_source,track,first_bar,last_bar,n_bars,affordable_flag_of_programme
+E1,D1,ETHUSD,1606780800,2020-12-01,cell D1 recent:crypto (quantile),recent,2019-01-02,2021-12-31,885,1
+E1,D1,XAUUSD,1441065600,2015-09-01,cell D1 long:commodity (quantile),long,1999-01-04,2018-12-31,5231,1
+E1,D1,EURUSD,1356998400,2013-01-01,cell D1 long:fx_major_minor (fixed),long,1989-01-03,2018-12-31,8418,1
+E1,D1,USDJPY,1356998400,2013-01-01,cell D1 long:fx_major_minor (fixed),long,1987-01-01,2018-12-31,8902,1
+E1,D1,US500,1356998400,2013-01-01,cell D1 long:index (fixed),long,2013-01-02,2018-12-31,1562,1
+E1,D1,NAS100,1356998400,2013-01-01,cell D1 long:index (fixed),long,2009-01-02,2018-12-31,2743,1
+E2,H4,BTCUSD,1522540800,2018-04-01,"no surviving H4 cell holds BTCUSD: the programme's rule (quantile, track long) on its own bars",long,2016-01-03,2018-12-31,3042,1
+E2,H4,ETHUSD,1604188800,2020-11-01,"no surviving H4 cell holds ETHUSD: the programme's rule (quantile, track recent) on its own bars",recent,2018-06-29,2021-12-31,6037,1
+E2,H4,XAUUSD,1577836800,2020-01-01,cell H4 mixed:commodity_metal (fixed),long,2016-01-04,2018-12-31,4453,1
+E2,H4,EURUSD,1356998400,2013-01-01,cell H4 long:fx_major_minor (fixed),long,1999-01-04,2018-12-31,31768,1
+E2,H4,USDJPY,1356998400,2013-01-01,cell H4 long:fx_major_minor (fixed),long,1999-01-04,2018-12-31,31711,1
+E2,H4,NAS100,1512086400,2017-12-01,cell H4 long:index (quantile),long,2016-01-04,2018-12-31,4410,1
+E3,H1,BTCUSD,1522540800,2018-04-01,"no surviving H1 cell holds BTCUSD: the programme's rule (quantile, track long) on its own bars",long,2016-01-03,2018-12-31,11824,1
+E3,H1,XAUUSD,1577836800,2020-01-01,cell H1 mixed:commodity_metal (fixed),long,2016-01-04,2018-12-31,16836,1
+E3,H1,EURUSD,1356998400,2013-01-01,cell H1 long:fx_major_minor (fixed),long,1999-01-04,2018-12-31,124024,1
+E3,H1,USDJPY,1356998400,2013-01-01,cell H1 long:fx_major_minor (fixed),long,1999-01-04,2018-12-31,123928,1
+E3,H1,NAS100,1512086400,2017-12-01,cell H1 long:index (quantile),long,2016-01-04,2018-12-31,16839,1

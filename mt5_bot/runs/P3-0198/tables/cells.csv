@@ -1,0 +1,19 @@
+# run P3-0198 | data 8c1cdac9326c644a | 1987-01-01 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31; M15 history rule; D-046) | cost model cm-mt5-0.1 | 2026-12-06 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | addendum 19 sha256 912a533e57d11fbea94fd50bc8e7f6e84a2ad5c658b2f3e3ec781ad0078c2bd8 | cell list sha256 4946a75db8b439e0500ea1a92ca55e0125fef7a33c549d584a25bfe1bc698522
+tf,track,group,cell,n_listed,n_instruments,dropped,boundary_epoch,boundary_date,boundary_rule,share_bars_before_fixed_date,t_first,t_last,boundary_matches_P3_0194,n_instruments_P3_0194
+D1,long,commodity,long:commodity,10,10,False,1441065600,2015-09-01,quantile,0.30751,915408000,1546214400,True,10
+D1,recent,commodity,recent:commodity,12,12,False,1577836800,2020-01-01,fixed,0.459849,1514851200,1640908800,True,12
+D1,recent,crypto,recent:crypto,5,5,False,1606780800,2020-12-01,quantile,0.389675,1483228800,1640908800,True,5
+D1,long,fx_cross,long:fx_cross,10,10,False,1356998400,2013-01-01,fixed,0.716573,698457600,1546214400,True,10
+D1,long,fx_major_minor,long:fx_major_minor,18,18,False,1356998400,2013-01-01,fixed,0.70429,536457600,1546214400,True,18
+D1,long,index,long:index,14,14,False,1356998400,2013-01-01,fixed,0.402086,946857600,1546214400,True,14
+H4,recent,commodity,recent:commodity,6,6,False,1609459200,2021-01-01,quantile,0.317047,1503878400,1640980800,True,6
+H4,long,fx_cross,long:fx_cross,10,10,False,1356998400,2013-01-01,fixed,0.638416,915436800,1546286400,True,10
+H4,long,fx_major_minor,long:fx_major_minor,18,18,False,1356998400,2013-01-01,fixed,0.606336,915436800,1546286400,True,18
+H4,long,index,long:index,11,10,False,1512086400,2017-12-01,quantile,0,1420156800,1546286400,True,10
+H1,long,fx_cross,long:fx_cross,10,10,False,1356998400,2013-01-01,fixed,0.637218,915440400,1546297200,True,10
+H1,long,fx_major_minor,long:fx_major_minor,18,18,False,1356998400,2013-01-01,fixed,0.6053,915436800,1546297200,True,18
+H1,long,index,long:index,10,9,False,1512086400,2017-12-01,quantile,0,1420156800,1546297200,True,9
+H1,mixed,commodity_metal,mixed:commodity_metal,19,6,False,1577836800,2020-01-01,fixed,0.673531,1451865600,1640991600,True,19
+M15,long,fx_cross,long:fx_cross,5,5,False,1356998400,2013-01-01,fixed,0.697158,915442200,1546299900,True,5
+M15,long,fx_major_minor,long:fx_major_minor,9,9,False,1356998400,2013-01-01,fixed,0.671728,915436800,1546299900,True,9
+M15,long,index,long:index,5,5,False,1525132800,2018-05-01,quantile,0,1483347600,1546299900,True,5

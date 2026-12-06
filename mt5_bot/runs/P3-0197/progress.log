@@ -1,0 +1,4 @@
+20:11:13 run P3-0197 started (smoke=False); rows E1..E3
+20:11:15 E1 D1: 6 instruments, 368 trades, A 263 / mean 0.2108 / t 1.23, B 105 / mean 0.5580 / t 1.34, survivor=False (0s)
+20:11:18 E2 H4: 6 instruments, 1094 trades, A 745 / mean 0.1366 / t 1.46, B 349 / mean 0.2736 / t 1.37, survivor=False (0s)
+20:11:21 E3 H1: 5 instruments, 3591 trades, A 2507 / mean 0.0512 / t 0.93, B 1084 / mean 0.0146 / t 0.19, survivor=False (0s)

@@ -1,0 +1,19 @@
+# run P3-0197 | data 8c1cdac9326c644a | D1 1987-01-01 .. 2021-12-31; H1 1999-01-04 .. 2018-12-31; H4 1999-01-04 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-06 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | addendum 19 sha256 912a533e57d11fbea94fd50bc8e7f6e84a2ad5c658b2f3e3ec781ad0078c2bd8
+tf,track,group,cell,setup,filter,exit,variant_id,symbol,signals,n_taken,n_blocked_one_position,n_no_entry_bar,n_bad_atr,n_entry_hour_fails_spread_test,n_entry_price_at_or_beyond_stop,n_stop_order_not_filled,n_data_ends_before_exit,labels_buy_after_warmup,labels_sell_after_warmup
+D1,video,E1,video:E1,V7,ema200,XS_AT,VID-V7-E1-D1-video,ETHUSD,6,6,0,0,0,0,0,0,0,7,7
+D1,video,E1,video:E1,V7,ema200,XS_AT,VID-V7-E1-D1-video,XAUUSD,65,65,0,0,0,0,0,0,0,61,60
+D1,video,E1,video:E1,V7,ema200,XS_AT,VID-V7-E1-D1-video,EURUSD,117,116,0,0,0,0,0,0,1,107,108
+D1,video,E1,video:E1,V7,ema200,XS_AT,VID-V7-E1-D1-video,USDJPY,130,129,0,0,0,0,0,0,1,119,119
+D1,video,E1,video:E1,V7,ema200,XS_AT,VID-V7-E1-D1-video,US500,19,18,0,0,0,0,0,0,1,16,17
+D1,video,E1,video:E1,V7,ema200,XS_AT,VID-V7-E1-D1-video,NAS100,35,34,0,0,0,0,0,0,1,30,31
+H4,video,E2,video:E2,V7,ema200,XS_AT,VID-V7-E2-H4-video,BTCUSD,35,35,0,0,0,0,0,0,0,37,36
+H4,video,E2,video:E2,V7,ema200,XS_AT,VID-V7-E2-H4-video,ETHUSD,74,73,0,0,0,0,0,0,1,70,70
+H4,video,E2,video:E2,V7,ema200,XS_AT,VID-V7-E2-H4-video,XAUUSD,55,54,0,0,0,0,0,0,1,50,50
+H4,video,E2,video:E2,V7,ema200,XS_AT,VID-V7-E2-H4-video,EURUSD,440,439,0,0,0,0,0,0,1,404,403
+H4,video,E2,video:E2,V7,ema200,XS_AT,VID-V7-E2-H4-video,USDJPY,436,435,0,0,0,0,0,0,1,390,390
+H4,video,E2,video:E2,V7,ema200,XS_AT,VID-V7-E2-H4-video,NAS100,59,58,0,0,0,0,0,0,1,58,58
+H1,video,E3,video:E3,V7,ema200,XS_AT,VID-V7-E3-H1-video,BTCUSD,124,124,0,0,0,0,0,0,0,113,113
+H1,video,E3,video:E3,V7,ema200,XS_AT,VID-V7-E3-H1-video,XAUUSD,221,221,0,0,0,0,0,0,0,203,203
+H1,video,E3,video:E3,V7,ema200,XS_AT,VID-V7-E3-H1-video,EURUSD,1548,1509,0,0,0,39,0,0,0,1393,1393
+H1,video,E3,video:E3,V7,ema200,XS_AT,VID-V7-E3-H1-video,USDJPY,1531,1491,0,0,0,40,0,0,0,1353,1354
+H1,video,E3,video:E3,V7,ema200,XS_AT,VID-V7-E3-H1-video,NAS100,246,246,0,0,0,0,0,0,0,219,219

@@ -1,0 +1,66 @@
+{
+  "run_id": "P3-0199",
+  "started_utc": "2026-12-06T20:11:42Z",
+  "script": "research/p3_videoset_c/run_g.py",
+  "arguments": [],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "ab3a4094a14f45931db20654a9aaf50d04756265",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/runs/P3-0199/tables/controls_v7.csv"
+  ],
+  "study": "S3az-videos-part2a-controls",
+  "source": "real",
+  "counted": false,
+  "loader_rules": "loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061",
+  "cell_list_sha256": "4946a75db8b439e0500ea1a92ca55e0125fef7a33c549d584a25bfe1bc698522",
+  "code_file_sha256": {
+    "research/p3_videoset_c/defs.py": "5e12245db76966cab7f2b6b563e9cb8cc6d05e7a4fd89dd881303855f75d9084",
+    "research/p3_videoset_c/alphatrend.py": "9a3ceba9f9776e897e8e4ba0b22e66b4151b6ca02c4c3e99a423cf6db7153b0d",
+    "research/p3_videoset_c/reference.py": "afc4630aae1ebc4ff6f78019c8626e918ec96984e03a046024c645c9ebde6ba6",
+    "research/p3_videoset_c/wrapper.py": "b1fbaa911be4814cee10c4ce54fbe13b443e5c76bcd25555209dfd13302b7461",
+    "research/p3_videoset_c/pipeline.py": "f60956065cfa78813944e77e37188bd0e67c1438658bbf395effc4023cdb1e5a",
+    "research/p3_videoset_c/runcommon.py": "8eef8d33e1535dbddbc1342a7016aeae4438bc69feec06fd55e99b627d01ce51",
+    "research/p3_videoset/kernel.py": "078ab6d1eab9f551771b845754086baf0e230173af3a884c80aca5d0b07c70dd",
+    "research/p3_videoset/signals.py": "4e65cb636dc84fa17c8dec43a6d7858760fe2a2b189d1a489f4fa5a59d74cf1b",
+    "research/p3_videoset/sim.py": "c1c50709023c46ea4d5ed570d4a6f0a7bfa67c291ee272ff20aab5ba0e053d14",
+    "research/p3_videoset/analysis.py": "39f206b68eafdc5840851aae15dd677042c8c495dfb8fb1257464eebbce8991d",
+    "research/p3_videoset/control.py": "b0f8d0135947b569b9cbd203d76f2d8f8520eecf03a2e81b9fecf51eeca7985c",
+    "research/p3_videoset/data.py": "a8bab41acad487d6e21d4673757bfc71a856e627ff2a08b5d47f14d17ab072f2",
+    "research/p3_videoset/defs.py": "82ce45ce6026f9d8aab78edcbb17ce340a78ed4cce1c54798c4bc4c687a72785",
+    "research/p3_videoset/pipeline.py": "8f91ab33f27eefab5bd24cdfa951743f2e61a65eef962f70f50e2fb07fca99a7",
+    "research/p3_videoset_c/run_g.py": "a2736c3ebc506f35a40e994410fa26f93067999b3f51e07ead029fe715cc31e0"
+  },
+  "addendum19_sha256": "912a533e57d11fbea94fd50bc8e7f6e84a2ad5c658b2f3e3ec781ad0078c2bd8",
+  "data_hash_full": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "cell_list_file_sha256": "4946a75db8b439e0500ea1a92ca55e0125fef7a33c549d584a25bfe1bc698522",
+  "correction": "a drawn holding time of 0 bars is taken as 1 bar (decision D-117)",
+  "decision": "D-117",
+  "reads_runs": [
+    "P3-0197",
+    "P3-0198"
+  ],
+  "finished_utc": "2026-12-06T20:11:58Z",
+  "notes": {
+    "wall_seconds": 16.2,
+    "smoke": false,
+    "correction": "a drawn holding time of 0 bars is taken as 1 bar (decision D-117)",
+    "reads_runs": [
+      "P3-0197",
+      "P3-0198"
+    ],
+    "n_sets_controls": 100,
+    "control_seed_base": 20261221,
+    "rows_controlled": 20,
+    "rows_above_p95_A": 10,
+    "rows_above_p95_B": 6,
+    "table_rows_thin_below_90pct": 0,
+    "counted": false,
+    "registry_rows": 0,
+    "addendum19_sha256": "912a533e57d11fbea94fd50bc8e7f6e84a2ad5c658b2f3e3ec781ad0078c2bd8",
+    "data_hash_full": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+    "cell_list_file_sha256": "4946a75db8b439e0500ea1a92ca55e0125fef7a33c549d584a25bfe1bc698522"
+  }
+}

@@ -1,0 +1,11 @@
+# run P3-0197 | data 8c1cdac9326c644a | D1 1987-01-01 .. 2021-12-31; H1 1999-01-04 .. 2018-12-31; H4 1999-01-04 .. 2021-12-31 (discovery; long track to 2018-12-31, recent track to 2021-12-31) | cost model cm-mt5-0.1 | 2026-12-06 | loader rules v5: D-034, D-035, M15, D-046, D-056, D-057, D-061 | addendum 19 sha256 912a533e57d11fbea94fd50bc8e7f6e84a2ad5c658b2f3e3ec781ad0078c2bd8
+tf,track,group,cell,setup,filter,exit,variant_id,part,n,n_stop,n_gap_stop,n_bar_limit_or_second_close,n_channel_trail_stop,n_opposite_signal_at_open,n_close_in_upper_half,ended_by_bar_limit,bar_limit,mean_held_bars,median_held_bars
+D1,video,E1,video:E1,V7,ema200,XS_AT,VID-V7-E1-D1-video,A,263,168,1,0,0,94,0,0,1024,26.5627,14
+D1,video,E1,video:E1,V7,ema200,XS_AT,VID-V7-E1-D1-video,B,105,59,1,0,0,45,0,0,1024,30.219,17
+D1,video,E1,video:E1,V7,ema200,XS_AT,VID-V7-E1-D1-video,all,368,227,2,0,0,139,0,0,1024,27.606,15.5
+H4,video,E2,video:E2,V7,ema200,XS_AT,VID-V7-E2-H4-video,A,745,482,13,0,0,250,0,0,1024,26.8309,13
+H4,video,E2,video:E2,V7,ema200,XS_AT,VID-V7-E2-H4-video,B,349,233,2,0,0,114,0,0,1024,24.8883,12
+H4,video,E2,video:E2,V7,ema200,XS_AT,VID-V7-E2-H4-video,all,1094,715,15,0,0,364,0,0,1024,26.2112,13
+H1,video,E3,video:E3,V7,ema200,XS_AT,VID-V7-E3-H1-video,A,2507,1658,39,0,0,810,0,0,1024,29.9254,17
+H1,video,E3,video:E3,V7,ema200,XS_AT,VID-V7-E3-H1-video,B,1084,711,15,0,0,358,0,0,1024,25.3496,14
+H1,video,E3,video:E3,V7,ema200,XS_AT,VID-V7-E3-H1-video,all,3591,2369,54,0,0,1168,0,0,1024,28.5441,16

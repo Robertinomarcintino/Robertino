@@ -38,6 +38,7 @@ if str(MT5) not in sys.path:
 from . import units as U  # noqa: E402
 
 LEVELS = ("alone", "pairs")
+SIDES = ("both", "long", "short")
 GROUP_A = ("fx_major_minor", "fx_cross", "index", "commodity", "crypto")
 EXCLUDED_GROUPS = ("duplicate_contract",)
 BAR_SIZES = ("M15", "H1", "H4", "D1")
@@ -454,8 +455,26 @@ def _canon_signature(d: dict) -> str:
                         "comps": [{"indicator": c["indicator"], "params": c["params"]} for c in d["components"]]})
 
 
+def one_sided_spec(sp: "Spec", sides: str):
+    """Part K: the spec as a one-sided setup. Only ``sides`` opens trades; the opposite mark or flip still closes an open trade at its close (opposite_exits stays true) and opens nothing.
+    None where the spec can only trade the other side (it has no event on this side)."""
+    have = sp.sides()
+    if have not in ("both", sides):
+        return None
+    ex = json.loads(json.dumps(sp.exit))
+    ex["sides"] = sides
+    ns = list(sp.notes) + ["%s side only (list of one-sided units)" % sides]
+    return Spec(sp.key, sp.indicator, sp.role, sp.label, sp.entry, sp.keys, ex, ns, sp.flags, sp.own_levels)
+
+
+def own_setup_id(d: dict, sides: str) -> str:
+    """Own unit ids for a one-sided list: the setup id is derived from the rules AND the list's side, so that the unit never has the id of the same rules in a list of both sides."""
+    base = U.Unit.from_dict(d).setup_id
+    return "S" + U.sha256_text("%s|sides-list|%s" % (base, sides))[:12]
+
+
 def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test_warmup=None, meta_defaults=None, universe=None, afford=None, bars_file_exists=None, same_as=None, charts=None,
-               only_tf: str = None, only_track: str = None, track_of=None, has_history=None) -> dict:
+               only_tf: str = None, only_track: str = None, track_of=None, has_history=None, sides: str = "both") -> dict:
     """Pure function (the CLI writes the files): returns {"json_text", "md_text", "units", "counts", ...}. Every argument after addendum_id is an injection point for tests; the defaults read the project."""
     if level not in LEVELS:
         raise MakeLevelError("level %r unknown (known: %s)" % (level, ", ".join(LEVELS)))
@@ -475,6 +494,17 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
     check_rules_still_match(roles_mod, meta_defaults)
     questions, not_listed = [], []
     specs = build_specs(roles_mod, questions, not_listed)
+    if sides not in SIDES:
+        raise MakeLevelError("sides %r unknown (known: %s)" % (sides, ", ".join(SIDES)))
+    if sides != "both":
+        one = []
+        for sp in specs:
+            o = one_sided_spec(sp, sides)
+            if o is None:
+                not_listed.append({"indicator": sp.indicator, "item": "%s '%s'" % (sp.role, sp.label), "reason": "has no %s event (a %s-only setup): nothing to trade in a %s-only list" % (sides, sp.sides(), sides)})
+            else:
+                one.append(o)
+        specs = one
     chart_list = charts if charts is not None else charts_for_group(group, universe, afford, bars_file_exists)
     if only_tf is not None:                                               # one list per group and bar size (run log D-146 (2))
         if only_tf not in BAR_SIZES:
@@ -548,6 +578,8 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
                     for pa, la in va:
                         wb, wa = _w(b.indicator, pb), _w(a.indicator, pa)
                         d = pair_unit_dict(b, a, sym, tf, pb, wb, pa, wa)
+                        if sides != "both":
+                            d["setup_id"] = own_setup_id(d, sides)
                         sig = _canon_signature(d)
                         pkey = "pair|%s|%s" % (a.key, b.key)
                         if (sym, tf, sig) in seen_sig:
@@ -576,6 +608,8 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
                     wcache[wk] = int(test_warmup(sp.indicator, {k: v for k, v in params.items() if k != "tf_minutes"}, tfm))
                 w = wcache[wk]
                 d = unit_dict(sp, sym, tf, params, w)
+                if sides != "both":
+                    d["setup_id"] = own_setup_id(d, sides)
                 sig = _canon_signature(d)
                 if (sym, tf, sig) in seen_sig:
                     prev = seen_sig[(sym, tf, sig)]
@@ -592,9 +626,11 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
                 warm.setdefault((sp.indicator, tf, vlabel), w)
     units.sort(key=lambda x: (x[3].instrument, BAR_SIZES.index(x[3].tf), x[0], x[1]))
     uds = [x[3].to_dict(with_hash=True) for x in units]
-    header = {"schema": U.SCHEMA, "list_id": "p3_exact_%s_group%s_%s%s%s" % (level, group, "%s_" % only_tf if only_tf else "", "%s_" % only_track if only_track else "", addendum_id), "level": level,
+    header = {"schema": U.SCHEMA, "list_id": "p3_exact_%s_group%s_%s%s%s%s" % (level, group, "%s_" % only_tf if only_tf else "", "%s_" % only_track if only_track else "", "%sonly_" % sides if sides != "both" else "", addendum_id), "level": level,
               "addendum": str(addendum_id), "group": group,
               "n_units": len(uds), "units": uds}
+    if sides != "both":
+        header["sides"] = sides
     if only_tf is not None:
         header["bar_size"] = only_tf
     if only_track is not None:
@@ -607,7 +643,7 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
     ids = [u[3].unit_id for u in units]
     assert len(set(ids)) == len(ids), "duplicate unit ids"
     res = {"json_text": json_text, "units": [x[3] for x in units], "specs": kept, "all_specs": specs, "same_as_pairs": header["same_as_pairs"], "not_listed": not_listed + dup_notes[:50], "n_dup": len(dup_notes), "questions": questions, "charts": chart_list, "warmups": warm,
-           "table": table, "bar_sizes": bar_sizes, "spec_counts": spec_counts, "chart_counts": chart_counts, "level": level, "n_pair_setups": len(pair_specs), "roles_sha256": None, "no_history": no_history}
+           "table": table, "bar_sizes": bar_sizes, "spec_counts": spec_counts, "chart_counts": chart_counts, "level": level, "sides": sides, "n_pair_setups": len(pair_specs), "roles_sha256": None, "no_history": no_history}
     try:
         res["roles_sha256"] = hashlib.sha256(Path(roles_mod.__file__).read_bytes()).hexdigest()
     except Exception:                                                     # noqa: BLE001 - a stand-in roles module has no file
@@ -656,6 +692,13 @@ def companion_text(level: str, group: str, addendum_id: str, res: dict, roles_mo
           "- Bar sizes (roles.py bar_sizes): ml_nn_engine daily only; ict_turtle its published range (60 minutes) on M15 and two ranges on each larger bar size (H1: 240 and 1440 minutes; H4: 1440 and 10080; D1: 10080 and 43200), each its own unit with higher_tf_minutes in the component. ict_turtle and ict_unicorn carry window_from = first_ready in their component settings (the test setting of roles.py).",
           "- Warm-up bars per component come from roles.test_warmup(indicator, parameters, bar size in minutes) at the time the list was made; events on bars up to and including that index are discarded.",
           "- Charts: universe rows of the long and recent tracks that are not duplicate_contract; group A = %s; a chart is listed when the programme's affordability flag of the bar size is True (M15: the H1 flag and an M15 bars file)." % ", ".join(GROUP_A), ""]
+    if res.get("sides", "both") != "both":
+        sd = res["sides"]
+        op = "sell" if sd == "long" else "buy"
+        L += ["## One-sided list (%s only)" % sd, "",
+              "- Only %s entries open trades. A %s mark (or a flip to the other state) closes an open %s trade at its close, as in the list of both sides, and opens nothing." % (sd, op, sd),
+              "- A setup that has no %s event is not listed (see the not-listed table). The unit ids are their own: the setup id is derived from the rules and the side of the list, so no unit has the id of the same rules in a list of both sides. Header field: sides = %s." % (sd, sd),
+              "- These are counted as their own units, separate from any list of both sides.", ""]
     # ---- counts
     L += ["## Counts", ""]
     roles = ["pair"] if pairs else ["signal", "direction", "zone"]
@@ -767,10 +810,11 @@ def main(argv=None) -> int:
     ap.add_argument("--addendum-id", required=True)
     ap.add_argument("--out", required=True, help="folder for units_<ID>.json and units_<ID>.md")
     ap.add_argument("--tf", default=None, choices=BAR_SIZES, help="only the charts of this bar size (one list per group and bar size)")
+    ap.add_argument("--sides", default="both", choices=SIDES, help="both (default, today's lists byte for byte) | long | short: only that side opens trades; the opposite mark closes an open trade at its close and opens nothing")
     ap.add_argument("--track", default=None, choices=("long", "recent"), help="only the instruments of this history track (their zones differ)")
     a = ap.parse_args(argv)
     try:
-        res = make_level(a.level, a.group, a.addendum_id, only_tf=a.tf, only_track=a.track, has_history=discovery_history_exists)
+        res = make_level(a.level, a.group, a.addendum_id, only_tf=a.tf, only_track=a.track, sides=a.sides, has_history=discovery_history_exists)
     except MakeLevelError as e:
         print("make_level: %s" % e, file=sys.stderr)
         return 2

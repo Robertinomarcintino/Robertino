@@ -1,6 +1,12 @@
 # PLAN — MetaTrader 5 bot for Pepperstone Razor
 
-**Status: v1.4 — 2026-12-06, changed on the owner's instruction (run log O-181, O-182, O-183).**
+**Status: v1.5 — 2026-12-07, changed on the owner's instruction (run log O-197, O-198, O-199).**
+Change from v1.4: section 11.9 is new and the last sentence of section 11.8 is replaced. For the
+exact-indicator track the comparison of each indicator copy with the chart platform is no longer a
+condition for testing. Everything else is v1.4, unchanged. Written before any result of that track
+existed (no unit has been run).
+
+History of v1.4 (2026-12-06, owner's instructions O-181, O-182, O-183):
 Sections 1 to 10 are v1.3 as frozen on 2026-12-03, unchanged. Section 11 is new and governs one
 track only: setups built from the exact rebuilt indicators (run log D-130). It was written before
 any result of that track existed. Results of the earlier tracks exist (N = 75,997 variants, judged
@@ -280,7 +286,7 @@ loosening of this plan, which is not available to the lead at all once results e
 9. Nothing the broker prohibits is built on. Doubtful techniques go to the owner to confirm with
    Pepperstone first.
 
-## 11. Exact-indicator track (v1.4, the owner's design)
+## 11. Exact-indicator track (v1.4 and v1.5, the owner's design)
 
 Scope: setups built from the indicators rebuilt in `research/p3_videoset_d/` (steps 4 to 6 of run
 log D-130: each indicator alone in every role, every ordered pair, three and more). Nothing in this
@@ -387,6 +393,35 @@ not met for information on zones 1 to 3.
 
 Indicators that use volume are fed the tick volume of the owner's Pepperstone export, bar for bar,
 unchanged (section 4 and rule 2: nothing generated, filled or altered). That is the volume an
-Expert Advisor on his account sees. The comparison of each rebuild with the chart platform is made
-on the platform's Pepperstone symbols, and the difference between the two volume series on the same
-candles is measured and reported.
+Expert Advisor on his account sees. (v1.4 said here that each rebuild is compared with the chart
+platform on the platform's Pepperstone symbols. Removed in v1.5, see section 11.9.)
+
+### 11.9 The indicator copies (v1.5, owner's instruction)
+
+Owner's words:
+- O-197: "lets not testing this."
+- O-199: "focus on indicator logic and how they apply it on candles, same logic will be used on
+  candles in pepperstone. you dont need to do comparative study how other candles and copy of the
+  same indicator will be same because it'll be not! it need to function the same but candles on 2
+  different platforms will never be the same"
+
+- The comparison of each copy with the chart platform is not a condition for testing in this track
+  any more. Up to v1.4 the run log (D-126 point 4, D-130 step 2) required it before any setup with
+  that indicator was tested. The owner does nothing more on the chart platform for it.
+- His requirement stands in his words: the copy "need to function the same", and the same logic is
+  applied to his Pepperstone candles. All tests of this track run on those candles only.
+- What a copy must meet before it is used (LEAD'S, mine, not his): it is built from the published
+  code of the exact publication at its published settings; two independent builds of it agree bar
+  by bar on his Pepperstone candles; the tests of the package pass; every open reading of the code
+  is listed for that indicator in the addendum before the level runs.
+- Every result table of this track states for each indicator used: "copy not compared with the
+  chart platform", and which functions inside it were compared with the platform on 2026-12-07
+  and which were not.
+- What this costs (stated before any result): a mistake that both builds share, in how a function
+  of the platform calculates, is not found by comparing the two builds. One such mistake (the start
+  of the exponential average, used by ten of the indicators) was found by the platform comparison
+  on 2026-12-07 and corrected. A unit's result is the result of the copy as built; on some bars it
+  may differ from what the published indicator shows.
+- The lead may still ask the chart platform how a single function of it calculates (own small
+  scripts through the owner's connection, nothing saved or changed on his account). That holds up
+  no test and needs nothing from the owner.

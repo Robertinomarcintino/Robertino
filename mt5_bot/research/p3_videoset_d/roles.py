@@ -23,6 +23,7 @@ Conventions
 from __future__ import annotations
 
 import importlib
+import math
 
 PAIRS = ("EURUSD D1", "XAUUSD H4", "NAS100 H1")
 _PKG = "research.p3_videoset_d"
@@ -1140,6 +1141,147 @@ def _finish():
 
 
 _finish()
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------------- bars the test engine discards
+# test_warmup(short, params, tf_minutes) = the index of the LAST bar that does not count (PLAN.md 11.3: learning and warm-up bars are not counted); the engine discards every signal on a bar with index <= this value.
+# Every figure is a formula of the code's own lengths (never of a result). `params` override the published defaults (META["defaults"]) inside the formula; a key that the indicator does not have raises ValueError.
+# ict_turtle / ict_unicorn: the formula defaults here to from_bar0=True (the lead's test setting; the published default of the rebuilds is False); from_bar0=False gives the window formula (a history length).
+_TEST_DEFAULTS = {"ict_turtle": {"from_bar0": True}, "ict_unicorn": {"from_bar0": True}}
+_STORED_TF_MINUTES = {"ict_turtle": 15}          # the stored test_bars of ict_turtle is taken at a 15-minute chart (higher size at its published 60 minutes: N = 4)
+
+
+def _outer(n):
+    """rounded square root of n (round half up), at least 1: the outer length of the Hull average (OPEN POINT of the base: the rounded-down reading is not used here)."""
+    return max(int(math.floor(math.sqrt(n) + 0.5)), 1)
+
+
+def _need_default(p, key, allowed, why):
+    if p[key] not in allowed:
+        raise ValueError("test_warmup: %s=%r is outside what the formula was derived for (%s)" % (key, p[key], why))
+
+
+def _tw_hull_suite(p, tf):
+    _need_default(p, "mode", ("Hma", "Ehma"), "Hma or Ehma")
+    n = int(p["length"] * p["length_mult"])
+    return n - 1 + _outer(n) - 1 + 2
+
+
+def _tw_ultima(p, tf):
+    _need_default(p, "ma_type", (1,), "simple average, type 1")
+    _need_default(p, "ma_type2", (1,), "simple average, type 1")
+    return max(p["length"] - 1 + p["smoothing"], p["length2"] - 1)
+
+
+def _tw_knn(p, tf):
+    _need_default(p, "ma_type", ("SMA", "EMA", "WMA"), "SMA / EMA / WMA start on bar ma_len-1")
+    _need_default(p, "use_pca", (True,), "the four components")
+    comp = 2 * p["norm_window"] + 2 * p["stride"] + max(p["rsi_len"] + p["signal_len"], p["chop_len"], p["ma_len"])
+    return comp + p["stride"] * (p["learn_window"] // p["stride"] + 1)
+
+
+def _tw_nn(p, tf):
+    _need_default(p, "response", ("Fast", "Balanced", "Smooth"), "Fast / Balanced / Smooth")
+    mod = importlib.import_module("%s.ind_ml_nn_engine" % _PKG)
+    norm_len, hor, _lr, warm, _en, _ex = mod._RESP[p["response"]]
+    return max(250 - 1, norm_len + hor + 60 + warm)
+
+
+def _tw_turtle(p, tf):
+    if tf is None:
+        raise ValueError("test_warmup: ict_turtle needs tf_minutes (the chart bar size in minutes)")
+    if p["higher_tf_minutes"] <= tf:
+        raise ValueError("test_warmup: higher_tf_minutes must be larger than tf_minutes (the original stops with an error)")
+    v = p["higher_tf_minutes"] / tf
+    n = int(v) if p["bar_len_cast"] == "trunc" else int(math.floor(v + 0.5))
+    if p["from_bar0"]:
+        return max(n - 1, p["mss_len"], p["atr_len"] - 1)
+    return p["window_bars"] + n - 1
+
+
+def _tw_unicorn(p, tf):
+    if not p["from_bar0"]:
+        return p["window_bars"] + p["tpsl_len"]
+    need = [p["swing_len"], p["atr_len"] - 1, 2]
+    if p["tpsl_method"] == "Unicorn":
+        need += [p["tpsl_len"] - 1, p["unicorn_atr_len"] - 1]
+    elif p["tpsl_method"] == "Dynamic":
+        need += [p["unicorn_atr_len"] - 1]
+    return max(need)
+
+
+_TW = {
+    "supertrend": lambda p, tf: p["periods"] - 1,
+    "chandelier": lambda p, tf: p["length"] - 1,
+    "ut_bot": lambda p, tf: p["atr_period"] - 1,
+    "pivot_st": lambda p, tf: max(p["atr_period"] - 1, 2 * p["pivot_period"]),
+    "ott": lambda p, tf: (_need_default(p, "mav", ("VAR",), "the adaptive average VAR (nine-bar sums)"), 8)[1],
+    "hull_suite": _tw_hull_suite,
+    "ai_neural_trend": lambda p, tf: max(p["ai_speed"] - 1 + _outer(p["ai_speed"]) - 1, p["atr_len"] - 1, 50),
+    "alphatrend": lambda p, tf: p["period"] + 2,
+    "cm_ultima": _tw_ultima,
+    "cm_slingshot": lambda p, tf: max(p["slow_len"], p["fast_len"]) - 1,
+    "nw_rqk": lambda p, tf: p["start_bar"] + 1,
+    "zlma_levels": lambda p, tf: max(p["atr_len"] - 1, 2 * (p["length"] - 1) + 3),
+    "tma_overlay": lambda p, tf: max(p["len1"], p["len2"], p["len3"], p["len4"]) - 1,
+    "ml_adaptive_st": lambda p, tf: p["atr_len"] - 1 + p["train_len"] - 1,
+    "ai_st_knn": _tw_knn,
+    "ml_nn_engine": _tw_nn,
+    "pro_scalper": lambda p, tf: p["osc_lookback"] - 1,
+    "pattern_scan": lambda p, tf: max(14 - 1, p["pivot_left"] + p["pivot_right"]),
+    "sr_logreg": lambda p, tf: 2 * p["pivot_len"],
+    "ict_turtle": _tw_turtle,
+    "ict_unicorn": _tw_unicorn,
+}
+
+
+def test_warmup(short: str, params: dict | None = None, tf_minutes: int | None = None) -> int:
+    """Index of the LAST bar that does not count for `short` (the test engine discards every signal on a bar with index <= this value). Figures come from the code's lengths, not from results.
+    `params` override META["defaults"]; unknown keys, an unknown indicator, a missing tf_minutes where the formula needs it (ict_turtle) and a setting outside what the formula covers raise ValueError."""
+    if short not in _TW:
+        raise ValueError("test_warmup: unknown indicator %r" % (short,))
+    p = dict(importlib.import_module("%s.ind_%s" % (_PKG, short)).META["defaults"])
+    p.update(_TEST_DEFAULTS.get(short, {}))
+    bad = [k for k in (params or {}) if k not in p]
+    if bad:
+        raise ValueError("test_warmup: %s has no parameter %s" % (short, bad))
+    p.update(params or {})
+    return int(_TW[short](p, tf_minutes))
+
+
+_TB_TEXT = {
+    "supertrend": "end of the start-up: ATR first value on bar periods-1",
+    "chandelier": "end of the start-up: ATR and highest / lowest of the look-back on bar length-1",
+    "ut_bot": "end of the start-up: ATR on bar atr_period-1",
+    "pivot_st": "end of the start-up: the larger of the ATR (atr_period-1) and the first possible pivot (2 * pivot_period)",
+    "ott": "end of the start-up: nine-bar sums of the VAR average, bar 8 (default average type only)",
+    "hull_suite": "end of the start-up: length-1 (inner weighted average) + rounded square root of length - 1 + 2 (second line); length = int(length * length_mult)",
+    "ai_neural_trend": "end of the start-up: the larger of the Hull line (ai_speed-1 + rounded sqrt(ai_speed) - 1), the ATR (atr_len-1) and the 50-bar choppiness ratio (bar 50). OPEN: rounded-down outer length of the Hull average changes the line start by -1 bar at ai_speed 14, not the figure",
+    "alphatrend": "end of the start-up: period + 2",
+    "cm_ultima": "end of the start-up: the larger of (length-1 + smoothing) and (length2-1), simple average types",
+    "cm_slingshot": "end of the start-up: the slower EMA (62) first value on bar 61",
+    "nw_rqk": "end of the start-up: start_bar + 1",
+    "zlma_levels": "end of the start-up: the larger of ATR(atr_len) on bar atr_len-1 and the zero-lag line + its 3-bar colour (2*(length-1)+3)",
+    "tma_overlay": "end of the start-up: the slowest smoothed average, len4-1",
+    "ml_adaptive_st": "LEARNING: first bar on which the clustering window holds train_len ATR values: atr_len-1 + train_len-1",
+    "ai_st_knn": "LEARNING: first bar on which the list of past samples is full: every sample position b - stride*j (j = 1 .. learn_window//stride + 1, i.e. down to b - (learn_window + stride) at stride 10) must lie at or after the first bar on which all four components exist (2*norm_window + 2*stride + max(rsi_len+signal_len, chop_len, ma_len)); so bar = that start + stride*(learn_window//stride + 1) = 2050 + 1010. Only the positions are counted; samples whose label is 0 are skipped by the code at any time",
+    "ml_nn_engine": "LEARNING: the larger of the slowest EMA line (EMA250 first value on bar 249) and the bar on which `warm` samples are resolved: the first training bar norm_len + horizon + 60 + 1 resolves one sample per bar, so the warm-th sample is on bar norm_len + horizon + 60 + warm (Balanced: 100 + 8 + 60 + 150 = 318)",
+    "pro_scalper": "end of the start-up: osc_lookback-1 (the dynamic thresholds)",
+    "pattern_scan": "end of the start-up: the larger of the ATR (13) and pivot_left + pivot_right",
+    "sr_logreg": "first bar on which a pivot can be confirmed: 2 * pivot_len. The code has NO fixed sample size: the model is trained one pass over all pivots since the first loaded bar, so scores depend on how much history exists; this figure is the earliest possible pivot, not a full sample set",
+    "ict_turtle": "from_bar0=True: first bar on which every input of a complete setup is defined: the larger of the range (N-1, N = higher_tf_minutes / tf_minutes bars), the swing extreme of the previous bar (mss_len) and the ATR (atr_len-1). CAUTION (read from the code): with from_bar0=True the first setup is created on bar 0 and freezes the range of bar 0, which is undefined for N > 1, so no setup ever leaves the waiting state and the rebuild marks nothing at all. from_bar0=False: window_bars + N - 1 (a history length, the window starts at len(bars) - window_bars)",
+    "ict_unicorn": "from_bar0=True: first bar on which every input of a complete setup is defined: the larger of the swing length (swing_len), the ATR (atr_len-1), the third bar of a gap (2) and, at the published stop method Unicorn, the stop history (tpsl_len-1) and the second ATR (unicorn_atr_len-1) [Dynamic: only unicorn_atr_len-1; Fixed: none]. An entry before that bar would leave stop and target undefined and the setup stuck for good. from_bar0=False: window_bars + tpsl_len (a history length)",
+}
+
+
+def _finish_test_bars():
+    for name, r in ROLES.items():
+        w = r["warmup"]
+        w["test_bars"] = test_warmup(name, tf_minutes=_STORED_TF_MINUTES.get(name))
+        w["test_bars_formula"] = _TB_TEXT[name]
+
+
+_finish_test_bars()
 
 
 def counts():

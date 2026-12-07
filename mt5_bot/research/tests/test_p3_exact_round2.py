@@ -118,7 +118,7 @@ def test_one_unaffordable_instrument_refuses_the_whole_list_and_names_all(tmp_pa
     msg = str(ei.value)
     assert "AAA H1" in msg and "BBB D1" in msg and "CCC" not in msg and "AAA D1" not in msg
     assert not (tmp_path / "runs").exists()                                               # nothing ran, no run folder
-    assert RL.check_affordable(units, lambda s, tf: None if tf == "M15" else True) == []   # no flag (None) does not refuse
+    assert RL.check_affordable(units, lambda s, tf: None if tf == "M15" else True) == []   # no flag (None: symbol outside the universe) does not refuse
     comps = [{"name": "g", "indicator": "fixture_every", "role": "direction", "keys": ["state"], "params": {}, "tf": "H4", "warmup": 5}]
     uh = U.Unit.from_dict({"instrument": "AAA", "tf": "H1", "htf": "H4", "components": comps + [fixture_unit().to_dict()["components"][0]],
                            "entry": {"op": "gate", "events": {"op": "marks", "comp": "f", "long_key": "long", "short_key": "short"}, "state": {"comp": "g", "key": "state"}}})
@@ -127,7 +127,7 @@ def test_one_unaffordable_instrument_refuses_the_whole_list_and_names_all(tmp_pa
 
 
 def test_the_real_flag_function_reads_the_programmes_universe_table():
-    assert RL.affordable_flag("EURUSD", "M15") is None                                    # no flag for M15
+    assert RL.affordable_flag("EURUSD", "M15") is RL.affordable_flag("EURUSD", "H1") and RL.affordable_flag("EURUSD", "M15") in (True, False)       # C7: M15 takes the H1 flag
     assert RL.affordable_flag("NO_SUCH_SYMBOL", "H1") is None                             # unknown symbols fail on their own, per unit
     assert RL.affordable_flag("EURUSD", "D1") in (True, False)
 
@@ -232,7 +232,7 @@ def test_exact_run_records_start_runs_all_units_and_only_then_spends_the_marker(
     def spying(sym, tf, period):
         seen["starts"] = (mk / "exact_starts_ADD-1.jsonl").read_text().splitlines()               # the start is on disk before the first unit loads
         seen["spent_while_running"] = (mk / "exact_spent_ADD-1.json").exists()
-        seen["period"] = period
+        seen.setdefault("period", period)
         return real_loader(sym, tf, period)
 
     out = RL.run_level(p, sha, tmp_path / "runs", period="exact", addendum_id="ADD-1", unit_loader=spying, gate_state_dir=gate_dir, n_sets=10, run_id="X-0001", afford=lambda s, tf: True,
@@ -311,7 +311,7 @@ def test_the_command_line_has_no_option_for_a_marker_folder(tmp_path):
     import inspect
     src = inspect.getsource(RL.main)
     parser_opts = re.findall(r'add_argument\("(--[a-z0-9-]+)"', src)
-    assert sorted(parser_opts) == sorted(["--units", "--sha256", "--period", "--addendum-id", "--run-id", "--run-prefix", "--n-sets", "--include-financing", "--smoke"])
+    assert sorted(parser_opts) == sorted(["--units", "--sha256", "--period", "--addendum-id", "--run-id", "--run-prefix", "--n-sets", "--include-financing", "--smoke", "--workers", "--rehearse"])
     assert not [o for o in parser_opts if "marker" in o or "gate" in o or "state" in o]
     with pytest.raises(SystemExit):
         RL.main(["--units", "x", "--sha256", "y", "--marker-dir", str(tmp_path)])

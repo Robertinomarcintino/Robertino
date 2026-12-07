@@ -1,7 +1,16 @@
 # -*- coding: utf-8 -*-
 """Runner of one level of the exact-indicator track (PLAN 11.6): a frozen unit list -> one row per unit and zone, the classified units' full statistics, the luck expectation.
 
-    python -m research.p3_exact.run_level --units LIST.json --sha256 HEX [--period discovery|exact] [--addendum-id ID] [--run-id ID | --run-prefix P3] [--n-sets 1000] [--include-financing] [--smoke DIR]
+    python -m research.p3_exact.run_level --units LIST.json --sha256 HEX [--period discovery|exact] [--addendum-id ID] [--run-id ID | --run-prefix P3] [--n-sets 1000] [--include-financing]
+                                          [--workers N] [--smoke DIR]
+    python -m research.p3_exact.run_level --units LIST.json --sha256 HEX --rehearse DIR          (technical rehearsal, discovery only, no trade simulated)
+
+* Real size (round three). The units are processed in GROUPS (instrument, bar size, higher bar size), groups in sorted order. After a group its rows are written to ``runs/<run_id>/parts/`` (one
+  gz CSV per table kind, temporary name then rename; a ``<group>.done.json`` record is written last with the list SHA-256, the group key, the unit ids, the code hashes of the run and the SHA-256 of
+  each part), then the chart, the indicator cache and the trades are freed. The final tables are merged from the parts in sorted group order, so they do not depend on the order of completion.
+  ``--workers N`` runs the groups in N processes (spawned, each with its own numba cache folder ``<run>/numba_cache/w<k>``). The same command with the same ``--run-id`` continues an unfinished run:
+  groups whose done record and part files check out are reused; a different list hash, data hash, setting or code hash refuses (then only a new run ID is possible).
+  Timings are in tables/unit_seconds.csv (the only table that is not reproducible byte for byte).
 
 * The list's SHA-256 (of the file's bytes) must equal --sha256, else nothing runs.
 * Before any unit runs: every instrument and bar size of the list is checked with research/p3_videoset_c/pipeline.affordable; one "not affordable" refuses the whole list (NotAffordable names them all).
@@ -21,6 +30,8 @@ import argparse
 import gzip
 import hashlib
 import io
+import json
+import multiprocessing as mp
 import os
 import sys
 import time
@@ -62,10 +73,11 @@ class ExactRefused(RuntimeError):
 
 
 def affordable_flag(symbol: str, tf: str):
-    """research/p3_videoset_c/pipeline.affordable: True / False, or None where the programme has no flag for the bar size (M15) or the symbol is not in the universe (then the unit fails on its own)."""
+    """research/p3_videoset_c/pipeline.affordable: True / False. M15 has no flag of its own: an M15 unit takes the H1 flag of its instrument (LEAD'S value, round three C7). None = the symbol is not in
+    the universe (the unit then fails on its own, per unit) or the table has no flag for the bar size."""
     from research.p3_videoset_c import pipeline as VC
     try:
-        return VC.affordable(symbol, tf)
+        return VC.affordable(symbol, "H1" if tf == "M15" else tf)
     except KeyError:
         return None
 
@@ -95,18 +107,6 @@ def _trade_frame(unit, run, chart) -> pd.DataFrame:
                          "exit_reason": [K.REASONS.get(int(x), str(int(x))) for x in tr["reason"]], "zone": np.asarray(tr["zone"], np.int64)})
 
 
-def write_trade_file(frames, path: Path, footer: str) -> str:
-    """One gzip CSV (footer as first comment line, deterministic bytes: no time stamp in the header). Returns its SHA-256."""
-    df = pd.concat([f for f in frames if len(f)], ignore_index=True) if any(len(f) for f in frames) else pd.DataFrame(columns=["unit_id", "t_signal", "t_entry", "t_exit", "side", "fill", "exit_price",
-                                                                                                                           "stop_distance", "r_before_commission", "r_after_commission",
-                                                                                                                           "exit_reason", "zone"])
-    text = "# %s\n" % footer + df.to_csv(index=False, lineterminator="\n", float_format="%.9g")
-    with open(path, "wb") as raw:
-        with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as gz:
-            gz.write(text.encode("utf-8"))
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
-
-
 def registry_rows(units, summary_by_unit: dict, r_by_unit: dict, run_id: str, dh: str, date: str, period: str) -> pd.DataFrame:
     """One row per unit of the list (every unit counts in N, also one that failed: n_trades and statistics empty, passes_gates empty). Built by p3_videoset_c/pipeline.registry_row (columns
     runcommon.REG_COLS); the fields of that earlier track are replaced where they name it: family, rules_hash (the unit's), cost model, period label, passes_gates = classified (zones 1 to 3 together)."""
@@ -132,26 +132,68 @@ def write_registry(df: pd.DataFrame, path: Path) -> str:
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
         raise FileExistsError("%s exists: registry rows of a run are written once" % path)
-    df.to_csv(path, index=False, lineterminator="\n", compression="gzip")
+    buf = io.BytesIO()                                                       # the same gzip CSV, with no time stamp in the header (byte-identical for equal rows)
+    with gzip.GzipFile(filename="", mode="wb", fileobj=buf, mtime=0) as gz:
+        gz.write(df.to_csv(index=False, lineterminator="\n").encode("utf-8"))
+    path.write_bytes(buf.getvalue())
     return str(path)
 
 
 def summary_text(notes: dict, run_id: str, period: str, list_sha: str, trades_sha: str, registry_path) -> str:
-    """The one-screen summary (fewer than 25 lines)."""
+    """The one-screen summary (fewer than 30 lines)."""
     n = notes
-    lines = ["run %s   period %s   smoke %s" % (run_id, period, n["smoke"]),
+    lines = ["run %s   period %s   smoke %s   workers %s" % (run_id, period, n["smoke"], n.get("workers", 1)),
              "unit list sha256 %s" % list_sha, "data hash %s | cost model %s" % ((n["data_hash_full"] or "no-manifest")[:16], n["cost_model"]), "data %s" % n["date_range"],
              "",
-             "units listed      %d" % n["n_units_listed"], "units run         %d" % n["n_units_run"], "units with error  %d (tables/unit_errors.csv)" % n["n_units_error"],
+             "units listed      %d   (charts: %d)" % (n["n_units_listed"], n["n_groups"]), "units run         %d" % n["n_units_run"], "units with error  %d (tables/unit_errors.csv)" % n["n_units_error"],
              "",
              "units classified  %d" % n["n_classified"],
              "expected by luck  %.3f   (sum over units of the share of %d benchmark sets that classify)" % (n["expected_by_luck"], n["n_sets"]),
              "classified minus expected  %+.3f" % (n["n_classified"] - n["expected_by_luck"]),
              "benchmark shortfall share  mean %.4f  max %.4f   (share of benchmark sets with fewer random trades than the unit made; units with trades only)" % (
-                 n["luck_shortfall_share_mean"], n["luck_shortfall_share_max"]),
-             "",
-             "per-trade file  tables/trades_all_units.csv.gz  sha256 %s" % trades_sha, "registry rows    %s" % (registry_path or "none"), "wall time %.0f s" % n["wall_seconds"]]
+                 n["luck_shortfall_share_mean"], n["luck_shortfall_share_max"])]
+    if period == dl.EXACT_PERIOD:
+        lines += ["history start: charts whose first prepared bar differs from the discovery preparation: %d; units with no zone-1 bar after the warm-up: %d" % (
+            n["n_charts_history_start_differs"], n["n_units_zone1_empty_after_warmup"])]
+    lines += ["",
+              "per-trade file  tables/trades_all_units.csv.gz  sha256 %s" % trades_sha, "registry rows    %s" % (registry_path or "none"), "wall time %.0f s" % n["wall_seconds"]]
     return "\n".join(lines) + "\n"
+
+
+def _gz_bytes(text: str) -> bytes:
+    buf = io.BytesIO()
+    with gzip.GzipFile(filename="", mode="wb", fileobj=buf, mtime=0) as gz:
+        gz.write(text.encode("utf-8"))
+    return buf.getvalue()
+
+
+def _atomic_write(path: Path, data: bytes) -> str:
+    """Write to a temporary name, then rename: a file that exists under its final name is complete. Returns the SHA-256 of the bytes."""
+    path = Path(path)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_bytes(data)
+    os.replace(tmp, path)
+    return hashlib.sha256(data).hexdigest()
+
+
+def _csv_text(df: pd.DataFrame, float_format="%.6g") -> str:
+    return df.to_csv(index=False, lineterminator="\n", float_format=float_format) if len(df.columns) else ""
+
+
+def _read_part(path: Path) -> pd.DataFrame:
+    text = gzip.decompress(Path(path).read_bytes()).decode("utf-8")
+    if not text.strip():
+        return pd.DataFrame()
+    return pd.read_csv(io.StringIO(text), dtype=str, keep_default_na=False)
+
+
+def write_trade_file(frames, path: Path, footer: str) -> str:
+    """One gzip CSV (footer as first comment line, deterministic bytes: no time stamp in the header). ``frames``: DataFrames (floats or strings). Returns its SHA-256."""
+    cols = ["unit_id", "t_signal", "t_entry", "t_exit", "side", "fill", "exit_price", "stop_distance", "r_before_commission", "r_after_commission", "exit_reason", "zone"]
+    fr = [f for f in frames if len(f)]
+    df = pd.concat(fr, ignore_index=True) if fr else pd.DataFrame(columns=cols)
+    text = "# %s\n" % footer + df.to_csv(index=False, lineterminator="\n", float_format="%.9g")
+    return _atomic_write(Path(path), _gz_bytes(text))
 
 
 def _financing(chart, tr, tf):
@@ -176,88 +218,68 @@ def _zone_rows(unit: U.Unit, run: E.UnitRun, cl: dict, fin_info: dict) -> list:
     return rows
 
 
-def _summary_row(unit: U.Unit, run: E.UnitRun, cl: dict, luckres: dict, secs: float) -> dict:
+def _summary_row(unit: U.Unit, run: E.UnitRun, cl: dict, luckres: dict, hist: dict) -> dict:
     c = run.counts
     row = {"unit_id": unit.unit_id, "setup_id": unit.setup_id, "instrument": unit.instrument, "tf": unit.tf, "htf": unit.htf or "", "rules_hash": unit.rules_hash, "n_bars": run.n_bars,
            "warmup_end_index": run.warmup_end, "classified": cl["classified"], "trades_total": int(len(run.trades["r"]))}
     row.update(c)
-    row.update({"luck_p": luckres["p_luck"], "luck_n_sets": luckres["n_sets"], "luck_shortfall_share": luckres["shortfall_share"], "luck_note": luckres["reason"], "seconds": round(secs, 3)})
+    row.update({"luck_p": luckres["p_luck"], "luck_n_sets": luckres["n_sets"], "luck_shortfall_share": luckres["shortfall_share"], "luck_note": luckres["reason"]})
+    row.update(hist)
     return row
 
 
-def run_level(list_path, sha256: str, out_root=None, *, period: str = "discovery", run_id: str = None, run_prefix: str = "P3", n_sets: int = LK.N_SETS, include_financing: bool = False,
-              smoke: bool = False, unit_loader=None, argv=None, log=print, addendum_id: str = None, gate_state_dir=None, afford=None, registry_dir=None) -> dict:
-    """The whole level. out_root: runs root (default runlog.default_runs_root(); in smoke mode DIR/runs). unit_loader(symbol, tf, period) -> ChartData (default: data.prepare, which gets the addendum id
-    and the gate's marker folder for period exact). Returns a summary dict.
-    TEST HOOKS (the command line has none of them): ``gate_state_dir`` (a temporary gate folder instead of mt5_bot/reports/gate), ``afford`` (flag function), ``registry_dir`` (default: mt5_bot/reports for a
-    real run with the default out_root, else the folder that holds out_root)."""
-    t_start = time.time()
-    units, header, list_sha = U.load_unit_list(list_path, sha256)                  # refuses a wrong hash before anything else
-    exact = period == dl.EXACT_PERIOD
-    if exact:
-        if smoke and unit_loader is None:
-            raise ExactRefused("--smoke cannot be combined with period 'exact' on the real data folder")
-        if not addendum_id:
-            raise ExactRefused("period 'exact' needs --addendum-id")
-        try:
-            om = G.exact_open_marker(gate_state_dir, addendum_id)
-        except G.GateRefusal as e:
-            raise ExactRefused(str(e))
-        if om["list_sha256"] != list_sha:
-            raise ExactRefused("the unit list's SHA-256 %s is not the one of the exact marker for %s (%s)" % (list_sha, addendum_id, om["list_sha256"]))
-    elif addendum_id:
-        raise ExactRefused("--addendum-id belongs to period 'exact'")
-    check_affordable(units, afford)                                                # refuses the whole list before any unit runs
-    marker_dir = G.State(gate_state_dir).markers
-    if unit_loader is not None:
-        loader = unit_loader
-    elif exact:
-        loader = lambda sym, tf, per: DATA.prepare(sym, tf, per, addendum_id, marker_dir)       # noqa: E731 - the marker folder is the gate's own (tests inject a temporary one through gate_state_dir)
-    else:
-        loader = DATA.prepare
-    dh = DATA.data_hash()
-    root = Path(out_root) if out_root is not None else runlog.default_runs_root()
-    if registry_dir is not None:
-        reg_dir = Path(registry_dir)
-    elif out_root is None and not smoke:
-        reg_dir = MT5 / "reports"
-    else:
-        reg_dir = root.parent
-    if run_id and not smoke:
-        run = PL0.new_fixed_run(run_id, SCRIPT, list(argv or sys.argv[1:]), dh, runs_root=root)
-    else:
-        run = runlog.new_run(run_prefix, script=SCRIPT, args=list(argv or sys.argv[1:]), data_hash=dh, export_name=DATA.C.EXPORT, runs_root=str(root))
-    run["study"] = "exact-indicator track (PLAN section 11)"
-    run["source"] = "real"
-    run["smoke"] = bool(smoke)
-    run["period"] = period
-    if exact:
-        run["exact"] = {"addendum_id": addendum_id, "marker_list_sha256": om["list_sha256"], "marker_addendum_sha256": om.get("addendum_sha256"), "marker_n_units": om.get("n_units")}
-    run["cost_model"] = dl.COST_MODEL
-    run["unit_list"] = {"path": str(list_path), "sha256": list_sha, **header}
-    run["settings"] = {"n_sets_luck": int(n_sets), "include_financing": bool(include_financing), "boot_resamples": ST.BOOT_RESAMPLES, "sharpe_days": ST.SHARPE_DAYS, "risk_fraction": ST.RISK_FRACTION,
-                       "luck_seed_base": LK.LUCK_SEED, "period": period}
-    run["code_file_sha256"] = DATA.code_hashes()
-    runlog._write(run)
-    tabs = run.dir / "tables"
-    tabs.mkdir(exist_ok=True)
+# ---------------------------------------------------------------------------------------------------------------------------------------------------- groups (C1)
+KINDS = ("zone_rows", "summary", "luck", "errors", "full", "years", "trades", "registry", "timing")
+TABLE_NAMES = {"zone_rows": "unit_zone_rows.csv", "summary": "unit_summary.csv", "full": "classified_full_stats.csv", "years": "classified_by_year.csv", "luck": "luck_by_unit.csv",
+               "errors": "unit_errors.csv", "timing": "unit_seconds.csv"}
 
-    def say(msg):
-        log("%s %s" % (time.strftime("%H:%M:%S"), msg))
-        with open(run.dir / "progress.log", "a") as f:
-            f.write("%s %s\n" % (time.strftime("%H:%M:%S"), msg))
 
-    if exact:
-        starts = G.record_exact_start(gate_state_dir, addendum_id, list_sha, run.run_id)      # recorded before the first unit runs: a crash leaves it behind and the marker open
-        run["exact"]["starts_file"] = str(starts)
-        runlog._write(run)
-    say("run %s started (smoke=%s), %d units, list %s" % (run.run_id, smoke, len(units), list_sha[:16]))
+class ResumeRefused(RuntimeError):
+    """An unfinished run cannot be continued by this command (other list, data, settings or code)."""
+
+
+def group_key(u: U.Unit) -> tuple:
+    return (u.instrument, u.tf, u.htf or "")
+
+
+def make_groups(units) -> list:
+    """[(index, key, [units])] with keys in sorted order; units keep the order of the list inside a group."""
+    by = {}
+    for u in units:
+        by.setdefault(group_key(u), []).append(u)
+    return [(i, k, by[k]) for i, k in enumerate(sorted(by))]
+
+
+def group_stem(gi: int, key: tuple) -> str:
+    return "g%05d__%s__%s__%s" % (gi, key[0].replace("/", "_"), key[1], key[2] or "none")
+
+
+def _hist_columns(chart, loader, unit: U.Unit, warm: int, period: str) -> dict:
+    """C5 (period exact only): first bar of the prepared series, first bar of the discovery preparation of the same chart, whether they differ, bars of zone 1 after the warm-up."""
+    if period != dl.EXACT_PERIOD:
+        return {}
+    first = int(chart.t[0])
+    try:
+        d = loader(unit.instrument, unit.tf, "discovery")
+        dfirst = int(d.t[0])
+    except Exception:                                                      # noqa: BLE001 - recorded as unknown
+        dfirst = None
+    zone = Z.zone_of_times(chart.t, chart.track)
+    idx = np.arange(len(chart.t))
+    n1 = int(((zone == 1) & (idx > warm)).sum())
+    return {"first_bar_prepared": first, "first_bar_discovery": "" if dfirst is None else dfirst, "history_start_differs": "" if dfirst is None else bool(dfirst != first),
+            "zone1_bars_after_warmup": n1, "zone1_empty_after_warmup": n1 == 0}
+
+
+def compute_group(S: dict, gi: int, key: tuple, units, loader, say=None) -> dict:
+    """All units of one chart. Returns {"parts": {kind: DataFrame}, "meta": {...}} (nothing is kept after the call)."""
+    t_g = time.time()
+    n_sets, include_financing, period = S["n_sets"], S["include_financing"], S["period"]
     charts, indcache = {}, {}
-    zone_rows, summary, errors, full_rows, year_rows, luck_rows = [], [], [], [], [], []
-    trade_frames, r_by_unit = [], {}
-    luck_results = []
+    zone_rows, summary, errors, full_rows, year_rows, luck_rows, timing, trade_frames, luck_exact = [], [], [], [], [], [], [], [], []
+    r_by_unit, summary_by_unit = {}, {}
     first_last = [None, None]
-    for ui, unit in enumerate(units):
+    for unit in units:
         t0 = time.time()
         try:
             ck = (unit.instrument, unit.tf)
@@ -274,19 +296,22 @@ def run_level(list_path, sha256: str, out_root=None, *, period: str = "discovery
             first_last[1] = int(chart.t[-1]) if first_last[1] is None else max(first_last[1], int(chart.t[-1]))
             cache = indcache.setdefault(ck + (unit.htf,), {})
             base = E.run_unit(unit, chart, htf, cache=cache)
+            hist = _hist_columns(chart, loader, unit, base.warmup_end, period) if period == dl.EXACT_PERIOD else {}
             tr = base.trades
             fin = _financing(chart, tr, unit.tf) if include_financing else None
             r = ST.net_r(tr, fin, include_financing)
             cl = ST.classify_zones(r, tr["t_entry"], tr["zone"], unit.tf, tr["side"])
             lk = LK.benchmark_unit(chart, E.atr_of(chart, int(unit.exit["stop"].get("atr_len", 14))), base.warmup_end, tr, unit.unit_id, unit.tf, n_sets)
-            luck_results.append(lk)
+            luck_exact.append([unit.unit_id, lk["p_luck"], lk["n_sets"], lk["shortfall_share"]])
             fin_info = {"financing_in_net_r": bool(include_financing)}
             trade_frames.append(_trade_frame(unit, base, chart))
             r_by_unit[unit.unit_id] = np.asarray(r, np.float64)
             zone_rows += _zone_rows(unit, base, cl, fin_info)
-            summary.append(_summary_row(unit, base, cl, lk, time.time() - t0))
+            srow = _summary_row(unit, base, cl, lk, hist)
+            summary.append(srow)
+            summary_by_unit[unit.unit_id] = srow
             luck_rows.append({"unit_id": unit.unit_id, "p_luck": lk["p_luck"], "n_sets": lk["n_sets"], "seeds": ";".join(str(s) for s in lk["seeds"]), "shortfall_share": lk["shortfall_share"],
-                              "seconds": round(lk["seconds"], 3), "note": lk["reason"]})
+                              "note": lk["reason"]})
             if cl["classified"]:
                 stress = E.run_unit(unit, chart, htf, stress=True, cache=cache)
                 if include_financing and len(stress.trades["r"]):         # PLAN 5 stress case: swap x 1.5 on the paying side (a positive estimate is paid), received swap as it is
@@ -305,45 +330,370 @@ def run_level(list_path, sha256: str, out_root=None, *, period: str = "discovery
                     full_rows.append({"unit_id": unit.unit_id, "instrument": unit.instrument, "tf": unit.tf, "zone": ("all" if z == 0 else z), **fs})
                     for y, v in by_year.items():
                         year_rows.append({"unit_id": unit.unit_id, "zone": ("all" if z == 0 else z), "year": y, "sum_net_r": v})
-            say("%d/%d %s: trades %d, classified %s, luck p %.4f (%.1fs)" % (ui + 1, len(units), unit.unit_id, len(tr["r"]), cl["classified"], lk["p_luck"], time.time() - t0))
+            timing.append({"unit_id": unit.unit_id, "seconds": round(time.time() - t0, 3), "luck_seconds": round(lk["seconds"], 3)})
+            if say:
+                say("  %s: trades %d, classified %s, luck p %.4f (%.1fs)" % (unit.unit_id, len(tr["r"]), cl["classified"], lk["p_luck"], time.time() - t0))
         except Exception as e:                      # noqa: BLE001 - recorded, the unit is skipped, the run goes on (rule 7)
             errors.append({"unit_id": unit.unit_id, "error": "%s: %s" % (type(e).__name__, e)})
-            say("%d/%d %s: ERROR %s: %s" % (ui + 1, len(units), unit.unit_id, type(e).__name__, e))
-    date_range = ("%s .. %s (%s)" % (dl.epoch_text(first_last[0], True), dl.epoch_text(first_last[1], True), period)) if first_last[0] is not None else "no data loaded"
-    footer = runlog.figure_footer(run.run_id, dh, date_range) + " | unit list sha256 " + list_sha
+            timing.append({"unit_id": unit.unit_id, "seconds": round(time.time() - t0, 3), "luck_seconds": ""})
+            if say:
+                say("  %s: ERROR %s: %s" % (unit.unit_id, type(e).__name__, e))
+    reg = registry_rows(units, summary_by_unit, r_by_unit, "RUNID", S["dh"], S["date"], period)
+    parts = {"zone_rows": pd.DataFrame(zone_rows), "summary": pd.DataFrame(summary), "luck": pd.DataFrame(luck_rows), "errors": pd.DataFrame(errors), "full": pd.DataFrame(full_rows),
+             "years": pd.DataFrame(year_rows), "trades": pd.concat([f for f in trade_frames if len(f)], ignore_index=True) if any(len(f) for f in trade_frames) else pd.DataFrame(),
+             "registry": reg, "timing": pd.DataFrame(timing)}
+    meta = {"first_bar": first_last[0], "last_bar": first_last[1], "luck": luck_exact, "n_units": len(units), "n_run": len(summary), "n_error": len(errors),
+            "n_classified": int(sum(1 for s_ in summary if s_["classified"])), "seconds": round(time.time() - t_g, 2),
+            "history_start_differs": bool(any(s_.get("history_start_differs") is True for s_ in summary)), "n_zone1_empty": int(sum(1 for s_ in summary if s_.get("zone1_empty_after_warmup") is True))}
+    return {"parts": parts, "meta": meta}
+
+
+def _done_record(S, gi, key, units, files, meta) -> dict:
+    return {"list_sha256": S["list_sha"], "group_index": gi, "group_key": list(key), "unit_ids": [u.unit_id for u in units], "code_sha256": S["code_sha"], "files": files, "meta": meta}
+
+
+def group_complete(S, parts_dir: Path, gi, key, units):
+    """The done record of a group if it checks out against this run (list, key, unit ids, code hashes, part file hashes), else None."""
+    stem = group_stem(gi, key)
+    dp = Path(parts_dir) / (stem + ".done.json")
+    if not dp.is_file():
+        return None
+    try:
+        d = json.loads(dp.read_text(encoding="utf-8"))
+        if (d["list_sha256"] != S["list_sha"] or d["group_key"] != list(key) or d["unit_ids"] != [u.unit_id for u in units] or d["code_sha256"] != S["code_sha"]):
+            return None
+        for kind, sha in d["files"].items():
+            f = Path(parts_dir) / ("%s.%s.csv.gz" % (stem, kind))
+            if not f.is_file() or hashlib.sha256(f.read_bytes()).hexdigest() != sha:
+                return None
+        return d
+    except Exception:                                                      # noqa: BLE001 - unreadable = not complete
+        return None
+
+
+def write_group(S, parts_dir: Path, gi, key, units, res: dict) -> dict:
+    stem = group_stem(gi, key)
+    for old in Path(parts_dir).glob(stem + ".*"):                           # stale or half-written leftovers of this group
+        old.unlink()
+    files = {}
+    for kind in KINDS:
+        df = res["parts"][kind]
+        text = _csv_text(df, "%.9g" if kind == "trades" else "%.6g")
+        files[kind] = _atomic_write(Path(parts_dir) / ("%s.%s.csv.gz" % (stem, kind)), _gz_bytes(text))
+    rec = _done_record(S, gi, key, units, files, res["meta"])
+    _atomic_write(Path(parts_dir) / (stem + ".done.json"), json.dumps(rec, sort_keys=True).encode("utf-8"))      # last: the group counts as done only now
+    return rec
+
+
+def run_group_task(S: dict, gi: int, key: tuple, unit_dicts: list, loader, say=None) -> dict:
+    units = [U.Unit.from_dict(d) for d in unit_dicts]
+    res = compute_group(S, gi, key, units, loader, say)
+    return write_group(S, Path(S["parts_dir"]), gi, key, units, res)
+
+
+def _make_loader(S):
+    if S.get("loader") is not None:
+        return S["loader"]
+    if S["period"] == dl.EXACT_PERIOD:
+        return lambda sym, tf, per: DATA.prepare(sym, tf, per, S["addendum_id"], S["marker_dir"]) if per == dl.EXACT_PERIOD else DATA.prepare(sym, tf, per)
+    return DATA.prepare
+
+
+def _worker_main(k: int, S: dict, task_q, result_q):
+    """Worker process (its NUMBA_CACHE_DIR was set in the environment the parent started it with), then groups from the queue until the stop sentinel."""
+    loader = _make_loader(S)
+    while True:
+        task = task_q.get()
+        if task is None:
+            break
+        gi, key, unit_dicts = task
+        try:
+            rec = run_group_task(S, gi, tuple(key), unit_dicts, loader)
+            result_q.put((gi, rec, None))
+        except Exception as e:                                             # noqa: BLE001
+            result_q.put((gi, None, "%s: %s" % (type(e).__name__, e)))
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------- merge and summary
+def merge_tables(parts_dir: Path, groups, recs: dict, tabs: Path, footer: str) -> dict:
+    """Final tables from the part files in sorted group order. Returns {"outputs": [...], "trades_sha": str, "registry_df": DataFrame}."""
     outputs = []
+    registry = None
+    trades_sha = None
+    for kind in KINDS:
+        frames = []
+        for gi, key, units in groups:
+            f = Path(parts_dir) / ("%s.%s.csv.gz" % (group_stem(gi, key), kind))
+            df = _read_part(f)
+            if len(df.columns):
+                frames.append(df)
+        df = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
+        if kind == "trades":
+            p = tabs / "trades_all_units.csv.gz"
+            trades_sha = write_trade_file([df], p, footer)
+            outputs.append(str(p))
+        elif kind == "registry":
+            registry = df
+        else:
+            text = "# %s\n" % footer + (df.to_csv(index=False, lineterminator="\n") if len(df.columns) else "")
+            p = tabs / TABLE_NAMES[kind]
+            _atomic_write(p, text.encode("utf-8"))
+            outputs.append(str(p))
+    return {"outputs": outputs, "trades_sha": trades_sha, "registry_df": registry}
 
-    def table(rows, name):
-        df = pd.DataFrame(rows)
-        outputs.append(PL0.write_table(df, tabs / name, footer))
 
-    table(zone_rows, "unit_zone_rows.csv")
-    table(summary, "unit_summary.csv")
-    table(full_rows, "classified_full_stats.csv")
-    table(year_rows, "classified_by_year.csv")
-    table(luck_rows, "luck_by_unit.csv")
-    table(errors, "unit_errors.csv")
-    trades_path = tabs / "trades_all_units.csv.gz"
-    trades_sha = write_trade_file(trade_frames, trades_path, footer)
-    outputs.append(str(trades_path))
-    n_class = int(sum(1 for s in summary if s["classified"]))
-    exp = LK.expected_by_luck(luck_results)
-    sf = [x["shortfall_share"] for x in luck_results if x["n_sets"] and np.isfinite(x["shortfall_share"])]
-    date = time.strftime("%Y-%m-%d", time.gmtime())
-    reg_path = write_registry(registry_rows(units, {s_["unit_id"]: s_ for s_ in summary}, r_by_unit, run.run_id, dh, date, period), reg_dir / (REGISTRY_PREFIX + run.run_id + ".csv.gz"))
+def _settings_of(n_sets, include_financing, period) -> dict:
+    return {"n_sets_luck": int(n_sets), "include_financing": bool(include_financing), "boot_resamples": ST.BOOT_RESAMPLES, "sharpe_days": ST.SHARPE_DAYS, "risk_fraction": ST.RISK_FRACTION,
+            "luck_seed_base": LK.LUCK_SEED, "period": period}
+
+
+def run_level(list_path, sha256: str, out_root=None, *, period: str = "discovery", run_id: str = None, run_prefix: str = "P3", n_sets: int = LK.N_SETS, include_financing: bool = False,
+              smoke: bool = False, unit_loader=None, argv=None, log=print, addendum_id: str = None, gate_state_dir=None, afford=None, registry_dir=None, workers: int = 1,
+              after_group=None) -> dict:
+    """The whole level. out_root: runs root (default runlog.default_runs_root(); in smoke mode DIR/runs). unit_loader(symbol, tf, period) -> ChartData (default: data.prepare, which gets the addendum id
+    and the gate's marker folder for period exact; with workers > 1 it must be picklable). Returns a summary dict.
+    TEST HOOKS (the command line has none of them): ``gate_state_dir`` (a temporary gate folder instead of mt5_bot/reports/gate), ``afford`` (flag function), ``registry_dir`` (default: mt5_bot/reports for a
+    real run with the default out_root, else the folder that holds out_root), ``after_group(n_done)`` (called in the parent after each finished group when workers == 1; raise to simulate a kill)."""
+    t_start = time.time()
+    units, header, list_sha = U.load_unit_list(list_path, sha256)                  # refuses a wrong hash before anything else
+    exact = period == dl.EXACT_PERIOD
+    if exact:
+        if smoke and unit_loader is None:
+            raise ExactRefused("--smoke cannot be combined with period 'exact' on the real data folder")
+        if not addendum_id:
+            raise ExactRefused("period 'exact' needs --addendum-id")
+        try:
+            om = G.exact_open_marker(gate_state_dir, addendum_id)
+        except G.GateRefusal as e:
+            raise ExactRefused(str(e))
+        if om["list_sha256"] != list_sha:
+            raise ExactRefused("the unit list's SHA-256 %s is not the one of the exact marker for %s (%s)" % (list_sha, addendum_id, om["list_sha256"]))
+    elif addendum_id:
+        raise ExactRefused("--addendum-id belongs to period 'exact'")
+    check_affordable(units, afford)                                                # refuses the whole list before any unit runs
+    marker_dir = G.State(gate_state_dir).markers
+    dh = DATA.data_hash()
+    root = Path(out_root) if out_root is not None else runlog.default_runs_root()
+    if registry_dir is not None:
+        reg_dir = Path(registry_dir)
+    elif out_root is None and not smoke:
+        reg_dir = MT5 / "reports"
+    else:
+        reg_dir = root.parent
+    code = DATA.code_hashes(extra_code_files(units))
+    code_sha = hashlib.sha256(json.dumps(code, sort_keys=True).encode()).hexdigest()
+    settings = _settings_of(n_sets, include_financing, period)
+    resume = False
+    if run_id and (root / run_id / "run.json").is_file():
+        old = json.loads((root / run_id / "run.json").read_text(encoding="utf-8"))
+        if old.get("status") == "running":
+            why = []
+            if old.get("unit_list", {}).get("sha256") != list_sha:
+                why.append("the unit list differs")
+            if old.get("data_hash") != dh:
+                why.append("the data hash differs")
+            if old.get("settings") != settings:
+                why.append("the settings differ")
+            if old.get("code_file_sha256") != code:
+                why.append("code hashes differ: " + ", ".join(sorted(k for k in set(code) | set(old.get("code_file_sha256", {})) if code.get(k) != old.get("code_file_sha256", {}).get(k))))
+            if why:
+                raise ResumeRefused("run %s cannot be continued (%s); only a full new run under a new run ID is possible" % (run_id, "; ".join(why)))
+            run = runlog.Run({k: v for k, v in old.items()})
+            run["dir"] = str(root / run_id)
+            resume = True
+    if not resume:
+        if run_id and not smoke:
+            run = PL0.new_fixed_run(run_id, SCRIPT, list(argv or sys.argv[1:]), dh, runs_root=root)
+        else:
+            run = runlog.new_run(run_prefix, script=SCRIPT, args=list(argv or sys.argv[1:]), data_hash=dh, export_name=DATA.C.EXPORT, runs_root=str(root))
+        run["study"] = "exact-indicator track (PLAN section 11)"
+        run["source"] = "real"
+        run["smoke"] = bool(smoke)
+        run["period"] = period
+        run["cost_model"] = dl.COST_MODEL
+        run["unit_list"] = {"path": str(list_path), "sha256": list_sha, **header}
+        run["settings"] = settings
+        run["code_file_sha256"] = code
+        run["date"] = time.strftime("%Y-%m-%d", time.gmtime())
+        if exact:
+            run["exact"] = {"addendum_id": addendum_id, "marker_list_sha256": om["list_sha256"], "marker_addendum_sha256": om.get("addendum_sha256"), "marker_n_units": om.get("n_units")}
+    run["workers"] = int(workers)
+    run.setdefault("starts", [])
+    run["starts"].append({"time": runlog.now_utc(), "resumed": resume, "workers": int(workers)})
+    runlog._write(run)
+    tabs = run.dir / "tables"
+    tabs.mkdir(exist_ok=True)
+    parts_dir = run.dir / "parts"
+    parts_dir.mkdir(exist_ok=True)
+
+    def say(msg):
+        log("%s %s" % (time.strftime("%H:%M:%S"), msg))
+        with open(run.dir / "progress.log", "a") as f:
+            f.write("%s %s\n" % (time.strftime("%H:%M:%S"), msg))
+
+    if exact:
+        starts = G.record_exact_start(gate_state_dir, addendum_id, list_sha, run.run_id)      # recorded before the first unit runs (also at every continuation)
+        run["exact"]["starts_file"] = str(starts)
+        runlog._write(run)
+    groups = make_groups(units)
+    S = {"n_sets": int(n_sets), "include_financing": bool(include_financing), "period": period, "addendum_id": addendum_id, "marker_dir": marker_dir, "loader": unit_loader,
+         "list_sha": list_sha, "code_sha": code_sha, "dh": dh, "date": run["date"], "parts_dir": str(parts_dir), "run_dir": str(run.dir)}
+    say("run %s %s (smoke=%s), %d units in %d groups, workers %d, list %s" % (run.run_id, "CONTINUED" if resume else "started", smoke, len(units), len(groups), workers, list_sha[:16]))
+    recs, todo = {}, []
+    for gi, key, us in groups:
+        d = group_complete(S, parts_dir, gi, key, us)
+        if d is not None:
+            recs[gi] = d
+        else:
+            todo.append((gi, key, us))
+    if recs:
+        say("reusing %d complete group(s), %d to compute" % (len(recs), len(todo)))
+    n_units_total = len(units)
+    done_units = sum(len(us) for gi, k, us in groups if gi in recs)
+    t_comp = time.time()
+    done_now = 0
+
+    def finished(gi, key, us, rec):
+        nonlocal done_units, done_now
+        recs[gi] = rec
+        done_units += len(us)
+        done_now += len(us)
+        left = n_units_total - done_units
+        eta = (time.time() - t_comp) / max(done_now, 1) * left
+        say("group %d/%d %s %s %s done: %d units (%d classified, %d errors, %.0fs); units done %d/%d, about %.0f s left" % (
+            len(recs), len(groups), key[0], key[1], key[2] or "-", len(us), rec["meta"]["n_classified"], rec["meta"]["n_error"], rec["meta"]["seconds"], done_units, n_units_total, eta))
+        if after_group is not None:
+            after_group(len(recs))
+
+    if workers <= 1 or len(todo) <= 1:
+        loader = _make_loader(S)
+        for gi, key, us in todo:
+            rec = run_group_task(S, gi, key, [u.to_dict(with_hash=True) for u in us], loader)
+            finished(gi, key, us, rec)
+    else:
+        ctx = mp.get_context("spawn")
+        task_q, result_q = ctx.Queue(), ctx.Queue()
+        nw = min(int(workers), len(todo))
+        procs = [ctx.Process(target=_worker_main, args=(k, S, task_q, result_q)) for k in range(nw)]
+        saved = os.environ.get("NUMBA_CACHE_DIR")
+        for k, p in enumerate(procs):                                       # each worker starts with its own numba cache folder in its environment (set before numba is imported there)
+            cd = Path(run.dir) / "numba_cache" / ("w%d" % k)
+            cd.mkdir(parents=True, exist_ok=True)
+            os.environ["NUMBA_CACHE_DIR"] = str(cd)
+            p.start()
+        if saved is None:
+            os.environ.pop("NUMBA_CACHE_DIR", None)
+        else:
+            os.environ["NUMBA_CACHE_DIR"] = saved
+        for gi, key, us in todo:
+            task_q.put((gi, list(key), [u.to_dict(with_hash=True) for u in us]))
+        for _ in procs:
+            task_q.put(None)
+        by_gi = {gi: (key, us) for gi, key, us in todo}
+        err = None
+        for _ in range(len(todo)):
+            gi, rec, e = result_q.get()
+            if e:
+                err = "group %d: %s" % (gi, e)
+                break
+            finished(gi, by_gi[gi][0], by_gi[gi][1], rec)
+        for p in procs:
+            if err:
+                p.terminate()
+            p.join()
+        if err:
+            raise RuntimeError("a worker failed (%s); finished groups are kept, the same command continues" % err)
+    # ---- merge
+    metas = [recs[gi]["meta"] for gi, _, _ in groups]
+    fl = [(m["first_bar"], m["last_bar"]) for m in metas if m["first_bar"] is not None]
+    date_range = ("%s .. %s (%s)" % (dl.epoch_text(min(a for a, _ in fl), True), dl.epoch_text(max(b for _, b in fl), True), period)) if fl else "no data loaded"
+    footer = runlog.figure_footer(run.run_id, dh, date_range) + " | unit list sha256 " + list_sha
+    mg = merge_tables(parts_dir, groups, recs, tabs, footer)
+    outputs = list(mg["outputs"])
+    trades_sha = mg["trades_sha"]
+    reg = mg["registry_df"]
+    reg["run_id"] = run.run_id
+    reg_path = write_registry(reg, reg_dir / (REGISTRY_PREFIX + run.run_id + ".csv.gz"))
     outputs.append(reg_path)
-    notes = {"n_units_listed": len(units), "n_units_run": len(summary), "n_units_error": len(errors), "n_classified": n_class, "expected_by_luck": exp, "classified_minus_expected": n_class - exp,
-             "luck_shortfall_share_mean": float(np.mean(sf)) if sf else float("nan"), "luck_shortfall_share_max": float(np.max(sf)) if sf else float("nan"), "n_units_with_benchmark": len(sf),
-             "n_sets": int(n_sets), "date_range": date_range, "wall_seconds": round(time.time() - t_start, 1), "smoke": bool(smoke), "data_hash_full": dh, "cost_model": dl.COST_MODEL,
-             "unit_list_sha256": list_sha, "trades_file": "tables/trades_all_units.csv.gz", "trades_file_sha256": trades_sha, "registry_file": reg_path, "registry_rows": len(units)}
+    luck = [x for m in metas for x in m["luck"]]
+    exp = float(sum(x[1] for x in luck))
+    sf = [x[3] for x in luck if x[2] and x[3] == x[3]]
+    n_class = int(sum(m["n_classified"] for m in metas))
+    notes = {"n_units_listed": len(units), "n_groups": len(groups), "n_units_run": int(sum(m["n_run"] for m in metas)), "n_units_error": int(sum(m["n_error"] for m in metas)), "n_classified": n_class,
+             "expected_by_luck": exp, "classified_minus_expected": n_class - exp, "luck_shortfall_share_mean": float(np.mean(sf)) if sf else float("nan"),
+             "luck_shortfall_share_max": float(np.max(sf)) if sf else float("nan"), "n_units_with_benchmark": len(sf), "n_sets": int(n_sets), "date_range": date_range,
+             "wall_seconds": round(time.time() - t_start, 1), "smoke": bool(smoke), "data_hash_full": dh, "cost_model": dl.COST_MODEL, "unit_list_sha256": list_sha,
+             "trades_file": "tables/trades_all_units.csv.gz", "trades_file_sha256": trades_sha, "registry_file": reg_path, "registry_rows": len(units), "workers": int(workers),
+             "n_charts_history_start_differs": int(sum(1 for m in metas if m["history_start_differs"])), "n_units_zone1_empty_after_warmup": int(sum(m["n_zone1_empty"] for m in metas))}
     text = summary_text(notes, run.run_id, period, list_sha, trades_sha, reg_path)
     (run.dir / "summary.txt").write_text(text, encoding="utf-8")
     outputs.append(str(run.dir / "summary.txt"))
-    runlog.finish_run(run, outputs, "ok" if not errors else "ok_with_unit_errors", notes=notes)
+    runlog.finish_run(run, outputs, "ok" if not notes["n_units_error"] else "ok_with_unit_errors", notes=notes)
     if exact:
         G.spend_exact(gate_state_dir, addendum_id, run.run_id)                      # only now: all units have run and the tables are written
-    say("done: %d units run, %d classified, expected by luck %.3f, %d errors (%.0fs)" % (len(summary), n_class, exp, len(errors), time.time() - t_start))
+    say("done: %d units run, %d classified, expected by luck %.3f, %d errors (%.0fs)" % (notes["n_units_run"], n_class, exp, notes["n_units_error"], time.time() - t_start))
     return {"run_id": run.run_id, "run_dir": str(run.dir), **notes}
+
+
+def extra_code_files(units) -> list:
+    """C6: every indicator module the list uses, and pine_ta.py."""
+    shorts = sorted({c.indicator for u in units for c in u.components})
+    out = ["research/p3_videoset_d/pine_ta.py", "research/p3_videoset_d/roles.py"]
+    for s_ in shorts:
+        out.append(("research/p3_exact/ind_%s.py" if s_.startswith("fixture_") else "research/p3_videoset_d/ind_%s.py") % s_)
+    return sorted(set(out))
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------- technical rehearsal (C4)
+def rehearse(list_path, sha256: str, out_dir, *, loader=None, afford=None, log=print) -> dict:
+    """Discovery period only. For every unit: indicators, entry and exit events, warm-up; writes ONE csv (unit id, bars, warm-up end index, long and short entry events after the warm-up, bars on which an
+    own stop / target level is missing at an event, error text, seconds). No trade is simulated, no R, no statistic, no luck, nothing registered, no run ID."""
+    t0 = time.time()
+    units, header, list_sha = U.load_unit_list(list_path, sha256)
+    flag = afford or affordable_flag
+    loader = loader or DATA.prepare
+    rows = []
+    groups = make_groups(units)
+    for gi, key, us in groups:
+        charts, caches = {}, {}
+        for u in us:
+            t1 = time.time()
+            row = {"unit_id": u.unit_id, "bars": "", "warmup_end_index": "", "entry_events_long_after_warmup": "", "entry_events_short_after_warmup": "", "level_missing_at_event": "", "error": ""}
+            try:
+                bad = [(u.instrument, tf) for tf in ((u.tf, u.htf) if u.htf else (u.tf,)) if flag(u.instrument, tf) is False]
+                if bad:
+                    raise NotAffordable("not affordable: %s" % bad)
+                ck = (u.instrument, u.tf)
+                if ck not in charts:
+                    charts[ck] = loader(u.instrument, u.tf, "discovery")
+                chart, htf = charts[ck], None
+                if u.htf:
+                    if (u.instrument, u.htf) not in charts:
+                        charts[(u.instrument, u.htf)] = loader(u.instrument, u.htf, "discovery")
+                    htf = charts[(u.instrument, u.htf)]
+                ev = E.unit_events(u, chart, htf, cache=caches.setdefault((u.instrument, u.tf, u.htf), {}))
+                w = ev["warmup"]
+                lo, sh = ev["lo"].copy(), ev["sh"].copy()
+                lo[: w + 1] = False
+                sh[: w + 1] = False
+                miss = 0
+                for lv_l, lv_s in ((ev["stop_l"], ev["stop_s"]), (ev["tgt_l"], ev["tgt_s"])):
+                    if lv_l is not None:
+                        miss += int((lo & ~np.isfinite(np.asarray(lv_l, np.float64))).sum() + (sh & ~np.isfinite(np.asarray(lv_s, np.float64))).sum())
+                row.update({"bars": len(chart.t), "warmup_end_index": w, "entry_events_long_after_warmup": int(lo.sum()), "entry_events_short_after_warmup": int(sh.sum()),
+                            "level_missing_at_event": miss})
+            except Exception as e:                      # noqa: BLE001
+                row["error"] = "%s: %s" % (type(e).__name__, e)
+            row["seconds"] = round(time.time() - t1, 3)
+            rows.append(row)
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    df = pd.DataFrame(rows)
+    p = out / "rehearsal.csv"
+    p.write_text("# technical rehearsal (no trade simulated) | unit list sha256 %s | discovery period\n" % list_sha + df.to_csv(index=False, lineterminator="\n"), encoding="utf-8")
+    total = time.time() - t0
+    log("rehearsal: %d units, %d with an error, total %.1f s -> %s" % (len(df), int((df["error"] != "").sum()), total, p))
+    return {"path": str(p), "n_units": len(df), "n_errors": int((df["error"] != "").sum()), "seconds": total, "frame": df}
 
 
 def main(argv=None):
@@ -352,18 +702,26 @@ def main(argv=None):
     ap.add_argument("--sha256", required=True)
     ap.add_argument("--period", default="discovery", choices=["discovery", "exact"])
     ap.add_argument("--addendum-id", default=None, help="period exact only: the addendum id of gate.py open-exact")
-    ap.add_argument("--run-id", default=None)
+    ap.add_argument("--run-id", default=None, help="a run folder that exists and is not finished is continued")
     ap.add_argument("--run-prefix", default="P3")
     ap.add_argument("--n-sets", type=int, default=LK.N_SETS)
     ap.add_argument("--include-financing", action="store_true")
+    ap.add_argument("--workers", type=int, default=1, help="processes; the groups (chart = instrument, bar size, higher bar size) are spread over them")
+    ap.add_argument("--rehearse", default=None, help="technical rehearsal into DIR: indicators and events only, no trade; discovery period only")
     ap.add_argument("--smoke", default=None, help="scratch root: runs go to DIR/runs, registry rows to DIR, nothing is registered for real; not with --period exact")
     a = ap.parse_args(argv)
     smoke = a.smoke is not None
     if smoke and a.period == dl.EXACT_PERIOD:
         ap.error("--smoke cannot be combined with --period exact")
+    if a.rehearse is not None:
+        if a.period == dl.EXACT_PERIOD or a.addendum_id or smoke or a.run_id:
+            ap.error("--rehearse is discovery only and takes no addendum id, run id or smoke root")
+        res = rehearse(a.units, a.sha256, a.rehearse)
+        print("REHEARSAL units=%d errors=%d seconds=%.1f" % (res["n_units"], res["n_errors"], res["seconds"]))
+        return res
     out_root = (Path(a.smoke) / "runs") if smoke else None
     res = run_level(a.units, a.sha256, out_root, period=a.period, run_id=a.run_id, run_prefix=a.run_prefix, n_sets=a.n_sets, include_financing=a.include_financing, smoke=smoke, argv=argv,
-                    addendum_id=a.addendum_id)
+                    addendum_id=a.addendum_id, workers=a.workers)
     print("RESULT %s units=%d classified=%d expected_by_luck=%.3f" % (res["run_id"], res["n_units_run"], res["n_classified"], res["expected_by_luck"]))
     return res
 

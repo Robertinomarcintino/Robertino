@@ -50,6 +50,53 @@ def _b(x):
     return np.asarray(x, dtype=float)
 
 
+def _ema_alt(x, n, gap):
+    """Candidate readings of the platform's EMA start-up (lead, 2026-12-07: the platform run of the first self-check showed that the seed-with-the-first-value reading differs at the start).
+    All three: empty until n values exist, first value = plain average of the first n values, then alpha = 2/(n+1). They differ on an empty value inside the series:
+    "reseed": the output is empty until n clean values exist again, then a new plain average; "hold": empty on that bar only, the next value continues from the last state;
+    "carry": the last state is repeated on that bar and continues."""
+    x = np.asarray(x, dtype=float)
+    out = np.full(len(x), np.nan)
+    a = 2.0 / (n + 1.0)
+    prev = np.nan
+    if gap == "reseed":
+        for i in range(len(x)):
+            v = x[i]
+            if v != v:
+                prev = np.nan
+                continue
+            if prev != prev:
+                if i >= n - 1 and not np.isnan(x[i - n + 1:i + 1]).any():
+                    s = 0.0
+                    for j in range(i - n + 1, i + 1):
+                        s += x[j]
+                    prev = s / n
+                    out[i] = prev
+                continue
+            prev = a * v + (1.0 - a) * prev
+            out[i] = prev
+        return out
+    buf = []
+    for i in range(len(x)):
+        v = x[i]
+        if v != v:
+            if gap == "carry" and prev == prev:
+                out[i] = prev
+            continue
+        if prev != prev:
+            buf.append(v)
+            if len(buf) == n:
+                s = 0.0
+                for u in buf:
+                    s += u
+                prev = s / n
+                out[i] = prev
+            continue
+        prev = a * v + (1.0 - a) * prev
+        out[i] = prev
+    return out
+
+
 # ====================================================================================================================================================== file 1: moving averages, true range, rsi
 _FILE["n"] = 1
 P("tr0", "ta.tr", lambda D: T.tr(D["h"], D["l"], D["c"], False))
@@ -57,9 +104,10 @@ P("tr1", "ta.tr(true)", lambda D: T.tr(D["h"], D["l"], D["c"], True))
 for n in (5, 7, 10, 14, 22, 50, 200):
     P("atr%d" % n, "ta.atr(%d)" % n, (lambda n: lambda D: T.atr(D["h"], D["l"], D["c"], n))(n))
 for n in (2, 15, 21, 34, 38, 55, 62, 120, 200, 250):
-    P("ema%d" % n, "ta.ema(close, %d)" % n, (lambda n: lambda D: T.ema(D["c"], n))(n))
-P("ema2x20", "ta.ema(ta.ema(close, 20), 20)", lambda D: T.ema(T.ema(D["c"], 20), 20))
-P("ema_gap10", "ta.ema(gapc, 10)", lambda D: T.ema(D["gapc"], 10))
+    P("ema%d" % n, "ta.ema(close, %d)" % n, (lambda n: lambda D: T.ema(D["c"], n))(n), variants={"seed=first": (lambda n: lambda D: T.ema(D["c"], n))(n), "seed=sma": (lambda n: lambda D: _ema_alt(D["c"], n, "reseed"))(n)})
+P("ema2x20", "ta.ema(ta.ema(close, 20), 20)", lambda D: T.ema(T.ema(D["c"], 20), 20), variants={"seed=first": lambda D: T.ema(T.ema(D["c"], 20), 20), "seed=sma": lambda D: _ema_alt(_ema_alt(D["c"], 20, "reseed"), 20, "reseed")})
+P("ema_gap10", "ta.ema(gapc, 10)", lambda D: T.ema(D["gapc"], 10),
+  variants={"seed=first": lambda D: T.ema(D["gapc"], 10), "seed=sma,gap=reseed": lambda D: _ema_alt(D["gapc"], 10, "reseed"), "seed=sma,gap=hold": lambda D: _ema_alt(D["gapc"], 10, "hold"), "seed=sma,gap=carry": lambda D: _ema_alt(D["gapc"], 10, "carry")})
 P("sma_c20", "ta.sma(close, 20)", lambda D: T.sma(D["c"], 20))
 P("sma_c50", "ta.sma(close, 50)", lambda D: T.sma(D["c"], 50))
 for n in (5, 15, 20, 50):

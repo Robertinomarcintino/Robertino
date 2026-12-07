@@ -311,7 +311,7 @@ def test_rehearsal_writes_counts_only_and_finds_technical_errors(tmp_path):
     res = RL.rehearse(p2, sha2, tmp_path / "reh", loader=loader_of({**charts, ("EURUSD", "H1"): hand_chart("EURUSD", "H1", 4000, 1, with_volume=False)}), afford=lambda s, tf: s != "AUDUSD", log=lambda *_: None)
     df = res["frame"].set_index("unit_id")
     assert list(pd.read_csv(res["path"], comment="#").columns) == ["unit_id", "bars", "warmup_end_index", "entry_events_long_after_warmup", "entry_events_short_after_warmup", "level_missing_at_event",
-                                                                  "error", "seconds"]
+                                                                  "both_marks_candles_after_warmup", "error", "seconds"]
     ok = df[df["error"] == ""]
     assert len(ok) == 3 and (ok["bars"].astype(int) > 0).all() and (ok["entry_events_long_after_warmup"].astype(int) + ok["entry_events_short_after_warmup"].astype(int) > 0).all()
     assert df[df.index.str.contains("EURUSD") & df["error"].str.contains("VolumeMissing")].shape[0] == 1                # the volume problem is found without simulating a trade

@@ -37,7 +37,7 @@ if str(MT5) not in sys.path:
 
 from . import units as U  # noqa: E402
 
-LEVELS = ("alone",)
+LEVELS = ("alone", "pairs")
 GROUP_A = ("fx_major_minor", "fx_cross", "index", "commodity", "crypto")
 EXCLUDED_GROUPS = ("duplicate_contract",)
 BAR_SIZES = ("M15", "H1", "H4", "D1")
@@ -292,6 +292,33 @@ def unit_dict(spec: Spec, instrument: str, tf: str, params: dict, warmup: int) -
     return {"instrument": instrument, "tf": tf, "htf": None, "fill_at": "signal_close", "components": [comp], "entry": spec.entry, "exit": ex}
 
 
+def pair_unit_dict(sig: Spec, dr: Spec, instrument: str, tf: str, params_b: dict, warm_b: int, params_a: dict, warm_a: int) -> dict:
+    """Level 'pairs' (run log D-130 step 5): the signal entry of indicator B, filtered by the direction entry of indicator A. A buy mark opens only while A's state is +1 at that close, a sell mark only
+    while it is -1 (a NaN or flat state lets nothing through). The opposite mark of B closes the trade at its close whether or not A agrees (own exit mark); it opens the opposite trade only if A
+    agrees (the gate). A's state changing during a trade does NOT close it (the lead's reading). Components: ``a`` = B (its keys, own levels where the signal spec is the OWN frame), ``f`` = A (its state)."""
+    ex = json.loads(json.dumps(sig.exit))
+    lk, sk = sig.entry.get("long_key"), sig.entry.get("short_key")
+    if sig.entry.get("op") != "marks":
+        raise MakeLevelError("pair: the signal spec %s is not a marks entry" % sig.key)
+    owns = list(ex.get("own_exits", []))
+    keys_b = list(sig.keys)
+    if lk and sk:
+        for k, closes in ((sk, "long"), (lk, "short")):
+            owns.append({"comp": "a", "key": k, "closes": closes})
+    if owns:
+        ex["own_exits"] = owns
+    sides_a = dr.sides()
+    sides_b = ex.get("sides", "both")
+    if sides_a == "long" or sides_b == "long":
+        if sides_a == "short" or sides_b == "short":
+            raise MakeLevelError("pair %s x %s: the two sides cannot be traded together" % (dr.key, sig.key))
+        ex["sides"] = "long"
+    ca = {"name": "a", "indicator": sig.indicator, "role": "signal", "keys": keys_b, "params": params_b, "tf": None, "warmup": int(warm_b)}
+    cf = {"name": "f", "indicator": dr.indicator, "role": "direction", "keys": [dr.entry["key"]], "params": params_a, "tf": None, "warmup": int(warm_a)}
+    node = {"op": "gate", "events": sig.entry, "state": {"comp": "f", "key": dr.entry["key"]}}
+    return {"instrument": instrument, "tf": tf, "htf": None, "fill_at": "signal_close", "components": [ca, cf], "entry": node, "exit": ex}
+
+
 # ---------------------------------------------------------------------------------------------------------------------------------------------------- charts (D1)
 def charts_for_group(group: str, universe=None, afford=None, bars_file_exists=None) -> list:
     """[(symbol, tf)] of the group, sorted. Universe rows whose track is long or recent and whose group is not duplicate_contract; bar sizes M15, H1, H4, D1; a chart is listed when the programme's
@@ -478,7 +505,7 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
     dropped_dir, same_notes = {}, []
     kept = []
     for sp in specs:
-        if sp.role == "direction":
+        if sp.role == "direction" and level == "alone":
             twin = None
             for sg in specs:
                 if sg.role == "signal" and sg.indicator == sp.indicator and sg.sides() == sp.sides() and sg.entry.get("long_key") is not None and sp.entry["op"] == "flip":
@@ -500,8 +527,45 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
     units, table, warm, spec_counts, wcache = [], {}, {}, {}, {}
     seen_sig, dup_notes = {}, []
     order = {sp.key: i for i, sp in enumerate(kept)}
+    chart_counts = {}
+    pair_specs = []
+    if level == "pairs":
+        sig_specs = [x for x in specs if x.role == "signal"]
+        dir_specs = [x for x in specs if x.role == "direction"]                  # ALL direction entries, also the ones that are 'same as' a signal entry: still valid filters
+        pair_specs = [(b, a) for b in sig_specs for a in dir_specs if a.indicator != b.indicator]
+        order = {"pair|%s|%s" % (a.key, b.key): i for i, (b, a) in enumerate(pair_specs)}
     for sym, tf in chart_list:
         tfm = TF_MINUTES[tf]
+        if level == "pairs":
+            def _w(ind, params):
+                wk = (ind, U.canonical(params), tfm)
+                if wk not in wcache:
+                    wcache[wk] = int(test_warmup(ind, {k: v for k, v in params.items() if k != "tf_minutes"}, tfm))
+                return wcache[wk]
+            for b, a in pair_specs:
+                vb, va = variants(b, tf), variants(a, tf)
+                for pb, lb in vb:
+                    for pa, la in va:
+                        wb, wa = _w(b.indicator, pb), _w(a.indicator, pa)
+                        d = pair_unit_dict(b, a, sym, tf, pb, wb, pa, wa)
+                        sig = _canon_signature(d)
+                        pkey = "pair|%s|%s" % (a.key, b.key)
+                        if (sym, tf, sig) in seen_sig:
+                            dup_notes.append({"indicator": b.indicator, "item": "pair %s x %s on %s %s" % (a.key, b.key, sym, tf), "reason": "same unit as '%s' (identical entry, exit block and component)" % seen_sig[(sym, tf, sig)]})
+                            continue
+                        seen_sig[(sym, tf, sig)] = "pair %s x %s" % (a.key, b.key)
+                        u = U.Unit.from_dict(d)
+                        units.append((order[pkey], lb + "|" + la, b, u, wb))
+                        table.setdefault((b.indicator, "pair", tf), 0)
+                        table[(b.indicator, "pair", tf)] += 1
+                        table.setdefault((a.indicator, "filter", tf), 0)
+                        table[(a.indicator, "filter", tf)] += 1
+                        spec_counts.setdefault(pkey, {}).setdefault(tf, 0)
+                        spec_counts[pkey][tf] += 1
+                        chart_counts[(sym, tf)] = chart_counts.get((sym, tf), 0) + 1
+                        warm.setdefault((b.indicator, tf, lb), wb)
+                        warm.setdefault((a.indicator, tf, la), wa)
+            continue
         for sp in kept:
             vs = variants(sp, tf)
             if not vs:
@@ -524,6 +588,7 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
                 table[(sp.indicator, sp.role, tf)] += 1
                 spec_counts.setdefault(sp.key, {}).setdefault(tf, 0)
                 spec_counts[sp.key][tf] += 1
+                chart_counts[(sym, tf)] = chart_counts.get((sym, tf), 0) + 1
                 warm.setdefault((sp.indicator, tf, vlabel), w)
     units.sort(key=lambda x: (x[3].instrument, BAR_SIZES.index(x[3].tf), x[0], x[1]))
     uds = [x[3].to_dict(with_hash=True) for x in units]
@@ -542,11 +607,12 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
     ids = [u[3].unit_id for u in units]
     assert len(set(ids)) == len(ids), "duplicate unit ids"
     res = {"json_text": json_text, "units": [x[3] for x in units], "specs": kept, "all_specs": specs, "same_as_pairs": header["same_as_pairs"], "not_listed": not_listed + dup_notes[:50], "n_dup": len(dup_notes), "questions": questions, "charts": chart_list, "warmups": warm,
-           "table": table, "bar_sizes": bar_sizes, "spec_counts": spec_counts, "roles_sha256": None, "no_history": no_history}
+           "table": table, "bar_sizes": bar_sizes, "spec_counts": spec_counts, "chart_counts": chart_counts, "level": level, "n_pair_setups": len(pair_specs), "roles_sha256": None, "no_history": no_history}
     try:
         res["roles_sha256"] = hashlib.sha256(Path(roles_mod.__file__).read_bytes()).hexdigest()
     except Exception:                                                     # noqa: BLE001 - a stand-in roles module has no file
         res["roles_sha256"] = "stand-in (no file)"
+    res["specs"] = kept if level != "pairs" else []
     res["md_text"] = companion_text(level, group, addendum_id, res, roles_mod)
     return res
 
@@ -567,7 +633,20 @@ def companion_text(level: str, group: str, addendum_id: str, res: dict, roles_mo
     L += ["# Unit list '%s', group %s, addendum %s" % (level, group, addendum_id), "",
           "Written by research/p3_exact/make_level.py. Nothing here is frozen: the lead reads this text and freezes the list. Units: %d, charts: %d (instruments: %d). roles.py read at run time (SHA-256 %s)." % (
               len(units), len(charts), len({s for s, _ in charts}), res["roles_sha256"]), ""]
-    L += ["## The rules in plain words", "",
+    pairs = level == "pairs"
+    if pairs:
+        L += ["## The rules in plain words", "",
+              "- A unit is one setup on one instrument and one chart bar size. Level 'pairs' (owner's design, run log D-130 step 5, his words as logged: every ordered pair, A direction + B signal AND B direction + A signal; no pair is skipped because of a result in step 4).",
+              "- One unit = one SIGNAL entry of indicator B (every signal entry as listed in level 'alone', standard exit frame, and the OWN frame once more where B has own levels) filtered by one DIRECTION entry of another indicator A (A and B are different indicators). A buy mark of B opens a trade only if A's state is +1 at that close, a sell mark only if A's state is -1; a NaN or flat state lets nothing through.",
+              "- The opposite mark of B closes an open trade at its close whether or not A agrees; it opens the opposite trade only if A agrees (reading of the lead).",
+              "- A's state changing during a trade does NOT close the trade (reading of the lead). Only B's opposite mark, the stop (and the target / own exit mark of the frame) end it.",
+              "- Direction entries that are 'same as' a listed signal entry of the same indicator (level 'alone') are still valid filters here; every direction entry of the roles inventory is used.",
+              "- Warm-up of a unit = the later of the two components' warm-ups (roles.test_warmup of each, with its own parameters); events up to and including that bar are discarded.",
+              "- Entry (the owner's definition): fill at the close of the signal bar (fill_at signal_close); stop 1.5 x ATR(14) of the signal bar from the fill, no target, no bar limit, in the standard frame.",
+              "- Bar sizes: ml_nn_engine daily only; ict_turtle its published range on M15 and two ranges on each larger bar size, each range its own unit (as filter or as signal indicator); ict_turtle and ict_unicorn carry window_from = first_ready.",
+              "- Charts: as in level 'alone' (group %s)." % group, ""]
+    else:
+      L += ["## The rules in plain words", "",
           "- A unit is one setup on one instrument and one chart bar size. Level 'alone': each indicator alone in every role it has (owner's design, run log D-130 step 4).",
           "- Entry (the owner's definition): an entry event known at the close of a bar is filled AT THAT CLOSE (fill_at signal_close); a long pays the ask, a short sells at the bid. Stop distance 1.5 x ATR(14) of the signal bar from the fill.",
           "- Signal role: one unit per signal entry of roles.py; buy mark = long, sell mark = short. An entry flagged EMPTY_AT_DEFAULTS is not listed. An entry with one side only is a one-sided unit; the indicator's own exit mark, where roles.py has one, is its exit.",
@@ -579,19 +658,29 @@ def companion_text(level: str, group: str, addendum_id: str, res: dict, roles_mo
           "- Charts: universe rows of the long and recent tracks that are not duplicate_contract; group A = %s; a chart is listed when the programme's affordability flag of the bar size is True (M15: the H1 flag and an M15 bars file)." % ", ".join(GROUP_A), ""]
     # ---- counts
     L += ["## Counts", ""]
-    roles = ["signal", "direction", "zone"]
-    per_role = {r: sum(sum(c.values()) for k, c in res["spec_counts"].items() if k.split("|")[1] == r) for r in roles}
+    roles = ["pair"] if pairs else ["signal", "direction", "zone"]
+    if pairs:
+        per_role = {"pair": len(units)}
+        L += ["Pair setups (one signal entry of B x one direction entry of A, A and B different indicators): %d. Units: %d on %d charts." % (res["n_pair_setups"], len(units), len(charts)), ""]
+    else:
+        per_role = {r: sum(sum(c.values()) for k, c in res["spec_counts"].items() if k.split("|")[1] == r) for r in roles}
     L += _table([(r, per_role[r]) for r in roles] + [("total", len(units))], ["role", "units"]) + [""]
     inds = sorted({k[0] for k in table})
     rows = []
     for ind in inds:
-        cells = [sum(v for (i, r, tf), v in table.items() if i == ind and tf == b) for b in bs]
+        cells = [sum(v for (i, r, tf), v in table.items() if i == ind and tf == b and r != "filter") for b in bs]
         rows.append([ind] + cells + [sum(cells)])
-    L += _table(rows + [["total"] + [sum(1 for u in units if u.tf == b) for b in bs] + [len(units)]], ["indicator"] + list(bs) + ["total"]) + [""]
-    rows = []
-    for ind in inds:
-        rows.append([ind] + [sum(v for (i, r, tf), v in table.items() if i == ind and r == role) for role in roles])
-    L += _table(rows, ["indicator"] + roles) + [""]
+    L += _table(rows + [["total"] + [sum(1 for u in units if u.tf == b) for b in bs] + [len(units)]], ["indicator" + (" (B, the signal)" if pairs else "")] + list(bs) + ["total"]) + [""]
+    if pairs:
+        rows = [[ind] + [sum(v for (i, r, tf), v in table.items() if i == ind and tf == b and r == "filter") for b in bs] for ind in inds]
+        L += _table(rows, ["indicator (A, the filter)"] + list(bs)) + [""]
+    else:
+        rows = []
+        for ind in inds:
+            rows.append([ind] + [sum(v for (i, r, tf), v in table.items() if i == ind and r == role) for role in roles])
+        L += _table(rows, ["indicator"] + roles) + [""]
+    cc = res["chart_counts"]
+    L += ["Exact units per chart by bar size: " + ", ".join("%s %s" % (b, "/".join(sorted({str(v) for (s_, t_), v in cc.items() if t_ == b}, key=int)) or "0") for b in bs) + " (a range of values = charts differ, e.g. an indicator that cannot run on a bar size or a chart that lacks a variant); total %d units." % len(units), ""]
     nch = {b: sum(1 for _, t in charts if t == b) for b in bs}
     L += ["Charts per bar size: " + ", ".join("%s %d" % (b, nch[b]) for b in bs) + " (total %d); units per chart (mean) %.1f" % (len(charts), len(units) / max(len(charts), 1)), ""]
     # ---- per indicator
@@ -631,7 +720,7 @@ def companion_text(level: str, group: str, addendum_id: str, res: dict, roles_mo
         L += ["- %s: %s" % (x["item"], x["reason"]) for x in res["not_listed"] if x["reason"].startswith("same unit")][:20] + [""]
     # ---- readings of the lead (H2) and open points
     L += ["## Readings of the lead (mine, not the owner's words)", ""]
-    inds_here = {sp.indicator for sp in res["specs"]}
+    inds_here = {sp.indicator for sp in res["all_specs"]}
     R_ = []
     if "alphatrend" in inds_here:
         R_.append("alphatrend zone unit: a candle above the line = long, a candle below the line = short.")
@@ -653,7 +742,7 @@ def companion_text(level: str, group: str, addendum_id: str, res: dict, roles_mo
     by = {}
     for s, t in charts:
         by.setdefault(s, []).append(t)
-    L += ["%s: %s" % (s, " ".join(by[s])) for s in sorted(by)]
+    L += ["%s: %s" % (s, " ".join("%s (%d)" % (t, res["chart_counts"].get((s, t), 0)) for t in by[s])) for s in sorted(by)]
     if res.get("no_history"):
         L += ["", "Not listed, no qualifying year in the zone-1 history of the bar size (run log D-034; such a chart could only give error rows): " + ", ".join("%s %s" % x for x in sorted(res["no_history"]))]
     return "\n".join(L) + "\n"

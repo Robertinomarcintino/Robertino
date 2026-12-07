@@ -1,0 +1,190 @@
+# -*- coding: utf-8 -*-
+"""One unit through the engine: indicators -> events -> warm-up discard -> kernel -> trades (mechanics M1 to M11).
+
+``ChartData`` holds one instrument on one bar size, bar for bar: times, bid OHLC, tick volume, the effective spread per bar and the entry-hour test (``sp`` / ``ok``, loader rules of the earlier tracks:
+research/p3_search2/conv.prep_unit), the round-trip commission in price units, and optionally the stress slippage per bar. ``data.chart_from_prepared`` builds it from the earlier tracks' prepared unit;
+the tests build it by hand. Nothing here reads files.
+"""
+from __future__ import annotations
+
+import importlib
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from . import kernel as K
+from . import signals as S
+from . import units as U
+from . import zones as Z
+
+
+@dataclass
+class ChartData:
+    symbol: str
+    tf: str
+    t: np.ndarray
+    o: np.ndarray
+    h: np.ndarray
+    l: np.ndarray
+    c: np.ndarray
+    sp: np.ndarray                 # effective spread per bar, price units (long entry pays it, short exit pays it)
+    ok: np.ndarray                 # entry-hour spread test (D-035) per bar
+    comm: float                    # round-trip commission, price units
+    v: np.ndarray = None           # tick volume (indicators that use volume)
+    track: str = "long"
+    slip: np.ndarray = None        # stress slippage per bar in price units (None = not available)
+    key: str = ""                  # cache key of the data (instrument / bar size / period)
+
+    def __post_init__(self):
+        n = len(self.t)
+        for nm in ("o", "h", "l", "c", "sp", "ok"):
+            if len(getattr(self, nm)) != n:
+                raise ValueError("%s has %d values, t has %d" % (nm, len(getattr(self, nm)), n))
+        if self.v is None:
+            self.v = np.zeros(n)
+        if not self.key:
+            self.key = "%s|%s|%d|%d" % (self.symbol, self.tf, n, int(self.t[0]) if n else 0)
+
+    def bars(self) -> dict:
+        return {"t": np.asarray(self.t, np.int64), "o": np.asarray(self.o, np.float64), "h": np.asarray(self.h, np.float64), "l": np.asarray(self.l, np.float64),
+                "c": np.asarray(self.c, np.float64), "v": np.asarray(self.v, np.float64)}
+
+
+def _indicator_module(short: str):
+    """ind_<short> of research/p3_videoset_d; fixtures ("fixture_..." names, engine tests only) live in this package."""
+    pkg = "research.p3_exact" if short.startswith("fixture_") else "research.p3_videoset_d"
+    return importlib.import_module("%s.ind_%s" % (pkg, short))
+
+
+class IndicatorContext:
+    """Chart-aligned indicator outputs by (component, key) for one unit. Components on the higher timeframe are computed on the higher bars and aligned by closed bars only (M11)."""
+
+    def __init__(self, unit: U.Unit, chart: ChartData, htf: ChartData = None, cache: dict = None, compute=None):
+        self.unit, self.chart, self.htf = unit, chart, htf
+        self.cache = {} if cache is None else cache
+        self._compute = compute            # optional override (name, bars, params) -> outputs, for tests
+        if unit.htf is not None and htf is None and any(c.tf for c in unit.components):
+            raise ValueError("unit %s needs higher-timeframe bars (%s)" % (unit.unit_id, unit.htf))
+
+    def _raw(self, comp: U.Component, data: ChartData) -> dict:
+        ck = (data.key, comp.indicator, comp.params_json)
+        if ck not in self.cache:
+            bars = data.bars()
+            if self._compute is not None:
+                out = self._compute(comp.indicator, bars, comp.params)
+            else:
+                out = _indicator_module(comp.indicator).compute(bars, **comp.params)
+            self.cache[ck] = out
+        return self.cache[ck]
+
+    def kind_of(self, comp: U.Component, key: str) -> str:
+        if self._compute is not None:
+            return getattr(self._compute, "kinds", {}).get(key, "value")
+        return _indicator_module(comp.indicator).META["outputs"][key]["kind"]
+
+    def get(self, comp_name: str, key: str) -> np.ndarray:
+        comp = self.unit.component(comp_name)
+        if comp.tf is None:
+            raw = self._raw(comp, self.chart)
+            if key not in raw:
+                raise KeyError("indicator %s has no output %r" % (comp.indicator, key))
+            return np.asarray(raw[key])
+        raw = self._raw(comp, self.htf)
+        if key not in raw:
+            raise KeyError("indicator %s has no output %r" % (comp.indicator, key))
+        step = U.TF_SECONDS[comp.tf]
+        if self.kind_of(comp, key) == "event":
+            return S.align_htf_events(self.chart.t, self.htf.t, step, raw[key])
+        return S.align_htf_values(self.chart.t, self.htf.t, step, raw[key])
+
+
+def warmup_end(unit: U.Unit, chart: ChartData, htf: ChartData = None) -> int:
+    """M9: the largest warm-up of the unit's components in chart bars (index of the last bar whose signals are discarded). A chart-timeframe component with W warm-up bars gives W; a higher-timeframe component
+    gives the chart index of the first chart bar that opens at or after the open time of its bar number W (signals.chart_index_of_htf_warmup). No component: 0 (nothing to discard)."""
+    w = 0
+    for c in unit.components:
+        if c.tf is None:
+            w = max(w, int(c.warmup))
+        else:
+            w = max(w, S.chart_index_of_htf_warmup(chart.t, htf.t, int(c.warmup)))
+    return int(w)
+
+
+@dataclass
+class UnitRun:
+    unit_id: str
+    n_bars: int
+    warmup_end: int
+    trades: dict                                   # kernel arrays + t_entry, t_exit, zone, stop_a
+    counts: dict                                   # everything the engine did not trade, by reason
+    stress: bool = False
+    extra: dict = field(default_factory=dict)
+
+
+def simulate(chart: ChartData, long_ev, short_ev, exit_long, exit_short, *, exit_rule: dict, atr, stop_long=None, stop_short=None, target_long=None, target_short=None, warmup: int = -1,
+             stress: bool = False) -> tuple:
+    """Pure core (no indicators): events -> warm-up discard -> kernel. Returns (trades dict, counts dict). ``warmup`` = warm-up end index: every event on a bar at or before it is discarded BEFORE the
+    simulation (M9) and counted. exit_rule is the normalised exit rule of units.py."""
+    n = len(chart.t)
+    lo, sh = np.asarray(long_ev, bool).copy(), np.asarray(short_ev, bool).copy()
+    xl, xs = np.asarray(exit_long, bool).copy(), np.asarray(exit_short, bool).copy()
+    w = min(int(warmup), n - 1) if n else 0
+    cut = slice(0, w + 1) if warmup >= 0 else slice(0, 0)
+    counts = {"entry_events_long": int(lo.sum()), "entry_events_short": int(sh.sum()), "discarded_by_warmup_long": int(lo[cut].sum()), "discarded_by_warmup_short": int(sh[cut].sum()),
+              "discarded_by_warmup_own_exit": int(xl[cut].sum() + xs[cut].sum())}
+    lo[cut] = False
+    sh[cut] = False
+    xl[cut] = False
+    xs[cut] = False
+    st, tg = exit_rule["stop"], exit_rule["target"]
+    slip = None
+    if stress:
+        if chart.slip is None:
+            raise ValueError("stress case needs ChartData.slip")
+        slip = chart.slip
+    tr = K.run(chart.o, chart.h, chart.l, chart.c, chart.sp, chart.ok, atr, lo, sh, xl, xs, slip=slip, comm=chart.comm, allow_long=exit_rule["sides"] in ("both", "long"),
+               allow_short=exit_rule["sides"] in ("both", "short"), opposite_exits=exit_rule["opposite_exits"], stop_mode=st["mode"], stop_mult=float(st.get("mult", 1.5)), stop_long=stop_long,
+               stop_short=stop_short, trail_as_is=bool(st.get("follow_as_is", False)), target_mode=tg["mode"], target_long=target_long, target_short=target_short, max_bars=exit_rule["max_bars"])
+    counts.update(tr.pop("skips"))
+    counts["trades_taken"] = int(len(tr["r"]))
+    atr = np.asarray(atr, np.float64)
+    tr["t_entry"] = np.asarray(chart.t, np.int64)[tr["ie"]]
+    tr["t_exit"] = np.asarray(chart.t, np.int64)[tr["ix"]]
+    tr["zone"] = Z.zone_of_times(tr["t_entry"], chart.track)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        tr["stop_a"] = tr["dist"] / atr[tr["sig_i"]]
+    tr["sp_cost"] = np.where(tr["side"] > 0, np.asarray(chart.sp)[tr["ie"]], np.asarray(chart.sp)[tr["ix"]])
+    return tr, counts
+
+
+def atr_of(chart: ChartData, n: int) -> np.ndarray:
+    """ATR(n) of the chart bars by research.p3_videoset_d.pine_ta.atr (M3), the value at the signal bar."""
+    from research.p3_videoset_d import pine_ta
+    return pine_ta.atr(np.asarray(chart.h, np.float64), np.asarray(chart.l, np.float64), np.asarray(chart.c, np.float64), int(n))
+
+
+def run_unit(unit: U.Unit, chart: ChartData, htf: ChartData = None, *, stress: bool = False, cache: dict = None, compute=None) -> UnitRun:
+    """The whole unit: components -> entry / exit events -> engine. ``cache`` (a dict) may be shared by units of the same instrument and bar size so that an indicator is computed once."""
+    if chart.symbol != unit.instrument or chart.tf != unit.tf:
+        raise ValueError("chart data %s %s is not the unit's %s %s" % (chart.symbol, chart.tf, unit.instrument, unit.tf))
+    ctx = IndicatorContext(unit, chart, htf, cache, compute)
+    ex = unit.exit
+    lo, sh = S.eval_node(unit.entry, ctx)
+    n = len(chart.t)
+    xl, xs = np.zeros(n, bool), np.zeros(n, bool)
+    for e in ex["own_exits"]:
+        arr = S._bool(ctx.get(e["comp"], e["key"]))
+        if e["closes"] in ("long", "both"):
+            xl |= arr
+        if e["closes"] in ("short", "both"):
+            xs |= arr
+    st, tg = ex["stop"], ex["target"]
+    stop_l = stop_s = tgt_l = tgt_s = None
+    if st["mode"] != "atr":
+        stop_l, stop_s = ctx.get(st["comp"], st["long_key"]), ctx.get(st["comp"], st["short_key"])
+    if tg["mode"] != "none":
+        tgt_l, tgt_s = ctx.get(tg["comp"], tg["long_key"]), ctx.get(tg["comp"], tg["short_key"])
+    atr = atr_of(chart, int(st.get("atr_len", 14)))
+    w = warmup_end(unit, chart, htf)
+    tr, counts = simulate(chart, lo, sh, xl, xs, exit_rule=ex, atr=atr, stop_long=stop_l, stop_short=stop_s, target_long=tgt_l, target_short=tgt_s, warmup=w, stress=stress)
+    return UnitRun(unit.unit_id, n, w, tr, counts, stress)

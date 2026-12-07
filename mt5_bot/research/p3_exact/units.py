@@ -1,0 +1,260 @@
+# -*- coding: utf-8 -*-
+"""Unit description and frozen unit list of the exact-indicator track (PLAN 11.1; brief section 1).
+
+A UNIT is one setup on ONE instrument and ONE chart timeframe, with an optional higher timeframe of a direction layer. ``Unit`` is a frozen, hashable value that holds everything needed to rebuild the unit
+from nothing: instrument, chart timeframe, higher timeframe, components (which indicator, role, output keys, parameters, own timeframe, warm-up bars), entry rule, exit rule. Nothing is derived from results.
+
+Ids
+  setup_id   given by the list, or derived: "S" + first 12 hex of SHA-256 of the canonical JSON of the RULES (components without warm-up, entry, exit, higher timeframe). Same rules on another instrument
+             or chart timeframe: same setup id.
+  unit_id    "<setup_id>|<instrument>|<tf>"
+  rules_hash SHA-256 (64 hex) of the canonical JSON of everything: schema, setup id, instrument, tf, htf, components with warm-up, entry, exit. Canonical = json.dumps(sort_keys=True, separators=(",", ":")).
+
+FROZEN UNIT LIST (JSON file written by the lead's addendum tooling; its SHA-256 is passed to run_level.py on the command line and checked against the file's bytes):
+
+    {
+      "schema": "p3_exact_units/1",
+      "list_id": "<text>", "level": "<text>", "addendum": "<text>",
+      "n_units": 1,
+      "units": [ { "setup_id": "<optional>", "instrument": "EURUSD", "tf": "H1", "htf": null | "H4" | "D1",
+                   "components": [ {"name": "a", "indicator": "supertrend", "role": "signal", "keys": ["buy", "sell"], "params": {}, "tf": null, "warmup": 9} ],
+                   "entry": <rule node>,
+                   "exit": { ... optional, defaults below ... },
+                   "unit_id": "<optional, checked>", "rules_hash": "<optional, checked>" } ]
+    }
+
+  component.role   one of direction, signal, zone, own_exit, own_stop, own_target (documentation of what the component is used for; the rule nodes decide the use)
+  component.tf     null = the unit's chart timeframe; else the higher timeframe (must equal the unit's "htf"). component.warmup = warm-up bars in bars of the component's OWN timeframe (from the addendum)
+  rule node (entry), see signals.eval_node:
+      {"op": "flip",  "comp": "a", "key": "<state key>"}                                        long where the state becomes +1, short where it becomes -1
+      {"op": "marks", "comp": "a", "long_key": "<event key>"|null, "short_key": "<event key>"|null}
+      {"op": "zone",  "comp": "a", "indicator": "<short>", "zone": <index or name in roles.py>, "long_label": "<label>"|null, "short_label": "<label>"|null}
+      {"op": "agree", "a": <node>, "b": <node>, "k": 1|2|3}
+      {"op": "gate",  "events": <node>, "state": {"comp": "b", "key": "<state key>"}}
+  exit rule (every field optional; these are the defaults):
+      {"sides": "both" | "long" | "short",                    # sides the unit enters (an opposite event still closes a position when opposite_exits is true)
+       "opposite_exits": true,                                # M2: an opposite entry event closes the position at the next open (and opens the opposite side at that open if the side is traded)
+       "own_exits": [ {"comp": "a", "key": "<event key>", "closes": "long" | "short" | "both"} ],   # M5
+       "stop":   {"mode": "atr", "atr_len": 14, "mult": 1.5}                                       # M3
+              | {"mode": "own_fixed" | "own_trailing", "comp": "a", "long_key": "<level key>", "short_key": "<level key>", "follow_as_is": false},   # M4 (follow_as_is: trailing level followed as it is)
+       "target": {"mode": "none"} | {"mode": "own_fixed", "comp": "a", "long_key": "<level key>", "short_key": "<level key>"},
+       "max_bars": 0}                                         # 0 = no bar limit
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass
+from pathlib import Path
+
+SCHEMA = "p3_exact_units/1"
+ROLES = ("direction", "signal", "zone", "own_exit", "own_stop", "own_target")
+TIMEFRAMES = ("M15", "H1", "H4", "D1")
+TF_SECONDS = {"M15": 900, "H1": 3600, "H4": 14400, "D1": 86400}
+DEFAULT_EXIT = {"sides": "both", "opposite_exits": True, "own_exits": [], "stop": {"mode": "atr", "atr_len": 14, "mult": 1.5}, "target": {"mode": "none"}, "max_bars": 0}
+
+
+def canonical(obj) -> str:
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
+def sha256_text(s: str) -> str:
+    return hashlib.sha256(s.encode("utf-8")).hexdigest()
+
+
+def sha256_file(path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+@dataclass(frozen=True)
+class Component:
+    name: str
+    indicator: str
+    role: str
+    keys: tuple
+    params_json: str
+    tf: object          # None or a timeframe code
+    warmup: int
+
+    @property
+    def params(self) -> dict:
+        return json.loads(self.params_json)
+
+    def to_dict(self, with_warmup: bool = True) -> dict:
+        d = {"name": self.name, "indicator": self.indicator, "role": self.role, "keys": list(self.keys), "params": self.params, "tf": self.tf}
+        if with_warmup:
+            d["warmup"] = int(self.warmup)
+        return d
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "Component":
+        if d["role"] not in ROLES:
+            raise ValueError("component %r: role %r not in %s" % (d["name"], d["role"], ROLES))
+        w = int(d["warmup"])
+        if w < 0:
+            raise ValueError("component %r: negative warm-up" % d["name"])
+        return cls(str(d["name"]), str(d["indicator"]), str(d["role"]), tuple(d.get("keys", ())), canonical(d.get("params", {})), d.get("tf"), w)
+
+
+def normalize_exit(ex: dict | None) -> dict:
+    """Exit rule with every default written out (so that equal rules have equal hashes)."""
+    ex = dict(ex or {})
+    bad = set(ex) - set(DEFAULT_EXIT)
+    if bad:
+        raise ValueError("unknown exit rule field(s): %s" % sorted(bad))
+    out = {k: json.loads(json.dumps(ex.get(k, dv))) for k, dv in DEFAULT_EXIT.items()}
+    if out["sides"] not in ("both", "long", "short"):
+        raise ValueError("sides must be both / long / short")
+    st = out["stop"]
+    if st["mode"] == "atr":
+        st.setdefault("atr_len", 14)
+        st.setdefault("mult", 1.5)
+        if not (float(st["mult"]) > 0 and int(st["atr_len"]) >= 1):
+            raise ValueError("atr stop needs mult > 0 and atr_len >= 1")
+    elif st["mode"] in ("own_fixed", "own_trailing"):
+        st.setdefault("follow_as_is", False)
+        for k in ("comp", "long_key", "short_key"):
+            if not st.get(k):
+                raise ValueError("own stop needs %r" % k)
+        if st["mode"] == "own_fixed" and st["follow_as_is"]:
+            raise ValueError("follow_as_is only applies to own_trailing")
+    else:
+        raise ValueError("stop mode %r" % st["mode"])
+    tg = out["target"]
+    if tg["mode"] == "own_fixed":
+        for k in ("comp", "long_key", "short_key"):
+            if not tg.get(k):
+                raise ValueError("own target needs %r" % k)
+    elif tg["mode"] != "none":
+        raise ValueError("target mode %r" % tg["mode"])
+    for e in out["own_exits"]:
+        if e.get("closes") not in ("long", "short", "both") or not e.get("comp") or not e.get("key"):
+            raise ValueError("own_exits entries need comp, key and closes (long / short / both)")
+    out["max_bars"] = int(out["max_bars"])
+    if out["max_bars"] < 0:
+        raise ValueError("max_bars must be >= 0")
+    out["opposite_exits"] = bool(out["opposite_exits"])
+    return out
+
+
+@dataclass(frozen=True)
+class Unit:
+    setup_id: str
+    instrument: str
+    tf: str
+    htf: object
+    components: tuple
+    entry_json: str
+    exit_json: str
+
+    # ---------------------------------------------------------------- construction
+    @classmethod
+    def from_dict(cls, d: dict) -> "Unit":
+        comps = tuple(Component.from_dict(c) for c in d["components"])
+        entry = json.loads(canonical(d["entry"]))
+        ex = normalize_exit(d.get("exit"))
+        u = cls(str(d.get("setup_id") or ""), str(d["instrument"]), str(d["tf"]), d.get("htf"), comps, canonical(entry), canonical(ex))
+        if not u.setup_id:
+            u = cls(u.rules_setup_id(), u.instrument, u.tf, u.htf, u.components, u.entry_json, u.exit_json)
+        u.validate()
+        for k, want in (("unit_id", u.unit_id), ("rules_hash", u.rules_hash)):
+            if d.get(k) is not None and d[k] != want:
+                raise ValueError("unit %s: %s in the list is %s, rebuilt from the rules it is %s" % (u.unit_id, k, d[k], want))
+        return u
+
+    # ---------------------------------------------------------------- views
+    @property
+    def entry(self) -> dict:
+        return json.loads(self.entry_json)
+
+    @property
+    def exit(self) -> dict:
+        return json.loads(self.exit_json)
+
+    def component(self, name: str) -> Component:
+        for c in self.components:
+            if c.name == name:
+                return c
+        raise KeyError("unit %s has no component %r" % (self.unit_id, name))
+
+    def rules_setup_id(self) -> str:
+        r = {"schema": SCHEMA, "htf": self.htf, "components": [c.to_dict(with_warmup=False) for c in self.components], "entry": self.entry, "exit": self.exit}
+        return "S" + sha256_text(canonical(r))[:12]
+
+    @property
+    def unit_id(self) -> str:
+        return "%s|%s|%s" % (self.setup_id, self.instrument, self.tf)
+
+    def to_dict(self, with_hash: bool = False) -> dict:
+        d = {"schema": SCHEMA, "setup_id": self.setup_id, "instrument": self.instrument, "tf": self.tf, "htf": self.htf, "components": [c.to_dict() for c in self.components],
+             "entry": self.entry, "exit": self.exit}
+        if with_hash:
+            d["unit_id"] = self.unit_id
+            d["rules_hash"] = self.rules_hash
+        return d
+
+    @property
+    def rules_hash(self) -> str:
+        return sha256_text(canonical(self.to_dict(with_hash=False)))
+
+    # ---------------------------------------------------------------- checks
+    def validate(self, check_indicators: bool = False) -> None:
+        """Structure checks (no data). With check_indicators the indicator modules are imported and every key is checked against META['outputs']."""
+        from . import signals as S
+        if self.tf not in TIMEFRAMES:
+            raise ValueError("unit %s: chart timeframe %r not in %s" % (self.unit_id, self.tf, TIMEFRAMES))
+        if self.htf is not None:
+            if self.htf not in TIMEFRAMES or TF_SECONDS[self.htf] <= TF_SECONDS[self.tf]:
+                raise ValueError("unit %s: higher timeframe %r must be longer than %s" % (self.unit_id, self.htf, self.tf))
+        names = [c.name for c in self.components]
+        if len(set(names)) != len(names):
+            raise ValueError("unit %s: duplicate component names" % self.unit_id)
+        for c in self.components:
+            if c.tf is not None and c.tf != self.htf:
+                raise ValueError("unit %s: component %r has tf %r, the unit's higher timeframe is %r" % (self.unit_id, c.name, c.tf, self.htf))
+        used = S.node_components(self.entry)
+        ex = self.exit
+        used |= {e["comp"] for e in ex["own_exits"]}
+        if ex["stop"]["mode"] != "atr":
+            used.add(ex["stop"]["comp"])
+        if ex["target"]["mode"] != "none":
+            used.add(ex["target"]["comp"])
+        missing = used - set(names)
+        if missing:
+            raise ValueError("unit %s: rules refer to unknown component(s) %s" % (self.unit_id, sorted(missing)))
+        if check_indicators:
+            from .engine import _indicator_module
+            for c in self.components:
+                meta = _indicator_module(c.indicator).META
+                for k in c.keys:
+                    if k not in meta["outputs"]:
+                        raise ValueError("unit %s: component %r key %r is not an output of %s" % (self.unit_id, c.name, k, c.indicator))
+
+    # ---------------------------------------------------------------- warm-up (M9)
+    def warmup_by_component(self) -> dict:
+        return {c.name: int(c.warmup) for c in self.components}
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------- frozen list
+class UnitListError(ValueError):
+    pass
+
+
+def load_unit_list(path, expected_sha256: str) -> tuple:
+    """Read a frozen unit list. The SHA-256 of the file's bytes must equal ``expected_sha256`` (UnitListError otherwise, before anything is parsed). Returns (units, header, sha256)."""
+    p = Path(path)
+    raw = p.read_bytes()
+    sha = hashlib.sha256(raw).hexdigest()
+    if sha != str(expected_sha256).strip().lower():
+        raise UnitListError("unit list %s has SHA-256 %s, expected %s: refusing to run" % (p, sha, expected_sha256))
+    d = json.loads(raw.decode("utf-8"))
+    if d.get("schema") != SCHEMA:
+        raise UnitListError("schema %r, expected %r" % (d.get("schema"), SCHEMA))
+    units = tuple(Unit.from_dict(u) for u in d["units"])
+    if d.get("n_units") is not None and int(d["n_units"]) != len(units):
+        raise UnitListError("n_units says %s, the list holds %d" % (d["n_units"], len(units)))
+    ids = [u.unit_id for u in units]
+    if len(set(ids)) != len(ids):
+        raise UnitListError("duplicate unit ids in the list")
+    header = {k: d.get(k) for k in ("list_id", "level", "addendum", "n_units")}
+    return units, header, sha

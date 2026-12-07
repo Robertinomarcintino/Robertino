@@ -1,0 +1,292 @@
+# -*- coding: utf-8 -*-
+"""Position kernel of the exact-indicator track (PLAN section 11, mechanics M1 to M7, M10). Numba, one pass over the bars of one unit.
+
+Price conventions are those of research/p3_videoset/kernel.py (and sim/outcomes.py for the stress slippage): bars are bid prices; a long fills at open + spread of the entry bar (the ask) and exits
+at bid prices; a short fills at the bid open and its stop / target / exit prices are asks (price + spread of the bar). Inside a bar the stop is checked before the target; a bar that opens beyond
+the stop exits at its open (gap) at the bar's open price, otherwise at the stop price; a target fills at the target price (a favourable gap is not credited). Stress slippage ``slip[k]`` (price units)
+worsens every fill, entry and exit, stops included, by the value of the bar of the fill (sim/outcomes.py). Commission is charged by the caller (in R: comm / dist).
+
+Order inside the loop, bar k:
+  1. open of bar k: a position with an exit scheduled for k exits at the open (opposite event or own exit event of bar k-1).
+  2. a pending entry (signal bar k-1) is taken at the open of bar k if the checks pass (bad ATR, entry-hour spread test, own stop / target level missing or on the wrong side are skipped and counted).
+  3. the open position is evaluated inside bar k: gap through the stop, stop, target, bar limit (close of bar ie + max_bars - 1); then an own trailing level is re-read (effective from bar k + 1).
+  4. events at the close of bar k: flat -> the event becomes the pending entry; in position -> a same-direction entry event is ignored (counted), an opposite entry event schedules the exit for the open
+     of bar k + 1 and, if the unit trades that side, is the pending entry at that same open; an own exit event of the side schedules the exit. If a long and a short event fall on one bar both are ignored
+     (counted as a conflict).
+A position still open when the data end is not recorded (counted as incomplete). The entry decision at the close of bar k sees the state AFTER bar k (a position stopped inside bar k is flat).
+"""
+from __future__ import annotations
+
+import numba as nb
+import numpy as np
+
+# exit reason codes (the numbers of research/p3_videoset/defs.py where they exist)
+R_STOP, R_GAP, R_TIME, R_TRAIL, R_XC, R_TARGET, R_OWN = 1, 2, 4, 5, 6, 8, 9
+REASONS = {R_STOP: "stop", R_GAP: "gap_stop", R_TIME: "bar_limit", R_TRAIL: "trailing_stop", R_XC: "opposite_signal_at_open", R_TARGET: "target", R_OWN: "own_exit_at_open"}
+
+# stop / target modes
+STOP_ATR, STOP_OWN_FIXED, STOP_OWN_TRAILING = 0, 1, 2
+TGT_NONE, TGT_OWN_FIXED = 0, 1
+STOP_MODES = {"atr": STOP_ATR, "own_fixed": STOP_OWN_FIXED, "own_trailing": STOP_OWN_TRAILING}
+TARGET_MODES = {"none": TGT_NONE, "own_fixed": TGT_OWN_FIXED}
+
+# counters of what the engine does not trade (nothing is dropped silently)
+SK_IGNORED_SAME, SK_NO_ENTRY_BAR, SK_BAD_ATR, SK_SPREAD, SK_STOP_MISSING, SK_STOP_WRONG, SK_TGT_MISSING, SK_TGT_WRONG, SK_CONFLICT, SK_SIDE_OFF, SK_OPP_IGNORED, SK_INCOMPLETE, SK_REVERSALS = range(13)
+SKIP_NAMES = {SK_IGNORED_SAME: "ignored_same_direction_in_position", SK_NO_ENTRY_BAR: "no_entry_bar_signal_on_last_bar", SK_BAD_ATR: "atr_undefined", SK_SPREAD: "entry_hour_fails_spread_test",
+              SK_STOP_MISSING: "own_stop_level_missing", SK_STOP_WRONG: "own_stop_level_wrong_side", SK_TGT_MISSING: "own_target_level_missing", SK_TGT_WRONG: "own_target_level_wrong_side",
+              SK_CONFLICT: "long_and_short_event_on_one_bar", SK_SIDE_OFF: "side_not_traded", SK_OPP_IGNORED: "opposite_event_ignored_in_position", SK_INCOMPLETE: "incomplete_open_at_data_end",
+              SK_REVERSALS: "reversal_entries_taken_at_exit_open"}
+N_SK = 13
+
+
+@nb.njit(cache=True)
+def _run(o, h, l, c, sp, slip, ok, atr, ev_l, ev_s, xo_l, xo_s, allow_l, allow_s, opp_exits, stop_mode, stop_mult, sl_l, sl_s, trail_as_is, tgt_mode, tg_l, tg_s, max_bars,
+         t_sig, t_side, t_ie, t_ix, t_fill, t_dist, t_exit, t_reason, t_mae, t_mfe, skips):
+    n = len(o)
+    pos = 0
+    fill = 0.0
+    stop = 0.0
+    dist = 0.0
+    tgt = np.nan
+    kind = R_STOP
+    ie = -1
+    sig = -1
+    xe = -1
+    xr = 0
+    mae = 0.0
+    mfe = 0.0
+    pend = 0
+    pend_rev = False
+    nt = 0
+    for k in range(n):
+        reversal_now = False
+        # 1. exit scheduled at this open
+        if pos != 0 and xe == k:
+            if pos > 0:
+                px = o[k] - slip[k]
+            else:
+                px = o[k] + sp[k] + slip[k]
+            t_sig[nt] = sig
+            t_side[nt] = pos
+            t_ie[nt] = ie
+            t_ix[nt] = k
+            t_fill[nt] = fill
+            t_dist[nt] = dist
+            t_exit[nt] = px
+            t_reason[nt] = xr
+            t_mae[nt] = mae
+            t_mfe[nt] = mfe
+            nt += 1
+            pos = 0
+            xe = -1
+            reversal_now = True
+        # 2. pending entry (signal bar k - 1) at this open
+        if pend != 0:
+            d = pend
+            i = k - 1
+            pend = 0
+            good = True
+            a = atr[i]
+            if stop_mode == STOP_ATR:
+                if not (a > 0.0) or not np.isfinite(a):
+                    skips[SK_BAD_ATR] += 1
+                    good = False
+            if good and not ok[k]:
+                skips[SK_SPREAD] += 1
+                good = False
+            f = 0.0
+            sdist = 0.0
+            sstop = 0.0
+            if good:
+                if d > 0:
+                    f = o[k] + sp[k] + slip[k]
+                else:
+                    f = o[k] - slip[k]
+                if stop_mode == STOP_ATR:
+                    sdist = stop_mult * a
+                    sstop = f - d * sdist
+                else:
+                    lv = sl_l[i] if d > 0 else sl_s[i]
+                    if not np.isfinite(lv):
+                        skips[SK_STOP_MISSING] += 1
+                        good = False
+                    else:
+                        sdist = d * (f - lv)
+                        if not (sdist > 0.0):
+                            skips[SK_STOP_WRONG] += 1
+                            good = False
+                        sstop = lv
+            tg = np.nan
+            if good and tgt_mode == TGT_OWN_FIXED:
+                tv = tg_l[i] if d > 0 else tg_s[i]
+                if not np.isfinite(tv):
+                    skips[SK_TGT_MISSING] += 1
+                    good = False
+                elif not (d * (tv - f) > 0.0):
+                    skips[SK_TGT_WRONG] += 1
+                    good = False
+                else:
+                    tg = tv
+            if good:
+                pos = d
+                fill = f
+                dist = sdist
+                stop = sstop
+                tgt = tg
+                kind = R_STOP
+                ie = k
+                sig = i
+                xe = -1
+                xr = 0
+                mae = 0.0
+                mfe = 0.0
+                if reversal_now:
+                    skips[SK_REVERSALS] += 1
+        # 3. the open position inside bar k
+        if pos != 0:
+            done = False
+            px = 0.0
+            rs = 0
+            if pos > 0:
+                if fill - l[k] > mae:
+                    mae = fill - l[k]
+                if o[k] <= stop:
+                    px = o[k] - slip[k]
+                    rs = R_GAP
+                    done = True
+                elif l[k] <= stop:
+                    px = stop - slip[k]
+                    rs = kind
+                    done = True
+                else:
+                    if h[k] - fill > mfe:
+                        mfe = h[k] - fill
+                    if tgt_mode == TGT_OWN_FIXED and h[k] >= tgt:
+                        px = tgt - slip[k]
+                        rs = R_TARGET
+                        done = True
+                    elif max_bars > 0 and k == ie + max_bars - 1:
+                        px = c[k] - slip[k]
+                        rs = R_TIME
+                        done = True
+            else:
+                if h[k] + sp[k] - fill > mae:
+                    mae = h[k] + sp[k] - fill
+                if o[k] + sp[k] >= stop:
+                    px = o[k] + sp[k] + slip[k]
+                    rs = R_GAP
+                    done = True
+                elif h[k] + sp[k] >= stop:
+                    px = stop + slip[k]
+                    rs = kind
+                    done = True
+                else:
+                    if fill - (l[k] + sp[k]) > mfe:
+                        mfe = fill - (l[k] + sp[k])
+                    if tgt_mode == TGT_OWN_FIXED and l[k] + sp[k] <= tgt:
+                        px = tgt + slip[k]
+                        rs = R_TARGET
+                        done = True
+                    elif max_bars > 0 and k == ie + max_bars - 1:
+                        px = c[k] + sp[k] + slip[k]
+                        rs = R_TIME
+                        done = True
+            if done:
+                t_sig[nt] = sig
+                t_side[nt] = pos
+                t_ie[nt] = ie
+                t_ix[nt] = k
+                t_fill[nt] = fill
+                t_dist[nt] = dist
+                t_exit[nt] = px
+                t_reason[nt] = rs
+                t_mae[nt] = mae
+                t_mfe[nt] = mfe
+                nt += 1
+                pos = 0
+                xe = -1
+            elif stop_mode == STOP_OWN_TRAILING:
+                lv = sl_l[k] if pos > 0 else sl_s[k]
+                if np.isfinite(lv):
+                    if trail_as_is:
+                        if lv != stop:
+                            stop = lv
+                            kind = R_TRAIL
+                    elif pos > 0 and lv > stop:
+                        stop = lv
+                        kind = R_TRAIL
+                    elif pos < 0 and lv < stop:
+                        stop = lv
+                        kind = R_TRAIL
+        # 4. events at the close of bar k
+        el = ev_l[k]
+        es = ev_s[k]
+        if el and es:
+            skips[SK_CONFLICT] += 1
+            el = False
+            es = False
+        if pos == 0:
+            if el or es:
+                d = 1 if el else -1
+                if (d > 0 and not allow_l) or (d < 0 and not allow_s):
+                    skips[SK_SIDE_OFF] += 1
+                elif k == n - 1:
+                    skips[SK_NO_ENTRY_BAR] += 1
+                else:
+                    pend = d
+        else:
+            if (el and pos > 0) or (es and pos < 0):
+                skips[SK_IGNORED_SAME] += 1
+            elif el or es:
+                d = 1 if el else -1
+                if opp_exits:
+                    if xe < 0:
+                        xe = k + 1
+                        xr = R_XC
+                    if (d > 0 and allow_l) or (d < 0 and allow_s):
+                        if k == n - 1:
+                            skips[SK_NO_ENTRY_BAR] += 1
+                        else:
+                            pend = d
+                    else:
+                        skips[SK_SIDE_OFF] += 1
+                else:
+                    skips[SK_OPP_IGNORED] += 1
+            if (pos > 0 and xo_l[k]) or (pos < 0 and xo_s[k]):
+                if xe < 0:
+                    xe = k + 1
+                    xr = R_OWN
+    if pos != 0:
+        skips[SK_INCOMPLETE] += 1
+    return nt
+
+
+def run(o, h, l, c, sp, ok, atr, long_ev, short_ev, exit_long, exit_short, *, slip=None, comm=0.0, allow_long=True, allow_short=True, opposite_exits=True, stop_mode="atr", stop_mult=1.5,
+        stop_long=None, stop_short=None, trail_as_is=False, target_mode="none", target_long=None, target_short=None, max_bars=0) -> dict:
+    """One unit through the kernel. All per-bar arrays have the length of o. exit_long / exit_short: own exit events that close a long / a short at the open of the next bar. ``slip``: per-bar stress
+    slippage in price units (None = base case). Returns the trade arrays (taken trades in exit order, which is also entry order: one position at a time), the skip counters by name and the R columns.
+    r = side * (exit - fill) / dist - comm / dist. mae_r / mfe_r >= 0 in R."""
+    n = len(o)
+    f64 = lambda x: np.ascontiguousarray(x, dtype=np.float64)       # noqa: E731
+    b8 = lambda x: np.ascontiguousarray(x, dtype=np.bool_)          # noqa: E731
+    nanv = np.full(n, np.nan)
+    slipv = np.zeros(n) if slip is None else f64(slip)
+    cap = n + 1
+    t_sig = np.full(cap, -1, np.int64)
+    t_side = np.zeros(cap, np.int64)
+    t_ie = np.full(cap, -1, np.int64)
+    t_ix = np.full(cap, -1, np.int64)
+    t_fill, t_dist, t_exit, t_mae, t_mfe = (np.full(cap, np.nan) for _ in range(5))
+    t_reason = np.zeros(cap, np.int64)
+    skips = np.zeros(N_SK, np.int64)
+    nt = _run(f64(o), f64(h), f64(l), f64(c), f64(sp), slipv, b8(ok), f64(atr), b8(long_ev), b8(short_ev), b8(exit_long), b8(exit_short), bool(allow_long), bool(allow_short),
+              bool(opposite_exits), int(STOP_MODES[stop_mode]), float(stop_mult), f64(nanv if stop_long is None else stop_long), f64(nanv if stop_short is None else stop_short), bool(trail_as_is),
+              int(TARGET_MODES[target_mode]), f64(nanv if target_long is None else target_long), f64(nanv if target_short is None else target_short), int(max_bars),
+              t_sig, t_side, t_ie, t_ix, t_fill, t_dist, t_exit, t_reason, t_mae, t_mfe, skips)
+    s = slice(0, nt)
+    side, fill, dist = t_side[s].astype(np.int8), t_fill[s], t_dist[s]
+    r = side * (t_exit[s] - fill) / dist - float(comm) / dist
+    rsn = t_reason[s]
+    held = (t_ix[s] - t_ie[s]) + np.where((rsn == R_XC) | (rsn == R_OWN) | (rsn == R_GAP), 0, 1)      # bars the position lived through (as research/p3_videoset/kernel.run: an exit at an open or a gap counts no bar for the exit bar)
+    return {"sig_i": t_sig[s], "side": side, "ie": t_ie[s], "ix": t_ix[s], "fill": fill, "dist": dist, "exit_px": t_exit[s], "reason": t_reason[s].astype(np.int8), "r": r,
+            "mae_r": t_mae[s] / dist, "mfe_r": t_mfe[s] / dist, "held": held, "skips": {SKIP_NAMES[i]: int(skips[i]) for i in range(N_SK)}}

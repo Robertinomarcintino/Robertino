@@ -34,9 +34,14 @@ def test_handmade_nan_start():
     f, r = F.compute(b, slow_len=4, fast_len=2), R.compute(b, slow_len=4, fast_len=2)
     for k in F.META["outputs"]:
         H.assert_nan_equal(f[k], r[k], k)
-    assert np.isnan(f["ema_fast"][:2]).all() and not np.isnan(f["ema_fast"][2])
-    assert (f["trend"][:2] == 0).all()
-    assert not f["entry_up"][:2].any() and not f["pullback_up"][:2].any()
-    # bar 5: fast EMA (2) = 10.667 > slow EMA (4) = 10.4, previous close 10 < current fast, close 11 > fast: conservative long entry (the previous close is compared with the CURRENT fast EMA)
+    # proven EMA start-up: empty until n values exist, first value = plain average of the first n values (the two empty bars are not values).
+    # fast (2): values on bars 2, 3 -> first value on bar 3 = (10+10)/2 = 10; bar 4 = 10; bar 5 = 2/3*11 + 1/3*10 = 32/3 = 10.667.
+    # slow (4): values on bars 2..5 -> first value on bar 5 = (10+10+10+11)/4 = 10.25.
+    assert np.isnan(f["ema_fast"][:3]).all() and not np.isnan(f["ema_fast"][3])
+    assert f["ema_fast"][3] == 10.0 and f["ema_fast"][4] == 10.0 and abs(f["ema_fast"][5] - 32.0 / 3.0) < 1e-12
+    assert np.isnan(f["ema_slow"][:5]).all() and f["ema_slow"][5] == 10.25
+    assert (f["trend"][:5] == 0).all() and f["trend"][5] == 1
+    assert not f["entry_up"][:5].any() and not f["pullback_up"][:5].any()
+    # bar 5: fast EMA (2) = 10.667 > slow EMA (4) = 10.25, previous close 10 < current fast, close 11 > fast: conservative long entry (the previous close is compared with the CURRENT fast EMA)
     assert f["entry_up"][5] and not f["pullback_up"][5]
     assert f["letter_b_level"][5] == 8.0   # low - true range, true range = max(2, |12-10|, |10-10|) = 2

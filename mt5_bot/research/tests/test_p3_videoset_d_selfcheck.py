@@ -491,7 +491,11 @@ def test_probe_sets_fit_plot_limit_and_split_names():
     names = SC.probe_set_names()
     assert names[-1] == "probe_mini" and "probe_ha" in names
     assert SC.MAX_PROBE_KEYS == 57
-    assert "probe_1a" in names and "probe_1b" in names and "probe_1" not in names
+    # file 1 fits in one script since the EMA readings were removed (proven rule is the primary); file 2 still needs two parts
+    assert "probe_1" in names and "probe_1a" not in names and "probe_2a" in names and "probe_2b" in names and "probe_2" not in names and "probe_3" in names
+    for no, base in SC.PROBE_NAMES.items():
+        parts = len(SC.probe_parts(no))
+        assert ([base] if parts == 1 else [base + "abcdefgh"[i] for i in range(parts)]) == [n for n in names if n.startswith(base) and n[len(base):] in ("", "a", "b", "c", "d")]
     for no in SC.PROBE_NAMES:
         for part in SC.probe_parts(no):
             assert sum(len(ks) for _, ks in part) <= 57
@@ -657,7 +661,7 @@ def test_compact_script_text_structure():
 def test_compact_script_limits():
     bars = fake_bars(300)
     rows = SC.compact_table(bars, [])["rows"]
-    many = [dict(rows[0], name="k%d" % i) for i in range(121)]
+    many = [dict(rows[0], name="k%d" % i) for i in range(41)]
     with pytest.raises(ValueError):
         SC.render_compact("1", [], rows + many, 300, 0)
 
@@ -667,7 +671,7 @@ def test_compact_scripts_on_fake_bars_and_expect_json():
     cs = SC.build_compact_scripts(bars, "PEPPERSTONE:EURUSD", "1D")
     assert [c["name"] for c in cs][-1] == "probe_cha" and cs[0]["name"] == "probe_c1"
     for c in cs:
-        assert c["K"] - 5 <= 120 and c["J"] == -(-c["K"] // 25)
+        assert c["K"] - 5 <= 40 and c["J"] == -(-c["K"] // 25)
         j = SC.expect_json_compact(c, "PEPPERSTONE:EURUSD", "1D")
         assert j["compact"] and len(j["names"]) == len(j["e_all"]) == len(j["e_rest"]) == len(j["scales"]) == j["K"]
     allsame = {}
@@ -705,3 +709,109 @@ def test_compact_smoke_on_held_candles_if_present():
     ck = SC.compact_table(bars, [])["rows"]
     for i in range(5):
         assert ck[i]["e_all"] == float(sum(int(v) for v in full["chk"]["acc"][i])) and ck[i]["e_rest"] == float(sum(int(v) for v in full["chk"]["acc"][i, 1:]))
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------- round four: H I J K
+TUPLE_RE = re.compile(r"^\[([^\]]+)\]\s*=")
+
+
+def tuple_idents():
+    out = set()
+    for txt in SC.PS.PINE_EXTRA.values():
+        for l in txt.split("\n"):
+            m = TUPLE_RE.match(l)
+            if m:
+                out |= {x.strip() for x in m.group(1).split(",")}
+    return out
+
+
+def test_helper_lines_follow_the_expressions():
+    assert SC.helper_lines(["ta.sma(close, 3)"]) == []
+    sup = SC.helper_lines(["supt31_d"])
+    assert len(sup) == 2 and all("ta.supertrend" in l for l in sup)
+    assert SC.helper_lines(["macd_hist"]) == SC.PS.PINE_EXTRA["macd"].split("\n")
+    assert len(SC.helper_lines(["supt21_v", "macd_sig"])) == 3
+
+
+def test_every_helper_identifier_used_is_declared_in_every_compact_part_and_probe():
+    bars = fake_bars(400)
+    idents = tuple_idents()
+    assert {"supt31_d", "macd_line"} <= idents
+    texts = [c["text"] for c in SC.build_compact_scripts(bars, "PEPPERSTONE:EURUSD", "1D")]
+    texts += [SC.build_probe(n, bars, "PEPPERSTONE:EURUSD", "1D")["text"] for n in SC.probe_set_names()]
+    for t in texts:
+        lines = t.split("\n")
+        head = [l for l in lines[:lines.index("var int zzsc_K = %s" % re.search(r"var int zzsc_K = (\d+)", t).group(1))]] if "var int zzsc_K" in t else lines[:lines.index("// ===== self-check, added lines (everything above is unchanged) =====")]
+        declared = set()
+        for l in head:
+            m = TUPLE_RE.match(l)
+            if m:
+                declared |= {x.strip() for x in m.group(1).split(",")}
+        body = [l for l in lines[len(head):] if l.startswith("float zzsc_v")]
+        for l in body:
+            for idn in idents:
+                if re.search(r"(?<![\w])%s(?![\w])" % re.escape(idn), l.split("=", 1)[1]):
+                    assert idn in declared, (idn, l)
+
+
+def test_compact_parts_have_at_most_40_keys_and_stay_in_order():
+    bars = fake_bars(400)
+    cs = SC.build_compact_scripts(bars, "PEPPERSTONE:EURUSD", "1D")
+    names = [c["name"] for c in cs]
+    assert names == ["probe_c%d" % i for i in range(1, len(names))] + ["probe_cha"] and len(names) >= 4
+    assert all(c["K"] - 5 <= 40 for c in cs) and SC.COMPACT_MAX_KEYS == 40
+    seq = [r["name"] for c in cs[:-1] for r in c["rows"][5:]]
+    spec = [k for no in (1, 2, 3) for _, ks in SC.probe_groups(no) for k, _ in ks if k in seq]
+    assert seq == spec
+    for c in cs[:-1]:                                                  # a key stays with its sent readings
+        for r in c["rows"][5:]:
+            if r["base"]:
+                assert r["base"] in [x["name"] for x in c["rows"]] or r["base"] in [d["name"] for d in c["dropped"]]
+
+
+def test_compact_void_run_plots_and_t0_line():
+    bars = fake_bars(700)
+    t = SC.compact_table(bars, [])
+    c = SC.render_compact("1", [], t["rows"], t["n"], t["t0_ms"])
+    lines = c["text"].split("\n")
+    assert "var int zzsc_t0 = 0" in lines
+    i = lines.index("if barstate.isfirst")
+    assert lines[i + 1] == "    zzsc_t0 := time"
+    k = lines.index('plot(zzsc_done ? zzsc_checked : na, title = "zzsc__checked", display = display.data_window)')
+    assert lines[k + 1] == 'plot(zzsc_done ? zzsc_t0 / 1000 : na, title = "zzsc__t0", display = display.data_window)'
+    assert lines[k + 2] == 'plot(zzsc_done ? bar_index + 1 : na, title = "zzsc__bars", display = display.data_window)'
+    assert lines[k + 3].startswith('plot(zzsc_done ? array.get(zzsc_pack, 0)')
+
+
+COMPACT_J = {"compact": True, "label": "x", "build_id": "abcd1234", "N": 600, "T0_ms": 1_000_000_000_000, "K": 8, "J": 1, "pack": 25, "first_rest_bar": 256, "vsep": "~",
+             "names": ["__o", "__h", "__l", "__c", "__v", "hma", "hma~half=round", "rsi"], "bases": [None] * 5 + [None, "hma", None], "same_as": {}, "dropped": []}
+
+
+def test_read_void_run():
+    pk = SC.pack_codes([2] * 8)[0]
+    out = SC.format_read(COMPACT_J, {"zzsc__checked": 300, "zzsc__t0": 1_100_000_000, "zzsc__pack0": pk})
+    assert out.split("\n")[-1] == "VOID RUN: the platform calculated on another history (checked 300 of 600 bars, first bar %s)" % SC._utc_day(1_100_000_000_000)
+    assert "differs" not in out
+    out2 = SC.format_read(COMPACT_J, {"zzsc__checked": 600, "zzsc__t0": 1_100_000_000, "zzsc__pack0": pk})
+    assert "VOID RUN" in out2 and "checked 600 of 600" in out2
+    out3 = SC.format_read(COMPACT_J, {"zzsc__checked": 300, "zzsc__pack0": pk})
+    assert "VOID RUN" in out3 and "first bar unknown" in out3
+    ok = SC.format_read(COMPACT_J, {"zzsc__checked": 600, "zzsc__t0": 1_000_000_000, "zzsc__pack0": pk})
+    assert "VOID" not in ok and "differs later too" in ok
+    assert "NO RESULT" in SC.format_read(COMPACT_J, {"zzsc__pack0": pk})
+
+
+def test_read_follows_phrase_only_when_base_differs():
+    # base differs, exactly one other reading identical
+    out = SC.format_read(COMPACT_J, {"zzsc__checked": 600, "zzsc__t0": 1_000_000_000, "zzsc__pack0": SC.pack_codes([0, 0, 0, 0, 0, 2, 0, 0])[0]})
+    assert "-> platform follows: half=round (the base's present reading is NOT the platform's)" in out
+    # base identical, the other differs: plain
+    out = SC.format_read(COMPACT_J, {"zzsc__checked": 600, "zzsc__t0": 1_000_000_000, "zzsc__pack0": SC.pack_codes([0, 0, 0, 0, 0, 0, 2, 0])[0]})
+    assert "-> platform follows: primary" in out and "NOT the platform" not in out
+    # block-script reader
+    j = {"label": "x", "build_id": "abcd1234", "N": 600, "B": 3, "K": 8, "block_t_ms": [0, 86400000, 172800000], "names": ["__o", "__h", "__l", "__c", "__v", "hma", "hma~half=floor", "hma~half=round"],
+         "dropped": [], "vsep": "~"}
+    vals = {"zzsc__different": 1, "zzsc__checked": 600, **{"zzsc__fb__" + n: -1 for n in j["names"]}}
+    vals["zzsc__fb__hma"] = 101
+    vals["zzsc__fb__hma~half=floor"] = 101
+    assert "(the base's present reading is NOT the platform's)" in SC.format_read(j, vals)

@@ -53,7 +53,16 @@ def test_handmade_nan_start():
     f, r = F.compute(b, length=3, atr_len=5), R.compute(b, length=3, atr_len=5)
     for k in ("zlma", "ema", "zlma_dir", "ema_state", "signal_up", "signal_dn", "box_side"):
         H.assert_nan_equal(f[k], r[k], k)
-    assert np.isnan(f["zlma"][:4]).all() and np.isfinite(f["zlma"][4])
+    # proven EMA start-up (length 3): the first 3 non-empty closes are bars 4, 5, 6 -> ema first value on bar 6 = their plain average, then alpha = 2/4 = 0.5.
+    # zlma = ema(c + (c - ema)): that source exists from bar 6 -> its ema (3 values on bars 6, 7, 8) first value on bar 8 = their plain average.
+    assert np.isnan(f["ema"][:6]).all() and np.isfinite(f["ema"][6])
+    assert np.isnan(f["zlma"][:8]).all() and np.isfinite(f["zlma"][8])
+    e6 = (c[4] + c[5] + c[6]) / 3.0
+    e7 = 0.5 * c[7] + 0.5 * e6
+    e8 = 0.5 * c[8] + 0.5 * e7
+    assert abs(f["ema"][6] - e6) < 1e-9 and abs(f["ema"][7] - e7) < 1e-9 and abs(f["ema"][8] - e8) < 1e-9
+    s6, s7, s8 = 2 * c[6] - e6, 2 * c[7] - e7, 2 * c[8] - e8
+    assert abs(f["zlma"][8] - (s6 + s7 + s8) / 3.0) < 1e-9
 
 
 def test_handmade_box_values():

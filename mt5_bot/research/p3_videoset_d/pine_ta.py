@@ -278,29 +278,35 @@ def linreg(x, n: int, offset: int = 0) -> np.ndarray:
 
 # ----------------------------------------------------------------------------------------------------------------------------------------------------------------- recursive
 @nb.njit(cache=True)
-def _ema_k(x, alpha):
+def _ema_k(x, alpha, n):
     m = len(x)
     out = np.full(m, np.nan)
     prev = np.nan
+    cnt = 0
+    acc = 0.0
     for i in range(m):
         v = x[i]
         if v != v:
-            prev = np.nan
-            continue
+            continue                      # an empty value: empty output on this bar, the state is kept
         if prev != prev:
-            cur = v
-        else:
-            cur = alpha * v + (1.0 - alpha) * prev
-        out[i] = cur
-        prev = cur
+            acc += v                      # start-up: collect the first n values
+            cnt += 1
+            if cnt == n:
+                prev = acc / n
+                out[i] = prev
+            continue
+        prev = alpha * v + (1.0 - alpha) * prev
+        out[i] = prev
     return out
 
 
 def ema(x, n: int) -> np.ndarray:
-    """ta.ema(x, n): alpha = 2/(n+1); value = alpha*x + (1-alpha)*previous value. START-UP: the first non-NaN value of x is taken as the first EMA value (the reference manual's equivalent code seeds
-    with the source: `na(sum[1]) ? src : ...`) - DOCUMENTED as the author remembers it, to be confirmed by probe keys ema21 etc. (first value on bar 0). After a NaN inside the series the EMA output is NaN
-    on that bar and the next non-NaN value re-seeds (literal reading of the same code) - ASSUMED, probe key ema_gap10."""
-    return _ema_k(_f(x), 2.0 / (n + 1.0))
+    """ta.ema(x, n): alpha = 2/(n+1); value = alpha*x + (1-alpha)*previous value.
+    START-UP - PROVEN on the platform 2026-12-07 (self-check probe keys ema2 .. ema250 and ema2x20, identical on all 6,715 daily bars): the output is empty until n values exist; the first value
+    is the plain average of the first n values. (The reading used before, first value = first source value as in the manual's equivalent code, differed from the platform at the start.)
+    EMPTY VALUE INSIDE THE SERIES - PROVEN the same day (key ema_gap10): the output is empty on that bar only and the next value continues from the last state.
+    ASSUMED (not covered by a probe key): an empty value among the first n values is skipped as well, the first value being the average of the first n non-empty values. DOCUMENTED for the formula."""
+    return _ema_k(_f(x), 2.0 / (n + 1.0), int(n))
 
 
 @nb.njit(cache=True)
@@ -415,7 +421,7 @@ def mfi(src, vol, n: int, bar0: str = "literal") -> np.ndarray:
 
 
 def macd(x, fast: int, slow: int, signal: int):
-    """ta.macd(x, fast, slow, signal) -> (macd, signal, hist): macd = ema(x,fast) - ema(x,slow), signal = ema(macd, signal), hist = macd - signal. All three from bar 0 (follows from the ema seeding).
+    """ta.macd(x, fast, slow, signal) -> (macd, signal, hist): macd = ema(x,fast) - ema(x,slow), signal = ema(macd, signal), hist = macd - signal. Start-up follows from the ema start-up (macd from the bar where the slow ema exists, signal after `signal` further values).
     ASSUMED: signal is an EMA (not an SMA) of the macd line; probe keys macd_l, macd_s, macd_h."""
     ml = ema(x, fast) - ema(x, slow)
     sg = ema(ml, signal)

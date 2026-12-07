@@ -248,18 +248,26 @@ def linreg(x, n, offset=0):
 
 # ------------------------------------------------------------------------------------------------------------------------------------------------------------ recursive (state carried bar to bar)
 def ema(x, n):
+    """Platform rule, proven 2026-12-07 by the self-check probes: empty until n values exist, first value = plain average of the first n values, then the recursion; an empty source value gives
+    an empty output on that bar and leaves the state untouched (see pine_ta.ema for what is proven and what is assumed)."""
     alpha = 2.0 / (n + 1.0)
     out = []
-    s = NAN                                  # the script variable `sum`
+    state = NAN
+    first = []                               # the values collected before the first output
     for i in range(len(x)):
-        prev = s
         if isn(x[i]):
-            s = NAN
-        elif isn(prev):
-            s = float(x[i])
-        else:
-            s = alpha * x[i] + (1 - alpha) * prev
-        out.append(s)
+            out.append(NAN)
+            continue
+        if isn(state):
+            first.append(float(x[i]))
+            if len(first) == n:
+                state = sum(first) / n
+                out.append(state)
+            else:
+                out.append(NAN)
+            continue
+        state = alpha * x[i] + (1 - alpha) * state
+        out.append(state)
     return out
 
 

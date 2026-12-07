@@ -131,7 +131,7 @@ def test_hand_values_sma_wma_ema_rma():
     x = [1.0, 2.0, 3.0, 4.0]
     eq(T.sma(x, 3), [nan, nan, 2.0, 3.0])
     eq(T.wma([1.0, 2.0, 3.0, 4.0], 3), [nan, nan, (1 + 4 + 9) / 6.0, (2 + 6 + 12) / 6.0])
-    eq(T.ema(x, 3), [1.0, 1.5, 2.25, 3.125])                       # alpha 0.5, seeded with the first value
+    eq(T.ema(x, 3), [nan, nan, 2.0, 3.0])                          # proven rule: empty until 3 values exist, first value = (1+2+3)/3 = 2, then alpha 0.5: 0.5*4 + 0.5*2 = 3
     eq(T.rma(x, 2), [nan, 1.5, 2.25, 3.125])                       # alpha 0.5, seed sma(2) on bar 1
     eq(T.msum(x, 2), [nan, 3.0, 5.0, 7.0])
     eq(T.highest(x, 2), [nan, 2.0, 3.0, 4.0])
@@ -143,13 +143,14 @@ def test_hand_values_sma_wma_ema_rma():
 def test_hand_values_nan_at_start():
     x = [nan, nan, 1.0, 2.0, 3.0, 4.0]
     eq(T.sma(x, 2), [nan, nan, nan, 1.5, 2.5, 3.5])
-    eq(T.ema(x, 3), [nan, nan, 1.0, 1.5, 2.25, 3.125])             # seeds on the first non-NaN value
+    # proven rule (n = 3): the first value is the plain average of the first 3 values; the leading empty bars are not values, so it sits on bar 4: (1+2+3)/3 = 2, then 0.5*4 + 0.5*2 = 3
+    eq(T.ema(x, 3), [nan, nan, nan, nan, 2.0, 3.0])
     eq(T.rma(x, 2), [nan, nan, nan, 1.5, 2.25, 3.125])             # seed = sma(2) once two clean values exist (bar 3)
     eq(T.wma(x, 2), [nan, nan, nan, (1 + 4) / 3.0, (2 + 6) / 3.0, (3 + 8) / 3.0])
     eq(T.highest(x, 2), [nan, nan, nan, 2.0, 3.0, 4.0])
     eq(T.highest(x, 2, skipna=True), [nan, nan, 1.0, 2.0, 3.0, 4.0])
     eq(T.cum([nan, 1.0, 2.0]), [nan, 1.0, 3.0])
-    eq(R.ema(x, 3), [nan, nan, 1.0, 1.5, 2.25, 3.125])
+    eq(R.ema(x, 3), [nan, nan, nan, nan, 2.0, 3.0])                # same hand values as T.ema above
     eq(R.rma(x, 2), [nan, nan, nan, 1.5, 2.25, 3.125])
 
 

@@ -95,9 +95,16 @@ def test_quirks():
     H.assert_nan_equal(f["ma2"], 3 * (e1 - e2) + e3, "type 7 of the second average")
     # the colour of the second average follows the first average's slope
     H.assert_nan_equal(f["ma2_color"], f["ma1_color"], "ma2_color")
-    # T3 with factor 0: gd = ema(x) - 0 -> triple ema
+    # T3 with factor 0: each stage is gd = ema(x) * 1 - ema(ema(x)) * 0. Under the proven start-up an empty ema(ema(x)) times 0 is still empty, so a stage exists only from the first bar of its SECOND ema:
+    # stage 1 (input c from bar 0): ema first on bar 19, second ema on bar 38 -> stage exists from 38, equal to ema(x) there; stage 2 (input from 38): 38+19 = 57, 57+19 = 76 -> from 76;
+    # stage 3 (input from 76): 95, 114 -> from 114. Each plain ema of a later stage is seeded on its own first values, so the chain is built stage by stage with the masks.
     g = F.compute(b, ma_type=8, t3_factor=0)
-    H.assert_nan_equal(g["ma1"], ta.ema(ta.ema(ta.ema(c, 20), 20), 20), "t3 factor 0")
+    i = np.arange(len(c))
+    y1 = np.where(i >= 38, ta.ema(c, 20), np.nan)
+    y2 = np.where(i >= 76, ta.ema(y1, 20), np.nan)
+    y3 = np.where(i >= 114, ta.ema(y2, 20), np.nan)
+    assert np.isnan(g["ma1"][:114]).all() and np.isfinite(g["ma1"][114:]).all()
+    H.assert_nan_equal(g["ma1"], y3, "t3 factor 0")
 
 
 def _mk(c):

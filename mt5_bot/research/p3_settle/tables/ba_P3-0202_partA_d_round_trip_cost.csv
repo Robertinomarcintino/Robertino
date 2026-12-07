@@ -1,0 +1,6 @@
+# run P3-0202 | data ef36f95c383a8610 | 2017-07-14 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-07 | M1 rules v1 | cost model cm-mt5-0.1 | 3ba part 1, not counted
+part,set,horizon,n,mean_round_trip_pct,median_round_trip_pct,mean_round_trip_D,median_round_trip_D,mean_round_trip_R,median_round_trip_R,mean_financing_pct,median_financing_pct,mean_financing_D,median_financing_D,mean_financing_R,median_financing_R,mean_spread_only_pct,median_spread_only_pct
+A,G2,H1,562,0.308174,0.306245,0.117249,0.119958,0.140079,0.139202,0,0,0,0,0,0,0.308174,0.306245
+A,G2,H2,562,0.308174,0.306245,0.117249,0.119958,0.140079,0.139202,0.0229321,-0.00804501,0.00896964,-0.00239045,0.0104237,-0.00365682,0.308174,0.306245
+A,G4,H1,375,0.310397,0.308221,0.118937,0.123855,0.141089,0.1401,0,0,0,0,0,0,0.310397,0.308221
+A,G4,H2,375,0.310397,0.308221,0.118937,0.123855,0.141089,0.1401,0.0232555,-0.0083892,0.00927746,0.0037514,0.0105707,-0.00381327,0.310397,0.308221

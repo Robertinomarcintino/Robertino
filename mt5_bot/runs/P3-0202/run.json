@@ -1,0 +1,45 @@
+{
+  "run_id": "P3-0202",
+  "started_utc": "2026-12-07T20:12:16Z",
+  "script": "research/p3_settle/run_ba.py",
+  "arguments": [
+    "--part",
+    "1"
+  ],
+  "data_hash": "ef36f95c383a861024abfca4be772708bba3750f698a1611df1a0e065f30fddf",
+  "export_name": "mt5bot_export_m1",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "f60c8061e65f023a19c045916695076d90b35985",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/ba_P3-0202_partA_a_window_check_by_year.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/ba_P3-0202_partA_a_window_check_by_month_of_year.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/ba_P3-0202_partA_a_minute_of_P.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/ba_P3-0202_partA_b_moves_after_P.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/ba_P3-0202_partA_c_largest_moves_no_stop.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/ba_P3-0202_partA_d_round_trip_cost.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/ba_P3-0202_partB_a_window_check_by_year.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/ba_P3-0202_partB_a_window_check_by_month_of_year.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/ba_P3-0202_partB_a_minute_of_P.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/ba_P3-0202_partB_b_moves_after_P.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/ba_P3-0202_partB_c_largest_moves_no_stop.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/ba_P3-0202_partB_d_round_trip_cost.csv"
+  ],
+  "study": "S3ba-part1",
+  "counted": false,
+  "addendum20_sha256": "df6a6a6cfebe56003c3a667399e2558d25892e8cd5e875732340c89029a1df36",
+  "m1_rules_sha256": "885492623f07f45985034d61a938dda6afb0323dea2f11ed17f23887c37479c4",
+  "boundary_epoch": 1577836800,
+  "readings_3ba_sha256": "1da59d302dcea14fc503c3dec32c1722467cd7eec2d46beb2aed3f8fb73a3013",
+  "m1_data_hash": "ef36f95c383a861024abfca4be772708bba3750f698a1611df1a0e065f30fddf",
+  "finished_utc": "2026-12-07T20:12:17Z",
+  "notes": {
+    "wall_seconds": 1.8,
+    "counted": false,
+    "addendum20_sha256": "df6a6a6cfebe56003c3a667399e2558d25892e8cd5e875732340c89029a1df36",
+    "m1_rules_sha256": "885492623f07f45985034d61a938dda6afb0323dea2f11ed17f23887c37479c4",
+    "boundary_epoch": 1577836800,
+    "readings_3ba_sha256": "1da59d302dcea14fc503c3dec32c1722467cd7eec2d46beb2aed3f8fb73a3013",
+    "m1_data_hash": "ef36f95c383a861024abfca4be772708bba3750f698a1611df1a0e065f30fddf"
+  }
+}

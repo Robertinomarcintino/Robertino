@@ -1,0 +1,20 @@
+s3ba part 2 summary   run P3-0203   (facts only; every number is in the tables of this run)
+data hash ef36f95c383a8610 | addendum 20 sha256 df6a6a6cfebe5600
+sessions 1136, >= 300 bars 1113; spike sessions RV>=2: 1042, RV>=4: 722
+counted definitions 48 (mirror rows 48, not counted)
+pass part A 0 | survivors 0 | expected by chance: A 0.06, survivors 0.001
+mean R after costs > 0: part A 0, part B 0, both 0 | at zero cost: A 16, B 8, both 4
+
+best and worst counted definitions by mean R after costs in part A (n_A >= 60), part B beside:
+  best  SBA-G4-SF-X0-Z0-H2                 A: n  375 meanR -0.1103 t -3.01 | B: n  347 meanR -0.1153 t -3.11 | zero-cost meanR A +0.0358 B +0.0218
+  best  SBA-G4-SF-X0-Z1-H2                 A: n  375 meanR -0.1137 t -3.62 | B: n  347 meanR -0.1524 t -5.68 | zero-cost meanR A +0.0399 B -0.0203
+  best  SBA-G4-SN-X0-Z0-H2                 A: n  375 meanR -0.1138 t -2.74 | B: n  347 meanR -0.1045 t -2.87 | zero-cost meanR A +0.0380 B +0.0347
+  best  SBA-G4-SN-X0-Z1-H2                 A: n  375 meanR -0.1167 t -3.17 | B: n  347 meanR -0.1419 t -5.09 | zero-cost meanR A +0.0376 B -0.0091
+  best  SBA-G2-SF-X0-Z0-H2                 A: n  562 meanR -0.1287 t -4.28 | B: n  479 meanR -0.1495 t -4.58 | zero-cost meanR A +0.0134 B -0.0160
+  worst SBA-G2-SN-X1-Z1-H2                 A: n  562 meanR -0.1619 t -21.15 | B: n  479 meanR -0.1383 t -16.56 | zero-cost meanR A -0.0179 B -0.0055
+  worst SBA-G2-SN-X15-Z1-H2                A: n  562 meanR -0.1638 t -9.43 | B: n  479 meanR -0.1375 t -8.90 | zero-cost meanR A -0.0143 B -0.0020
+  worst SBA-G2-SF-X15-Z1-H2                A: n  562 meanR -0.1638 t -9.42 | B: n  479 meanR -0.1383 t -8.90 | zero-cost meanR A -0.0141 B -0.0024
+  worst SBA-G2-SF-X1-Z0-H2                 A: n  562 meanR -0.1652 t -19.97 | B: n  479 meanR -0.1362 t -14.92 | zero-cost meanR A -0.0225 B -0.0062
+  worst SBA-G2-SN-X1-Z0-H2                 A: n  562 meanR -0.1654 t -19.87 | B: n  479 meanR -0.1360 t -14.83 | zero-cost meanR A -0.0226 B -0.0060
+
+run P3-0203 | data ef36f95c383a8610 | 2017-07-14 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-07 | M1 rules v1 | cost model cm-mt5-0.1 | 3ba, 48 counted definitions

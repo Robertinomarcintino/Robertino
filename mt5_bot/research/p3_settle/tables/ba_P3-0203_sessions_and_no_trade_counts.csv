@@ -1,0 +1,6 @@
+# run P3-0203 | data ef36f95c383a8610 | 2017-07-14 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-07 | M1 rules v1 | cost model cm-mt5-0.1 | 3ba, 48 counted definitions
+sessions,short_lt300,no_window_bar,no_colour,rv_undefined,rv_below_G,signal_sessions,no_next_session,no_bar_after_P,trades,G,horizon
+1136,23,5,55,0,11,1042,0,0,1042,G2,H1
+1136,23,5,55,0,11,1042,1,0,1041,G2,H2
+1136,23,5,55,0,331,722,0,0,722,G4,H1
+1136,23,5,55,0,331,722,0,0,722,G4,H2

@@ -1,0 +1,14 @@
+# run P3-0203 | data ef36f95c383a8610 | 2017-07-14 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-07 | M1 rules v1 | cost model cm-mt5-0.1 | 3ba, 48 counted definitions
+scope,tested,passed_A,survivors,positive_after_costs_A,positive_after_costs_B,positive_after_costs_A_and_B,positive_zero_cost_A,positive_zero_cost_B,positive_zero_cost_A_and_B,n_ge_200_A,t_ge_3_A,expected_passed_A_by_chance,expected_survivors_by_chance
+all 48 counted definitions,48,0,0,0,0,0,16,8,4,48,0,0.0648,0.0014904
+G=G2,24,0,0,0,0,0,4,4,0,24,0,,
+G=G4,24,0,0,0,0,0,12,4,4,24,0,,
+stop=SF,24,0,0,0,0,0,8,4,2,24,0,,
+stop=SN,24,0,0,0,0,0,8,4,2,24,0,,
+structure=X0,16,0,0,0,0,0,10,4,2,16,0,,
+structure=X1,16,0,0,0,0,0,0,0,0,16,0,,
+structure=X15,16,0,0,0,0,0,6,4,2,16,0,,
+zone=Z0,24,0,0,0,0,0,6,8,4,24,0,,
+zone=Z1,24,0,0,0,0,0,10,0,0,24,0,,
+horizon=H1,24,0,0,0,0,0,4,4,0,24,0,,
+horizon=H2,24,0,0,0,0,0,12,4,4,24,0,,

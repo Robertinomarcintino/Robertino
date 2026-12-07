@@ -1,0 +1,11 @@
+# run P3-0202 | data ef36f95c383a8610 | 2017-07-14 .. 2021-12-31 (discovery) | cost model cm-mt5-0.1 | 2026-12-07 | M1 rules v1 | cost model cm-mt5-0.1 | 3ba part 1, not counted
+part,window_kind,year,sessions,busiest_inside_window,share_inside
+B,all,2020,250,222,0.888
+B,all,2021,249,224,0.899598
+B,all,all,499,446,0.893788
+B,early,2020,229,209,0.912664
+B,early,2021,234,210,0.897436
+B,early,all,463,419,0.904968
+B,late,2020,21,13,0.619048
+B,late,2021,15,14,0.933333
+B,late,all,36,27,0.75

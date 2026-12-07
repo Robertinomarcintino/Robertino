@@ -1,0 +1,46 @@
+{
+  "run_id": "P3-0203",
+  "started_utc": "2026-12-07T20:12:20Z",
+  "script": "research/p3_settle/run_ba.py",
+  "arguments": [
+    "--part",
+    "2"
+  ],
+  "data_hash": "ef36f95c383a861024abfca4be772708bba3750f698a1611df1a0e065f30fddf",
+  "export_name": "mt5bot_export_m1",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "f60c8061e65f023a19c045916695076d90b35985",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/ba_P3-0203_trades_all_definitions.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/ba_P3-0203_definitions_parts_A_B.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/ba_P3-0203_results_after_costs_weekly_t.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/ba_P3-0203_results_zero_cost_weekly_t.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/ba_P3-0203_by_year.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/ba_P3-0203_counts.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/ba_P3-0203_partA_passers_benchmark.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/ba_P3-0203_sessions_and_no_trade_counts.csv",
+    "/home/user/Robertino/mt5_bot/reports/registry_stage3ba.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/ba_P3-0203_summary.txt"
+  ],
+  "study": "S3ba",
+  "counted": true,
+  "addendum20_sha256": "df6a6a6cfebe56003c3a667399e2558d25892e8cd5e875732340c89029a1df36",
+  "m1_rules_sha256": "885492623f07f45985034d61a938dda6afb0323dea2f11ed17f23887c37479c4",
+  "boundary_epoch": 1577836800,
+  "readings_3ba_sha256": "1da59d302dcea14fc503c3dec32c1722467cd7eec2d46beb2aed3f8fb73a3013",
+  "m1_data_hash": "ef36f95c383a861024abfca4be772708bba3750f698a1611df1a0e065f30fddf",
+  "finished_utc": "2026-12-07T20:12:33Z",
+  "notes": {
+    "wall_seconds": 14.4,
+    "n_definitions_counted": 48,
+    "n_partA_passers": 0,
+    "n_survivors": 0,
+    "n_sets": 500,
+    "addendum20_sha256": "df6a6a6cfebe56003c3a667399e2558d25892e8cd5e875732340c89029a1df36",
+    "m1_rules_sha256": "885492623f07f45985034d61a938dda6afb0323dea2f11ed17f23887c37479c4",
+    "boundary_epoch": 1577836800,
+    "readings_3ba_sha256": "1da59d302dcea14fc503c3dec32c1722467cd7eec2d46beb2aed3f8fb73a3013",
+    "m1_data_hash": "ef36f95c383a861024abfca4be772708bba3750f698a1611df1a0e065f30fddf"
+  }
+}

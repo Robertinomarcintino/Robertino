@@ -102,9 +102,10 @@ def _trade_frame(unit, run, chart) -> pd.DataFrame:
     t = np.asarray(chart.t, np.int64)
     dist = np.asarray(tr["dist"], np.float64)
     r_after = np.asarray(tr["r"], np.float64)
-    return pd.DataFrame({"unit_id": unit.unit_id, "t_signal": t[tr["sig_i"]], "t_entry": t[tr["ie"]], "t_exit": t[tr["ix"]], "side": np.asarray(tr["side"], np.int64), "fill": tr["fill"],
+    return pd.DataFrame({"unit_id": unit.unit_id, "t_signal": t[tr["sig_i"]], "t_entry": np.asarray(tr["t_entry"], np.int64), "t_exit": np.asarray(tr["t_exit"], np.int64), "side": np.asarray(tr["side"], np.int64), "fill": tr["fill"],
                          "exit_price": tr["exit_px"], "stop_distance": dist, "r_before_commission": r_after + float(chart.comm) / dist, "r_after_commission": r_after,
-                         "exit_reason": [K.REASONS.get(int(x), str(int(x))) for x in tr["reason"]], "zone": np.asarray(tr["zone"], np.int64)})
+                         "exit_reason": [K.REASONS.get(int(x), str(int(x))) for x in tr["reason"]], "zone": np.asarray(tr["zone"], np.int64),
+                         "next_open_worse_r": np.asarray(tr["next_open_worse_r"], np.float64)})
 
 
 def registry_rows(units, summary_by_unit: dict, r_by_unit: dict, run_id: str, dh: str, date: str, period: str) -> pd.DataFrame:
@@ -155,6 +156,8 @@ def summary_text(notes: dict, run_id: str, period: str, list_sha: str, trades_sh
     if period == dl.EXACT_PERIOD:
         lines += ["history start: charts whose first prepared bar differs from the discovery preparation: %d; units with no zone-1 bar after the warm-up: %d" % (
             n["n_charts_history_start_differs"], n["n_units_zone1_empty_after_warmup"])]
+    lines += ["fill at the signal close: pooled over all taken trades (%d), mean of (next open minus fill close) in R, positive = worse for the trade: %.4f; share of entries whose next bar does not open at the close time: %.4f" % (
+        n["next_open_trades"], n["next_open_worse_r_mean"], n["next_bar_not_at_close_share"])]
     lines += ["",
               "per-trade file  tables/trades_all_units.csv.gz  sha256 %s" % trades_sha, "registry rows    %s" % (registry_path or "none"), "wall time %.0f s" % n["wall_seconds"]]
     return "\n".join(lines) + "\n"
@@ -189,7 +192,7 @@ def _read_part(path: Path) -> pd.DataFrame:
 
 def write_trade_file(frames, path: Path, footer: str) -> str:
     """One gzip CSV (footer as first comment line, deterministic bytes: no time stamp in the header). ``frames``: DataFrames (floats or strings). Returns its SHA-256."""
-    cols = ["unit_id", "t_signal", "t_entry", "t_exit", "side", "fill", "exit_price", "stop_distance", "r_before_commission", "r_after_commission", "exit_reason", "zone"]
+    cols = ["unit_id", "t_signal", "t_entry", "t_exit", "side", "fill", "exit_price", "stop_distance", "r_before_commission", "r_after_commission", "exit_reason", "zone", "next_open_worse_r"]
     fr = [f for f in frames if len(f)]
     df = pd.concat(fr, ignore_index=True) if fr else pd.DataFrame(columns=cols)
     text = "# %s\n" % footer + df.to_csv(index=False, lineterminator="\n", float_format="%.9g")
@@ -200,28 +203,49 @@ def _financing(chart, tr, tf):
     """(fin_r array or None): nights and the financing estimate in R by the earlier tracks' function (today's swap table); NaN where not available."""
     from research.p3_trend import libz as Zl
     from research.p3_videoset import sim as SM
+    from research.p3_videoset import defs as D0
+    from . import kernel as K
     if len(tr["r"]) == 0:
         return np.zeros(0)
     spec = Zl.finance_spec(chart.symbol)
-    t = SM.financing({"side": tr["side"].astype(np.int64), "ie": tr["ie"], "ix": tr["ix"], "reason": tr["reason"], "fill": tr["fill"], "dist": tr["dist"]},
+    ie, ix, reason = np.asarray(tr["ie"]), np.asarray(tr["ix"]), np.asarray(tr["reason"])
+    if "next_bar_not_at_close" in tr and np.isfinite(np.asarray(tr["next_bar_not_at_close"], np.float64)).any():     # signal_close fills (C10): the fill is the close of bar ie, the exit at a close likewise
+        step = U.TF_SECONDS[tf]
+        t_ = np.asarray(chart.t, np.int64)
+        nxt = np.minimum(ie + 1, len(t_) - 1)
+        ie = np.where(t_[nxt] - t_[ie] == step, nxt, ie)                 # counted from the bar that opens at the fill time; after a break from the signal bar's open
+        reason = np.where((reason == K.R_XCC) | (reason == K.R_OWNC), D0.R_TIME, reason)       # an exit at a close is counted as the earlier tracks count a bar-limit exit
+    t = SM.financing({"side": tr["side"].astype(np.int64), "ie": ie, "ix": ix, "reason": reason, "fill": tr["fill"], "dist": tr["dist"]},
                      chart.t, chart.c, U.TF_SECONDS[tf], spec)
     return np.asarray(t["fin_r"], np.float64)
 
 
+def _next_open_columns(tr: dict, mask) -> dict:
+    """C10d: mean over the trades of (open of the next bar minus the fill close) in R, positive = the next open was worse for the trade, and the share of entries whose next bar does not open at the
+    close time. Empty (NaN) with fill_at next_open or no trade."""
+    w = np.asarray(tr["next_open_worse_r"], np.float64)[np.asarray(mask)]
+    c = np.asarray(tr["next_bar_not_at_close"], np.float64)[np.asarray(mask)]
+    w, c = w[np.isfinite(w)], c[np.isfinite(c)]
+    return {"mean_next_open_worse_r": float(w.mean()) if len(w) else np.nan, "share_next_bar_not_at_close": float(c.mean()) if len(c) else np.nan}
+
+
 def _zone_rows(unit: U.Unit, run: E.UnitRun, cl: dict, fin_info: dict) -> list:
     rows = []
+    tr = run.trades
     for z in Z.ZONES:
         b = cl["zones"][z]
+        nx = _next_open_columns(tr, np.asarray(tr["zone"]) == z)
         rows.append({"unit_id": unit.unit_id, "setup_id": unit.setup_id, "instrument": unit.instrument, "tf": unit.tf, "htf": unit.htf or "", "rules_hash": unit.rules_hash, "zone": z,
                      "n_trades": b["n"], "n_long": b["n_long"], "n_short": b["n_short"], "mean_r": b["mean_r"], "t_weekly": b["t_weekly"], "n_weeks": b["n_weeks"], "min_trades": b["min_trades"],
-                     "ok_mean_r_positive": b["ok_mean"], "ok_min_trades": b["ok_n"], "ok_t_weekly": b["ok_t"], "zone_ok": b["ok"], "unit_classified": cl["classified"], **fin_info})
+                     "ok_mean_r_positive": b["ok_mean"], "ok_min_trades": b["ok_n"], "ok_t_weekly": b["ok_t"], "zone_ok": b["ok"], "unit_classified": cl["classified"], "fill_at": unit.fill_at, **nx, **fin_info})
     return rows
 
 
 def _summary_row(unit: U.Unit, run: E.UnitRun, cl: dict, luckres: dict, hist: dict) -> dict:
     c = run.counts
     row = {"unit_id": unit.unit_id, "setup_id": unit.setup_id, "instrument": unit.instrument, "tf": unit.tf, "htf": unit.htf or "", "rules_hash": unit.rules_hash, "n_bars": run.n_bars,
-           "warmup_end_index": run.warmup_end, "classified": cl["classified"], "trades_total": int(len(run.trades["r"]))}
+           "warmup_end_index": run.warmup_end, "classified": cl["classified"], "trades_total": int(len(run.trades["r"])), "fill_at": unit.fill_at}
+    row.update(_next_open_columns(run.trades, np.ones(len(run.trades["r"]), bool)))
     row.update(c)
     row.update({"luck_p": luckres["p_luck"], "luck_n_sets": luckres["n_sets"], "luck_shortfall_share": luckres["shortfall_share"], "luck_note": luckres["reason"]})
     row.update(hist)
@@ -279,6 +303,7 @@ def compute_group(S: dict, gi: int, key: tuple, units, loader, say=None) -> dict
     zone_rows, summary, errors, full_rows, year_rows, luck_rows, timing, trade_frames, luck_exact = [], [], [], [], [], [], [], [], []
     r_by_unit, summary_by_unit = {}, {}
     first_last = [None, None]
+    nx_sum, nx_n, nxc_sum, nxc_n = 0.0, 0, 0.0, 0
     for unit in units:
         t0 = time.time()
         try:
@@ -298,10 +323,15 @@ def compute_group(S: dict, gi: int, key: tuple, units, loader, say=None) -> dict
             base = E.run_unit(unit, chart, htf, cache=cache)
             hist = _hist_columns(chart, loader, unit, base.warmup_end, period) if period == dl.EXACT_PERIOD else {}
             tr = base.trades
+            _w_, _c_ = np.asarray(tr["next_open_worse_r"], np.float64), np.asarray(tr["next_bar_not_at_close"], np.float64)
+            nx_sum += float(_w_[np.isfinite(_w_)].sum())
+            nx_n += int(np.isfinite(_w_).sum())
+            nxc_sum += float(_c_[np.isfinite(_c_)].sum())
+            nxc_n += int(np.isfinite(_c_).sum())
             fin = _financing(chart, tr, unit.tf) if include_financing else None
             r = ST.net_r(tr, fin, include_financing)
             cl = ST.classify_zones(r, tr["t_entry"], tr["zone"], unit.tf, tr["side"])
-            lk = LK.benchmark_unit(chart, E.atr_of(chart, int(unit.exit["stop"].get("atr_len", 14))), base.warmup_end, tr, unit.unit_id, unit.tf, n_sets)
+            lk = LK.benchmark_unit(chart, E.atr_of(chart, int(unit.exit["stop"].get("atr_len", 14))), base.warmup_end, tr, unit.unit_id, unit.tf, n_sets, fill_at=unit.fill_at)
             luck_exact.append([unit.unit_id, lk["p_luck"], lk["n_sets"], lk["shortfall_share"]])
             fin_info = {"financing_in_net_r": bool(include_financing)}
             trade_frames.append(_trade_frame(unit, base, chart))
@@ -344,7 +374,8 @@ def compute_group(S: dict, gi: int, key: tuple, units, loader, say=None) -> dict
              "registry": reg, "timing": pd.DataFrame(timing)}
     meta = {"first_bar": first_last[0], "last_bar": first_last[1], "luck": luck_exact, "n_units": len(units), "n_run": len(summary), "n_error": len(errors),
             "n_classified": int(sum(1 for s_ in summary if s_["classified"])), "seconds": round(time.time() - t_g, 2),
-            "history_start_differs": bool(any(s_.get("history_start_differs") is True for s_ in summary)), "n_zone1_empty": int(sum(1 for s_ in summary if s_.get("zone1_empty_after_warmup") is True))}
+            "history_start_differs": bool(any(s_.get("history_start_differs") is True for s_ in summary)), "n_zone1_empty": int(sum(1 for s_ in summary if s_.get("zone1_empty_after_warmup") is True)),
+            "nx_sum": nx_sum, "nx_n": nx_n, "nxc_sum": nxc_sum, "nxc_n": nxc_n}
     return {"parts": parts, "meta": meta}
 
 
@@ -624,7 +655,9 @@ def run_level(list_path, sha256: str, out_root=None, *, period: str = "discovery
              "luck_shortfall_share_max": float(np.max(sf)) if sf else float("nan"), "n_units_with_benchmark": len(sf), "n_sets": int(n_sets), "date_range": date_range,
              "wall_seconds": round(time.time() - t_start, 1), "smoke": bool(smoke), "data_hash_full": dh, "cost_model": dl.COST_MODEL, "unit_list_sha256": list_sha,
              "trades_file": "tables/trades_all_units.csv.gz", "trades_file_sha256": trades_sha, "registry_file": reg_path, "registry_rows": len(units), "workers": int(workers),
-             "n_charts_history_start_differs": int(sum(1 for m in metas if m["history_start_differs"])), "n_units_zone1_empty_after_warmup": int(sum(m["n_zone1_empty"] for m in metas))}
+             "n_charts_history_start_differs": int(sum(1 for m in metas if m["history_start_differs"])), "n_units_zone1_empty_after_warmup": int(sum(m["n_zone1_empty"] for m in metas)),
+             "next_open_trades": int(sum(m["nx_n"] for m in metas)), "next_open_worse_r_mean": (sum(m["nx_sum"] for m in metas) / sum(m["nx_n"] for m in metas)) if sum(m["nx_n"] for m in metas) else float("nan"),
+             "next_bar_not_at_close_share": (sum(m["nxc_sum"] for m in metas) / sum(m["nxc_n"] for m in metas)) if sum(m["nxc_n"] for m in metas) else float("nan")}
     text = summary_text(notes, run.run_id, period, list_sha, trades_sha, reg_path)
     (run.dir / "summary.txt").write_text(text, encoding="utf-8")
     outputs.append(str(run.dir / "summary.txt"))

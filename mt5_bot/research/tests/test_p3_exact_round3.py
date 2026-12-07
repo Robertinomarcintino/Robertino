@@ -20,14 +20,14 @@ from test_p3_exact_round2 import exact_setup, fixture_unit, hand_chart, loader_o
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------- C8 state exits
-def _state_unit(sides="both", state_exit=True, stop=None):
+def _state_unit(sides="both", state_exit=True, stop=None, fill_at="next_open"):
     comps = [{"name": "d", "indicator": "x", "role": "direction", "keys": ["state"], "params": {}, "tf": None, "warmup": 20}]
     ex = {"sides": sides}
     if state_exit:
         ex["state_exits"] = [{"comp": "d", "key": "state"}]
     if stop:
         ex["stop"] = stop
-    return U.Unit.from_dict({"instrument": "TST", "tf": "H1", "htf": None, "components": comps, "entry": {"op": "flip", "comp": "d", "key": "state"}, "exit": ex})
+    return U.Unit.from_dict({"instrument": "TST", "tf": "H1", "htf": None, "components": comps, "entry": {"op": "flip", "comp": "d", "key": "state"}, "exit": ex, "fill_at": fill_at})
 
 
 def _flat_chart(n=60, low_at=None):

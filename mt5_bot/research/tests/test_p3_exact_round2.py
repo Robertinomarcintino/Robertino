@@ -150,7 +150,7 @@ def test_per_trade_file_is_one_compressed_file_with_its_hash_in_run_json(flat_ru
     assert meta["notes"]["trades_file_sha256"] == hashlib.sha256(f.read_bytes()).hexdigest() == out["trades_file_sha256"]
     assert f.read_bytes()[:2] == b"\x1f\x8b" and str(f) in meta["outputs"]
     df = pd.read_csv(f, comment="#")
-    assert list(df.columns) == ["unit_id", "t_signal", "t_entry", "t_exit", "side", "fill", "exit_price", "stop_distance", "r_before_commission", "r_after_commission", "exit_reason", "zone"]
+    assert list(df.columns) == ["unit_id", "t_signal", "t_entry", "t_exit", "side", "fill", "exit_price", "stop_distance", "r_before_commission", "r_after_commission", "exit_reason", "zone", "next_open_worse_r"]
     s = pd.read_csv(d / "tables" / "unit_summary.csv", comment="#")
     for _, row in s.iterrows():
         g = df[df["unit_id"] == row["unit_id"]]

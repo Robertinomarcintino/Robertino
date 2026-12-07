@@ -205,6 +205,9 @@ def full_stats(trades: dict, mask, *, chart, tf: str, seed: int, fin_r=None, inc
                 "financing_in_net_r": bool(include_financing)})
     out["mean_r_before_costs"] = float(np.mean(r + sp_r + cm_r + (np.where(np.isfinite(fin), fin, 0.0) if include_financing else 0.0)))
     out["total_r_before_costs"] = out["mean_r_before_costs"] * n
+    nxw, nxc = np.asarray(tr["next_open_worse_r"], np.float64) if "next_open_worse_r" in tr else np.zeros(0), np.asarray(tr["next_bar_not_at_close"], np.float64) if "next_bar_not_at_close" in tr else np.zeros(0)
+    out["mean_next_open_worse_r"] = float(nxw[np.isfinite(nxw)].mean()) if np.isfinite(nxw).any() else np.nan           # C10d: positive = the open of the next bar was worse for the trade than the fill close
+    out["share_next_bar_not_at_close"] = float(nxc[np.isfinite(nxc)].mean()) if np.isfinite(nxc).any() else np.nan
     out["mae_r_mean"], out["mfe_r_mean"] = float(tr["mae_r"].mean()), float(tr["mfe_r"].mean())
     held_days = (tr["t_exit"] - tr["t_entry"]) / 86400.0
     out["avg_holding_bars"] = float(tr["held"].mean())

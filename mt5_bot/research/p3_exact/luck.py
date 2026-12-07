@@ -10,12 +10,17 @@ sub-sampled to the target count (a set can be slightly smaller; the share of set
 Each benchmark set is passed through the SAME three-zone rule (stats.classify rules: mean R > 0, trades >= 60 (30 on D1), weekly t >= 2 in each zone). Per unit: the share of sets that classify. Expected
 number for a list = the sum of the shares. A unit with no trades has no benchmark and contributes 0. Seeds: derived from the unit id (stats.seed_from_text), logged in the result.
 
+fill_at (C10): with "signal_close" (the owner's definition, the default of units) the random entries are filled with the same rule as the unit: AT THE CLOSE of the random signal bar i (long at close + the
+spread at the close time, short at the bid close; spread test at the close time), the stop distance and hold time drawn as above, the first bar on which the stop can act is bar i + 1, a bar limit of H bars
+exits at the close of bar i + H, a stop hit in bar k frees the position for an entry at the close of bar k. The earlier tracks' kernel is used unchanged for fill_at "next_open".
+
 Setting: n_sets, default 1,000 (PLAN section 5; the earlier tracks' code default research/p3_videoset/defs.BENCH_SETS = 500 is not used for the default; round one used 500 until the lead's review).
 """
 from __future__ import annotations
 
 import time
 
+import numba as nb
 import numpy as np
 
 from research.p3_search import mining as M
@@ -30,12 +35,168 @@ LUCK_SEED = D0.BENCH_SEED
 OVERSAMPLE = CT.OVERSAMPLE
 
 
+@nb.njit(cache=True)
+def _core_close(o, h, l, c, sp, ok_c, sp_c, A, cand, sdist_c, maxb_c, side_c, status, i_ent, i_exit, fill_px, dist_o, exit_px):
+    """Random entries at the close of signal bar i = cand[s] (signal_close mode), stop / bar-limit exits only (the benchmark's exit), bid prices, base case (no slippage). One position at a time: an entry
+    at the close of bar i is blocked while the previous position's exit bar is after i."""
+    n = len(o)
+    m = len(cand)
+    free_from = -1
+    for s in range(m):
+        i = cand[s]
+        status[s] = 0
+        if i < free_from:
+            status[s] = 1
+            continue
+        if i < 0 or i > n - 2:
+            status[s] = 2
+            continue
+        a = A[i]
+        d = side_c[s]
+        if not (a > 0.0) or not np.isfinite(a) or (d != 1 and d != -1):
+            status[s] = 3
+            continue
+        if not ok_c[i]:
+            status[s] = 4
+            continue
+        if d > 0:
+            fill = c[i] + sp_c[i]
+        else:
+            fill = c[i]
+        dist = sdist_c[s] * a
+        stop = fill - d * dist
+        kend = i + maxb_c[s]
+        last = min(kend, n - 1)
+        kx = -1
+        xpx = 0.0
+        rs = 0
+        k = i + 1
+        while k <= last:
+            if d > 0:
+                if o[k] <= stop:
+                    kx = k
+                    xpx = o[k]
+                    rs = 2
+                    break
+                if l[k] <= stop:
+                    kx = k
+                    xpx = stop
+                    rs = 1
+                    break
+            else:
+                ao = o[k] + sp[k]
+                if ao >= stop:
+                    kx = k
+                    xpx = ao
+                    rs = 2
+                    break
+                if h[k] + sp[k] >= stop:
+                    kx = k
+                    xpx = stop
+                    rs = 1
+                    break
+            if k == kend:
+                kx = k
+                xpx = c[k] if d > 0 else c[k] + sp[k]
+                rs = 4
+                break
+            k += 1
+        if kx < 0:
+            status[s] = 9
+            free_from = n
+            continue
+        i_ent[s] = i
+        i_exit[s] = kx
+        fill_px[s] = fill
+        dist_o[s] = dist
+        exit_px[s] = xpx
+        free_from = kx
+
+
+@nb.njit(cache=True)
+def _bench_close(o, h, l, c, sp, ok_c, sp_c, A, bar_week, bar_part, poolA, poolB, nlA, nsA, nlB, nsB, hpool, dpool, comm, n_sets, over, seed, SA, NA, SB, NB):
+    """Same sampling as research/p3_videoset/control._bench_inst (same draws in the same order), with entries at the CLOSE of the drawn signal bar (``_core_close``)."""
+    np.random.seed(seed)
+    nA = nlA + nsA
+    nB = nlB + nsB
+    plA = nlA / nA if nA > 0 else 0.5
+    plB = nlB / nB if nB > 0 else 0.5
+    nd = len(dpool)
+    for s in range(n_sets):
+        mA = 0
+        mB = 0
+        if nA > 0 and len(poolA) > 0:
+            mA = min(len(poolA), over * nA)
+        if nB > 0 and len(poolB) > 0:
+            mB = min(len(poolB), over * nB)
+        if mA + mB == 0:
+            continue
+        cand = np.empty(mA + mB, np.int64)
+        for q in range(mA):
+            cand[q] = poolA[np.random.randint(0, len(poolA))]
+        for q in range(mB):
+            cand[mA + q] = poolB[np.random.randint(0, len(poolB))]
+        cand = np.unique(cand)
+        m = len(cand)
+        side = np.empty(m, np.int64)
+        sd = np.empty(m)
+        mb = np.empty(m, np.int64)
+        for q in range(m):
+            j = cand[q]
+            pl = plA if bar_part[j] == 0 else plB
+            side[q] = 1 if np.random.random() < pl else -1
+            sd[q] = dpool[np.random.randint(0, nd)]
+            mb[q] = hpool[np.random.randint(0, len(hpool))]
+        status = np.zeros(m, np.int8)
+        i_ent = np.full(m, -1, np.int64)
+        i_exit = np.full(m, -1, np.int64)
+        fill_px = np.full(m, np.nan)
+        dist_o = np.full(m, np.nan)
+        exit_px = np.full(m, np.nan)
+        _core_close(o, h, l, c, sp, ok_c, sp_c, A, cand, sd, mb, side, status, i_ent, i_exit, fill_px, dist_o, exit_px)
+        accA = np.empty(m, np.int64)
+        accB = np.empty(m, np.int64)
+        ca = 0
+        cb = 0
+        for q in range(m):
+            if status[q] == 0:
+                if bar_part[i_ent[q]] == 0:
+                    accA[ca] = q
+                    ca += 1
+                else:
+                    accB[cb] = q
+                    cb += 1
+        takeA = min(ca, nA)
+        CT._pick(accA, ca, takeA)
+        for q in range(takeA):
+            k = accA[q]
+            rr = side[k] * (exit_px[k] - fill_px[k]) / dist_o[k] - comm / dist_o[k]
+            w = bar_week[i_ent[k]]
+            SA[s, w] += rr
+            NA[s, w] += 1
+        takeB = min(cb, nB)
+        CT._pick(accB, cb, takeB)
+        for q in range(takeB):
+            k = accB[q]
+            rr = side[k] * (exit_px[k] - fill_px[k]) / dist_o[k] - comm / dist_o[k]
+            w = bar_week[i_ent[k]]
+            SB[s, w] += rr
+            NB[s, w] += 1
+
+
 def _pool(t, ok, atr, zone, z: int) -> np.ndarray:
     """Entry bars j (1..n-1) of zone z where the entry hour passes the spread test and the ATR of the signal bar j - 1 is defined."""
     n = len(t)
     j = np.arange(1, n)
     good = np.asarray(ok, bool)[j] & np.isfinite(atr[j - 1]) & (atr[j - 1] > 0) & (zone[j] == z)
     return j[good].astype(np.int64)
+
+
+def _pool_close(ok_c, atr, zone_c, z: int, n: int) -> np.ndarray:
+    """Signal bars i (0..n-2) of fill-time zone z whose close-time entry-hour test passes and whose ATR is defined."""
+    i = np.arange(0, n - 1)
+    good = np.asarray(ok_c, bool)[i] & np.isfinite(atr[i]) & (atr[i] > 0) & (zone_c[i] == z)
+    return i[good].astype(np.int64)
 
 
 def _w(x, dt):
@@ -50,7 +211,7 @@ def _set_stats(S, N):
     return tot, mean, t
 
 
-def benchmark_unit(chart, atr, warmup_end: int, trades: dict, unit_id: str, tf: str, n_sets: int = N_SETS, base_seed: int = LUCK_SEED) -> dict:
+def benchmark_unit(chart, atr, warmup_end: int, trades: dict, unit_id: str, tf: str, n_sets: int = N_SETS, base_seed: int = LUCK_SEED, fill_at: str = "next_open") -> dict:
     """Benchmark sets of one unit through the three-zone rule. Returns {"p_luck", "n_sets", "per_zone": {z: {"n", "mean", "t"}}, "classified" (bool per set), "seeds", "shortfall_share", "seconds"}."""
     t0 = time.time()
     n = len(chart.t)
@@ -59,10 +220,17 @@ def benchmark_unit(chart, atr, warmup_end: int, trades: dict, unit_id: str, tf: 
         res["reason"] = "no trades: no benchmark, share 0"
         return res
     t = np.ascontiguousarray(chart.t, np.int64)
-    zone = Z.zone_of_times(t, chart.track)
+    fc = fill_at == "signal_close"
+    if fc:
+        from .units import TF_SECONDS
+        t_fill = t + TF_SECONDS[tf]                                  # the fill time of an entry at the close of bar i
+        sp_c, ok_c, _ = chart.close_costs(False)
+    else:
+        t_fill = t
+    zone = Z.zone_of_times(t_fill, chart.track)
     a = np.asarray(atr, np.float64).copy()
     a[: max(int(warmup_end), -1) + 1] = np.nan                       # random entries start after the unit's warm-up end, as the unit's signals
-    w_all = M.week_index(t)
+    w_all = M.week_index(t_fill)
     w0 = int(w_all.min())
     W = int(w_all.max()) - w0 + 1
     bar_week = np.ascontiguousarray(w_all - w0, np.int64)
@@ -81,15 +249,23 @@ def benchmark_unit(chart, atr, warmup_end: int, trades: dict, unit_id: str, tf: 
     for ci, (za, zb) in enumerate(((1, 2), (3, None))):
         SA, SB = np.zeros((n_sets, W)), np.zeros((n_sets, W))
         NA, NB = np.zeros((n_sets, W), np.int32), np.zeros((n_sets, W), np.int32)
-        pa = _pool(t, chart.ok, a, zone, za)
-        pb = _pool(t, chart.ok, a, zone, zb) if zb else np.zeros(0, np.int64)
+        if fc:
+            pa = _pool_close(ok_c, a, zone, za, n)
+            pb = _pool_close(ok_c, a, zone, zb, n) if zb else np.zeros(0, np.int64)
+        else:
+            pa = _pool(t, chart.ok, a, zone, za)
+            pb = _pool(t, chart.ok, a, zone, zb) if zb else np.zeros(0, np.int64)
         la, sa_ = cnt[za]
         lb, sb_ = cnt[zb] if zb else (0, 0)
         bar_part = np.ascontiguousarray((zone == zb).astype(np.int64) if zb else np.zeros(n, np.int64))
         seed = int((seed0 + 7919 * (ci + 1)) % (2 ** 31 - 1))
         seeds.append(seed)
         if la + sa_ + lb + sb_ > 0:
-            CT._bench_inst(_w(chart.o, np.float64), _w(chart.h, np.float64), _w(chart.l, np.float64), _w(chart.c, np.float64), _w(chart.sp, np.float64), _w(chart.ok, np.bool_), _w(a, np.float64),
+            if fc:
+                _bench_close(_w(chart.o, np.float64), _w(chart.h, np.float64), _w(chart.l, np.float64), _w(chart.c, np.float64), _w(chart.sp, np.float64), _w(ok_c, np.bool_), _w(sp_c, np.float64),
+                             _w(a, np.float64), bar_week, bar_part, pa, pb, la, sa_, lb, sb_, hpool, dpool, float(chart.comm), int(n_sets), OVERSAMPLE, seed, SA, NA, SB, NB)
+            else:
+                CT._bench_inst(_w(chart.o, np.float64), _w(chart.h, np.float64), _w(chart.l, np.float64), _w(chart.c, np.float64), _w(chart.sp, np.float64), _w(chart.ok, np.bool_), _w(a, np.float64),
                            ecl, bar_week, bar_part, pa, pb, la, sa_, lb, sb_, hpool, dpool, 0, int(max(hpool.max(), 1)), True, float(chart.comm), int(n_sets), OVERSAMPLE, seed, SA, NA, SB, NB)
         outs[za] = _set_stats(SA, NA)
         if zb:

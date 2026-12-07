@@ -161,6 +161,7 @@ def summary_text(notes: dict, run_id: str, period: str, list_sha: str, trades_sh
     if period == dl.EXACT_PERIOD:
         lines += ["history start: charts whose first prepared bar differs from the discovery preparation: %d; units with no zone-1 bar after the warm-up: %d" % (
             n["n_charts_history_start_differs"], n["n_units_zone1_empty_after_warmup"])]
+    lines += ["zone of a trade: the zone of its fill time (the close time of the signal bar)"]
     lines += ["fill at the signal close: pooled over all taken trades (%d), mean of (next open minus fill close) in R, positive = worse for the trade: %.4f; share of entries whose next bar does not open at the close time: %.4f" % (
         n["next_open_trades"], n["next_open_worse_r_mean"], n["next_bar_not_at_close_share"])]
     lines += ["",
@@ -705,7 +706,12 @@ def rehearse(list_path, sha256: str, out_dir, *, loader=None, afford=None, log=p
     units, header, list_sha = U.load_unit_list(list_path, sha256)
     flag = afford or affordable_flag
     loader = loader or DATA.prepare
-    rows = []
+    rows, pair_rows, overlap_rows = [], [], []
+    try:
+        raw_header = json.loads(Path(list_path).read_text(encoding="utf-8"))
+    except Exception:                                                      # noqa: BLE001
+        raw_header = {}
+    pairs = raw_header.get("same_as_pairs") or []
     groups = make_groups(units)
     for gi, key, us in groups:
         charts, caches = {}, {}
@@ -739,14 +745,31 @@ def rehearse(list_path, sha256: str, out_dir, *, loader=None, afford=None, log=p
                 row["error"] = "%s: %s" % (type(e).__name__, e)
             row["seconds"] = round(time.time() - t1, 3)
             rows.append(row)
+        # H3 / H4: the pairs of the list's header on this chart, and the pattern overlap counts (discovery bars, counts only)
+        ck = (key[0], key[1])
+        if ck in charts and not key[2]:
+            try:
+                from . import make_level as ML
+                cch = caches.setdefault((key[0], key[1], None), {})
+                if pairs:
+                    pair_rows += ML.check_same_as_pairs_on_chart(pairs, charts[ck], cch)
+                pu = [u for u in us if any(c.indicator == "pattern_scan" for c in u.components)]
+                if pu:
+                    overlap_rows.append({"instrument": key[0], "tf": key[1], **ML.pattern_overlap_on_chart(charts[ck], cch, pu[0])})
+            except Exception as e:                  # noqa: BLE001 - recorded as a row of the pair file, the rehearsal goes on
+                pair_rows.append({"instrument": key[0], "tf": key[1], "direction_dropped": "", "same_as_signal": "", "difference": "check failed: %s: %s" % (type(e).__name__, e)})
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     df = pd.DataFrame(rows)
     p = out / "rehearsal.csv"
     p.write_text("# technical rehearsal (no trade simulated) | unit list sha256 %s | discovery period\n" % list_sha + df.to_csv(index=False, lineterminator="\n"), encoding="utf-8")
     total = time.time() - t0
-    log("rehearsal: %d units, %d with an error, total %.1f s -> %s" % (len(df), int((df["error"] != "").sum()), total, p))
-    return {"path": str(p), "n_units": len(df), "n_errors": int((df["error"] != "").sum()), "seconds": total, "frame": df}
+    dfp = pd.DataFrame(pair_rows, columns=["instrument", "tf", "direction_dropped", "same_as_signal", "difference"])
+    (out / "rehearsal_same_as.csv").write_text("# same-as pairs of the list header that differ on a chart (%d pairs in the header) | unit list sha256 %s\n" % (len(pairs), list_sha) + dfp.to_csv(index=False, lineterminator="\n"), encoding="utf-8")
+    dfo = pd.DataFrame(overlap_rows)
+    (out / "rehearsal_pattern_overlap.csv").write_text("# pattern_scan: bars after the warm-up with more than one bullish / bearish per-pattern mark (counts only) | unit list sha256 %s\n" % list_sha + dfo.to_csv(index=False, lineterminator="\n"), encoding="utf-8")
+    log("rehearsal: %d units, %d with an error, %d same-as pair rows that differ, total %.1f s -> %s" % (len(df), int((df["error"] != "").sum()), len(dfp), total, p))
+    return {"path": str(p), "n_units": len(df), "n_errors": int((df["error"] != "").sum()), "seconds": total, "frame": df, "pair_frame": dfp, "overlap_frame": dfo, "n_pairs_in_header": len(pairs)}
 
 
 def main(argv=None):

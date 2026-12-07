@@ -32,7 +32,7 @@ class PeriodNotAvailable(RuntimeError):
 
 def close_costs(symbol: str, tf: str, t, with_slip: bool = True) -> tuple:
     """C10b: the spread, the entry-hour test and the stress slippage at the TIME OF THE CLOSE of every bar (open time + bar length), by the SAME functions the preparation uses for a bar that opens at
-    that time (research/p3_search2/conv.effective_spread_d035 on the hour-of-week table of the instrument, and sim/costs stress_slip_price). Where the next bar opens exactly at that time its prepared values
+    that time (research/p3_search2/conv.effective_spread_d035 on the hour-of-week table of the instrument; for M15 with the H1 rule, as research/p3_m15/common.d035_spread_m15 does, and sim/costs stress_slip_price). Where the next bar opens exactly at that time its prepared values
     are these (the functions depend on the time only); where it does not (weekend, session break) the functions are still evaluated at the close time."""
     from research.p3_search import harness as H
     from research.p3_search2 import conv as V
@@ -40,7 +40,7 @@ def close_costs(symbol: str, tf: str, t, with_slip: bool = True) -> tuple:
     st, _ = C.cost_tables()
     tc = np.asarray(t, np.int64) + TF_SECONDS[tf]
     hourly, ov = H.hourly_table(st, symbol)
-    pts, ok = V.effective_spread_d035(hourly, ov, tc, tf)
+    pts, ok = V.effective_spread_d035(hourly, ov, tc, "H1" if tf == "M15" else tf)       # M15: the H1 rule, as research/p3_m15/common.d035_spread_m15 (I-058)
     sp = pts * st.points[symbol]
     slip = st.stress_slip_price(symbol, tc) if with_slip else None
     return np.asarray(sp, np.float64), np.asarray(ok, bool), slip

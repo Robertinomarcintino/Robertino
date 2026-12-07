@@ -234,7 +234,7 @@ def test_luck_close_benchmark_runs_is_deterministic_and_differs_from_next_open()
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------- the close-time costs on real discovery bars
-@pytest.mark.parametrize("tf", ["H1", "H4", "D1"])
+@pytest.mark.parametrize("tf", ["M15", "H1", "H4", "D1"])
 def test_close_time_costs_equal_the_prepared_values_of_the_bar_that_opens_at_that_time(tf):
     from research.p3_exact import data as DA
     ch = DA.prepare("EURUSD", tf)
@@ -245,6 +245,8 @@ def test_close_time_costs_equal_the_prepared_values_of_the_bar_that_opens_at_tha
     assert np.array_equal(ch.sp_c[contig], ch.sp[contig + 1])
     assert np.array_equal(ch.ok_c[contig], ch.ok[contig + 1])
     assert np.array_equal(ch.slip_c[contig], ch.slip[contig + 1])
+    if (~ch.ok).any():                                              # refused hours of the preparation are refused at the close time as well (I-058: M15 once had none)
+        assert (~ch.ok_c).any() and (~ch.ok_c[contig]).sum() == (~ch.ok[contig + 1]).sum()
     brk = np.nonzero(ch.t[1:] - ch.t[:-1] != step)[0]
     assert len(brk) > 0 and np.isfinite(ch.sp_c[brk]).all()          # at a break the cost functions are still evaluated at the close time
 

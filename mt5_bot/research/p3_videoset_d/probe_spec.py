@@ -50,6 +50,72 @@ def _b(x):
     return np.asarray(x, dtype=float)
 
 
+def _sma_last_n(x, n, on_gap):
+    """Candidate reading: mean of the last n NON-EMPTY values (empty values are passed over). on_gap: 'na' = empty output on a bar whose own value is empty, 'hold' = output there as well."""
+    x = np.asarray(x, dtype=float)
+    out = np.full(len(x), np.nan)
+    buf = []
+    for i in range(len(x)):
+        v = x[i]
+        if v == v:
+            buf.append(v)
+            if len(buf) > n:
+                buf.pop(0)
+        if len(buf) == n and (v == v or on_gap == "hold"):
+            s = 0.0
+            for b in buf:
+                s += b
+            out[i] = s / n
+    return out
+
+
+def _sma_window(x, n, div):
+    """Candidate reading: the window is the last n BARS; empty values inside are left out of the sum. div: 'count' = divide by the number of values present, 'n' = divide by n."""
+    x = np.asarray(x, dtype=float)
+    out = np.full(len(x), np.nan)
+    for i in range(n - 1, len(x)):
+        w = x[i - n + 1:i + 1]
+        ok = w[~np.isnan(w)]
+        if len(ok):
+            out[i] = ok.sum() / (len(ok) if div == "count" else n)
+    return out
+
+
+def _rma_gap(x, n, mode):
+    """Candidate readings of the smoothed average over empty values. 'hold': empty output on the gap bar, the state continues (the rule proven for the EMA). 'reseed': empty output on the gap
+    bar and the next value is the plain mean of the last n non-empty values, from where the recursion goes on."""
+    x = np.asarray(x, dtype=float)
+    out = np.full(len(x), np.nan)
+    a = 1.0 / n
+    prev = np.nan
+    buf = []
+    for i in range(len(x)):
+        v = x[i]
+        if v != v:
+            if mode == "reseed":
+                prev = np.nan
+            continue
+        buf.append(v)
+        if len(buf) > n:
+            buf.pop(0)
+        if prev != prev:
+            if len(buf) == n:
+                s = 0.0
+                for b in buf:
+                    s += b
+                prev = s / n
+                out[i] = prev
+            continue
+        prev = a * v + (1.0 - a) * prev
+        out[i] = prev
+    return out
+
+
+_SMA_GAP = {"window=na": lambda D: T.sma(D["gapc"], 10), "last_n,gap=na": lambda D: _sma_last_n(D["gapc"], 10, "na"), "last_n,gap=hold": lambda D: _sma_last_n(D["gapc"], 10, "hold"),
+            "window/count": lambda D: _sma_window(D["gapc"], 10, "count"), "window/n": lambda D: _sma_window(D["gapc"], 10, "n")}
+_RMA_GAP = {"restart": lambda D: T.rma(D["gapc"], 10), "hold": lambda D: _rma_gap(D["gapc"], 10, "hold"), "reseed": lambda D: _rma_gap(D["gapc"], 10, "reseed")}
+
+
 # ====================================================================================================================================================== file 1: moving averages, true range, rsi
 _FILE["n"] = 1
 P("tr0", "ta.tr", lambda D: T.tr(D["h"], D["l"], D["c"], False))
@@ -66,17 +132,17 @@ for n in (5, 15, 20, 50):
     P("sma_v%d" % n, "ta.sma(volume, %d)" % n, (lambda n: lambda D: T.sma(D["v"], n))(n))
 for n in (10, 14, 50):
     P("smatr%d" % n, "ta.sma(ta.tr, %d)" % n, (lambda n: lambda D: T.sma(T.tr(D["h"], D["l"], D["c"], False), n))(n))
-P("sma_gap10", "ta.sma(gapc, 10)", lambda D: T.sma(D["gapc"], 10))
+P("sma_gap10", "ta.sma(gapc, 10)", lambda D: T.sma(D["gapc"], 10), variants=_SMA_GAP)
 for n in (10, 21, 55):
     P("wma_c%d" % n, "ta.wma(close, %d)" % n, (lambda n: lambda D: T.wma(D["c"], n))(n))
 for n in (14, 21, 55):
-    P("hma_c%d" % n, "ta.hma(close, %d)" % n, (lambda n: lambda D: T.hma(D["c"], n, "floor"))(n),
-      variants={"half=floor": (lambda n: lambda D: T.hma(D["c"], n, "floor"))(n), "half=round": (lambda n: lambda D: T.hma(D["c"], n, "round"))(n)})
+    P("hma_c%d" % n, "ta.hma(close, %d)" % n, (lambda n: lambda D: T.hma(D["c"], n, "floor", "round"))(n),
+      variants={"sqrt=round": (lambda n: lambda D: T.hma(D["c"], n, "floor", "round"))(n), "sqrt=floor": (lambda n: lambda D: T.hma(D["c"], n, "floor", "floor"))(n)})   # half length: settled (floor)
 for n in (20, 50):
     P("vwma_c%d" % n, "ta.vwma(close, %d)" % n, (lambda n: lambda D: T.vwma(D["c"], D["v"], n))(n))
 for n in (14, 20, 50):
     P("rma_c%d" % n, "ta.rma(close, %d)" % n, (lambda n: lambda D: T.rma(D["c"], n))(n))
-P("rma_gap10", "ta.rma(gapc, 10)", lambda D: T.rma(D["gapc"], 10))
+P("rma_gap10", "ta.rma(gapc, 10)", lambda D: T.rma(D["gapc"], 10), variants=_RMA_GAP)
 P("rma_tr14", "ta.rma(ta.tr, 14)", lambda D: T.rma(T.tr(D["h"], D["l"], D["c"], False), 14))
 for n in (12, 13, 14, 20):
     P("rsi%d" % n, "ta.rsi(close, %d)" % n, (lambda n: lambda D: T.rsi(D["c"], n))(n))

@@ -175,6 +175,31 @@ def test_scale_is_a_power_of_ten_float():
     assert isinstance(s, float) and SC.fmt_num(s) == "10000000.0"
 
 
+def test_tie_rule_moves_the_scale_off_a_halfway_value():
+    # 1.15186725 * 1e7 = 11518672.5: exactly halfway, floor(x + 0.5) would depend on the last bit of the float. The scale steps to 7e6 (8063070.75, a quarter away from the boundary).
+    vals = [1.15186725, 1.2, np.nan]
+    assert SC.tie_margin(vals, 1e7) < SC.TIE_EPS
+    s = SC.choose_scale(vals)
+    assert s == 7e6 and SC.fmt_num(s) == "7000000.0"
+    assert SC.tie_margin(vals, s) >= SC.TIE_EPS
+    # both floating-point neighbours of the halfway value now give the same check term
+    lo, hi = np.nextafter(1.15186725, 0.0), np.nextafter(1.15186725, 2.0)
+    assert SC.bar_terms([lo], s)[0] == SC.bar_terms([hi], s)[0] == SC.bar_terms([1.15186725], s)[0]
+    assert SC.bar_terms([lo], 1e7)[0] != SC.bar_terms([hi], 1e7)[0]
+
+
+def test_tie_margin_values():
+    assert SC.tie_margin([np.nan], 10.0) == 0.5
+    assert SC.tie_margin([2.0, 3.0], 1.0) == 0.5
+    assert abs(SC.tie_margin([0.25], 1.0) - 0.25) < 1e-15
+    assert SC.tie_margin([0.5], 1.0) == 0.0
+
+
+def test_tie_rule_leaves_other_scales_alone():
+    assert SC.choose_scale([1.1759, 1.20003]) == 1e7           # no value near a boundary
+    assert SC.choose_scale([2.0, 5.0, np.nan]) == 1.0          # whole numbers stay at 1
+
+
 def test_fmt_num_no_exponent():
     for x in (1e16, 1.5e20, 123456789012.0, 0.0, -3.0, 2.0 ** 60):
         t = SC.fmt_num(x)
@@ -491,8 +516,8 @@ def test_probe_sets_fit_plot_limit_and_split_names():
     names = SC.probe_set_names()
     assert names[-1] == "probe_mini" and "probe_ha" in names
     assert SC.MAX_PROBE_KEYS == 57
-    # file 1 fits in one script since the EMA readings were removed (proven rule is the primary); file 2 still needs two parts
-    assert "probe_1" in names and "probe_1a" not in names and "probe_2a" in names and "probe_2b" in names and "probe_2" not in names and "probe_3" in names
+    # how many parts a file needs follows from the number of candidate readings in probe_spec at the time; the names must follow probe_parts for every file (checked below)
+    assert any(n.startswith("probe_1") for n in names) and any(n.startswith("probe_2") for n in names) and "probe_3" in names
     for no, base in SC.PROBE_NAMES.items():
         parts = len(SC.probe_parts(no))
         assert ([base] if parts == 1 else [base + "abcdefgh"[i] for i in range(parts)]) == [n for n in names if n.startswith(base) and n[len(base):] in ("", "a", "b", "c", "d")]
@@ -815,3 +840,19 @@ def test_read_follows_phrase_only_when_base_differs():
     vals["zzsc__fb__hma"] = 101
     vals["zzsc__fb__hma~half=floor"] = 101
     assert "(the base's present reading is NOT the platform's)" in SC.format_read(j, vals)
+
+
+def test_custom_compact_script_from_chosen_keys(tmp_path):
+    import json
+    bars = fake_bars()
+    c = SC.write_compact_custom("probe_xt", ["hma_c14", "rma_c20", "macd_l"], out_dir=tmp_path, _allow_any_dir=True, bars=bars)
+    names = [r["name"] for r in c["rows"]]
+    assert names[:5] == SC.CANDLE_NAMES and names[5] == "hma_c14" and "rma_c20" in names and "macd_l" in names
+    assert "hma_c14" + SC.VSEP + "sqrt=floor" in names and ("hma_c14" + SC.VSEP + "sqrt=round") in c["same_as"]          # the reading equal to the primary is not sent twice
+    assert "ta.macd(close, 12, 26, 9)" in c["text"] and "supt" not in c["text"]                                           # helper line only where a key needs it
+    j = json.loads((tmp_path / "probe_xt__EURUSD_1D.expect.json").read_text())
+    assert j["compact"] and j["names"] == names and j["build_id"] == c["build_id"]
+    with pytest.raises(ValueError):
+        SC.build_compact_custom("probe_xt", ["no_such_key"], bars, "PEPPERSTONE:EURUSD", "1D")
+    with pytest.raises(ValueError):
+        SC.build_compact_custom("mine", ["hma_c14"], bars, "PEPPERSTONE:EURUSD", "1D")

@@ -376,14 +376,16 @@ def rsi(x, n: int) -> np.ndarray:
     return np.where(np.isnan(up) | np.isnan(dn), np.nan, r)
 
 
-def hma(x, n: int, half: str = "floor") -> np.ndarray:
-    """ta.hma(x, n) = wma(2*wma(x, n/2) - wma(x, n), round(sqrt(n))). Sub-length n/2: Pine divides as floats; how the platform makes an integer length of 27.5 is ASSUMED: half='floor' (default) or
-    'round' (ties up); probe keys hma_c21 and hma_c55 (odd n) decide, probe_check prints which one matched. Outer length = round(sqrt(n)) (math.round, no tie occurs for integer n). First value on bar
-    n-1+round(sqrt(n))-1 (DOCUMENTED consequence of the formula)."""
+def hma(x, n: int, half: str = "floor", outer: str = "round") -> np.ndarray:
+    """ta.hma(x, n) = wma(2*wma(x, n/2) - wma(x, n), r) with r made from sqrt(n).
+    Sub-length n/2: PROVEN on the platform 2026-12-07 for n = 55 (key hma_c55): rounded DOWN (half='floor'); half='round' (ties up) was rejected there.
+    Outer length r: outer='round' (round(sqrt(n)), the default so far) or outer='floor' (floor(sqrt(n))). OPEN: for n = 55 both give 7 and the platform agrees; for n = 14 and n = 21 the
+    platform differs from outer='round' (run of 2026-12-07), outer='floor' is the candidate reading (probe keys hma_c14, hma_c21); the default is ASSUMED until that run is in. First value on bar n-1+r-1 (consequence of the formula)."""
     x = _f(x)
     h = n // 2 if half == "floor" else int(math.floor(n / 2.0 + 0.5))
     h = max(h, 1)
-    r = max(int(math.floor(math.sqrt(n) + 0.5)), 1)
+    r = int(math.floor(math.sqrt(n) + 0.5)) if outer == "round" else int(math.floor(math.sqrt(n)))
+    r = max(r, 1)
     return wma(2.0 * wma(x, h) - wma(x, n), r)
 
 

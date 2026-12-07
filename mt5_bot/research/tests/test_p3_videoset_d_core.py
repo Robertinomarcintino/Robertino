@@ -209,6 +209,10 @@ def test_supertrend_start_rules():
 def test_hull_half_length_readings_differ_for_odd_length():
     b = synth(300, 4)
     assert not np.allclose(T.hma(b["c"], 21, "floor"), T.hma(b["c"], 21, "round"), equal_nan=True)
+    # outer length: round and floor of the square root differ for 14 (4 / 3) and 21 (5 / 4), not for 55 (7 / 7)
+    assert not np.allclose(T.hma(b["c"], 14, "floor", "round"), T.hma(b["c"], 14, "floor", "floor"), equal_nan=True)
+    assert np.array_equal(T.hma(b["c"], 55, "floor", "round"), T.hma(b["c"], 55, "floor", "floor"), equal_nan=True)
+    assert np.allclose(T.hma(b["c"], 14, "floor", "floor"), T.wma(2.0 * T.wma(b["c"], 7) - T.wma(b["c"], 14), 3), equal_nan=True)
     assert np.allclose(T.hma(b["c"], 20, "floor"), T.hma(b["c"], 20, "round"), equal_nan=True)
 
 
@@ -415,15 +419,15 @@ def test_probe_check_reports_planted_mismatch_bar_and_selects_reading():
     assert not rep["ok"] and r["n_diff"] >= 1 and r["first_bar_index"] == 2000 + 321 and r["first_time"] == int(b["t"][321])
     text = PC.format_report(rep)
     assert "ema34" in text and "MISMATCH in: " in text
-    # a platform that follows the other hma reading is recognised: replace hma_c21 by the 'round' reading, check says which one matched
+    # a platform that follows the other hma reading is recognised: replace hma_c21 by the 'sqrt=floor' reading, check says which one matched
     doc2, b2 = synthetic_probe_output()
     S = {"bi": np.arange(2000, 2800, dtype=float), "tm": b2["t"] * 1000.0, "o": b2["o"], "h": b2["h"], "l": b2["l"], "c": b2["c"], "v": b2["v"]}
-    alt = T.hma(S["c"], 21, "round")
+    alt = T.hma(S["c"], 21, "floor", "floor")
     ids = {x["title"]: x["id"] for x in doc2["script"]["plots"]}
     doc2["plots"][ids["hma_c21"]] = [None] * 40 + [None if x != x else float(x) for x in alt]
     rep2 = PC.check(tv_io.load_platform_output(doc2))
     rows = {r["reading"]: r for r in rep2["rows"] if r["key"] == "hma_c21"}
-    assert rows["half=round"]["n_diff"] == 0 and rows["half=floor"]["n_diff"] > 0 and rows["half=round"]["best"] and rep2["ok"]
+    assert rows["sqrt=floor"]["n_diff"] == 0 and rows["sqrt=round"]["n_diff"] > 0 and rows["sqrt=floor"]["best"] and rep2["ok"]
 
 
 def test_probe_files_in_step_with_spec_and_within_plot_limit(tmp_path):

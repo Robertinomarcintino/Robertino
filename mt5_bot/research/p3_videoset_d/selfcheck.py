@@ -6,13 +6,18 @@ script gets lines appended at its end (source above unchanged) that compute the 
 
     python -m research.p3_videoset_d.selfcheck build [--only a,b] [--symbol PEPPERSTONE:EURUSD] [--tf 1D] [--mintick 0.00001]
     python -m research.p3_videoset_d.selfcheck explain <name> [--symbol ..] [--tf ..]
+    python -m research.p3_videoset_d.selfcheck custom probe_x<name> key1,key2,.. [--symbol ..] [--tf ..]   # one compact script from chosen probe keys (small targeted run on the connection)
     python -m research.p3_videoset_d.selfcheck read <name> <values.json> [--symbol ..] [--tf ..]     # plot values returned for a probe script -> per key identical / differs in blocks fb..lb
 
 CHECK-SUM DEFINITION (both sides implement it identically)
   * bars: every bar with opening time t_ms < seal_cut.SEALED_START_MS; i = bar index from 0 (first bar of the chart); N = number of such bars; T0 = time of bar 0 in ms.
   * block length L = 256, block of bar i is b = i // L, B = ceil(N / L); weight w(i) = (i % 89) + 1.
   * keys 0..4 are the candles open, high, low, close, volume (names __o __h __l __c __v); keys 5.. are the exposed output keys of the indicator (or the probe expressions).
-  * per key a scale s (power of ten, float): all non-empty values integers -> 1; else m = max|v|, e = ceil(log10 m), s = 10 ** (8 - e) limited to 1 .. 1e8; no value or m == 0 -> 1.
+  * per key a scale s (float): all non-empty values integers -> 1; else m = max|v|, e = ceil(log10 m), s = 10 ** (8 - e) limited to 1 .. 1e8; no value or m == 0 -> 1.
+    TIE RULE (added 2026-12-07 after a platform run): a value whose scaled form lies within TIE_EPS of a rounding boundary (x.5) can round either way from floating-point noise in the 16th
+    digit, although both sides hold the same number (seen on the platform: a 20-bar smoothed average of 4-decimal prices, exactly halfway at the 8th digit). When our own series has such a
+    value and s >= 10, the scale becomes s * m / 10 with the first m of TIE_STEPS for which no value lies that close (if none, the m with the widest margin). The scale is still a constant
+    of the key written into the lines, so both sides stay identical in arithmetic.
   * per bar and key: h = 987654321.0 * w if the value is empty (NaN), else floor(v * s + 0.5) * w.
   * acc[k][b] = sum of h over the bars of block b, added bar by bar in ascending order as float64 (plain sequential +=).
 Output: ONLY the private folder (`<private>/selfcheck/`), same out-dir guard as manual_copy (never inside the repository). Third-party source text is never written inside the repository; this
@@ -49,6 +54,8 @@ CANDLE_KEYS = ["o", "h", "l", "c", "v"]
 MAX_LINE = 900
 CHUNK_LINE = 820                 # an array.from line is cut before it gets longer than this
 MAX_ABS_SCALED = 1e11            # keeps every block sum below 2**53 (sums stay exact, order cannot matter)
+TIE_EPS = 1e-5                   # scaled units: closer than this to a rounding boundary counts as a tie (float noise of two equal calculations stays far below it)
+TIE_STEPS = (10, 7, 9, 6, 8, 3)  # tenths of the power-of-ten scale, tried in this order (10 = the plain power of ten)
 DEFAULT_SYMBOL = "PEPPERSTONE:EURUSD"
 DEFAULT_TF = "1D"
 DEFAULT_MINTICK = 0.00001        # EURUSD on that feed (given by the lead)
@@ -65,6 +72,16 @@ class Unsupported(ValueError):
 # ====================================================================================================================================================== check sums (Python side)
 def block_count(n: int) -> int:
     return -(-int(n) // L)
+
+
+def tie_margin(values, scale: float) -> float:
+    """Smallest distance of a scaled non-empty value to a rounding boundary of floor(v * s + 0.5) (0.5 = as far as possible, 0 = exactly on the boundary). No value -> 0.5."""
+    v = np.asarray(values, dtype=np.float64)
+    f = v[~np.isnan(v)]
+    if len(f) == 0:
+        return 0.5
+    y = f * scale
+    return float(np.min(np.abs((y - np.floor(y)) - 0.5)))
 
 
 def choose_scale(values) -> float:
@@ -85,6 +102,17 @@ def choose_scale(values) -> float:
             e = math.ceil(math.log10(m))
             p = 8 - e
             s = float(10 ** min(max(p, 0), 8))
+            if s >= 10.0:
+                best, best_gap = s, -1.0
+                for step in TIE_STEPS:
+                    cand = s / 10.0 * step                  # exact: s is a power of ten >= 10
+                    gap = tie_margin(f, cand)
+                    if gap > best_gap:
+                        best, best_gap = cand, gap
+                    if gap >= TIE_EPS:
+                        best = cand
+                        break
+                s = best
     if float(np.max(np.abs(f))) * s >= MAX_ABS_SCALED:
         raise ValueError("magnitude too large for an exact check sum (|value * scale| >= %g)" % MAX_ABS_SCALED)
     return s
@@ -719,6 +747,38 @@ def build_compact_scripts(bars: dict, symbol: str, tf: str) -> list:
     return out
 
 
+def build_compact_custom(name: str, wanted: list, bars: dict, symbol: str, tf: str) -> dict:
+    """One compact script from chosen probe keys (primary key names of probe_spec; each comes with its candidate readings), in the order given. For small targeted runs on the connection.
+    name must start with `probe_x`. Unknown key names are refused."""
+    if not name.startswith("probe_x"):
+        raise ValueError("a custom compact script is named probe_x<something>")
+    D = PS.derived(probe_series(bars))
+    allkeys = []
+    for no in (1, 2, 3):
+        allkeys += _file_keys(D, no)
+    known = {k["probe"]["key"] for k in allkeys}
+    missing = [w for w in wanted if w not in known]
+    if missing or len(set(wanted)) != len(wanted):
+        raise ValueError("unknown or repeated probe keys: %s" % ", ".join(missing or wanted))
+    keys = [k for w in wanted for k in allkeys if k["probe"]["key"] == w]
+    tab = compact_table(bars, keys)
+    rows = tab["rows"]
+    c = render_compact(name.replace("probe_", ""), _compact_head([r["expr"] for r in rows]), rows, tab["n"], tab["t0_ms"])
+    c.update({"name": name, "kind": "compact", "version": 6, "rows": rows, "label": "%s %s %s" % (name, symbol.split(":")[-1], tf), "n": tab["n"], "t0_ms": tab["t0_ms"],
+              "dropped": tab["dropped"], "same_as": tab["same_as"], "not_exposed": {}, "params": [], "variants": []})
+    return c
+
+
+def write_compact_custom(name: str, wanted: list, symbol: str = DEFAULT_SYMBOL, tf: str = DEFAULT_TF, out_dir: Path | None = None, _allow_any_dir: bool = False, bars: dict | None = None) -> dict:
+    out_dir = check_out_dir(out_dir, _allow_any_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    c = build_compact_custom(name, wanted, bars if bars is not None else tv_candles.load(symbol, tf), symbol, tf)
+    base = out_name(c, symbol, tf)
+    (out_dir / (base + ".txt")).write_bytes(c["text"].encode("utf-8"))
+    (out_dir / (base + ".expect.json")).write_text(json.dumps(expect_json_compact(c, symbol, tf), indent=1), encoding="utf-8")
+    return c
+
+
 def probe_groups_of(p: dict) -> list:
     return [(p["key"], None)] + [(p["key"] + VSEP + v, v) for v in p["variants"]]
 
@@ -1034,6 +1094,11 @@ def main(argv=None) -> int:
     r.add_argument("values", help="JSON file {plot title: value} as returned by the connection")
     r.add_argument("--symbol", default=DEFAULT_SYMBOL)
     r.add_argument("--tf", default=DEFAULT_TF)
+    x = sub.add_parser("custom", help="one compact script from chosen probe keys, for a small targeted run")
+    x.add_argument("name", help="probe_x<something>")
+    x.add_argument("keys", help="comma separated primary key names of probe_spec")
+    x.add_argument("--symbol", default=DEFAULT_SYMBOL)
+    x.add_argument("--tf", default=DEFAULT_TF)
     e = sub.add_parser("explain")
     e.add_argument("name")
     e.add_argument("--symbol", default=DEFAULT_SYMBOL)
@@ -1044,6 +1109,11 @@ def main(argv=None) -> int:
         return 0
     if a.cmd == "read":
         print(read_values(a.name, a.values, a.symbol, a.tf))
+        return 0
+    if a.cmd == "custom":
+        c = write_compact_custom(a.name, a.keys.split(","), a.symbol, a.tf)
+        print("%-16s version 6  K %3d  packed plots %d  bytes %6d  build id %s  readings equal to their primary (not sent): %d  left out: %s" % (
+            c["name"], c["K"], c["J"], c["bytes"], c["build_id"], len(c["same_as"]), ",".join(d["name"] for d in c["dropped"]) or "-"))
         return 0
     print(explain(a.name, a.symbol, a.tf))
     return 0

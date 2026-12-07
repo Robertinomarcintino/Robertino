@@ -321,10 +321,11 @@ def rsi(x, n):
     return out
 
 
-def hma(x, n, half="floor"):
+def hma(x, n, half="floor", outer="round"):
     h = n // 2 if half == "floor" else int(math.floor(n / 2.0 + 0.5))
     h = max(h, 1)
-    r = max(int(math.floor(math.sqrt(n) + 0.5)), 1)
+    r = int(math.floor(math.sqrt(n) + 0.5)) if outer == "round" else int(math.floor(math.sqrt(n)))
+    r = max(r, 1)
     a, b = wma(x, h), wma(x, n)
     return wma([2.0 * a[i] - b[i] for i in range(len(x))], r)
 

@@ -38,6 +38,7 @@ if str(MT5) not in sys.path:
 from . import units as U  # noqa: E402
 
 LEVELS = ("alone", "pairs")
+from . import frames as FR  # noqa: E402
 SIDES = ("both", "long", "short")
 GROUP_A = ("fx_major_minor", "fx_cross", "index", "commodity", "crypto")
 EXCLUDED_GROUPS = ("duplicate_contract",)
@@ -476,7 +477,7 @@ def own_setup_id(d: dict, sides: str) -> str:
 
 
 def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test_warmup=None, meta_defaults=None, universe=None, afford=None, bars_file_exists=None, same_as=None, charts=None,
-               only_tf: str = None, only_track: str = None, track_of=None, has_history=None, sides: str = "both") -> dict:
+               only_tf: str = None, only_track: str = None, track_of=None, has_history=None, sides: str = "both", frames: str = "base") -> dict:
     """Pure function (the CLI writes the files): returns {"json_text", "md_text", "units", "counts", ...}. Every argument after addendum_id is an injection point for tests; the defaults read the project."""
     if level not in LEVELS:
         raise MakeLevelError("level %r unknown (known: %s)" % (level, ", ".join(LEVELS)))
@@ -496,6 +497,9 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
     check_rules_still_match(roles_mod, meta_defaults)
     questions, not_listed = [], []
     specs = build_specs(roles_mod, questions, not_listed)
+    if frames not in FR.SETS:
+        raise MakeLevelError("frames %r unknown (known: %s)" % (frames, ", ".join(FR.SETS)))
+    frame_lines = FR.line_keys(roles_mod) if frames != "base" else {}
     if sides not in SIDES:
         raise MakeLevelError("sides %r unknown (known: %s)" % (sides, ", ".join(SIDES)))
     if sides != "both":
@@ -557,6 +561,7 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
     not_listed += same_notes
     # ---- units per chart
     units, table, warm, spec_counts, wcache = [], {}, {}, {}, {}
+    frame_of, frame_counts = {}, {}
     seen_sig, dup_notes = {}, []
     order = {sp.key: i for i, sp in enumerate(kept)}
     chart_counts = {}
@@ -566,6 +571,11 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
         dir_specs = [x for x in specs if x.role == "direction"]                  # ALL direction entries, also the ones that are 'same as' a signal entry: still valid filters
         pair_specs = [(b, a) for b in sig_specs for a in dir_specs if a.indicator != b.indicator]
         order = {"pair|%s|%s" % (a.key, b.key): i for i, (b, a) in enumerate(pair_specs)}
+    def _band_w(ind, tfm_):
+        wk_ = (ind, U.canonical({}), tfm_)
+        if wk_ not in wcache:
+            wcache[wk_] = int(test_warmup(ind, {}, tfm_))
+        return wcache[wk_]
     for sym, tf in chart_list:
         tfm = TF_MINUTES[tf]
         if level == "pairs":
@@ -579,26 +589,30 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
                 for pb, lb in vb:
                     for pa, la in va:
                         wb, wa = _w(b.indicator, pb), _w(a.indicator, pa)
-                        d = pair_unit_dict(b, a, sym, tf, pb, wb, pa, wa)
-                        if sides != "both":
-                            d["setup_id"] = own_setup_id(d, sides)
-                        sig = _canon_signature(d)
-                        pkey = "pair|%s|%s" % (a.key, b.key)
-                        if (sym, tf, sig) in seen_sig:
-                            dup_notes.append({"indicator": b.indicator, "item": "pair %s x %s on %s %s" % (a.key, b.key, sym, tf), "reason": "same unit as '%s' (identical entry, exit block and component)" % seen_sig[(sym, tf, sig)]})
-                            continue
-                        seen_sig[(sym, tf, sig)] = "pair %s x %s" % (a.key, b.key)
-                        u = U.Unit.from_dict(d)
-                        units.append((order[pkey], lb + "|" + la, b, u, wb))
-                        table.setdefault((b.indicator, "pair", tf), 0)
-                        table[(b.indicator, "pair", tf)] += 1
-                        table.setdefault((a.indicator, "filter", tf), 0)
-                        table[(a.indicator, "filter", tf)] += 1
-                        spec_counts.setdefault(pkey, {}).setdefault(tf, 0)
-                        spec_counts[pkey][tf] += 1
-                        chart_counts[(sym, tf)] = chart_counts.get((sym, tf), 0) + 1
-                        warm.setdefault((b.indicator, tf, lb), wb)
-                        warm.setdefault((a.indicator, tf, la), wa)
+                        d0 = pair_unit_dict(b, a, sym, tf, pb, wb, pa, wa)
+                        for fid in FR.frame_ids_for(frames, "OWN" in b.flags):
+                            d = FR.apply_frame(d0, fid, band_warmup=lambda ind: _band_w(ind, tfm), lines=frame_lines)
+                            if sides != "both":
+                                d["setup_id"] = own_setup_id(d, sides)
+                            sig = _canon_signature(d)
+                            pkey = "pair|%s|%s" % (a.key, b.key)
+                            if (sym, tf, sig) in seen_sig:
+                                dup_notes.append({"indicator": b.indicator, "item": "pair %s x %s on %s %s%s" % (a.key, b.key, sym, tf, "" if fid in (FR.BASE_ID, FR.OWN_ID) else " (frame %s)" % fid), "reason": "same unit as '%s' (identical entry, exit block and component)" % seen_sig[(sym, tf, sig)]})
+                                continue
+                            seen_sig[(sym, tf, sig)] = "pair %s x %s%s" % (a.key, b.key, "" if fid in (FR.BASE_ID, FR.OWN_ID) else " (frame %s)" % fid)
+                            u = U.Unit.from_dict(d)
+                            frame_of[u.unit_id] = fid
+                            frame_counts[fid] = frame_counts.get(fid, 0) + 1
+                            units.append((order[pkey], lb + "|" + la + ("" if fid in (FR.BASE_ID, FR.OWN_ID) else "|" + fid), b, u, wb))
+                            table.setdefault((b.indicator, "pair", tf), 0)
+                            table[(b.indicator, "pair", tf)] += 1
+                            table.setdefault((a.indicator, "filter", tf), 0)
+                            table[(a.indicator, "filter", tf)] += 1
+                            spec_counts.setdefault(pkey, {}).setdefault(tf, 0)
+                            spec_counts[pkey][tf] += 1
+                            chart_counts[(sym, tf)] = chart_counts.get((sym, tf), 0) + 1
+                            warm.setdefault((b.indicator, tf, lb), wb)
+                            warm.setdefault((a.indicator, tf, la), wa)
             continue
         for sp in kept:
             vs = variants(sp, tf)
@@ -609,30 +623,40 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
                 if wk not in wcache:
                     wcache[wk] = int(test_warmup(sp.indicator, {k: v for k, v in params.items() if k != "tf_minutes"}, tfm))
                 w = wcache[wk]
-                d = unit_dict(sp, sym, tf, params, w)
-                if sides != "both":
-                    d["setup_id"] = own_setup_id(d, sides)
-                sig = _canon_signature(d)
-                if (sym, tf, sig) in seen_sig:
-                    prev = seen_sig[(sym, tf, sig)]
-                    dup_notes.append({"indicator": sp.indicator, "item": "%s '%s' on %s %s" % (sp.role, sp.label, sym, tf), "reason": "same unit as '%s' (identical entry, exit block and component)" % prev})
-                    continue
-                seen_sig[(sym, tf, sig)] = "%s '%s'" % (sp.role, sp.label)
-                u = U.Unit.from_dict(d)
-                units.append((order[sp.key], vlabel, sp, u, w))
-                table.setdefault((sp.indicator, sp.role, tf), 0)
-                table[(sp.indicator, sp.role, tf)] += 1
-                spec_counts.setdefault(sp.key, {}).setdefault(tf, 0)
-                spec_counts[sp.key][tf] += 1
-                chart_counts[(sym, tf)] = chart_counts.get((sym, tf), 0) + 1
-                warm.setdefault((sp.indicator, tf, vlabel), w)
+                d0 = unit_dict(sp, sym, tf, params, w)
+                for fid in FR.frame_ids_for(frames, "OWN" in sp.flags):
+                    d = FR.apply_frame(d0, fid, band_warmup=lambda ind: _band_w(ind, tfm), lines=frame_lines)
+                    if sides != "both":
+                        d["setup_id"] = own_setup_id(d, sides)
+                    sig = _canon_signature(d)
+                    fsuf = "" if fid in (FR.BASE_ID, FR.OWN_ID) else " (frame %s)" % fid
+                    if (sym, tf, sig) in seen_sig:
+                        prev = seen_sig[(sym, tf, sig)]
+                        dup_notes.append({"indicator": sp.indicator, "item": "%s '%s' on %s %s%s" % (sp.role, sp.label, sym, tf, fsuf), "reason": "same unit as '%s' (identical entry, exit block and component)" % prev})
+                        continue
+                    seen_sig[(sym, tf, sig)] = "%s '%s'%s" % (sp.role, sp.label, fsuf)
+                    u = U.Unit.from_dict(d)
+                    frame_of[u.unit_id] = fid
+                    frame_counts[fid] = frame_counts.get(fid, 0) + 1
+                    units.append((order[sp.key], vlabel + ("" if not fsuf else "|" + fid), sp, u, w))
+                    table.setdefault((sp.indicator, sp.role, tf), 0)
+                    table[(sp.indicator, sp.role, tf)] += 1
+                    spec_counts.setdefault(sp.key, {}).setdefault(tf, 0)
+                    spec_counts[sp.key][tf] += 1
+                    chart_counts[(sym, tf)] = chart_counts.get((sym, tf), 0) + 1
+                    warm.setdefault((sp.indicator, tf, vlabel), w)
     units.sort(key=lambda x: (x[3].instrument, BAR_SIZES.index(x[3].tf), x[0], x[1]))
     uds = [x[3].to_dict(with_hash=True) for x in units]
-    header = {"schema": U.SCHEMA, "list_id": "p3_exact_%s_group%s_%s%s%s%s" % (level, group, "%s_" % only_tf if only_tf else "", "%s_" % only_track if only_track else "", "%sonly_" % sides if sides != "both" else "", addendum_id), "level": level,
+    if frames != "base":                                                   # the frame id of every unit (documentation; the rules carry the frame, nothing reads this field)
+        for ud in uds:
+            ud["frame"] = frame_of[ud["unit_id"]]
+    header = {"schema": U.SCHEMA, "list_id": "p3_exact_%s_group%s_%s%s%s%s" % (level, group, "%s_" % only_tf if only_tf else "", "%s_" % only_track if only_track else "", ("%sonly_" % sides if sides != "both" else "") + ("frames%s_" % frames if frames != "base" else ""), addendum_id), "level": level,
               "addendum": str(addendum_id), "group": group,
               "n_units": len(uds), "units": uds}
     if sides != "both":
         header["sides"] = sides
+    if frames != "base":
+        header["frames"] = frames
     if only_tf is not None:
         header["bar_size"] = only_tf
     if only_track is not None:
@@ -645,7 +669,7 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
     ids = [u[3].unit_id for u in units]
     assert len(set(ids)) == len(ids), "duplicate unit ids"
     res = {"json_text": json_text, "units": [x[3] for x in units], "specs": kept, "all_specs": specs, "same_as_pairs": header["same_as_pairs"], "not_listed": not_listed + dup_notes[:50], "n_dup": len(dup_notes), "questions": questions, "charts": chart_list, "warmups": warm,
-           "table": table, "bar_sizes": bar_sizes, "spec_counts": spec_counts, "chart_counts": chart_counts, "level": level, "sides": sides, "n_pair_setups": len(pair_specs), "roles_sha256": None, "no_history": no_history}
+           "table": table, "bar_sizes": bar_sizes, "spec_counts": spec_counts, "chart_counts": chart_counts, "level": level, "sides": sides, "frames": frames, "frame_counts": frame_counts, "n_pair_setups": len(pair_specs), "roles_sha256": None, "no_history": no_history}
     try:
         res["roles_sha256"] = hashlib.sha256(Path(roles_mod.__file__).read_bytes()).hexdigest()
     except Exception:                                                     # noqa: BLE001 - a stand-in roles module has no file
@@ -702,6 +726,19 @@ def companion_text(level: str, group: str, addendum_id: str, res: dict, roles_mo
               "- Only %s entries open trades. A %s mark (or a flip to the other state) closes an open %s trade at its close, as in the list of both sides, and opens nothing." % (sd, op, sd),
               "- A setup that has no %s event is not listed (see the not-listed table). The unit ids are their own: the setup id is derived from the rules and the side of the list, so no unit has the id of the same rules in a list of both sides. Header field: sides = %s." % (sd, sd),
               "- These are counted as their own units, separate from any list of both sides.", ""]
+    if res.get("frames", "base") != "base":
+        fc = res["frame_counts"]
+        L += ["## Exit frames (run log D-145; frames.py)", "",
+              "- This list holds frame set '%s'. Frame F15_OPP is today's standard frame; OWN is the own-level frame of signal units of indicators with own stop / target levels (base set only). A frame changes only the exit block; the entry is the same." % res["frames"],
+              "- Stops: F15 fixed 1.5 x ATR(14); F30 fixed 3.0 x ATR(14); BE break-even (first stop 1.5 x ATR(14), R = that distance; from the bar after a bar has reached 1.0 R in profit the stop is the entry price). Ways out: OPP opposite signal; T2 / T3 opposite signal or a target of 2 R / 3 R; ONLY (trailing frames) the trade ends by the trailing stop alone, opposite signals ignored.",
+              "- Trailing frames TR_<indicator>_<way>: first stop 1.5 x ATR(14), then the line of the indicator trails the stop (at each close the line value becomes the stop for later bars when it is defined, on the protective side of that close and better than the current stop; never moved back). Lines used (long key, short key):"]
+        for ind, (lk, sk) in sorted(FR.line_keys(roles_mod).items()):
+            L.append("  - %s: %s / %s" % (ind, lk, sk))
+        L += ["- Roles under the frames: a direction unit keeps its state exit under OPP / T2 / T3 and has none under ONLY; a signal unit with an own exit mark keeps it under OPP / T2 / T3 and drops it under ONLY; in a pair unit the opposite mark of B is dropped under ONLY.", "",
+              "| frame | units |", "|---|---|"]
+        for fid in sorted(fc):
+            L.append("| %s | %d |" % (fid, fc[fid]))
+        L.append("")
     # ---- counts
     L += ["## Counts", ""]
     roles = ["pair"] if pairs else ["signal", "direction", "zone"]
@@ -814,10 +851,11 @@ def main(argv=None) -> int:
     ap.add_argument("--out", required=True, help="folder for units_<ID>.json and units_<ID>.md")
     ap.add_argument("--tf", default=None, choices=BAR_SIZES, help="only the charts of this bar size (one list per group and bar size)")
     ap.add_argument("--sides", default="both", choices=SIDES, help="both (default, today's lists byte for byte) | long | short: only that side opens trades; the opposite mark closes an open trade at its close and opens nothing")
+    ap.add_argument("--frames", default="base", choices=FR.SETS, help="base (default: frame F15_OPP, plus OWN where it applies: today's lists byte for byte) | rest (the other 44 frames of D-145) | all (both)")
     ap.add_argument("--track", default=None, choices=("long", "recent"), help="only the instruments of this history track (their zones differ)")
     a = ap.parse_args(argv)
     try:
-        res = make_level(a.level, a.group, a.addendum_id, only_tf=a.tf, only_track=a.track, sides=a.sides, has_history=discovery_history_exists)
+        res = make_level(a.level, a.group, a.addendum_id, only_tf=a.tf, only_track=a.track, sides=a.sides, frames=a.frames, has_history=discovery_history_exists)
     except MakeLevelError as e:
         print("make_level: %s" % e, file=sys.stderr)
         return 2

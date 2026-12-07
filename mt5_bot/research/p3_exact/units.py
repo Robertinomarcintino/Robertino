@@ -39,8 +39,10 @@ FROZEN UNIT LIST (JSON file written by the lead's addendum tooling; its SHA-256 
        "own_exits": [ {"comp": "a", "key": "<event key>", "closes": "long" | "short" | "both"} ],   # M5
        "state_exits": [ {"comp": "a", "key": "<state key>"} ],         # C8: a long is closed at the next open when the state is not +1 at a bar's close, a short when it is not -1
        "stop":   {"mode": "atr", "atr_len": 14, "mult": 1.5}                                       # M3
+              | {"mode": "breakeven", "atr_len": 14, "mult": 1.5, "trigger_r": 1.0}                      # E2 (round four)
+              | {"mode": "trail_band", "comp": "b", "long_key": "<line key>", "short_key": "<line key>", "init": {"atr_len": 14, "mult": 1.5}}   # E3 (round four)
               | {"mode": "own_fixed" | "own_trailing", "comp": "a", "long_key": "<level key>", "short_key": "<level key>", "follow_as_is": false},   # M4 (follow_as_is: trailing level followed as it is)
-       "target": {"mode": "none"} | {"mode": "own_fixed", "comp": "a", "long_key": "<level key>", "short_key": "<level key>"},
+       "target": {"mode": "none"} | {"mode": "r_multiple", "r": 2.0} | {"mode": "own_fixed", "comp": "a", "long_key": "<level key>", "short_key": "<level key>"},
        "max_bars": 0}                                         # 0 = no bar limit
 """
 from __future__ import annotations
@@ -115,6 +117,21 @@ def normalize_exit(ex: dict | None) -> dict:
         st.setdefault("mult", 1.5)
         if not (float(st["mult"]) > 0 and int(st["atr_len"]) >= 1):
             raise ValueError("atr stop needs mult > 0 and atr_len >= 1")
+    elif st["mode"] == "breakeven":                          # E2: first stop as the ATR stop; R = that distance; the stop moves to the fill price from the bar after a bar reached fill +/- trigger_r x R
+        st.setdefault("atr_len", 14)
+        st.setdefault("mult", 1.5)
+        st.setdefault("trigger_r", 1.0)
+        if not (float(st["mult"]) > 0 and int(st["atr_len"]) >= 1 and float(st["trigger_r"]) > 0):
+            raise ValueError("break-even stop needs mult > 0, atr_len >= 1 and trigger_r > 0")
+    elif st["mode"] == "trail_band":                         # E3: first stop as the ATR stop (init); then the line of component ``comp`` (role own_stop) trails it
+        init = st.setdefault("init", {})
+        init.setdefault("atr_len", 14)
+        init.setdefault("mult", 1.5)
+        if not (float(init["mult"]) > 0 and int(init["atr_len"]) >= 1):
+            raise ValueError("trail_band init needs mult > 0 and atr_len >= 1")
+        for k in ("comp", "long_key", "short_key"):
+            if not st.get(k):
+                raise ValueError("trail_band stop needs %r" % k)
     elif st["mode"] in ("own_fixed", "own_trailing"):
         st.setdefault("follow_as_is", False)
         for k in ("comp", "long_key", "short_key"):
@@ -129,6 +146,9 @@ def normalize_exit(ex: dict | None) -> dict:
         for k in ("comp", "long_key", "short_key"):
             if not tg.get(k):
                 raise ValueError("own target needs %r" % k)
+    elif tg["mode"] == "r_multiple":                          # E4: price = fill +/- r x R, R = the first stop distance
+        if not float(tg.get("r", 0)) > 0:
+            raise ValueError("r_multiple target needs r > 0")
     elif tg["mode"] != "none":
         raise ValueError("target mode %r" % tg["mode"])
     for e in out["own_exits"]:
@@ -228,9 +248,9 @@ class Unit:
         used = S.node_components(self.entry)
         ex = self.exit
         used |= {e["comp"] for e in ex["own_exits"]} | {e["comp"] for e in ex["state_exits"]}
-        if ex["stop"]["mode"] != "atr":
+        if ex["stop"]["mode"] in ("own_fixed", "own_trailing", "trail_band"):
             used.add(ex["stop"]["comp"])
-        if ex["target"]["mode"] != "none":
+        if ex["target"]["mode"] == "own_fixed":
             used.add(ex["target"]["comp"])
         missing = used - set(names)
         if missing:

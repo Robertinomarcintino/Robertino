@@ -26,10 +26,10 @@ REASONS = {R_STOP: "stop", R_GAP: "gap_stop", R_TIME: "bar_limit", R_TRAIL: "tra
            R_XCC: "opposite_signal_at_close", R_OWNC: "own_exit_at_close"}
 
 # stop / target modes
-STOP_ATR, STOP_OWN_FIXED, STOP_OWN_TRAILING = 0, 1, 2
-TGT_NONE, TGT_OWN_FIXED = 0, 1
-STOP_MODES = {"atr": STOP_ATR, "own_fixed": STOP_OWN_FIXED, "own_trailing": STOP_OWN_TRAILING}
-TARGET_MODES = {"none": TGT_NONE, "own_fixed": TGT_OWN_FIXED}
+STOP_ATR, STOP_OWN_FIXED, STOP_OWN_TRAILING, STOP_BREAKEVEN, STOP_TRAIL_BAND = 0, 1, 2, 3, 4
+TGT_NONE, TGT_OWN_FIXED, TGT_R_MULTIPLE = 0, 1, 2
+STOP_MODES = {"atr": STOP_ATR, "own_fixed": STOP_OWN_FIXED, "own_trailing": STOP_OWN_TRAILING, "breakeven": STOP_BREAKEVEN, "trail_band": STOP_TRAIL_BAND}
+TARGET_MODES = {"none": TGT_NONE, "own_fixed": TGT_OWN_FIXED, "r_multiple": TGT_R_MULTIPLE}
 
 # counters of what the engine does not trade (nothing is dropped silently)
 SK_IGNORED_SAME, SK_NO_ENTRY_BAR, SK_BAD_ATR, SK_SPREAD, SK_STOP_MISSING, SK_STOP_WRONG, SK_TGT_MISSING, SK_TGT_WRONG, SK_CONFLICT, SK_SIDE_OFF, SK_OPP_IGNORED, SK_INCOMPLETE, SK_REVERSALS = range(13)
@@ -41,16 +41,35 @@ N_SK = 13
 
 
 @nb.njit(cache=True)
-def _entry(d, i, f, okv, a, stop_mode, stop_mult, sl_l, sl_s, tgt_mode, tg_l, tg_s, skips):
+def _atr_like(stop_mode):
+    """Stop modes whose first stop is ATR x mult of the signal bar (the others read an own level)."""
+    return stop_mode == STOP_ATR or stop_mode == STOP_BREAKEVEN or stop_mode == STOP_TRAIL_BAND
+
+
+@nb.njit(cache=True)
+def _band_stop(pos, lv, cl, stop):
+    """E3: the line's value at the close of a bar becomes the stop for the later bars when it is defined, on the protective side of that close (long: below it, short: above it) and better than the
+    current stop (long: higher, short: lower); otherwise the stop stays. Never moved back."""
+    if np.isfinite(lv):
+        if pos > 0:
+            if lv < cl and lv > stop:
+                return lv
+        elif lv > cl and lv < stop:
+            return lv
+    return stop
+
+
+@nb.njit(cache=True)
+def _entry(d, i, f, okv, a, stop_mode, stop_mult, sl_l, sl_s, tgt_mode, tg_l, tg_s, tgt_r, skips):
     """Checks and stop / target of an entry of side d on signal bar i filled at price f. okv = the entry-hour spread test at the fill time. Returns (good, stop distance, stop price, target price)."""
-    if stop_mode == STOP_ATR:
+    if _atr_like(stop_mode):
         if not (a > 0.0) or not np.isfinite(a):
             skips[SK_BAD_ATR] += 1
             return False, 0.0, 0.0, np.nan
     if not okv:
         skips[SK_SPREAD] += 1
         return False, 0.0, 0.0, np.nan
-    if stop_mode == STOP_ATR:
+    if _atr_like(stop_mode):
         sdist = stop_mult * a
         sstop = f - d * sdist
     else:
@@ -64,7 +83,9 @@ def _entry(d, i, f, okv, a, stop_mode, stop_mult, sl_l, sl_s, tgt_mode, tg_l, tg
             return False, 0.0, 0.0, np.nan
         sstop = lv
     tg = np.nan
-    if tgt_mode == TGT_OWN_FIXED:
+    if tgt_mode == TGT_R_MULTIPLE:
+        tg = f + d * tgt_r * sdist
+    elif tgt_mode == TGT_OWN_FIXED:
         tv = tg_l[i] if d > 0 else tg_s[i]
         if not np.isfinite(tv):
             skips[SK_TGT_MISSING] += 1
@@ -78,7 +99,7 @@ def _entry(d, i, f, okv, a, stop_mode, stop_mult, sl_l, sl_s, tgt_mode, tg_l, tg
 
 
 @nb.njit(cache=True)
-def _run(o, h, l, c, sp, slip, ok, fc, sp_c, slip_c, ok_c, atr, ev_l, ev_s, xo_l, xo_s, allow_l, allow_s, opp_exits, stop_mode, stop_mult, sl_l, sl_s, trail_as_is, tgt_mode, tg_l, tg_s,
+def _run(o, h, l, c, sp, slip, ok, fc, sp_c, slip_c, ok_c, atr, ev_l, ev_s, xo_l, xo_s, allow_l, allow_s, opp_exits, stop_mode, stop_mult, sl_l, sl_s, trail_as_is, tgt_mode, tg_l, tg_s, trig_r, tgt_r,
          max_bars, t_sig, t_side, t_ie, t_ix, t_fill, t_dist, t_exit, t_reason, t_mae, t_mfe, skips):
     n = len(o)
     pos = 0
@@ -87,6 +108,7 @@ def _run(o, h, l, c, sp, slip, ok, fc, sp_c, slip_c, ok_c, atr, ev_l, ev_s, xo_l
     dist = 0.0
     tgt = np.nan
     kind = R_STOP
+    moved = False
     ie = -1
     sig = -1
     xe = -1
@@ -127,7 +149,7 @@ def _run(o, h, l, c, sp, slip, ok, fc, sp_c, slip_c, ok_c, atr, ev_l, ev_s, xo_l
                 f = o[k] + sp[k] + slip[k]
             else:
                 f = o[k] - slip[k]
-            good, sdist, sstop, tg = _entry(d, i, f, ok[k], atr[i], stop_mode, stop_mult, sl_l, sl_s, tgt_mode, tg_l, tg_s, skips)
+            good, sdist, sstop, tg = _entry(d, i, f, ok[k], atr[i], stop_mode, stop_mult, sl_l, sl_s, tgt_mode, tg_l, tg_s, tgt_r, skips)
             if good:
                 pos = d
                 fill = f
@@ -135,6 +157,7 @@ def _run(o, h, l, c, sp, slip, ok, fc, sp_c, slip_c, ok_c, atr, ev_l, ev_s, xo_l
                 stop = sstop
                 tgt = tg
                 kind = R_STOP
+                moved = False
                 ie = k
                 sig = i
                 xe = -1
@@ -162,7 +185,7 @@ def _run(o, h, l, c, sp, slip, ok, fc, sp_c, slip_c, ok_c, atr, ev_l, ev_s, xo_l
                 else:
                     if h[k] - fill > mfe:
                         mfe = h[k] - fill
-                    if tgt_mode == TGT_OWN_FIXED and h[k] >= tgt:
+                    if tgt_mode != TGT_NONE and h[k] >= tgt:
                         px = tgt - slip[k]
                         rs = R_TARGET
                         done = True
@@ -184,7 +207,7 @@ def _run(o, h, l, c, sp, slip, ok, fc, sp_c, slip_c, ok_c, atr, ev_l, ev_s, xo_l
                 else:
                     if fill - (l[k] + sp[k]) > mfe:
                         mfe = fill - (l[k] + sp[k])
-                    if tgt_mode == TGT_OWN_FIXED and l[k] + sp[k] <= tgt:
+                    if tgt_mode != TGT_NONE and l[k] + sp[k] <= tgt:
                         px = tgt + slip[k]
                         rs = R_TARGET
                         done = True
@@ -206,6 +229,18 @@ def _run(o, h, l, c, sp, slip, ok, fc, sp_c, slip_c, ok_c, atr, ev_l, ev_s, xo_l
                 nt += 1
                 pos = 0
                 xe = -1
+            elif stop_mode == STOP_BREAKEVEN:
+                # E2: once the bar's high (long) / low (short) has reached fill +/- trigger_r x R the stop is the fill price FROM THE NEXT BAR on (this bar kept the first stop)
+                if not moved:
+                    if (pos > 0 and h[k] >= fill + trig_r * dist) or (pos < 0 and l[k] <= fill - trig_r * dist):
+                        moved = True
+                        stop = fill
+                        kind = R_TRAIL
+            elif stop_mode == STOP_TRAIL_BAND:
+                ns = _band_stop(pos, sl_l[k] if pos > 0 else sl_s[k], c[k], stop)
+                if ns != stop:
+                    stop = ns
+                    kind = R_TRAIL
             elif stop_mode == STOP_OWN_TRAILING:
                 lv = sl_l[k] if pos > 0 else sl_s[k]
                 if np.isfinite(lv):
@@ -284,7 +319,7 @@ def _run(o, h, l, c, sp, slip, ok, fc, sp_c, slip_c, ok_c, atr, ev_l, ev_s, xo_l
                     f = c[k] + sp_c[k] + slip_c[k]
                 else:
                     f = c[k] - slip_c[k]
-                good, sdist, sstop, tg = _entry(d, k, f, ok_c[k], atr[k], stop_mode, stop_mult, sl_l, sl_s, tgt_mode, tg_l, tg_s, skips)
+                good, sdist, sstop, tg = _entry(d, k, f, ok_c[k], atr[k], stop_mode, stop_mult, sl_l, sl_s, tgt_mode, tg_l, tg_s, tgt_r, skips)
                 if good:
                     pos = d
                     fill = f
@@ -292,8 +327,14 @@ def _run(o, h, l, c, sp, slip, ok, fc, sp_c, slip_c, ok_c, atr, ev_l, ev_s, xo_l
                     stop = sstop
                     tgt = tg
                     kind = R_STOP
+                    moved = False
                     ie = k
                     sig = k
+                    if stop_mode == STOP_TRAIL_BAND:                    # E3: the line of the fill bar itself is read at its close, the fill
+                        ns = _band_stop(pos, sl_l[k] if pos > 0 else sl_s[k], c[k], stop)
+                        if ns != stop:
+                            stop = ns
+                            kind = R_TRAIL
                     xe = -1
                     xr = 0
                     mae = 0.0
@@ -337,7 +378,7 @@ def _run(o, h, l, c, sp, slip, ok, fc, sp_c, slip_c, ok_c, atr, ev_l, ev_s, xo_l
 
 
 def run(o, h, l, c, sp, ok, atr, long_ev, short_ev, exit_long, exit_short, *, slip=None, comm=0.0, allow_long=True, allow_short=True, opposite_exits=True, stop_mode="atr", stop_mult=1.5,
-        stop_long=None, stop_short=None, trail_as_is=False, target_mode="none", target_long=None, target_short=None, max_bars=0, fill_at="next_open", sp_close=None, ok_close=None,
+        stop_long=None, stop_short=None, trail_as_is=False, target_mode="none", target_long=None, target_short=None, trigger_r=1.0, target_r=0.0, max_bars=0, fill_at="next_open", sp_close=None, ok_close=None,
         slip_close=None) -> dict:
     """One unit through the kernel. All per-bar arrays have the length of o. exit_long / exit_short: own exit events that close a long / a short at the open of the next bar. ``slip``: per-bar stress
     slippage in price units (None = base case). Returns the trade arrays (taken trades in exit order, which is also entry order: one position at a time), the skip counters by name and the R columns.
@@ -373,7 +414,7 @@ def run(o, h, l, c, sp, ok, atr, long_ev, short_ev, exit_long, exit_short, *, sl
     slc = f64(slip_close) if slip_close is not None else _shift(slipv, np.float64)
     nt = _run(f64(o), f64(h), f64(l), f64(c), f64(sp), slipv, b8(ok), bool(fc), spc, slc, okc, f64(atr), b8(long_ev), b8(short_ev), b8(exit_long), b8(exit_short), bool(allow_long), bool(allow_short),
               bool(opposite_exits), int(STOP_MODES[stop_mode]), float(stop_mult), f64(nanv if stop_long is None else stop_long), f64(nanv if stop_short is None else stop_short), bool(trail_as_is),
-              int(TARGET_MODES[target_mode]), f64(nanv if target_long is None else target_long), f64(nanv if target_short is None else target_short), int(max_bars),
+              int(TARGET_MODES[target_mode]), f64(nanv if target_long is None else target_long), f64(nanv if target_short is None else target_short), float(trigger_r), float(target_r), int(max_bars),
               t_sig, t_side, t_ie, t_ix, t_fill, t_dist, t_exit, t_reason, t_mae, t_mfe, skips)
     s = slice(0, nt)
     side, fill, dist = t_side[s].astype(np.int8), t_fill[s], t_dist[s]

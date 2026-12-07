@@ -181,7 +181,7 @@ def simulate(chart: ChartData, long_ev, short_ev, exit_long, exit_short, *, exit
         slip = chart.slip
     spc, okc, slc = chart.close_costs(stress)
     tr = K.run(chart.o, chart.h, chart.l, chart.c, chart.sp, chart.ok, atr, lo, sh, xl, xs, slip=slip, fill_at=fill_at, sp_close=spc, ok_close=okc, slip_close=slc, comm=chart.comm, allow_long=exit_rule["sides"] in ("both", "long"),
-               allow_short=exit_rule["sides"] in ("both", "short"), opposite_exits=exit_rule["opposite_exits"], stop_mode=st["mode"], stop_mult=float(st.get("mult", 1.5)), stop_long=stop_long,
+               allow_short=exit_rule["sides"] in ("both", "short"), opposite_exits=exit_rule["opposite_exits"], stop_mode=st["mode"], stop_mult=first_stop_mult(st), trigger_r=float(st.get("trigger_r", 1.0)), target_r=float(tg.get("r", 0.0)), stop_long=stop_long,
                stop_short=stop_short, trail_as_is=bool(st.get("follow_as_is", False)), target_mode=tg["mode"], target_long=target_long, target_short=target_short, max_bars=exit_rule["max_bars"])
     counts.update(tr.pop("skips"))
     counts["trades_taken"] = int(len(tr["r"]))
@@ -211,6 +211,19 @@ def simulate(chart: ChartData, long_ev, short_ev, exit_long, exit_short, *, exit
         tr["next_open_worse_r"] = np.full(len(tr["ie"]), np.nan)
         tr["next_bar_not_at_close"] = np.full(len(tr["ie"]), np.nan)
     return tr, counts
+
+
+def first_stop_atr_len(st: dict) -> int:
+    """ATR length of the first stop: the ATR, break-even and trail_band (its ``init``) stops use one; an own level stop falls back to 14 (the ATR is then only written to the trade table)."""
+    if st["mode"] == "trail_band":
+        return int(st["init"]["atr_len"])
+    return int(st.get("atr_len", 14))
+
+
+def first_stop_mult(st: dict) -> float:
+    if st["mode"] == "trail_band":
+        return float(st["init"]["mult"])
+    return float(st.get("mult", 1.5))
 
 
 def atr_of(chart: ChartData, n: int) -> np.ndarray:
@@ -243,11 +256,11 @@ def unit_events(unit: U.Unit, chart: ChartData, htf: ChartData = None, *, cache:
             xs |= ~(s_ == -1.0)
     st, tg = ex["stop"], ex["target"]
     stop_l = stop_s = tgt_l = tgt_s = None
-    if st["mode"] != "atr":
+    if st["mode"] in ("own_fixed", "own_trailing", "trail_band"):
         stop_l, stop_s = ctx.get(st["comp"], st["long_key"]), ctx.get(st["comp"], st["short_key"])
-    if tg["mode"] != "none":
+    if tg["mode"] == "own_fixed":
         tgt_l, tgt_s = ctx.get(tg["comp"], tg["long_key"]), ctx.get(tg["comp"], tg["short_key"])
-    atr = atr_of(chart, int(st.get("atr_len", 14)))
+    atr = atr_of(chart, first_stop_atr_len(st))
     return {"lo": lo, "sh": sh, "xl": xl, "xs": xs, "stop_l": stop_l, "stop_s": stop_s, "tgt_l": tgt_l, "tgt_s": tgt_s, "atr": atr, "warmup": warmup_end(unit, chart, htf), "both_marks": S.both_marks_candles(unit.entry, ctx)}
 
 

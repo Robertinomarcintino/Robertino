@@ -133,3 +133,45 @@ def test_nan_start_inside_window():
 def test_meta():
     assert H.validate_meta(F.META) == []
     H.verify_source(F.META)
+
+
+# ---- window_from: "published" (default, today's behaviour) or "first_ready" (test setting: the window starts on bar max(swing_len, atr_len-1, 2, stop history / second ATR per stop method))
+def _start(tpsl="Unicorn", swing_len=10, atr_len=10, unicorn_atr_len=50, tpsl_len=100):
+    need = [swing_len, atr_len - 1, 2]
+    if tpsl == "Unicorn":
+        need += [tpsl_len - 1, unicorn_atr_len - 1]
+    elif tpsl == "Dynamic":
+        need += [unicorn_atr_len - 1]
+    return max(need)
+
+
+@pytest.mark.parametrize("sym,tf", H.REAL_PAIRS)
+def test_window_from_published_is_the_default(sym, tf):
+    b = H.real_bars(sym, tf, N)
+    for extra in ({}, {"window_bars": 1000}, {"from_bar0": True}):
+        d = F.compute(b, **extra)
+        p = F.compute(b, window_from="published", **extra)
+        for k in F.META["outputs"]:
+            H.assert_nan_equal(d[k], p[k], k)
+    with pytest.raises(ValueError):
+        F.compute(b, window_from="nonsense")
+
+
+@pytest.mark.parametrize("sym,tf", H.REAL_PAIRS)
+@pytest.mark.parametrize("extra", SETTINGS)
+def test_first_ready_fast_equals_reference_and_has_no_stuck_entry(sym, tf, extra):
+    b = H.real_bars(sym, tf, 4000)
+    kw = dict(window_from="first_ready")
+    kw.update(extra)
+    f, r = F.compute(b, **kw), RF.compute(b, **kw)
+    for k in F.META["outputs"]:
+        H.assert_nan_equal(f[k], r[k], k)
+    s = _start(kw.get("tpsl_method", "Unicorn"), kw.get("swing_len", 10))
+    for k in F.META["outputs"]:
+        v = np.asarray(f[k])
+        before = v[:s]
+        assert (not before.any()) if v.dtype == bool else bool(np.all(np.isnan(before) | (before == 0))), (k, "defined before the start bar")
+    ent = np.asarray(f["buy"]) | np.asarray(f["sell"])
+    assert ent.any()
+    assert not np.isnan(np.asarray(f["sl_level"])[ent]).any() and not np.isnan(np.asarray(f["tp_level"])[ent]).any()      # no entry mark with an undefined stop or target
+    assert (np.asarray(f["overlap_bull"]) | np.asarray(f["overlap_bear"])).any()                                         # at least one setup leaves the waiting state

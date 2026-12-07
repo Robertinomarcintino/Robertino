@@ -120,11 +120,14 @@ def test_test_warmup_params_override_inside_the_formula():
     assert roles.test_warmup("ai_st_knn", {"learn_window": 500}) == 2050 + 510
     assert roles.test_warmup("ml_nn_engine", {"response": "Fast"}) == 249            # 60 + 5 + 60 + 100 = 225 < 249
     assert roles.test_warmup("ml_nn_engine", {"response": "Smooth"}) == 160 + 13 + 60 + 220
-    for htf, tf, want in ((240, 60, 10), (1440, 60, 23), (10080, 240, 41), (43200, 1440, 29)):
-        assert roles.test_warmup("ict_turtle", {"higher_tf_minutes": htf}, tf_minutes=tf) == want
-    assert roles.test_warmup("ict_turtle", {"higher_tf_minutes": 240, "from_bar0": False}, tf_minutes=60) == 4900 + 4 - 1
-    assert roles.test_warmup("ict_unicorn") == 99
-    assert roles.test_warmup("ict_unicorn", {"from_bar0": False}) == 3100
+    for htf, tf, want in ((240, 60, 10), (1440, 60, 23), (10080, 240, 41), (43200, 1440, 29)):       # start bar S = max(N-1, mss_len, atr_len-1); the figure is S - 1
+        assert roles.test_warmup("ict_turtle", {"higher_tf_minutes": htf}, tf_minutes=tf) == want - 1
+        assert roles.test_warmup("ict_turtle", {"higher_tf_minutes": htf, "window_from": "published", "from_bar0": True}, tf_minutes=tf) == want
+    assert roles.test_warmup("ict_turtle", {"higher_tf_minutes": 240, "window_from": "published"}, tf_minutes=60) == 4900 + 4 - 1
+    assert roles.test_warmup("ict_turtle", tf_minutes=15) == 9
+    assert roles.test_warmup("ict_unicorn") == 98
+    assert roles.test_warmup("ict_unicorn", {"window_from": "published", "from_bar0": True}) == 99
+    assert roles.test_warmup("ict_unicorn", {"window_from": "published"}) == 3100
 
 
 def test_learning_figures_follow_from_the_code():

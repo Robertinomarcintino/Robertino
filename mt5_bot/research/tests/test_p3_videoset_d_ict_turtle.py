@@ -119,3 +119,49 @@ def test_nan_start_inside_window_gets_stuck():
 def test_meta():
     assert H.validate_meta(F.META) == []
     H.verify_source(F.META)
+
+
+# ---- window_from: "published" (default, today's behaviour) or "first_ready" (test setting: the window starts on bar max(N-1, mss_len, atr_len-1))
+def _start(a, b, mss_len=10, atr_len=5):
+    return max(int(b / a) - 1, mss_len, atr_len - 1)
+
+
+@pytest.mark.parametrize("sym,tf", H.REAL_PAIRS)
+def test_window_from_published_is_the_default(sym, tf):
+    b = H.real_bars(sym, tf, 3000)
+    a, hh = TFS[(sym, tf)]
+    for extra in ({}, {"window_bars": 1000}, {"from_bar0": True}):
+        d = F.compute(b, tf_minutes=a, higher_tf_minutes=hh, **extra)
+        p = F.compute(b, tf_minutes=a, higher_tf_minutes=hh, window_from="published", **extra)
+        for k in F.META["outputs"]:
+            H.assert_nan_equal(d[k], p[k], k)
+    with pytest.raises(ValueError):
+        F.compute(b, tf_minutes=a, higher_tf_minutes=hh, window_from="nonsense")
+
+
+@pytest.mark.parametrize("sym,tf", H.REAL_PAIRS)
+@pytest.mark.parametrize("extra", SETTINGS)
+def test_first_ready_fast_equals_reference_and_starts_on_the_formula_bar(sym, tf, extra):
+    b = H.real_bars(sym, tf, 4000)
+    a, hh = TFS[(sym, tf)]
+    kw = dict(tf_minutes=a, higher_tf_minutes=hh, window_from="first_ready")
+    kw.update(extra)
+    f, r = F.compute(b, **kw), RF.compute(b, **kw)
+    for k in F.META["outputs"]:
+        H.assert_nan_equal(f[k], r[k], k)
+    s = _start(a, hh, atr_len=kw.get("atr_len", 5))
+    for k, o in F.META["outputs"].items():
+        v = np.asarray(f[k])
+        before = v[:s]
+        assert (not before.any()) if v.dtype == bool else bool(np.all(np.isnan(before) | (before == 0))), (k, "defined before the start bar")
+    assert float(np.asarray(f["state_code"])[s]) > 0               # the first setup exists on the start bar itself
+    assert np.asarray(f["state_code"])[s - 1] == 0
+    assert (np.asarray(f["grab_buyside"]) | np.asarray(f["grab_sellside"])).any()      # at least one setup leaves the waiting state (counts of marks only)
+
+
+def test_first_ready_start_bar_at_the_lead_variants():
+    b = H.real_bars("EURUSD", "D1", 1500)
+    for tf, hh, want in ((15, 60, 10), (60, 240, 10), (60, 1440, 23), (240, 1440, 10), (240, 10080, 41), (1440, 10080, 10), (1440, 43200, 29)):
+        f = F.compute(b, tf_minutes=tf, higher_tf_minutes=hh, window_from="first_ready")
+        sc = np.asarray(f["state_code"])
+        assert sc[want - 1] == 0 and sc[want] > 0, (tf, hh, want)

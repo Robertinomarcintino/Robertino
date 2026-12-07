@@ -428,3 +428,106 @@ def test_nothing_in_gate_deletes_or_edits_markers():
     for forbidden in ("unlink(", "os.remove", "rmtree", "os.rename"):
         assert forbidden not in src
     assert src.count('"x"') >= 1
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ exact-indicator track (D-138): open-exact / spend-exact
+def _exact_unit_dict(instrument="EURUSD"):
+    return {"instrument": instrument, "tf": "H1", "htf": None,
+            "components": [{"name": "f", "indicator": "fixture_every", "role": "signal", "keys": ["long", "short"], "params": {}, "tf": None, "warmup": 5}],
+            "entry": {"op": "marks", "comp": "f", "long_key": "long", "short_key": "short"}}
+
+
+def _exact_files(tmp_path, addendum="ADD-1", n_listed=None, text_extra=None, list_addendum=None, schema=None, name="list.json"):
+    """A unit list of two units and an addendum text that holds its SHA-256 and the count. Returns (list path, addendum path, list sha)."""
+    import hashlib
+    units = [_exact_unit_dict("EURUSD"), _exact_unit_dict("GBPUSD")]
+    d = {"schema": schema or "p3_exact_units/1", "list_id": "L", "level": "L1", "addendum": addendum if list_addendum is None else list_addendum,
+         "n_units": 2 if n_listed is None else n_listed, "units": units}
+    lp = tmp_path / name
+    lp.write_text(json.dumps(d), encoding="utf-8")
+    sha = hashlib.sha256(lp.read_bytes()).hexdigest()
+    ap = tmp_path / "addendum.md"
+    ap.write_text("Addendum ADD-1\nunit list sha256: %s\nunits: 2\n" % sha if text_extra is None else text_extra.format(sha=sha), encoding="utf-8")
+    return lp, ap, sha
+
+
+def test_open_exact_writes_the_marker_with_its_fields(tmp_path):
+    lp, ap, sha = _exact_files(tmp_path)
+    st = tmp_path / "state"
+    m = G.open_exact(st, "ADD-1", ap, lp)
+    on_disk = json.loads((st / "markers" / "exact_open_ADD-1.json").read_text())
+    assert on_disk == m
+    assert m["addendum_id"] == "ADD-1" and m["list_sha256"] == sha and m["n_units"] == 2 and m["kind"] == "exact"
+    import hashlib
+    assert m["addendum_sha256"] == hashlib.sha256(ap.read_bytes()).hexdigest() and m["written_at"]
+    assert G.exact_open_marker(st, "ADD-1")["list_sha256"] == sha
+
+
+def test_open_exact_refusals_write_nothing(tmp_path):
+    st = tmp_path / "state"
+    lp, ap, sha = _exact_files(tmp_path)
+
+    def refused(**kw):
+        a = kw.pop("addendum_file", ap)
+        l = kw.pop("list_file", lp)
+        with pytest.raises(G.GateRefusal):
+            G.open_exact(st, kw.pop("aid", "ADD-1"), a, l)
+        assert not (st / "markers").exists() or not list((st / "markers").glob("exact_open_*"))
+
+    refused(addendum_file=tmp_path / "missing.md")                                       # no addendum file
+    refused(list_file=tmp_path / "missing.json")
+    refused(aid="bad id/..")                                                              # id rule of the other markers
+    bad = tmp_path / "noshaa.md"
+    bad.write_text("units: 2\n")
+    refused(addendum_file=bad)                                                            # no SHA-256 in the addendum
+    bad.write_text("sha %s\nthe list has 20 units\n" % sha)
+    refused(addendum_file=bad)                                                            # the count (2) is not in the text ('20' is a different number)
+    bad.write_text("units: 2\nsha 0000\n")
+    refused(addendum_file=bad)                                                            # a wrong hash text
+    lp2, ap2, _ = _exact_files(tmp_path, n_listed=3, name="l2.json")                     # n_units field says 3, the list holds 2
+    refused(addendum_file=ap2, list_file=lp2)
+    lp3, ap3, _ = _exact_files(tmp_path, list_addendum="OTHER", name="l3.json")           # addendum field of the list is another id
+    refused(addendum_file=ap3, list_file=lp3)
+    lp4, ap4, _ = _exact_files(tmp_path, schema="p3_exact_units/0", name="l4.json")       # not the engine schema
+    refused(addendum_file=ap4, list_file=lp4)
+    (tmp_path / "l5.json").write_text("{not json")
+    import hashlib
+    ap5 = tmp_path / "a5.md"
+    ap5.write_text("%s 2" % hashlib.sha256((tmp_path / "l5.json").read_bytes()).hexdigest())
+    refused(addendum_file=ap5, list_file=tmp_path / "l5.json")
+
+
+def test_open_exact_one_list_one_marker_and_spend(tmp_path):
+    lp, ap, sha = _exact_files(tmp_path)
+    st = tmp_path / "state"
+    G.open_exact(st, "ADD-1", ap, lp)
+    with pytest.raises(G.GateRefusal):
+        G.open_exact(st, "ADD-1", ap, lp)                                                 # an open marker exists
+    with pytest.raises(G.GateRefusal):
+        G.spend_exact(st, "NOPE", "P3-0001")                                              # no open marker for that id
+    with pytest.raises(G.GateRefusal):
+        G.spend_exact(st, "ADD-1", "")
+    s = G.spend_exact(st, "ADD-1", "P3-0001")
+    assert json.loads((st / "markers" / "exact_spent_ADD-1.json").read_text()) == s and s["run_id"] == "P3-0001" and s["list_sha256"] == sha
+    with pytest.raises(G.GateRefusal):
+        G.open_exact(st, "ADD-1", ap, lp)                                                 # a spent marker also blocks a new open marker
+    with pytest.raises(G.GateRefusal):
+        G.spend_exact(st, "ADD-1", "P3-0002")
+    with pytest.raises(G.GateRefusal):
+        G.exact_open_marker(st, "ADD-1")                                                  # spent: the runner's check refuses
+    assert (st / "markers" / "exact_open_ADD-1.json").exists()                           # never deleted
+
+
+def test_exact_cli_and_starts_file(tmp_path, capsys):
+    lp, ap, sha = _exact_files(tmp_path)
+    st = tmp_path / "state"
+    assert G.main(["--state-dir", str(st), "open-exact", "--addendum-id", "ADD-1", "--addendum-file", str(ap), "--units", str(lp)]) == 0
+    assert G.main(["--state-dir", str(st), "open-exact", "--addendum-id", "ADD-1", "--addendum-file", str(ap), "--units", str(lp)]) == 2      # second time refused
+    p = G.record_exact_start(st, "ADD-1", sha, "P3-0001")
+    G.record_exact_start(st, "ADD-1", sha, "P3-0002")
+    lines = [json.loads(x) for x in p.read_text().splitlines()]
+    assert p.name == "exact_starts_ADD-1.jsonl" and p.parent == st / "markers" and [x["run_id"] for x in lines] == ["P3-0001", "P3-0002"] and lines[0]["list_sha256"] == sha and lines[0]["time"]
+    assert G.main(["--state-dir", str(st), "spend-exact", "--addendum-id", "ADD-1", "--run-id", "P3-0002"]) == 0
+    assert G.main(["--state-dir", str(st), "spend-exact", "--addendum-id", "ADD-1", "--run-id", "P3-0003"]) == 2
+    assert (st / "markers" / "exact_spent_ADD-1.json").exists()
+    assert G.main(["--state-dir", str(st), "status"]) == 0                                 # the other subcommands still read the folder with the new files in it

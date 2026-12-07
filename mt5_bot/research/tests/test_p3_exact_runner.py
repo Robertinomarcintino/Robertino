@@ -87,10 +87,11 @@ def test_footers_luck_and_errors(smoke):
     assert (tabs / "classified_full_stats.csv").exists()                                         # empty: no fixture unit classifies, the file is still written
 
 
-def test_smoke_registers_nothing_and_writes_only_under_its_root(smoke, tmp_path):
+def test_smoke_writes_its_registry_rows_only_under_its_root(smoke, tmp_path):
     out, tmp, _, _ = smoke
-    assert list(tmp.glob("**/registry*")) == []
+    assert [p.name for p in tmp.glob("**/registry*")] == ["registry_p3_exact_%s.csv.gz" % out["run_id"]]       # A7: smoke rows go into the temporary root
     assert Path(out["run_dir"]).is_relative_to(tmp)
+    assert not list((MT5 / "reports").glob("registry_p3_exact_*"))                                             # and no real registry row exists
 
 
 def test_wrong_sha_refuses_before_any_run(tmp_path):
@@ -147,6 +148,7 @@ def test_fixed_run_id_mode_writes_the_named_folder_once(tmp_path):
     p, sha = write_list(tmp_path, [fixture_unit("EURUSD", "D1")])
     out = RL.run_level(p, sha, tmp_path / "runs", run_id="X-0001", n_sets=5, log=lambda *_: None)
     assert out["run_id"] == "X-0001" and (tmp_path / "runs" / "X-0001" / "run.json").exists()
-    assert not any(tmp_path.glob("**/registry*"))                                # the runner never writes a registry row
+    assert [p.parent for p in tmp_path.glob("**/registry*")] == [tmp_path]       # the rows go beside the (temporary) runs root, never into the real reports folder
+    assert not list((MT5 / "reports").glob("registry_p3_exact_*"))
     with pytest.raises(FileExistsError):
         RL.run_level(p, sha, tmp_path / "runs", run_id="X-0001", n_sets=5, log=lambda *_: None)

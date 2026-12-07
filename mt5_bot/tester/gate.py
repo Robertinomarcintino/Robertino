@@ -609,7 +609,7 @@ def _count_in_text(text: str, n: int) -> bool:
     """True when the whole number ``n`` stands in ``text`` as a word of its own (plain digits, or digits with comma thousands separators)."""
     forms = {str(n), f"{n:,}"}
     import re
-    return any(re.search(r"(?<![0-9.,])" + re.escape(f) + r"(?![0-9]|[.,][0-9])", text) for f in forms)
+    return any(re.search(r"(?<![0-9A-Za-z.,])" + re.escape(f) + r"(?![0-9A-Za-z]|[.,][0-9])", text) for f in forms)
 
 
 def open_exact(state_dir: str | Path | None, addendum_id: str, addendum_file: str | Path, list_file: str | Path) -> dict[str, Any]:
@@ -641,7 +641,7 @@ def open_exact(state_dir: str | Path | None, addendum_id: str, addendum_file: st
         raise GateRefusal(f"the list's n_units is {header.get('n_units')!r}, it holds {n} units")
     if header.get("addendum") != addendum_id:
         raise GateRefusal(f"the list's addendum field is {header.get('addendum')!r}, not {addendum_id!r}")
-    if not _count_in_text(text, n):
+    if not _count_in_text(text.lower().replace(list_sha, " "), n):             # the count is looked for outside the hash text (digits inside it are not a count)
         raise GateRefusal(f"the addendum does not contain the number of units ({n})")
     m = {"kind": EXACT_KIND, "addendum_id": addendum_id, "addendum_sha256": _sha256(ap), "list_sha256": list_sha, "n_units": n, "written_at": _now()}
     _write_new(st.marker(EXACT_KIND, "open", addendum_id), m)

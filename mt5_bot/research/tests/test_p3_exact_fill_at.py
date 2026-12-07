@@ -231,3 +231,34 @@ def test_luck_close_benchmark_runs_is_deterministic_and_differs_from_next_open()
     for z in (1, 2, 3):
         assert np.array_equal(a["per_zone"][z]["n"], b2["per_zone"][z]["n"])
     assert a["per_zone"][1]["n"].max() > 0                              # the sets did draw trades (zone 1 holds the bars)
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------- the close-time costs on real discovery bars
+@pytest.mark.parametrize("tf", ["H1", "H4", "D1"])
+def test_close_time_costs_equal_the_prepared_values_of_the_bar_that_opens_at_that_time(tf):
+    from research.p3_exact import data as DA
+    ch = DA.prepare("EURUSD", tf)
+    step = U.TF_SECONDS[tf]
+    assert ch.sp_c is not None and len(ch.sp_c) == len(ch.t) == len(ch.ok_c) == len(ch.slip_c)
+    contig = np.nonzero(ch.t[1:] - ch.t[:-1] == step)[0]
+    assert len(contig) > 100
+    assert np.array_equal(ch.sp_c[contig], ch.sp[contig + 1])
+    assert np.array_equal(ch.ok_c[contig], ch.ok[contig + 1])
+    assert np.array_equal(ch.slip_c[contig], ch.slip[contig + 1])
+    brk = np.nonzero(ch.t[1:] - ch.t[:-1] != step)[0]
+    assert len(brk) > 0 and np.isfinite(ch.sp_c[brk]).all()          # at a break the cost functions are still evaluated at the close time
+
+
+def test_runner_tables_carry_the_next_open_columns_and_the_summary_line(tmp_path):
+    from research.p3_exact import run_level as RL
+    from test_p3_exact_round2 import fixture_unit, write_list
+    units = [fixture_unit("EURUSD", "H1", every=40, start=40)]
+    p, sha = write_list(tmp_path, units)
+    out = RL.run_level(p, sha, tmp_path / "runs", smoke=True, n_sets=10, log=lambda *_: None)
+    import pandas as pd
+    d = Path(out["run_dir"]) / "tables"
+    zr = pd.read_csv(d / "unit_zone_rows.csv", comment="#")
+    sm = pd.read_csv(d / "unit_summary.csv", comment="#")
+    assert {"fill_at", "mean_next_open_worse_r", "share_next_bar_not_at_close"} <= set(zr.columns) and {"fill_at", "mean_next_open_worse_r", "share_next_bar_not_at_close"} <= set(sm.columns)
+    assert set(sm["fill_at"]) == {"signal_close"} and sm["trades_total"].iloc[0] > 0 and np.isfinite(sm["mean_next_open_worse_r"].iloc[0])
+    assert "fill at the signal close" in (Path(out["run_dir"]) / "summary.txt").read_text()

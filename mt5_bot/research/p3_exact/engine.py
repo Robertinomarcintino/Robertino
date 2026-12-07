@@ -34,6 +34,9 @@ class ChartData:
     track: str = "long"
     slip: np.ndarray = None        # stress slippage per bar in price units (None = not available)
     key: str = ""                  # cache key of the data (instrument / bar size / period)
+    sp_c: np.ndarray = None        # C10: spread / entry-hour test / stress slippage evaluated at the TIME OF THE CLOSE of each bar (open time + bar length), for fills at a close; None = the values of the next
+    ok_c: np.ndarray = None        # bar (the bar that opens at that time; hand-made test data only, real data always carries them: data.chart_from_prepared)
+    slip_c: np.ndarray = None
 
     def __post_init__(self):
         n = len(self.t)
@@ -44,6 +47,19 @@ class ChartData:
             raise ValueError("v has %d values, t has %d" % (len(self.v), n))
         if not self.key:
             self.key = "%s|%s|%d|%d" % (self.symbol, self.tf, n, int(self.t[0]) if n else 0)
+
+    def close_costs(self, stress: bool = False) -> tuple:
+        """(spread, entry-hour test, slippage) at the close time of every bar (C10). The last bar takes its own values (it never gets an entry)."""
+        def nxt(x, dt):
+            x = np.asarray(x, dt)
+            return np.concatenate([x[1:], x[-1:]]) if len(x) else x
+        sp = np.asarray(self.sp_c, np.float64) if self.sp_c is not None else nxt(self.sp, np.float64)
+        ok = np.asarray(self.ok_c, bool) if self.ok_c is not None else nxt(self.ok, bool)
+        if stress:
+            sl = np.asarray(self.slip_c, np.float64) if self.slip_c is not None else nxt(self.slip, np.float64)
+        else:
+            sl = None
+        return sp, ok, sl
 
     def bars(self) -> dict:
         return {"t": np.asarray(self.t, np.int64), "o": np.asarray(self.o, np.float64), "h": np.asarray(self.h, np.float64), "l": np.asarray(self.l, np.float64),
@@ -143,7 +159,7 @@ class UnitRun:
 
 
 def simulate(chart: ChartData, long_ev, short_ev, exit_long, exit_short, *, exit_rule: dict, atr, stop_long=None, stop_short=None, target_long=None, target_short=None, warmup: int = -1,
-             stress: bool = False) -> tuple:
+             stress: bool = False, fill_at: str = "next_open") -> tuple:
     """Pure core (no indicators): events -> warm-up discard -> kernel. Returns (trades dict, counts dict). ``warmup`` = warm-up end index: every event on a bar at or before it is discarded BEFORE the
     simulation (M9) and counted. exit_rule is the normalised exit rule of units.py."""
     n = len(chart.t)
@@ -163,18 +179,37 @@ def simulate(chart: ChartData, long_ev, short_ev, exit_long, exit_short, *, exit
         if chart.slip is None:
             raise ValueError("stress case needs ChartData.slip")
         slip = chart.slip
-    tr = K.run(chart.o, chart.h, chart.l, chart.c, chart.sp, chart.ok, atr, lo, sh, xl, xs, slip=slip, comm=chart.comm, allow_long=exit_rule["sides"] in ("both", "long"),
+    spc, okc, slc = chart.close_costs(stress)
+    tr = K.run(chart.o, chart.h, chart.l, chart.c, chart.sp, chart.ok, atr, lo, sh, xl, xs, slip=slip, fill_at=fill_at, sp_close=spc, ok_close=okc, slip_close=slc, comm=chart.comm, allow_long=exit_rule["sides"] in ("both", "long"),
                allow_short=exit_rule["sides"] in ("both", "short"), opposite_exits=exit_rule["opposite_exits"], stop_mode=st["mode"], stop_mult=float(st.get("mult", 1.5)), stop_long=stop_long,
                stop_short=stop_short, trail_as_is=bool(st.get("follow_as_is", False)), target_mode=tg["mode"], target_long=target_long, target_short=target_short, max_bars=exit_rule["max_bars"])
     counts.update(tr.pop("skips"))
     counts["trades_taken"] = int(len(tr["r"]))
     atr = np.asarray(atr, np.float64)
-    tr["t_entry"] = np.asarray(chart.t, np.int64)[tr["ie"]]
-    tr["t_exit"] = np.asarray(chart.t, np.int64)[tr["ix"]]
+    t_all = np.asarray(chart.t, np.int64)
+    step = U.TF_SECONDS[chart.tf]
+    fc = fill_at == "signal_close"
+    # time of the fill: the close time of the signal bar in signal_close mode (its trade index ``ie`` is the signal bar), the open of the entry bar otherwise
+    tr["t_entry"] = t_all[tr["ie"]] + (step if fc else 0)
+    close_exit = np.isin(tr["reason"], (K.R_XCC, K.R_OWNC, K.R_TIME)) if fc else np.zeros(len(tr["ix"]), bool)
+    tr["t_exit"] = t_all[tr["ix"]] + np.where(close_exit, step, 0)
     tr["zone"] = Z.zone_of_times(tr["t_entry"], chart.track)
     with np.errstate(invalid="ignore", divide="ignore"):
         tr["stop_a"] = tr["dist"] / atr[tr["sig_i"]]
-    tr["sp_cost"] = np.where(tr["side"] > 0, np.asarray(chart.sp)[tr["ie"]], np.asarray(chart.sp)[tr["ix"]])
+    if fc:
+        sp_in = np.asarray(spc)[tr["ie"]]
+        sp_out = np.where(close_exit, np.asarray(spc)[tr["ix"]], np.asarray(chart.sp)[tr["ix"]])
+        tr["sp_cost"] = np.where(tr["side"] > 0, sp_in, sp_out)
+        # C10d: how far the open of the next bar is from the fill close, in R, positive = the next open was worse for the trade; and whether the next bar opens at the close time
+        nb = np.minimum(tr["ie"] + 1, len(t_all) - 1)
+        raw = np.asarray(chart.o, np.float64)[nb] - np.asarray(chart.c, np.float64)[tr["ie"]]
+        with np.errstate(invalid="ignore", divide="ignore"):
+            tr["next_open_worse_r"] = -tr["side"] * raw / tr["dist"]
+        tr["next_bar_not_at_close"] = (t_all[nb] != t_all[tr["ie"]] + step).astype(np.float64)
+    else:
+        tr["sp_cost"] = np.where(tr["side"] > 0, np.asarray(chart.sp)[tr["ie"]], np.asarray(chart.sp)[tr["ix"]])
+        tr["next_open_worse_r"] = np.full(len(tr["ie"]), np.nan)
+        tr["next_bar_not_at_close"] = np.full(len(tr["ie"]), np.nan)
     return tr, counts
 
 
@@ -218,5 +253,5 @@ def run_unit(unit: U.Unit, chart: ChartData, htf: ChartData = None, *, stress: b
     """The whole unit: components -> entry / exit events -> engine. ``cache`` (a dict) may be shared by units of the same instrument and bar size so that an indicator is computed once."""
     ev = unit_events(unit, chart, htf, cache=cache, compute=compute)
     tr, counts = simulate(chart, ev["lo"], ev["sh"], ev["xl"], ev["xs"], exit_rule=unit.exit, atr=ev["atr"], stop_long=ev["stop_l"], stop_short=ev["stop_s"], target_long=ev["tgt_l"],
-                          target_short=ev["tgt_s"], warmup=ev["warmup"], stress=stress)
+                          target_short=ev["tgt_s"], warmup=ev["warmup"], stress=stress, fill_at=unit.fill_at)
     return UnitRun(unit.unit_id, len(chart.t), ev["warmup"], tr, counts, stress)

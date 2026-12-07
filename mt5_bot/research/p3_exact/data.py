@@ -30,6 +30,22 @@ class PeriodNotAvailable(RuntimeError):
     pass
 
 
+def close_costs(symbol: str, tf: str, t, with_slip: bool = True) -> tuple:
+    """C10b: the spread, the entry-hour test and the stress slippage at the TIME OF THE CLOSE of every bar (open time + bar length), by the SAME functions the preparation uses for a bar that opens at
+    that time (research/p3_search2/conv.effective_spread_d035 on the hour-of-week table of the instrument, and sim/costs stress_slip_price). Where the next bar opens exactly at that time its prepared values
+    are these (the functions depend on the time only); where it does not (weekend, session break) the functions are still evaluated at the close time."""
+    from research.p3_search import harness as H
+    from research.p3_search2 import conv as V
+    from .units import TF_SECONDS
+    st, _ = C.cost_tables()
+    tc = np.asarray(t, np.int64) + TF_SECONDS[tf]
+    hourly, ov = H.hourly_table(st, symbol)
+    pts, ok = V.effective_spread_d035(hourly, ov, tc, tf)
+    sp = pts * st.points[symbol]
+    slip = st.stress_slip_price(symbol, tc) if with_slip else None
+    return np.asarray(sp, np.float64), np.asarray(ok, bool), slip
+
+
 def chart_from_prepared(u, with_slip: bool = True, key: str = None) -> ChartData:
     """ChartData from a prepared unit of the earlier tracks (arrays t, o, h, l, c, sp, ok, comm, frame with tick_volume). Real data without a tick-volume column that is aligned bar for bar is an error
     (A3: no silent zeros; the engine hands the export's tick volume to the indicators bar for bar, PLAN 11.8)."""
@@ -43,8 +59,9 @@ def chart_from_prepared(u, with_slip: bool = True, key: str = None) -> ChartData
         slip = st.stress_slip_price(u.symbol, u.t)
     from research.p3_videoset import data as DT
     track = dl.track_of(DT.universe_row(u.symbol)["file_name"])
+    sp_c, ok_c, slip_c = close_costs(u.symbol, u.tf, u.t, with_slip)
     return ChartData(symbol=u.symbol, tf=u.tf, t=np.asarray(u.t, np.int64), o=np.asarray(u.o, np.float64), h=np.asarray(u.h, np.float64), l=np.asarray(u.l, np.float64),
-                     c=np.asarray(u.c, np.float64), sp=np.asarray(u.sp, np.float64), ok=np.asarray(u.ok, bool), comm=float(u.comm), v=v, track=track, slip=slip,
+                     c=np.asarray(u.c, np.float64), sp=np.asarray(u.sp, np.float64), ok=np.asarray(u.ok, bool), comm=float(u.comm), v=v, track=track, slip=slip, sp_c=sp_c, ok_c=ok_c, slip_c=slip_c,
                      key=key or "%s|%s|discovery" % (u.symbol, u.tf))
 
 

@@ -6,7 +6,7 @@ at bid prices; a short fills at the bid open and its stop / target / exit prices
 the stop exits at its open (gap) at the bar's open price, otherwise at the stop price; a target fills at the target price (a favourable gap is not credited). Stress slippage ``slip[k]`` (price units)
 worsens every fill, entry and exit, stops included, by the value of the bar of the fill (sim/outcomes.py). Commission is charged by the caller (in R: comm / dist).
 
-Order inside the loop, bar k:
+Order inside the loop, bar k (fill_at "next_open", the lead's M1; fill_at "signal_close", the owner's definition C10, fills every event at the CLOSE of its bar, see run()):
   1. open of bar k: a position with an exit scheduled for k exits at the open (opposite event or own exit event of bar k-1).
   2. a pending entry (signal bar k-1) is taken at the open of bar k if the checks pass (bad ATR, entry-hour spread test, own stop / target level missing or on the wrong side are skipped and counted).
   3. the open position is evaluated inside bar k: gap through the stop, stop, target, bar limit (close of bar ie + max_bars - 1); then an own trailing level is re-read (effective from bar k + 1).
@@ -21,8 +21,9 @@ import numba as nb
 import numpy as np
 
 # exit reason codes (the numbers of research/p3_videoset/defs.py where they exist)
-R_STOP, R_GAP, R_TIME, R_TRAIL, R_XC, R_TARGET, R_OWN = 1, 2, 4, 5, 6, 8, 9
-REASONS = {R_STOP: "stop", R_GAP: "gap_stop", R_TIME: "bar_limit", R_TRAIL: "trailing_stop", R_XC: "opposite_signal_at_open", R_TARGET: "target", R_OWN: "own_exit_at_open"}
+R_STOP, R_GAP, R_TIME, R_TRAIL, R_XC, R_TARGET, R_OWN, R_XCC, R_OWNC = 1, 2, 4, 5, 6, 8, 9, 10, 11
+REASONS = {R_STOP: "stop", R_GAP: "gap_stop", R_TIME: "bar_limit", R_TRAIL: "trailing_stop", R_XC: "opposite_signal_at_open", R_TARGET: "target", R_OWN: "own_exit_at_open",
+           R_XCC: "opposite_signal_at_close", R_OWNC: "own_exit_at_close"}
 
 # stop / target modes
 STOP_ATR, STOP_OWN_FIXED, STOP_OWN_TRAILING = 0, 1, 2
@@ -40,8 +41,45 @@ N_SK = 13
 
 
 @nb.njit(cache=True)
-def _run(o, h, l, c, sp, slip, ok, atr, ev_l, ev_s, xo_l, xo_s, allow_l, allow_s, opp_exits, stop_mode, stop_mult, sl_l, sl_s, trail_as_is, tgt_mode, tg_l, tg_s, max_bars,
-         t_sig, t_side, t_ie, t_ix, t_fill, t_dist, t_exit, t_reason, t_mae, t_mfe, skips):
+def _entry(d, i, f, okv, a, stop_mode, stop_mult, sl_l, sl_s, tgt_mode, tg_l, tg_s, skips):
+    """Checks and stop / target of an entry of side d on signal bar i filled at price f. okv = the entry-hour spread test at the fill time. Returns (good, stop distance, stop price, target price)."""
+    if stop_mode == STOP_ATR:
+        if not (a > 0.0) or not np.isfinite(a):
+            skips[SK_BAD_ATR] += 1
+            return False, 0.0, 0.0, np.nan
+    if not okv:
+        skips[SK_SPREAD] += 1
+        return False, 0.0, 0.0, np.nan
+    if stop_mode == STOP_ATR:
+        sdist = stop_mult * a
+        sstop = f - d * sdist
+    else:
+        lv = sl_l[i] if d > 0 else sl_s[i]
+        if not np.isfinite(lv):
+            skips[SK_STOP_MISSING] += 1
+            return False, 0.0, 0.0, np.nan
+        sdist = d * (f - lv)
+        if not (sdist > 0.0):
+            skips[SK_STOP_WRONG] += 1
+            return False, 0.0, 0.0, np.nan
+        sstop = lv
+    tg = np.nan
+    if tgt_mode == TGT_OWN_FIXED:
+        tv = tg_l[i] if d > 0 else tg_s[i]
+        if not np.isfinite(tv):
+            skips[SK_TGT_MISSING] += 1
+            return False, 0.0, 0.0, np.nan
+        elif not (d * (tv - f) > 0.0):
+            skips[SK_TGT_WRONG] += 1
+            return False, 0.0, 0.0, np.nan
+        else:
+            tg = tv
+    return True, sdist, sstop, tg
+
+
+@nb.njit(cache=True)
+def _run(o, h, l, c, sp, slip, ok, fc, sp_c, slip_c, ok_c, atr, ev_l, ev_s, xo_l, xo_s, allow_l, allow_s, opp_exits, stop_mode, stop_mult, sl_l, sl_s, trail_as_is, tgt_mode, tg_l, tg_s,
+         max_bars, t_sig, t_side, t_ie, t_ix, t_fill, t_dist, t_exit, t_reason, t_mae, t_mfe, skips):
     n = len(o)
     pos = 0
     fill = 0.0
@@ -56,11 +94,11 @@ def _run(o, h, l, c, sp, slip, ok, atr, ev_l, ev_s, xo_l, xo_s, allow_l, allow_s
     mae = 0.0
     mfe = 0.0
     pend = 0
-    pend_rev = False
     nt = 0
+    lim = max_bars if fc else max_bars - 1
     for k in range(n):
         reversal_now = False
-        # 1. exit scheduled at this open
+        # 1. exit scheduled at this open (next_open mode only)
         if pos != 0 and xe == k:
             if pos > 0:
                 px = o[k] - slip[k]
@@ -80,53 +118,16 @@ def _run(o, h, l, c, sp, slip, ok, atr, ev_l, ev_s, xo_l, xo_s, allow_l, allow_s
             pos = 0
             xe = -1
             reversal_now = True
-        # 2. pending entry (signal bar k - 1) at this open
+        # 2. pending entry (signal bar k - 1) at this open (next_open mode only)
         if pend != 0:
             d = pend
             i = k - 1
             pend = 0
-            good = True
-            a = atr[i]
-            if stop_mode == STOP_ATR:
-                if not (a > 0.0) or not np.isfinite(a):
-                    skips[SK_BAD_ATR] += 1
-                    good = False
-            if good and not ok[k]:
-                skips[SK_SPREAD] += 1
-                good = False
-            f = 0.0
-            sdist = 0.0
-            sstop = 0.0
-            if good:
-                if d > 0:
-                    f = o[k] + sp[k] + slip[k]
-                else:
-                    f = o[k] - slip[k]
-                if stop_mode == STOP_ATR:
-                    sdist = stop_mult * a
-                    sstop = f - d * sdist
-                else:
-                    lv = sl_l[i] if d > 0 else sl_s[i]
-                    if not np.isfinite(lv):
-                        skips[SK_STOP_MISSING] += 1
-                        good = False
-                    else:
-                        sdist = d * (f - lv)
-                        if not (sdist > 0.0):
-                            skips[SK_STOP_WRONG] += 1
-                            good = False
-                        sstop = lv
-            tg = np.nan
-            if good and tgt_mode == TGT_OWN_FIXED:
-                tv = tg_l[i] if d > 0 else tg_s[i]
-                if not np.isfinite(tv):
-                    skips[SK_TGT_MISSING] += 1
-                    good = False
-                elif not (d * (tv - f) > 0.0):
-                    skips[SK_TGT_WRONG] += 1
-                    good = False
-                else:
-                    tg = tv
+            if d > 0:
+                f = o[k] + sp[k] + slip[k]
+            else:
+                f = o[k] - slip[k]
+            good, sdist, sstop, tg = _entry(d, i, f, ok[k], atr[i], stop_mode, stop_mult, sl_l, sl_s, tgt_mode, tg_l, tg_s, skips)
             if good:
                 pos = d
                 fill = f
@@ -165,7 +166,7 @@ def _run(o, h, l, c, sp, slip, ok, atr, ev_l, ev_s, xo_l, xo_s, allow_l, allow_s
                         px = tgt - slip[k]
                         rs = R_TARGET
                         done = True
-                    elif max_bars > 0 and k == ie + max_bars - 1:
+                    elif max_bars > 0 and k == ie + lim:
                         px = c[k] - slip[k]
                         rs = R_TIME
                         done = True
@@ -187,7 +188,7 @@ def _run(o, h, l, c, sp, slip, ok, atr, ev_l, ev_s, xo_l, xo_s, allow_l, allow_s
                         px = tgt + slip[k]
                         rs = R_TARGET
                         done = True
-                    elif max_bars > 0 and k == ie + max_bars - 1:
+                    elif max_bars > 0 and k == ie + lim:
                         px = c[k] + sp[k] + slip[k]
                         rs = R_TIME
                         done = True
@@ -225,7 +226,81 @@ def _run(o, h, l, c, sp, slip, ok, atr, ev_l, ev_s, xo_l, xo_s, allow_l, allow_s
             skips[SK_CONFLICT] += 1
             el = False
             es = False
-        if pos == 0:
+        if fc:
+            # signal_close: everything an event triggers happens at this close (C10)
+            d_new = 0
+            if pos == 0:
+                if el or es:
+                    d = 1 if el else -1
+                    if (d > 0 and not allow_l) or (d < 0 and not allow_s):
+                        skips[SK_SIDE_OFF] += 1
+                    elif k == n - 1:
+                        skips[SK_NO_ENTRY_BAR] += 1
+                    else:
+                        d_new = d
+            else:
+                close_it = False
+                rs_c = 0
+                if (el and pos > 0) or (es and pos < 0):
+                    skips[SK_IGNORED_SAME] += 1
+                elif el or es:
+                    d = 1 if el else -1
+                    if opp_exits:
+                        close_it = True
+                        rs_c = R_XCC
+                        if (d > 0 and allow_l) or (d < 0 and allow_s):
+                            if k == n - 1:
+                                skips[SK_NO_ENTRY_BAR] += 1
+                            else:
+                                d_new = d
+                        else:
+                            skips[SK_SIDE_OFF] += 1
+                    else:
+                        skips[SK_OPP_IGNORED] += 1
+                if (not close_it) and ((pos > 0 and xo_l[k]) or (pos < 0 and xo_s[k])):
+                    close_it = True
+                    rs_c = R_OWNC
+                if close_it:
+                    if pos > 0:
+                        px = c[k] - slip_c[k]
+                    else:
+                        px = c[k] + sp_c[k] + slip_c[k]
+                    t_sig[nt] = sig
+                    t_side[nt] = pos
+                    t_ie[nt] = ie
+                    t_ix[nt] = k
+                    t_fill[nt] = fill
+                    t_dist[nt] = dist
+                    t_exit[nt] = px
+                    t_reason[nt] = rs_c
+                    t_mae[nt] = mae
+                    t_mfe[nt] = mfe
+                    nt += 1
+                    pos = 0
+                    reversal_now = d_new != 0
+            if d_new != 0:
+                d = d_new
+                if d > 0:
+                    f = c[k] + sp_c[k] + slip_c[k]
+                else:
+                    f = c[k] - slip_c[k]
+                good, sdist, sstop, tg = _entry(d, k, f, ok_c[k], atr[k], stop_mode, stop_mult, sl_l, sl_s, tgt_mode, tg_l, tg_s, skips)
+                if good:
+                    pos = d
+                    fill = f
+                    dist = sdist
+                    stop = sstop
+                    tgt = tg
+                    kind = R_STOP
+                    ie = k
+                    sig = k
+                    xe = -1
+                    xr = 0
+                    mae = 0.0
+                    mfe = 0.0
+                    if reversal_now:
+                        skips[SK_REVERSALS] += 1
+        elif pos == 0:
             if el or es:
                 d = 1 if el else -1
                 if (d > 0 and not allow_l) or (d < 0 and not allow_s):
@@ -262,10 +337,17 @@ def _run(o, h, l, c, sp, slip, ok, atr, ev_l, ev_s, xo_l, xo_s, allow_l, allow_s
 
 
 def run(o, h, l, c, sp, ok, atr, long_ev, short_ev, exit_long, exit_short, *, slip=None, comm=0.0, allow_long=True, allow_short=True, opposite_exits=True, stop_mode="atr", stop_mult=1.5,
-        stop_long=None, stop_short=None, trail_as_is=False, target_mode="none", target_long=None, target_short=None, max_bars=0) -> dict:
+        stop_long=None, stop_short=None, trail_as_is=False, target_mode="none", target_long=None, target_short=None, max_bars=0, fill_at="next_open", sp_close=None, ok_close=None,
+        slip_close=None) -> dict:
     """One unit through the kernel. All per-bar arrays have the length of o. exit_long / exit_short: own exit events that close a long / a short at the open of the next bar. ``slip``: per-bar stress
     slippage in price units (None = base case). Returns the trade arrays (taken trades in exit order, which is also entry order: one position at a time), the skip counters by name and the R columns.
-    r = side * (exit - fill) / dist - comm / dist. mae_r / mfe_r >= 0 in R."""
+    r = side * (exit - fill) / dist - comm / dist. mae_r / mfe_r >= 0 in R.
+
+    fill_at "next_open" (the lead's M1): an event at the close of bar i is filled at the open of bar i + 1 (an exit event at the open of the next bar). fill_at "signal_close" (the owner's definition,
+    C10): an event is filled AT THE CLOSE of bar i (long at close + spread, short at the bid close), a reversal opens at that same close, own / state exits and opposite events close at the close of
+    their bar; the first bar on which the stop, the target or a gap can act is bar i + 1. sp_close / ok_close / slip_close: spread, entry-hour test and stress slippage evaluated at the TIME of that close
+    (per bar i); when not given they are the values of bar i + 1 (the bar that opens at that time; the last bar takes its own values, it never gets an entry). In this mode a trade's ``ie`` is the signal
+    bar (the bar whose close is the fill) and ``ix`` the bar of the exit; max_bars counts bars after the fill bar."""
     n = len(o)
     f64 = lambda x: np.ascontiguousarray(x, dtype=np.float64)       # noqa: E731
     b8 = lambda x: np.ascontiguousarray(x, dtype=np.bool_)          # noqa: E731
@@ -279,7 +361,17 @@ def run(o, h, l, c, sp, ok, atr, long_ev, short_ev, exit_long, exit_short, *, sl
     t_fill, t_dist, t_exit, t_mae, t_mfe = (np.full(cap, np.nan) for _ in range(5))
     t_reason = np.zeros(cap, np.int64)
     skips = np.zeros(N_SK, np.int64)
-    nt = _run(f64(o), f64(h), f64(l), f64(c), f64(sp), slipv, b8(ok), f64(atr), b8(long_ev), b8(short_ev), b8(exit_long), b8(exit_short), bool(allow_long), bool(allow_short),
+    if fill_at not in ("next_open", "signal_close"):
+        raise ValueError("fill_at must be next_open or signal_close, got %r" % (fill_at,))
+    fc = fill_at == "signal_close"
+
+    def _shift(x, dt):
+        x = np.ascontiguousarray(x, dtype=dt)
+        return np.concatenate([x[1:], x[-1:]]) if len(x) else x
+    spc = f64(sp_close) if sp_close is not None else _shift(sp, np.float64)
+    okc = b8(ok_close) if ok_close is not None else _shift(ok, np.bool_)
+    slc = f64(slip_close) if slip_close is not None else _shift(slipv, np.float64)
+    nt = _run(f64(o), f64(h), f64(l), f64(c), f64(sp), slipv, b8(ok), bool(fc), spc, slc, okc, f64(atr), b8(long_ev), b8(short_ev), b8(exit_long), b8(exit_short), bool(allow_long), bool(allow_short),
               bool(opposite_exits), int(STOP_MODES[stop_mode]), float(stop_mult), f64(nanv if stop_long is None else stop_long), f64(nanv if stop_short is None else stop_short), bool(trail_as_is),
               int(TARGET_MODES[target_mode]), f64(nanv if target_long is None else target_long), f64(nanv if target_short is None else target_short), int(max_bars),
               t_sig, t_side, t_ie, t_ix, t_fill, t_dist, t_exit, t_reason, t_mae, t_mfe, skips)
@@ -287,6 +379,9 @@ def run(o, h, l, c, sp, ok, atr, long_ev, short_ev, exit_long, exit_short, *, sl
     side, fill, dist = t_side[s].astype(np.int8), t_fill[s], t_dist[s]
     r = side * (t_exit[s] - fill) / dist - float(comm) / dist
     rsn = t_reason[s]
-    held = (t_ix[s] - t_ie[s]) + np.where((rsn == R_XC) | (rsn == R_OWN) | (rsn == R_GAP), 0, 1)      # bars the position lived through (as research/p3_videoset/kernel.run: an exit at an open or a gap counts no bar for the exit bar)
+    if fc:
+        held = (t_ix[s] - t_ie[s]) - np.where(rsn == R_GAP, 1, 0)             # bars lived after the fill bar (a gap at the open of bar ix lived through bars ie + 1 .. ix - 1)
+    else:
+        held = (t_ix[s] - t_ie[s]) + np.where((rsn == R_XC) | (rsn == R_OWN) | (rsn == R_GAP), 0, 1)      # bars the position lived through (as research/p3_videoset/kernel.run: an exit at an open or a gap counts no bar for the exit bar)
     return {"sig_i": t_sig[s], "side": side, "ie": t_ie[s], "ix": t_ix[s], "fill": fill, "dist": dist, "exit_px": t_exit[s], "reason": t_reason[s].astype(np.int8), "r": r,
             "mae_r": t_mae[s] / dist, "mfe_r": t_mfe[s] / dist, "held": held, "skips": {SKIP_NAMES[i]: int(skips[i]) for i in range(N_SK)}}

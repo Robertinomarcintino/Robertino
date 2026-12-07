@@ -17,6 +17,7 @@ FROZEN UNIT LIST (JSON file written by the lead's addendum tooling; its SHA-256 
       "list_id": "<text>", "level": "<text>", "addendum": "<text>",
       "n_units": 1,
       "units": [ { "setup_id": "<optional>", "instrument": "EURUSD", "tf": "H1", "htf": null | "H4" | "D1", "htf_align": "close" (default) | "next_open",
+                   "fill_at": "signal_close" (default; the owner's definition: an event known at the close of a bar is filled AT THAT CLOSE) | "next_open" (the lead's earlier M1),
                    "components": [ {"name": "a", "indicator": "supertrend", "role": "signal", "keys": ["buy", "sell"], "params": {}, "tf": null, "warmup": 9} ],
                    "entry": <rule node>,
                    "exit": { ... optional, defaults below ... },
@@ -51,6 +52,7 @@ from pathlib import Path
 
 SCHEMA = "p3_exact_units/1"
 ROLES = ("direction", "signal", "zone", "own_exit", "own_stop", "own_target")
+FILL_AT = ("signal_close", "next_open")
 TIMEFRAMES = ("M15", "H1", "H4", "D1")
 TF_SECONDS = {"M15": 900, "H1": 3600, "H4": 14400, "D1": 86400}
 DEFAULT_EXIT = {"sides": "both", "opposite_exits": True, "own_exits": [], "state_exits": [], "stop": {"mode": "atr", "atr_len": 14, "mult": 1.5}, "target": {"mode": "none"}, "max_bars": 0}
@@ -152,6 +154,7 @@ class Unit:
     entry_json: str
     exit_json: str
     htf_align: str = "close"       # A1: close (default) | next_open (the first build); part of rules_hash
+    fill_at: str = "signal_close"  # C10: signal_close (the owner's definition, default) | next_open (the lead's M1); part of rules_hash and setup_id
 
     # ---------------------------------------------------------------- construction
     @classmethod
@@ -159,9 +162,9 @@ class Unit:
         comps = tuple(Component.from_dict(c) for c in d["components"])
         entry = json.loads(canonical(d["entry"]))
         ex = normalize_exit(d.get("exit"))
-        u = cls(str(d.get("setup_id") or ""), str(d["instrument"]), str(d["tf"]), d.get("htf"), comps, canonical(entry), canonical(ex), str(d.get("htf_align", "close")))
+        u = cls(str(d.get("setup_id") or ""), str(d["instrument"]), str(d["tf"]), d.get("htf"), comps, canonical(entry), canonical(ex), str(d.get("htf_align", "close")), str(d.get("fill_at", "signal_close")))
         if not u.setup_id:
-            u = cls(u.rules_setup_id(), u.instrument, u.tf, u.htf, u.components, u.entry_json, u.exit_json, u.htf_align)
+            u = cls(u.rules_setup_id(), u.instrument, u.tf, u.htf, u.components, u.entry_json, u.exit_json, u.htf_align, u.fill_at)
         u.validate()
         for k, want in (("unit_id", u.unit_id), ("rules_hash", u.rules_hash)):
             if d.get(k) is not None and d[k] != want:
@@ -184,7 +187,7 @@ class Unit:
         raise KeyError("unit %s has no component %r" % (self.unit_id, name))
 
     def rules_setup_id(self) -> str:
-        r = {"schema": SCHEMA, "htf": self.htf, "htf_align": self.htf_align, "components": [c.to_dict(with_warmup=False) for c in self.components], "entry": self.entry, "exit": self.exit}
+        r = {"schema": SCHEMA, "htf": self.htf, "htf_align": self.htf_align, "fill_at": self.fill_at, "components": [c.to_dict(with_warmup=False) for c in self.components], "entry": self.entry, "exit": self.exit}
         return "S" + sha256_text(canonical(r))[:12]
 
     @property
@@ -192,7 +195,7 @@ class Unit:
         return "%s|%s|%s" % (self.setup_id, self.instrument, self.tf)
 
     def to_dict(self, with_hash: bool = False) -> dict:
-        d = {"schema": SCHEMA, "setup_id": self.setup_id, "instrument": self.instrument, "tf": self.tf, "htf": self.htf, "htf_align": self.htf_align, "components": [c.to_dict() for c in self.components],
+        d = {"schema": SCHEMA, "setup_id": self.setup_id, "instrument": self.instrument, "tf": self.tf, "htf": self.htf, "htf_align": self.htf_align, "fill_at": self.fill_at, "components": [c.to_dict() for c in self.components],
              "entry": self.entry, "exit": self.exit}
         if with_hash:
             d["unit_id"] = self.unit_id
@@ -209,6 +212,8 @@ class Unit:
         from . import signals as S
         if self.htf_align not in S.HTF_ALIGN:
             raise ValueError("unit %s: htf_align %r not in %s" % (self.unit_id, self.htf_align, S.HTF_ALIGN))
+        if self.fill_at not in FILL_AT:
+            raise ValueError("unit %s: fill_at %r not in %s" % (self.unit_id, self.fill_at, FILL_AT))
         if self.tf not in TIMEFRAMES:
             raise ValueError("unit %s: chart timeframe %r not in %s" % (self.unit_id, self.tf, TIMEFRAMES))
         if self.htf is not None:

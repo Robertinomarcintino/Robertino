@@ -304,8 +304,8 @@ def pair_unit_dict(sig: Spec, dr: Spec, instrument: str, tf: str, params_b: dict
     owns = list(ex.get("own_exits", []))
     keys_b = list(sig.keys)
     if lk and sk:
-        for k, closes in ((sk, "long"), (lk, "short")):
-            owns.append({"comp": "a", "key": k, "closes": closes})
+        for k, closes, other in ((sk, "long", lk), (lk, "short", sk)):
+            owns.append({"comp": "a", "key": k, "closes": closes, "unless_also": other})
     if owns:
         ex["own_exits"] = owns
     sides_a = dr.sides()
@@ -317,6 +317,8 @@ def pair_unit_dict(sig: Spec, dr: Spec, instrument: str, tf: str, params_b: dict
     ca = {"name": "a", "indicator": sig.indicator, "role": "signal", "keys": keys_b, "params": params_b, "tf": None, "warmup": int(warm_b)}
     cf = {"name": "f", "indicator": dr.indicator, "role": "direction", "keys": [dr.entry["key"]], "params": params_a, "tf": None, "warmup": int(warm_a)}
     node = {"op": "gate", "events": sig.entry, "state": {"comp": "f", "key": dr.entry["key"]}}
+    if lk and sk:
+        node["both_marks"] = "none"
     return {"instrument": instrument, "tf": tf, "htf": None, "fill_at": "signal_close", "components": [ca, cf], "entry": node, "exit": ex}
 
 
@@ -675,6 +677,7 @@ def companion_text(level: str, group: str, addendum_id: str, res: dict, roles_mo
               "- A unit is one setup on one instrument and one chart bar size. Level 'pairs' (owner's design, run log D-130 step 5, his words as logged: every ordered pair, A direction + B signal AND B direction + A signal; no pair is skipped because of a result in step 4).",
               "- One unit = one SIGNAL entry of indicator B (every signal entry as listed in level 'alone', standard exit frame, and the OWN frame once more where B has own levels) filtered by one DIRECTION entry of another indicator A (A and B are different indicators). A buy mark of B opens a trade only if A's state is +1 at that close, a sell mark only if A's state is -1; a NaN or flat state lets nothing through.",
               "- The opposite mark of B closes an open trade at its close whether or not A agrees; it opens the opposite trade only if A agrees (reading of the lead).",
+              "- A candle that carries BOTH a buy and a sell mark of B is a candle with no mark of B (reading of the lead): no entry and no exit by mark on that candle; the stop still acts. The rehearsal counts these candles per unit (column both_marks_candles_after_warmup).",
               "- A's state changing during a trade does NOT close the trade (reading of the lead). Only B's opposite mark, the stop (and the target / own exit mark of the frame) end it.",
               "- Direction entries that are 'same as' a listed signal entry of the same indicator (level 'alone') are still valid filters here; every direction entry of the roles inventory is used.",
               "- Warm-up of a unit = the later of the two components' warm-ups (roles.test_warmup of each, with its own parameters); events up to and including that bar are discarded.",

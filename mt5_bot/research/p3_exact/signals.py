@@ -237,8 +237,20 @@ def eval_node(node: dict, ctx) -> tuple:
         return agree_within(eval_node(node["a"], ctx), eval_node(node["b"], ctx), int(node["k"]))
     if op == "gate":
         st = node["state"]
-        return gate_by_state(eval_node(node["events"], ctx), ctx.get(st["comp"], st["key"]))
+        ev = eval_node(node["events"], ctx)
+        if node.get("both_marks") == "none":                  # optional (pair units, the lead's reading): a candle that carries a long AND a short event is a candle with no event
+            both = np.asarray(ev[0], bool) & np.asarray(ev[1], bool)
+            ev = (np.asarray(ev[0], bool) & ~both, np.asarray(ev[1], bool) & ~both)
+        return gate_by_state(ev, ctx.get(st["comp"], st["key"]))
     raise ValueError("unknown rule op %r" % (op,))
+
+
+def both_marks_candles(node: dict, ctx):
+    """Bool array of the candles that carry a long AND a short event of the events node of a ``gate`` node with both_marks = none (None for any other node)."""
+    if node.get("op") != "gate" or node.get("both_marks") != "none":
+        return None
+    lo, sh = eval_node(node["events"], ctx)
+    return np.asarray(lo, bool) & np.asarray(sh, bool)
 
 
 def _raise(msg):

@@ -717,7 +717,7 @@ def rehearse(list_path, sha256: str, out_dir, *, loader=None, afford=None, log=p
         charts, caches = {}, {}
         for u in us:
             t1 = time.time()
-            row = {"unit_id": u.unit_id, "bars": "", "warmup_end_index": "", "entry_events_long_after_warmup": "", "entry_events_short_after_warmup": "", "level_missing_at_event": "", "error": ""}
+            row = {"unit_id": u.unit_id, "bars": "", "warmup_end_index": "", "entry_events_long_after_warmup": "", "entry_events_short_after_warmup": "", "level_missing_at_event": "", "both_marks_candles_after_warmup": "", "error": ""}
             try:
                 bad = [(u.instrument, tf) for tf in ((u.tf, u.htf) if u.htf else (u.tf,)) if flag(u.instrument, tf) is False]
                 if bad:
@@ -739,6 +739,11 @@ def rehearse(list_path, sha256: str, out_dir, *, loader=None, afford=None, log=p
                 for lv_l, lv_s in ((ev["stop_l"], ev["stop_s"]), (ev["tgt_l"], ev["tgt_s"])):
                     if lv_l is not None:
                         miss += int((lo & ~np.isfinite(np.asarray(lv_l, np.float64))).sum() + (sh & ~np.isfinite(np.asarray(lv_s, np.float64))).sum())
+                bm = ev.get("both_marks")
+                if bm is not None:
+                    bm = np.asarray(bm, bool).copy()
+                    bm[: w + 1] = False
+                    row["both_marks_candles_after_warmup"] = int(bm.sum())
                 row.update({"bars": len(chart.t), "warmup_end_index": w, "entry_events_long_after_warmup": int(lo.sum()), "entry_events_short_after_warmup": int(sh.sum()),
                             "level_missing_at_event": miss})
             except Exception as e:                      # noqa: BLE001

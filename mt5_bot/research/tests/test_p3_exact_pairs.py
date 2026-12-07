@@ -131,6 +131,45 @@ def test_warmup_is_the_later_of_the_two():
     assert r.warmup_end == 45 and r.counts["discarded_by_warmup_long"] == 1
 
 
+def test_a_candle_with_both_marks_of_b_is_a_candle_with_no_mark():
+    # (lead's reading) flat, A = +1: buy and sell on candle 30 -> no trade, although the buy alone would pass the gate
+    _, r = run_pair(spec_b(), spec_a(), {"b": {"buy": ev(30), "sell": ev(30)}, "a": {"st": state([(0, 80, 1.0)])}})
+    assert len(r.trades["r"]) == 0 and r.counts["incomplete_open_at_data_end"] == 0 and r.counts["entry_events_long"] == 0
+    # the same candle while LONG (opened at 25, A +1): the sell mark does not close the long, the trade stays open (the end of data leaves it open)
+    _, r = run_pair(spec_b(), spec_a(), {"b": {"buy": ev(25, 40), "sell": ev(40)}, "a": {"st": state([(0, 80, 1.0)])}})
+    assert len(r.trades["r"]) == 0 and r.counts["incomplete_open_at_data_end"] == 1
+    # while SHORT (opened at 25, A -1): the buy mark of the both-marks candle does not close the short
+    _, r = run_pair(spec_b(), spec_a(), {"b": {"buy": ev(40), "sell": ev(25, 40)}, "a": {"st": state([(0, 80, -1.0)])}})
+    assert len(r.trades["r"]) == 0 and r.counts["incomplete_open_at_data_end"] == 1
+    # normal cases unchanged: a sell mark alone at 45 still closes the long (own exit), a buy mark alone at 45 closes the short
+    _, r = run_pair(spec_b(), spec_a(), {"b": {"buy": ev(25, 40), "sell": ev(40, 45)}, "a": {"st": state([(0, 80, 1.0)])}})
+    assert list(r.trades["ix"]) == [45] and list(r.trades["reason"]) == [K.R_OWNC]
+    # the stop still acts on a both-marks candle's bar: spike through the long's stop on bar 40 stops it there
+    c = np.full(N, 100.0)
+    h = c + 0.5
+    h = h.copy()
+    lo_ = (c - 0.5).copy()
+    lo_[40] = 90.0
+    ch = E.ChartData(symbol="TST", tf="H1", t=_flat_chart(N).t, o=c, h=h, l=lo_, c=c, sp=np.zeros(N), ok=np.ones(N, bool), comm=0.0, key="dip")
+    _, r = run_pair(spec_b(), spec_a(), {"b": {"buy": ev(25, 40), "sell": ev(40)}, "a": {"st": state([(0, 80, 1.0)])}}, chart=ch)
+    assert list(r.trades["ix"]) == [40] and list(r.trades["reason"]) == [K.R_STOP]
+
+
+def test_both_marks_candles_are_counted_in_the_events_dict_and_old_units_have_no_such_field():
+    d = ML.pair_unit_dict(spec_b(), spec_a(), "TST", "H1", {}, 5, {}, 5)
+    assert d["entry"]["both_marks"] == "none" and all(e["unless_also"] for e in d["exit"]["own_exits"])
+    u = U.Unit.from_dict(d)
+
+    def comp(name, bars, params):
+        return {"b": {"buy": ev(30, 50), "sell": ev(30, 60)}, "a": {"st": state([(0, 80, 1.0)])}}[name]
+    comp.kinds = {"buy": "event", "sell": "event", "st": "side"}
+    e = E.unit_events(u, _flat_chart(N), compute=comp)
+    assert list(np.flatnonzero(e["both_marks"])) == [30]
+    old = ML.unit_dict(spec_b(), "TST", "H1", {}, 5)
+    assert "both_marks" not in old["entry"] and all("unless_also" not in x for x in old["exit"].get("own_exits", []))
+    assert E.unit_events(U.Unit.from_dict(old), _flat_chart(N), compute=lambda n, b, p: {"buy": ev(30), "sell": ev(40)})["both_marks"] is None
+
+
 # ---------------------------------------------------------------------------------------------------------------------------------------------------- the list
 @pytest.fixture(scope="module")
 def pairs_made():

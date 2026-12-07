@@ -1008,7 +1008,8 @@ def explain(name: str, symbol: str = DEFAULT_SYMBOL, tf: str = DEFAULT_TF, out_d
         raise FileNotFoundError("no expectation file %s (run `build` first)" % p)
     j = json.loads(p.read_text(encoding="utf-8"))
     Lz = ["%s  (label %s, build id %s, Pine version %d)" % (j["name"], j["label"], j["build_id"], j["pine_version"]),
-          "N %d bars from T0 %d ms, block length %d, B %d, K %d" % (j["N"], j["T0_ms"], j["L"], j["B"], j["K"]), "%4s %-24s %-8s %12s" % ("idx", "key", "kind", "scale")]
+          ("N %d bars from T0 %d ms, compact form (sums over all bars and over bars from index %d), K %d" % (j["N"], j["T0_ms"], j["first_rest_bar"], j["K"])) if j.get("compact") else
+          ("N %d bars from T0 %d ms, block length %d, B %d, K %d" % (j["N"], j["T0_ms"], j["L"], j["B"], j["K"])), "%4s %-24s %-8s %12s" % ("idx", "key", "kind", "scale")]
     for i, (nm, kd, sc) in enumerate(zip(j["names"], j["kinds"], j["scales"])):
         Lz.append("%4d %-24s %-8s %12s" % (i, nm, kd, fmt_num(sc)))
     for dr in j.get("dropped", []):

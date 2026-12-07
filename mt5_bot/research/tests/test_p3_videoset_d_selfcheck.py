@@ -856,3 +856,5 @@ def test_custom_compact_script_from_chosen_keys(tmp_path):
         SC.build_compact_custom("probe_xt", ["no_such_key"], bars, "PEPPERSTONE:EURUSD", "1D")
     with pytest.raises(ValueError):
         SC.build_compact_custom("mine", ["hma_c14"], bars, "PEPPERSTONE:EURUSD", "1D")
+    text = SC.explain("probe_xt", out_dir=tmp_path)                       # the explain command reads a compact expectation file as well
+    assert "compact form" in text and "hma_c14" in text

@@ -127,12 +127,13 @@ def test_zone_units_signal_units_and_own_levels(made):
     assert ut.exit["stop"]["mode"] == "own_trailing"
     st = [u for u in by[("supertrend", "H1")] if u.component("a").role == "signal"][0]
     assert st.exit == U.normalize_exit({})
-    # questions: several stop / target keys, flags, the lead's reading
+    # H2: the lead's readings are statements under their own heading, not questions
     q = " ".join(res["questions"])
-    assert "pattern_scan" in q and "bull_stop" in q and "bear_target2" in q and "sr_logreg" in q
+    assert res["questions"] == [] and "## Readings of the lead (mine, not the owner's words)" in res["md_text"]
+    assert "bull_stop_adj" in res["md_text"] and "bear_target2" in res["md_text"] and "sr_logreg, three zone units" in res["md_text"] and "alphatrend zone unit" in res["md_text"]
     # run log D-150 (d): a signal entry flagged LASTING is not listed; the text says so
     assert not any(u.entry.get("long_key") in ("lat_strong_buy", "lat_early_buy") for u in by[("pro_scalper", "H1")])
-    assert "LASTING" in res["md_text"] and "lat_strong_buy" in res["md_text"] and q.count("several stop keys") == 1
+    assert "LASTING" in res["md_text"] and "lat_strong_buy" in res["md_text"]
 
 
 def test_one_bar_size_per_list_and_same_as_pairs_in_the_header(made):
@@ -287,3 +288,26 @@ def test_rehearsal_of_the_level_for_one_eurusd_chart_per_bar_size_has_no_error_r
     assert (df["error"] == "").all(), df[df["error"] != ""][["unit_id", "error"]].to_string()
     assert (df["bars"].astype(int) > 0).all() and (df["warmup_end_index"].astype(int) >= 0).all()
     assert set(df.columns) >= {"entry_events_long_after_warmup", "entry_events_short_after_warmup", "level_missing_at_event", "seconds"}
+
+
+def test_rehearsal_checks_every_same_as_pair_and_counts_pattern_overlap_on_a_daily_chart(tmp_path):
+    """H3 / H4 on EURUSD D1 discovery bars (cheap): the pairs written in the list header are checked on the chart; a pair that does not hold gives one row; pattern_scan overlap counts are written."""
+    res = ML.make_level("alone", "A", "T-H3", same_as=lambda a, b: (a.indicator == "supertrend", "stub"), charts=[("EURUSD", "D1")])
+    header = json.loads(res["json_text"])
+    assert ["supertrend|direction|trend", [s for s in res["specs"] if s.indicator == "supertrend" and s.role == "signal"][0].key] in header["same_as_pairs"]
+    header["same_as_pairs"] = header["same_as_pairs"] + [["alphatrend|direction|trend", [s for s in res["specs"] if s.indicator == "alphatrend" and s.role == "signal"][0].key]]
+    p = tmp_path / "u.json"
+    p.write_text(json.dumps(header, sort_keys=True, indent=1) + "\n")
+    sha = hashlib.sha256(p.read_bytes()).hexdigest()
+    keep = [u for u in header["units"] if u["components"][0]["indicator"] in ("supertrend", "alphatrend", "pattern_scan")]
+    header["units"], header["n_units"] = keep, len(keep)
+    p.write_text(json.dumps(header, sort_keys=True, indent=1) + "\n")
+    sha = hashlib.sha256(p.read_bytes()).hexdigest()
+    rh = RL.rehearse(p, sha, tmp_path / "reh", log=lambda *_: None)
+    assert rh["n_errors"] == 0 and rh["n_pairs_in_header"] == len(header["same_as_pairs"])
+    pf = rh["pair_frame"]
+    assert not (pf["direction_dropped"] == "supertrend|direction|trend").any()               # the real same-as pair holds on this chart
+    assert (pf["direction_dropped"] == "alphatrend|direction|trend").all() and len(pf) >= 1 and pf["instrument"].eq("EURUSD").all()      # a wrong pair is reported once per chart
+    of = rh["overlap_frame"]
+    assert len(of) == 1 and {"bars_more_than_one_bull_pattern", "bars_more_than_one_bear_pattern", "bars_with_a_bull_pattern"} <= set(of.columns) and int(of["bars_with_a_bull_pattern"].iloc[0]) > 0
+    assert (tmp_path / "reh" / "rehearsal_same_as.csv").is_file() and (tmp_path / "reh" / "rehearsal_pattern_overlap.csv").is_file()

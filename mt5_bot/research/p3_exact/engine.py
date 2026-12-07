@@ -230,6 +230,8 @@ def unit_events(unit: U.Unit, chart: ChartData, htf: ChartData = None, *, cache:
     xl, xs = np.zeros(n, bool), np.zeros(n, bool)
     for e in ex["own_exits"]:
         arr = S._bool(ctx.get(e["comp"], e["key"]))
+        if e.get("unless_also"):                                 # optional (pair units): the mark does not count on a candle that carries the other mark of its indicator too
+            arr = arr & ~S._bool(ctx.get(e["comp"], e["unless_also"]))
         if e["closes"] in ("long", "both"):
             xl |= arr
         if e["closes"] in ("short", "both"):
@@ -246,7 +248,7 @@ def unit_events(unit: U.Unit, chart: ChartData, htf: ChartData = None, *, cache:
     if tg["mode"] != "none":
         tgt_l, tgt_s = ctx.get(tg["comp"], tg["long_key"]), ctx.get(tg["comp"], tg["short_key"])
     atr = atr_of(chart, int(st.get("atr_len", 14)))
-    return {"lo": lo, "sh": sh, "xl": xl, "xs": xs, "stop_l": stop_l, "stop_s": stop_s, "tgt_l": tgt_l, "tgt_s": tgt_s, "atr": atr, "warmup": warmup_end(unit, chart, htf)}
+    return {"lo": lo, "sh": sh, "xl": xl, "xs": xs, "stop_l": stop_l, "stop_s": stop_s, "tgt_l": tgt_l, "tgt_s": tgt_s, "atr": atr, "warmup": warmup_end(unit, chart, htf), "both_marks": S.both_marks_candles(unit.entry, ctx)}
 
 
 def run_unit(unit: U.Unit, chart: ChartData, htf: ChartData = None, *, stress: bool = False, cache: dict = None, compute=None) -> UnitRun:

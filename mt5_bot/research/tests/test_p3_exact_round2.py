@@ -190,7 +190,7 @@ def test_summary_states_classified_expected_by_luck_and_shortfall(flat_run):
     d = Path(out["run_dir"])
     meta = json.loads((d / "run.json").read_text())["notes"]
     lk = pd.read_csv(d / "tables" / "luck_by_unit.csv", comment="#")
-    assert meta["n_classified"] == out["n_classified"] and meta["expected_by_luck"] == pytest.approx(lk["p_luck"].sum())
+    assert meta["n_classified"] == out["n_classified"] and meta["expected_by_luck"] == pytest.approx(lk["p_zone_product"].sum()) and meta["expected_by_luck_joint_share"] == pytest.approx(lk["p_luck"].sum())
     assert meta["classified_minus_expected"] == pytest.approx(meta["n_classified"] - meta["expected_by_luck"])
     assert meta["luck_shortfall_share_mean"] == pytest.approx(lk["shortfall_share"].mean()) and meta["luck_shortfall_share_max"] == pytest.approx(lk["shortfall_share"].max())
     text = (d / "summary.txt").read_text()

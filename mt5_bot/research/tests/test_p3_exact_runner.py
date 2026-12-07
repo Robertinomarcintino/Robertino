@@ -83,7 +83,7 @@ def test_footers_luck_and_errors(smoke):
     assert len(lk) == 2 and ((lk["p_luck"] >= 0) & (lk["p_luck"] <= 1)).all() and (lk["n_sets"] == 20).all() and lk["seeds"].str.contains(";").all()
     er = pd.read_csv(tabs / "unit_errors.csv", comment="#")
     assert len(er) == 1 and "NOSUCHSYMBOL" in er["unit_id"].iloc[0]
-    assert out["expected_by_luck"] == pytest.approx(lk["p_luck"].sum()) and out["n_classified"] == 0
+    assert out["expected_by_luck"] == pytest.approx(lk["p_zone_product"].sum()) and out["expected_by_luck_joint_share"] == pytest.approx(lk["p_luck"].sum()) and out["n_classified"] == 0
     assert (tabs / "classified_full_stats.csv").exists()                                         # empty: no fixture unit classifies, the file is still written
 
 

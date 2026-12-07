@@ -1,0 +1,17 @@
+{
+  "run_id": "P3-0200",
+  "started_utc": "2026-12-07T19:44:27Z",
+  "script": "research/p1_m1/settle_clock.py",
+  "arguments": [],
+  "data_hash": "ef36f95c383a861024abfca4be772708bba3750f698a1611df1a0e065f30fddf",
+  "export_name": "mt5bot_export_m1",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "32b043bdae3dd47231f5cc6047965157547e6c13",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p1_m1/tables/settle_clock_P3-0200_sessions.csv",
+    "/home/user/Robertino/mt5_bot/research/p1_m1/tables/settle_clock_P3-0200_summary.txt"
+  ],
+  "finished_utc": "2026-12-07T19:44:28Z",
+  "notes": "structure only; m1 rules: m1-rules-1: M1 bid bars from mt5bot_export_m1/local/bars/M1 (m1files.load_m1, parts joined in order); format checks of m1files.validate_m1 (non-empty, every bar time on a whole minute, no negative spread or tick volume) and barsbin (time strictly increasing, so no duplicate or out-of-order bar can exist); any sealed bar (time >= 1764547200) raises; periods and tracks exactly as dataloader.load_bars (discovery per track, locked periods need the gate marker); no bar is dropped, repaired, filled or resampled; zero tick volume bars are kept; the `spread` field is returned as stored (a placeholder in old years, see research/p1_m1/tables/spread_field_by_year.tsv)."
+}

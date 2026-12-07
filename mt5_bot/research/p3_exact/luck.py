@@ -18,6 +18,7 @@ Setting: n_sets, default 1,000 (PLAN section 5; the earlier tracks' code default
 """
 from __future__ import annotations
 
+import math
 import time
 
 import numba as nb
@@ -27,11 +28,14 @@ from research.p3_search import mining as M
 from research.p3_videoset import control as CT
 from research.p3_videoset import defs as D0
 
+from . import kernel as K
 from . import stats as ST
 from . import zones as Z
 
 N_SETS = 1000                           # PLAN section 5 (A4); earlier tracks: D0.BENCH_SETS = 500
 LUCK_SEED = D0.BENCH_SEED
+S_FLOOR = 0.5                           # D-146: floor of the spread of the weekly t over the benchmark sets
+SIGNAL_PATH_REASONS = (K.R_XC, K.R_OWN, K.R_XCC, K.R_OWNC)      # exits that depend on the signal path (opposite signal, own / state exit)
 OVERSAMPLE = CT.OVERSAMPLE
 
 
@@ -215,7 +219,8 @@ def benchmark_unit(chart, atr, warmup_end: int, trades: dict, unit_id: str, tf: 
     """Benchmark sets of one unit through the three-zone rule. Returns {"p_luck", "n_sets", "per_zone": {z: {"n", "mean", "t"}}, "classified" (bool per set), "seeds", "shortfall_share", "seconds"}."""
     t0 = time.time()
     n = len(chart.t)
-    res = {"unit_id": unit_id, "n_sets": 0, "p_luck": 0.0, "per_zone": {}, "classified": np.zeros(0, bool), "seeds": [], "shortfall_share": np.nan, "seconds": 0.0, "reason": ""}
+    res = {"unit_id": unit_id, "n_sets": 0, "p_luck": 0.0, "per_zone": {}, "classified": np.zeros(0, bool), "seeds": [], "shortfall_share": np.nan, "seconds": 0.0, "reason": "",
+           "p_zone_product": 0.0, "p_emp_product": 0.0, "hold_pool": ""}
     if len(trades["r"]) == 0:
         res["reason"] = "no trades: no benchmark, share 0"
         return res
@@ -235,7 +240,10 @@ def benchmark_unit(chart, atr, warmup_end: int, trades: dict, unit_id: str, tf: 
     W = int(w_all.max()) - w0 + 1
     bar_week = np.ascontiguousarray(w_all - w0, np.int64)
     dpool = _w(trades["stop_a"][np.isfinite(trades["stop_a"])], np.float64)
-    hpool = np.ascontiguousarray(np.maximum(trades["held"], 1), np.int64)
+    held_all = np.maximum(np.asarray(trades["held"]), 1)
+    by_signal = np.isin(np.asarray(trades["reason"]), SIGNAL_PATH_REASONS)
+    # D-146: the bar limit that stands in for a signal-path exit is drawn from the holding times of the unit's trades that ended that way; if it has none, from all its holding times
+    hpool = np.ascontiguousarray(held_all[by_signal] if by_signal.any() else held_all, np.int64)
     if len(dpool) == 0:
         res["reason"] = "no finite stop distance in ATR units"
         return res
@@ -281,9 +289,33 @@ def benchmark_unit(chart, atr, warmup_end: int, trades: dict, unit_id: str, tf: 
             ok_z = (mean > 0) & (tot >= need) & (tt >= ST.T_MIN)
         cls &= ok_z
         short |= tot < target
-        per[z] = {"n": tot, "mean": mean, "t": tt, "target": target}
-    res.update(n_sets=int(n_sets), p_luck=float(cls.mean()), per_zone=per, classified=cls, seeds=seeds, shortfall_share=float(short.mean()), seconds=time.time() - t0)
+        per[z] = {"n": tot, "mean": mean, "t": tt, "target": target, "emp": float(ok_z.mean())}
+        per[z].update(zone_chance(tt, target, need))
+    res.update(n_sets=int(n_sets), p_luck=float(cls.mean()), per_zone=per, classified=cls, seeds=seeds, shortfall_share=float(short.mean()), seconds=time.time() - t0,
+               p_zone_product=float(np.prod([per[z]["p_norm"] for z in Z.ZONES])), p_emp_product=float(np.prod([per[z]["emp"] for z in Z.ZONES])),
+               hold_pool="signal-path exits (%d of %d trades)" % (int(by_signal.sum()), len(by_signal)) if by_signal.any() else "all holding times (no signal-path exit)")
     return res
+
+
+def zone_chance(tt, own_n: int, need: int) -> dict:
+    """D-146: the chance that a unit of random entries passes ONE zone, from the weekly t of the benchmark sets of that zone. m_t / s_t = mean and standard deviation (ddof 1, floored at S_FLOOR) of the
+    finite t values; p_norm = P(N(m_t, s_t) >= stats.T_MIN). p_norm = 0 when the unit's own number of trades in the zone is below the minimum (it cannot classify there) or when fewer than two sets
+    have a t value. Assumes a bell shape of the weekly t of random entries; with few sets it leans to the high side."""
+    f = np.asarray(tt, np.float64)
+    f = f[np.isfinite(f)]
+    out = {"m_t": float("nan"), "s_t": float("nan"), "p_norm": 0.0, "n_t": int(len(f))}
+    if len(f) >= 2:
+        m = float(f.mean())
+        s = max(float(f.std(ddof=1)), S_FLOOR)
+        out.update(m_t=m, s_t=s)
+        if int(own_n) >= int(need):
+            out["p_norm"] = 0.5 * math.erfc((ST.T_MIN - m) / (s * math.sqrt(2.0)))
+    return out
+
+
+def expected_by_luck_zone_product(results) -> float:
+    """D-146: sum over units of the product over the three zones of the per-zone chance (zone_chance)."""
+    return float(sum(r.get("p_zone_product", 0.0) for r in results))
 
 
 def expected_by_luck(results) -> float:

@@ -1,0 +1,32 @@
+run P3-0200 | data ef36f95c383a8610 | Cocoa discovery 1-minute bars, 2017-07-14 .. 2021-12-31 | structure only (times and tick volumes) | sessions with at least 300 bars: 1113
+
+busiest bar of 18:30-20:10 server time, by server minute:
+  18:48-18:49    774  69.5%
+  other          259  23.3%
+  19:48-19:49     80  7.2%
+the same bar on the London clock (rule: server = New York + 7 h):
+  16:48-16:49    803  72.1%
+  other          310  27.9%
+
+server bucket x London bucket:
+london_bucket  16:48-16:49  other
+server_bucket                    
+18:48-18:49            764     10
+19:48-19:49             39     41
+other                    0    259
+
+server bucket x last bar of the session (last-bar minutes with at least 5 sessions):
+server_bucket  18:48-18:49  19:48-19:49  other
+last_bar                                      
+19:30                    4            0      2
+20:28                    3            5      5
+20:29                  760           75    249
+
+minutes from the busiest bar to the session's last bar, by server bucket (most frequent values):
+  18:48-18:49  101 min: 465; 100 min: 297; 41 min: 2; 97 min: 2
+  19:48-19:49  41 min: 48; 40 min: 30; 39 min: 2
+  other        102 min: 46; 104 min: 20; 103 min: 16; 114 min: 14
+
+sessions with the busiest bar at 19:48-19:49 server time, by month: 1: 13; 2: 12; 3: 30; 10: 3; 11: 15; 12: 7
+sessions with the busiest bar NOT at 16:48-16:49 London, by month: 1: 31; 2: 37; 3: 33; 4: 13; 5: 10; 6: 22; 7: 14; 8: 19; 9: 18; 10: 36; 11: 39; 12: 38
+sessions by month: 1: 82; 2: 76; 3: 87; 4: 80; 5: 81; 6: 85; 7: 98; 8: 108; 9: 100; 10: 111; 11: 103; 12: 102

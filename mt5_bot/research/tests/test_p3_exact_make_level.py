@@ -108,20 +108,47 @@ def test_zone_units_signal_units_and_own_levels(made):
     dm = [u for u in by[("ml_nn_engine", "D1")] if u.component("a").role == "direction"][0]
     assert dm.exit["sides"] == "long"
     # own levels: chandelier and ut_bot a trailing stop; pattern_scan / ict fixed stop and target, first listed key per side; default frame elsewhere
-    ch = [u for u in by[("chandelier", "H1")] if u.component("a").role == "signal"][0]
+    # run log D-150 (a): every signal entry is listed with the standard exit AND, where the indicator lists own levels, once more with them
+    def own(us):
+        return [u for u in us if u.component("a").role == "signal" and u.exit["stop"]["mode"] != "atr"]
+
+    def std(us):
+        return [u for u in us if u.component("a").role == "signal" and u.exit["stop"]["mode"] == "atr"]
+    assert len(own(by[("chandelier", "H1")])) == 1 and len(std(by[("chandelier", "H1")])) == 1 and std(by[("chandelier", "H1")])[0].exit == U.normalize_exit({})
+    assert len(own(by[("pattern_scan", "H1")])) == len(std(by[("pattern_scan", "H1")])) == 5
+    ch = own(by[("chandelier", "H1")])[0]
     assert ch.exit["stop"] == {"mode": "own_trailing", "comp": "a", "long_key": "long_stop_line", "short_key": "short_stop_line", "follow_as_is": False}
-    ps = by[("pattern_scan", "H1")][0]
+    ps = own(by[("pattern_scan", "H1")])[0]
     assert ps.exit["stop"]["mode"] == "own_fixed" and ps.exit["stop"]["long_key"] == "bull_stop_adj" and ps.exit["stop"]["short_key"] == "bear_stop_adj"
     assert ps.exit["target"]["mode"] == "own_fixed" and (ps.exit["target"]["long_key"], ps.exit["target"]["short_key"]) == ("bull_target", "bear_target")
-    ic = [u for u in by[("ict_unicorn", "H1")] if u.component("a").role == "signal"][0]
+    ic = own(by[("ict_unicorn", "H1")])[0]
     assert ic.exit["stop"]["mode"] == "own_fixed" and ic.exit["stop"]["long_key"] == "sl_level" and ic.exit["target"]["long_key"] == "tp_level"
-    ut = [u for u in by[("ut_bot", "H1")] if u.component("a").role == "signal"][0]
+    ut = own(by[("ut_bot", "H1")])[0]
     assert ut.exit["stop"]["mode"] == "own_trailing"
     st = [u for u in by[("supertrend", "H1")] if u.component("a").role == "signal"][0]
     assert st.exit == U.normalize_exit({})
     # questions: several stop / target keys, flags, the lead's reading
     q = " ".join(res["questions"])
-    assert "pattern_scan" in q and "bull_stop" in q and "bear_target2" in q and "LASTING" in q and "sr_logreg" in q
+    assert "pattern_scan" in q and "bull_stop" in q and "bear_target2" in q and "sr_logreg" in q
+    # run log D-150 (d): a signal entry flagged LASTING is not listed; the text says so
+    assert not any(u.entry.get("long_key") in ("lat_strong_buy", "lat_early_buy") for u in by[("pro_scalper", "H1")])
+    assert "LASTING" in res["md_text"] and "lat_strong_buy" in res["md_text"] and q.count("several stop keys") == 1
+
+
+def test_one_bar_size_per_list_and_same_as_pairs_in_the_header(made):
+    res, tw = made
+    header = json.loads(res["json_text"])
+    assert isinstance(header["same_as_pairs"], list) and res["same_as_pairs"] == header["same_as_pairs"] and "bar_size" not in header
+    one = ML.make_level("alone", "A", "T-TF", test_warmup=TW(), same_as=no_twin, charts=CHARTS, only_tf="H1")
+    h1 = json.loads(one["json_text"])
+    assert h1["bar_size"] == "H1" and "H1" in h1["list_id"] and {u.tf for u in one["units"]} == {"H1"}
+    assert [u.unit_id for u in one["units"]] == [u.unit_id for u in res["units"] if u.tf == "H1"]       # the same units as the H1 part of the whole list
+    with pytest.raises(ML.MakeLevelError):
+        ML.make_level("alone", "A", "T-TF", test_warmup=TW(), same_as=no_twin, charts=CHARTS, only_tf="M5")
+    # the same-as pairs of a list whose check finds twins are written into the header
+    tw2 = ML.make_level("alone", "A", "T-TW", test_warmup=TW(), same_as=lambda a, b: (True, "stub evidence"), charts=[("EURUSD", "H1")])
+    pairs = json.loads(tw2["json_text"])["same_as_pairs"]
+    assert pairs and all(len(p) == 2 and "|direction|" in p[0] and "|signal|" in p[1] for p in pairs)
 
 
 def test_ict_variants_window_from_and_tf_minutes(made):
@@ -187,7 +214,7 @@ def test_dedupe_same_unit_twice_and_direction_same_as_signal():
     asked = []
     ML.make_level("alone", "A", "T-2", roles_mod=_with_levels(), test_warmup=TW(), same_as=lambda a, b: asked.append(1) or (True, "x"), charts=[("EURUSD", "H1")],
                   meta_defaults=lambda s: {"window_from": 1, "higher_tf_minutes": 1})
-    assert asked == []
+    assert asked == [1]            # run log D-150 (a): the entry is also listed with the standard exit and THAT unit is compared with the direction unit; the own-level unit never is
 
 
 def _with_levels():

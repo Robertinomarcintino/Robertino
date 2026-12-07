@@ -137,6 +137,7 @@ def _own_level_frame(short: str, entry: dict, questions: list, notes: list) -> t
 def build_specs(roles_mod, questions: list, not_listed: list) -> list:
     """Every chart-independent setup of the level 'alone', in a fixed order (indicators sorted, then signal, direction, zone units). ``not_listed``: dicts {indicator, item, reason}."""
     specs = []
+    own_frame_asked = {}
     for short in sorted(roles_mod.ROLES):
         entry = roles_mod.ROLES[short]
         sig_specs = []
@@ -147,6 +148,11 @@ def build_specs(roles_mod, questions: list, not_listed: list) -> list:
             lk, sk = s.get("long_key"), s.get("short_key")
             flag = s.get("flag")
             name = s["name"]
+            if flag == "LASTING":                                             # run log D-150 (d): a mark that stays on is a state, not a new signal
+                not_listed.append({"indicator": short, "item": "signal '%s' (%s / %s)" % (name, lk, sk),
+                                   "reason": "mark drawn on every bar while the state holds (flag LASTING): a state, not a new signal; its first bar and its lasting state are listed as "
+                                             "signal and direction units where roles.py has them (the lead's reading, run log D-150 d)"})
+                continue
             if flag == "EMPTY_AT_DEFAULTS":
                 not_listed.append({"indicator": short, "item": "signal '%s' (%s / %s)" % (name, lk, sk), "reason": "empty at the published settings (flag EMPTY_AT_DEFAULTS)"})
                 continue
@@ -165,13 +171,19 @@ def build_specs(roles_mod, questions: list, not_listed: list) -> list:
                     ex_fields["own_exits"] = [{"comp": "a", "key": k, "closes": ex_fields["sides"]} for e in oe for k in e["keys"]]
                     keys += [k for e in oe for k in e["keys"]]
                     notes.append("own exit mark(s) %s closes the %s" % (", ".join(k for e in oe for k in e["keys"]), ex_fields["sides"]))
-            if entry["own_levels"].get("stop") or entry["own_levels"].get("target"):
-                fr, used = _own_level_frame(short, entry, questions, notes)
-                ex_fields.update(fr)
-                keys += used
             node = {"op": "marks", "comp": "a", "long_key": lk, "short_key": sk}
-            sp = Spec("%s|signal|%s" % (short, name), short, "signal", name, node, tuple(dict.fromkeys(keys)), ex_fields, notes, (flag,) if flag else (), entry["own_levels"])
+            # run log D-150 (a): every signal entry is listed with the standard exit; an indicator that lists own levels gets ONE MORE unit with them (frame OWN)
+            sp = Spec("%s|signal|%s" % (short, name), short, "signal", name, node, tuple(dict.fromkeys(keys)), dict(ex_fields), list(notes) + ["standard exit"], (flag,) if flag else (), {})
             sig_specs.append(sp)
+            if entry["own_levels"].get("stop") or entry["own_levels"].get("target"):
+                own_q = [] if own_frame_asked.get(short) else questions
+                own_notes, own_ex, own_keys = list(notes), dict(ex_fields), list(keys)
+                fr, used = _own_level_frame(short, entry, own_q, own_notes)
+                own_frame_asked[short] = True
+                own_ex.update(fr)
+                own_keys += used
+                sig_specs.append(Spec("%s|signal|%s|OWN" % (short, name), short, "signal", name + " [own levels]", node, tuple(dict.fromkeys(own_keys)), own_ex, own_notes + ["frame OWN"],
+                                      ((flag,) if flag else ()) + ("OWN",), entry["own_levels"]))
             for k in (lk, sk):
                 if k:
                     sig_marks.setdefault(k, []).append(name)
@@ -369,7 +381,8 @@ def _canon_signature(d: dict) -> str:
                         "comps": [{"indicator": c["indicator"], "params": c["params"]} for c in d["components"]]})
 
 
-def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test_warmup=None, meta_defaults=None, universe=None, afford=None, bars_file_exists=None, same_as=None, charts=None) -> dict:
+def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test_warmup=None, meta_defaults=None, universe=None, afford=None, bars_file_exists=None, same_as=None, charts=None,
+               only_tf: str = None) -> dict:
     """Pure function (the CLI writes the files): returns {"json_text", "md_text", "units", "counts", ...}. Every argument after addendum_id is an injection point for tests; the defaults read the project."""
     if level not in LEVELS:
         raise MakeLevelError("level %r unknown (known: %s)" % (level, ", ".join(LEVELS)))
@@ -390,6 +403,10 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
     questions, not_listed = [], []
     specs = build_specs(roles_mod, questions, not_listed)
     chart_list = charts if charts is not None else charts_for_group(group, universe, afford, bars_file_exists)
+    if only_tf is not None:                                               # one list per group and bar size (run log D-146 (2))
+        if only_tf not in BAR_SIZES:
+            raise MakeLevelError("bar size %r unknown (known: %s)" % (only_tf, ", ".join(BAR_SIZES)))
+        chart_list = [x for x in chart_list if x[1] == only_tf]
     bar_sizes = sorted({tf for _, tf in chart_list}, key=BAR_SIZES.index)
 
     def params_for(spec, tf):
@@ -449,11 +466,16 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
                 warm.setdefault((sp.indicator, tf, vlabel), w)
     units.sort(key=lambda x: (x[3].instrument, BAR_SIZES.index(x[3].tf), x[0], x[1]))
     uds = [x[3].to_dict(with_hash=True) for x in units]
-    header = {"schema": U.SCHEMA, "list_id": "p3_exact_%s_group%s_%s" % (level, group, addendum_id), "level": level, "addendum": str(addendum_id), "group": group, "n_units": len(uds), "units": uds}
+    header = {"schema": U.SCHEMA, "list_id": "p3_exact_%s_group%s_%s%s" % (level, group, "%s_" % only_tf if only_tf else "", addendum_id), "level": level, "addendum": str(addendum_id), "group": group,
+              "n_units": len(uds), "units": uds}
+    if only_tf is not None:
+        header["bar_size"] = only_tf
+    # the direction specs not listed because a signal spec gave the same marks on the three standard pairs (D7 ii): kept in the header so that the lead's all-charts check reads them from the frozen file
+    header["same_as_pairs"] = sorted([sp_key, twin[0].key] for sp_key, twin in dropped_dir.items())
     json_text = json.dumps(header, sort_keys=True, indent=1, ensure_ascii=True, allow_nan=False) + "\n"
     ids = [u[3].unit_id for u in units]
     assert len(set(ids)) == len(ids), "duplicate unit ids"
-    res = {"json_text": json_text, "units": [x[3] for x in units], "specs": kept, "not_listed": not_listed + dup_notes[:50], "n_dup": len(dup_notes), "questions": questions, "charts": chart_list, "warmups": warm,
+    res = {"json_text": json_text, "units": [x[3] for x in units], "specs": kept, "all_specs": specs, "same_as_pairs": header["same_as_pairs"], "not_listed": not_listed + dup_notes[:50], "n_dup": len(dup_notes), "questions": questions, "charts": chart_list, "warmups": warm,
            "table": table, "bar_sizes": bar_sizes, "spec_counts": spec_counts, "roles_sha256": None}
     try:
         res["roles_sha256"] = hashlib.sha256(Path(roles_mod.__file__).read_bytes()).hexdigest()
@@ -560,9 +582,10 @@ def main(argv=None) -> int:
     ap.add_argument("--group", required=True, choices=("A", "B"))
     ap.add_argument("--addendum-id", required=True)
     ap.add_argument("--out", required=True, help="folder for units_<ID>.json and units_<ID>.md")
+    ap.add_argument("--tf", default=None, choices=BAR_SIZES, help="only the charts of this bar size (one list per group and bar size)")
     a = ap.parse_args(argv)
     try:
-        res = make_level(a.level, a.group, a.addendum_id)
+        res = make_level(a.level, a.group, a.addendum_id, only_tf=a.tf)
     except MakeLevelError as e:
         print("make_level: %s" % e, file=sys.stderr)
         return 2

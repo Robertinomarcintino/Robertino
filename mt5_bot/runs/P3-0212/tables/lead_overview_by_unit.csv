@@ -1,0 +1,701 @@
+unit_id,enough,pos_all,classified,zones_passed,indicator,role,frame,key,params,min_t,min_mean,instrument
+S016b3a91fe74|BCHUSD|H4,True,False,False,0,ai_st_knn,signal,STD,st_long_mark,{},-0.0908778,-0.0188488,BCHUSD
+S016b3a91fe74|CA60|H4,False,False,False,0,ai_st_knn,signal,STD,st_long_mark,{},,,CA60
+S016b3a91fe74|ETHUSD|H4,True,False,False,0,ai_st_knn,signal,STD,st_long_mark,{},-0.175059,-0.0331086,ETHUSD
+S016b3a91fe74|LDSugar|H4,False,False,False,0,ai_st_knn,signal,STD,st_long_mark,{},-1.95223,-0.273689,LDSugar
+S016b3a91fe74|LTCUSD|H4,True,False,False,0,ai_st_knn,signal,STD,st_long_mark,{},-1.98306,-0.281107,LTCUSD
+S016b3a91fe74|NatGas|H4,True,True,False,0,ai_st_knn,signal,STD,st_long_mark,{},0.657788,0.0713146,NatGas
+S016b3a91fe74|SpotBrent|H4,True,False,False,0,ai_st_knn,signal,STD,st_long_mark,{},-1.60197,-0.176906,SpotBrent
+S016b3a91fe74|XAUCHF|H4,False,False,False,0,ai_st_knn,signal,STD,st_long_mark,{},0.670558,0.171818,XAUCHF
+S016b3a91fe74|XAUGBP|H4,False,False,False,0,ai_st_knn,signal,STD,st_long_mark,{},-1.64608,-0.316912,XAUGBP
+S016b3a91fe74|XAUJPY|H4,False,False,False,0,ai_st_knn,signal,STD,st_long_mark,{},-1.05724,-0.239258,XAUJPY
+S060df5234e14|BCHUSD|H4,False,False,False,0,pattern_scan,signal,STD,bull_signal,{},-2.80787,-0.470173,BCHUSD
+S060df5234e14|CA60|H4,False,False,False,0,pattern_scan,signal,STD,bull_signal,{},-0.560966,-0.254092,CA60
+S060df5234e14|ETHUSD|H4,False,False,False,0,pattern_scan,signal,STD,bull_signal,{},-1.44621,-0.465225,ETHUSD
+S060df5234e14|LDSugar|H4,False,False,False,0,pattern_scan,signal,STD,bull_signal,{},-7.90136,-0.887658,LDSugar
+S060df5234e14|LTCUSD|H4,False,False,False,0,pattern_scan,signal,STD,bull_signal,{},-3.93671,-0.589026,LTCUSD
+S060df5234e14|NatGas|H4,False,False,False,0,pattern_scan,signal,STD,bull_signal,{},-10.7662,-1.06043,NatGas
+S060df5234e14|SpotBrent|H4,False,False,False,0,pattern_scan,signal,STD,bull_signal,{},-1.2197,-0.478963,SpotBrent
+S060df5234e14|XAUCHF|H4,False,False,False,0,pattern_scan,signal,STD,bull_signal,{},-5.77018,-0.79723,XAUCHF
+S060df5234e14|XAUGBP|H4,False,False,False,0,pattern_scan,signal,STD,bull_signal,{},-0.653069,-0.209729,XAUGBP
+S060df5234e14|XAUJPY|H4,False,False,False,0,pattern_scan,signal,STD,bull_signal,{},-0.489816,-0.297804,XAUJPY
+S0bca9c2393b2|BCHUSD|H4,True,False,False,1,cm_ultima,signal,STD,price_cross_up_1,{},-0.71527,-0.0612824,BCHUSD
+S0bca9c2393b2|CA60|H4,False,False,False,0,cm_ultima,signal,STD,price_cross_up_1,{},-0.637177,-0.10289,CA60
+S0bca9c2393b2|ETHUSD|H4,True,True,False,0,cm_ultima,signal,STD,price_cross_up_1,{},0.763924,0.0785201,ETHUSD
+S0bca9c2393b2|LDSugar|H4,False,False,False,0,cm_ultima,signal,STD,price_cross_up_1,{},-2.05297,-0.183529,LDSugar
+S0bca9c2393b2|LTCUSD|H4,True,False,False,0,cm_ultima,signal,STD,price_cross_up_1,{},-2.96974,-0.15566,LTCUSD
+S0bca9c2393b2|NatGas|H4,True,False,False,0,cm_ultima,signal,STD,price_cross_up_1,{},-1.20938,-0.0748494,NatGas
+S0bca9c2393b2|SpotBrent|H4,True,False,False,0,cm_ultima,signal,STD,price_cross_up_1,{},-1.20746,-0.0745217,SpotBrent
+S0bca9c2393b2|XAUCHF|H4,True,False,False,0,cm_ultima,signal,STD,price_cross_up_1,{},-0.764407,-0.0696804,XAUCHF
+S0bca9c2393b2|XAUGBP|H4,True,False,False,0,cm_ultima,signal,STD,price_cross_up_1,{},-1.04339,-0.0858181,XAUGBP
+S0bca9c2393b2|XAUJPY|H4,True,False,False,0,cm_ultima,signal,STD,price_cross_up_1,{},-0.657876,-0.0832268,XAUJPY
+S10e967cbc7fc|BCHUSD|H4,False,False,False,0,pro_scalper,signal,STD,strong_buy_start,{},0.537859,0.238007,BCHUSD
+S10e967cbc7fc|CA60|H4,False,False,False,0,pro_scalper,signal,STD,strong_buy_start,{},-0.246745,-1.13053,CA60
+S10e967cbc7fc|ETHUSD|H4,False,False,False,0,pro_scalper,signal,STD,strong_buy_start,{},-0.788106,-0.288655,ETHUSD
+S10e967cbc7fc|LDSugar|H4,False,False,False,0,pro_scalper,signal,STD,strong_buy_start,{},0.0437821,-1.0,LDSugar
+S10e967cbc7fc|LTCUSD|H4,False,False,False,0,pro_scalper,signal,STD,strong_buy_start,{},-4.07649,-0.670001,LTCUSD
+S10e967cbc7fc|NatGas|H4,False,False,False,0,pro_scalper,signal,STD,strong_buy_start,{},-2.79774,-0.638892,NatGas
+S10e967cbc7fc|SpotBrent|H4,False,False,False,0,pro_scalper,signal,STD,strong_buy_start,{},-1.36715,-0.506107,SpotBrent
+S10e967cbc7fc|XAUCHF|H4,False,False,False,0,pro_scalper,signal,STD,strong_buy_start,{},-1.69306,-0.540458,XAUCHF
+S10e967cbc7fc|XAUGBP|H4,False,False,False,0,pro_scalper,signal,STD,strong_buy_start,{},-6.71504,-0.791733,XAUGBP
+S10e967cbc7fc|XAUJPY|H4,False,False,False,0,pro_scalper,signal,STD,strong_buy_start,{},-1.36736,-0.354112,XAUJPY
+S1550c16142bc|BCHUSD|H4,False,False,False,0,sr_logreg,zone,STD,res_break,{},-2.4898,-1.0,BCHUSD
+S1550c16142bc|CA60|H4,False,False,False,0,sr_logreg,zone,STD,res_break,{},,-1.02294,CA60
+S1550c16142bc|ETHUSD|H4,False,False,False,0,sr_logreg,zone,STD,res_break,{},-14.0,-1.0,ETHUSD
+S1550c16142bc|LDSugar|H4,False,False,False,0,sr_logreg,zone,STD,res_break,{},-11.8468,-1.04961,LDSugar
+S1550c16142bc|LTCUSD|H4,False,False,False,0,sr_logreg,zone,STD,res_break,{},-4.21297,-1.0,LTCUSD
+S1550c16142bc|NatGas|H4,False,False,False,0,sr_logreg,zone,STD,res_break,{},-3.65147,-1.0,NatGas
+S1550c16142bc|SpotBrent|H4,False,False,False,0,sr_logreg,zone,STD,res_break,{},-12.4746,-1.0,SpotBrent
+S1550c16142bc|XAUCHF|H4,False,False,False,0,sr_logreg,zone,STD,res_break,{},-0.958933,-1.0,XAUCHF
+S1550c16142bc|XAUGBP|H4,False,False,False,0,sr_logreg,zone,STD,res_break,{},0.407247,-1.0,XAUGBP
+S1550c16142bc|XAUJPY|H4,False,False,False,0,sr_logreg,zone,STD,res_break,{},-0.973578,-0.437532,XAUJPY
+S16d8c8d2137e|BCHUSD|H4,False,False,False,0,ict_turtle,signal,OWN,buy,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",1.46083,0.26884,BCHUSD
+S16d8c8d2137e|CA60|H4,False,False,False,0,ict_turtle,signal,OWN,buy,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.15032,-0.362408,CA60
+S16d8c8d2137e|ETHUSD|H4,False,False,False,0,ict_turtle,signal,OWN,buy,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.81691,-0.278282,ETHUSD
+S16d8c8d2137e|LDSugar|H4,False,False,False,0,ict_turtle,signal,OWN,buy,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-0.290779,-0.0771903,LDSugar
+S16d8c8d2137e|LTCUSD|H4,False,False,False,0,ict_turtle,signal,OWN,buy,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.60146,-0.241801,LTCUSD
+S16d8c8d2137e|NatGas|H4,False,False,False,0,ict_turtle,signal,OWN,buy,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.97102,-0.219315,NatGas
+S16d8c8d2137e|SpotBrent|H4,False,False,False,0,ict_turtle,signal,OWN,buy,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-0.775741,-0.60049,SpotBrent
+S16d8c8d2137e|XAUCHF|H4,False,False,False,0,ict_turtle,signal,OWN,buy,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-0.461353,-0.0792363,XAUCHF
+S16d8c8d2137e|XAUGBP|H4,False,False,False,0,ict_turtle,signal,OWN,buy,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-2.35311,-1.0,XAUGBP
+S16d8c8d2137e|XAUJPY|H4,False,False,False,0,ict_turtle,signal,OWN,buy,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.17832,-0.236755,XAUJPY
+S1940e8bdf8a5|BCHUSD|H4,False,False,False,0,tma_overlay,direction,STD,a,{},-3.17116,-0.550482,BCHUSD
+S1940e8bdf8a5|CA60|H4,False,False,False,0,tma_overlay,direction,STD,a,{},-0.451561,-0.572249,CA60
+S1940e8bdf8a5|ETHUSD|H4,False,False,False,0,tma_overlay,direction,STD,a,{},0.144974,0.0895905,ETHUSD
+S1940e8bdf8a5|LDSugar|H4,False,False,False,0,tma_overlay,direction,STD,a,{},-3.44727,-0.509191,LDSugar
+S1940e8bdf8a5|LTCUSD|H4,False,False,False,0,tma_overlay,direction,STD,a,{},-3.2389,-0.441278,LTCUSD
+S1940e8bdf8a5|NatGas|H4,False,False,False,0,tma_overlay,direction,STD,a,{},-0.115414,-0.0357531,NatGas
+S1940e8bdf8a5|SpotBrent|H4,False,False,False,0,tma_overlay,direction,STD,a,{},-1.56555,-0.357461,SpotBrent
+S1940e8bdf8a5|XAUCHF|H4,False,False,False,0,tma_overlay,direction,STD,a,{},-4.22611,-0.580801,XAUCHF
+S1940e8bdf8a5|XAUGBP|H4,False,False,False,0,tma_overlay,direction,STD,a,{},-4.02133,-0.590332,XAUGBP
+S1940e8bdf8a5|XAUJPY|H4,False,False,False,0,tma_overlay,direction,STD,a,{},-3.14563,-0.477262,XAUJPY
+S1c3440235607|BCHUSD|H4,False,False,False,0,ict_turtle,signal,OWN,buy,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",0.684538,0.136587,BCHUSD
+S1c3440235607|CA60|H4,False,False,False,0,ict_turtle,signal,OWN,buy,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-2.10917,-0.532282,CA60
+S1c3440235607|ETHUSD|H4,False,False,False,0,ict_turtle,signal,OWN,buy,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.58096,-0.256339,ETHUSD
+S1c3440235607|LDSugar|H4,False,False,False,0,ict_turtle,signal,OWN,buy,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.08903,-0.28953,LDSugar
+S1c3440235607|LTCUSD|H4,False,False,False,0,ict_turtle,signal,OWN,buy,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-2.35819,-0.378298,LTCUSD
+S1c3440235607|NatGas|H4,False,False,False,0,ict_turtle,signal,OWN,buy,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-0.531657,-0.155885,NatGas
+S1c3440235607|SpotBrent|H4,False,False,False,0,ict_turtle,signal,OWN,buy,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.53656,-0.543417,SpotBrent
+S1c3440235607|XAUCHF|H4,False,False,False,0,ict_turtle,signal,OWN,buy,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-0.696332,-0.608903,XAUCHF
+S1c3440235607|XAUGBP|H4,False,False,False,0,ict_turtle,signal,OWN,buy,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-2.03048,-1.0,XAUGBP
+S1c3440235607|XAUJPY|H4,False,False,False,0,ict_turtle,signal,OWN,buy,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-0.716691,-0.112099,XAUJPY
+S1f05f5aa020d|BCHUSD|H4,False,False,False,0,supertrend,signal,STD,buy,{},-0.570491,-0.100577,BCHUSD
+S1f05f5aa020d|CA60|H4,False,False,False,0,supertrend,signal,STD,buy,{},-0.198207,-0.0713595,CA60
+S1f05f5aa020d|ETHUSD|H4,False,False,False,0,supertrend,signal,STD,buy,{},-0.0567587,-0.0173551,ETHUSD
+S1f05f5aa020d|LDSugar|H4,False,False,False,0,supertrend,signal,STD,buy,{},0.454963,0.133799,LDSugar
+S1f05f5aa020d|LTCUSD|H4,False,False,False,0,supertrend,signal,STD,buy,{},-1.87832,-0.366928,LTCUSD
+S1f05f5aa020d|NatGas|H4,False,False,False,0,supertrend,signal,STD,buy,{},-1.98733,-0.209801,NatGas
+S1f05f5aa020d|SpotBrent|H4,False,False,False,0,supertrend,signal,STD,buy,{},-1.11155,-0.211164,SpotBrent
+S1f05f5aa020d|XAUCHF|H4,False,False,False,1,supertrend,signal,STD,buy,{},-1.68777,-0.354097,XAUCHF
+S1f05f5aa020d|XAUGBP|H4,False,False,False,0,supertrend,signal,STD,buy,{},-0.689513,-0.227016,XAUGBP
+S1f05f5aa020d|XAUJPY|H4,False,False,False,0,supertrend,signal,STD,buy,{},-0.61704,-0.157195,XAUJPY
+S207275d6207b|BCHUSD|H4,True,False,False,0,ott,direction,STD,a,{},-1.35665,-0.141288,BCHUSD
+S207275d6207b|CA60|H4,False,False,False,0,ott,direction,STD,a,{},0.0546401,0.0195474,CA60
+S207275d6207b|ETHUSD|H4,True,True,False,0,ott,direction,STD,a,{},0.560869,0.119285,ETHUSD
+S207275d6207b|LDSugar|H4,False,False,False,0,ott,direction,STD,a,{},-0.152273,-0.0382752,LDSugar
+S207275d6207b|LTCUSD|H4,True,False,False,0,ott,direction,STD,a,{},-1.93271,-0.245936,LTCUSD
+S207275d6207b|NatGas|H4,True,True,False,1,ott,direction,STD,a,{},0.143855,0.0161988,NatGas
+S207275d6207b|SpotBrent|H4,True,False,False,0,ott,direction,STD,a,{},-1.87544,-0.285773,SpotBrent
+S207275d6207b|XAUCHF|H4,False,False,False,0,ott,direction,STD,a,{},-0.580577,-0.223014,XAUCHF
+S207275d6207b|XAUGBP|H4,False,False,False,0,ott,direction,STD,a,{},-4.46367,-0.735092,XAUGBP
+S207275d6207b|XAUJPY|H4,False,False,False,0,ott,direction,STD,a,{},0.225149,0.086021,XAUJPY
+S2991b41e9183|BCHUSD|H4,False,False,False,0,ict_unicorn,signal,STD,overlap_bull,"{""window_from"": ""first_ready""}",,-1.0,BCHUSD
+S2991b41e9183|CA60|H4,False,False,False,0,ict_unicorn,signal,STD,overlap_bull,"{""window_from"": ""first_ready""}",,-1.10431,CA60
+S2991b41e9183|ETHUSD|H4,False,False,False,0,ict_unicorn,signal,STD,overlap_bull,"{""window_from"": ""first_ready""}",-2.9963,-1.0,ETHUSD
+S2991b41e9183|LDSugar|H4,False,False,False,0,ict_unicorn,signal,STD,overlap_bull,"{""window_from"": ""first_ready""}",,-1.26344,LDSugar
+S2991b41e9183|LTCUSD|H4,False,False,False,0,ict_unicorn,signal,STD,overlap_bull,"{""window_from"": ""first_ready""}",-8.68295,-1.0,LTCUSD
+S2991b41e9183|NatGas|H4,False,False,False,0,ict_unicorn,signal,STD,overlap_bull,"{""window_from"": ""first_ready""}",-9.35997,-1.0,NatGas
+S2991b41e9183|SpotBrent|H4,False,False,False,0,ict_unicorn,signal,STD,overlap_bull,"{""window_from"": ""first_ready""}",0.787118,-1.0,SpotBrent
+S2991b41e9183|XAUCHF|H4,False,False,False,0,ict_unicorn,signal,STD,overlap_bull,"{""window_from"": ""first_ready""}",,-1.0,XAUCHF
+S2991b41e9183|XAUGBP|H4,False,False,False,0,ict_unicorn,signal,STD,overlap_bull,"{""window_from"": ""first_ready""}",,-1.0,XAUGBP
+S2991b41e9183|XAUJPY|H4,False,False,False,0,ict_unicorn,signal,STD,overlap_bull,"{""window_from"": ""first_ready""}",-2.17581,-1.0,XAUJPY
+S2c52870d5cc6|BCHUSD|H4,False,False,False,0,pattern_scan,signal,OWN,pat_ihs,{},-1.81465,-1.0,BCHUSD
+S2c52870d5cc6|CA60|H4,False,False,False,0,pattern_scan,signal,OWN,pat_ihs,{},,-0.0883732,CA60
+S2c52870d5cc6|ETHUSD|H4,False,False,False,0,pattern_scan,signal,OWN,pat_ihs,{},,-0.143629,ETHUSD
+S2c52870d5cc6|LDSugar|H4,False,False,False,0,pattern_scan,signal,OWN,pat_ihs,{},0.647473,0.123662,LDSugar
+S2c52870d5cc6|LTCUSD|H4,False,False,False,0,pattern_scan,signal,OWN,pat_ihs,{},0.736188,-0.34011,LTCUSD
+S2c52870d5cc6|NatGas|H4,False,False,False,0,pattern_scan,signal,OWN,pat_ihs,{},-2.17727,-0.531442,NatGas
+S2c52870d5cc6|SpotBrent|H4,False,False,False,0,pattern_scan,signal,OWN,pat_ihs,{},,0.186487,SpotBrent
+S2c52870d5cc6|XAUCHF|H4,False,False,False,0,pattern_scan,signal,OWN,pat_ihs,{},,-0.252752,XAUCHF
+S2c52870d5cc6|XAUGBP|H4,False,False,False,0,pattern_scan,signal,OWN,pat_ihs,{},,-0.575441,XAUGBP
+S2c52870d5cc6|XAUJPY|H4,False,False,False,0,pattern_scan,signal,OWN,pat_ihs,{},0.530087,-0.509208,XAUJPY
+S32cd070e7c9d|BCHUSD|H4,False,False,False,0,pattern_scan,signal,STD,pat_wf,{},,-1.0,BCHUSD
+S32cd070e7c9d|CA60|H4,False,False,False,0,pattern_scan,signal,STD,pat_wf,{},,-1.0,CA60
+S32cd070e7c9d|ETHUSD|H4,False,False,False,0,pattern_scan,signal,STD,pat_wf,{},,-1.0,ETHUSD
+S32cd070e7c9d|LDSugar|H4,False,False,False,0,pattern_scan,signal,STD,pat_wf,{},,-1.11272,LDSugar
+S32cd070e7c9d|LTCUSD|H4,False,False,False,0,pattern_scan,signal,STD,pat_wf,{},,-1.0,LTCUSD
+S32cd070e7c9d|NatGas|H4,False,False,False,0,pattern_scan,signal,STD,pat_wf,{},0.461077,-1.0,NatGas
+S32cd070e7c9d|SpotBrent|H4,False,False,False,0,pattern_scan,signal,STD,pat_wf,{},,-1.0,SpotBrent
+S32cd070e7c9d|XAUCHF|H4,False,False,False,0,pattern_scan,signal,STD,pat_wf,{},,-1.0,XAUCHF
+S32cd070e7c9d|XAUGBP|H4,False,False,False,0,pattern_scan,signal,STD,pat_wf,{},,-1.0,XAUGBP
+S32cd070e7c9d|XAUJPY|H4,False,False,False,0,pattern_scan,signal,STD,pat_wf,{},,-1.0,XAUJPY
+S36ef39001970|BCHUSD|H4,True,False,False,1,nw_rqk,signal,STD,bullish_cross,{},-1.0906,-0.153945,BCHUSD
+S36ef39001970|CA60|H4,False,False,False,0,nw_rqk,signal,STD,bullish_cross,{},-0.690505,-0.17971,CA60
+S36ef39001970|ETHUSD|H4,True,True,False,0,nw_rqk,signal,STD,bullish_cross,{},0.542643,0.110651,ETHUSD
+S36ef39001970|LDSugar|H4,False,False,False,0,nw_rqk,signal,STD,bullish_cross,{},-1.57591,-0.254175,LDSugar
+S36ef39001970|LTCUSD|H4,True,False,False,0,nw_rqk,signal,STD,bullish_cross,{},-2.31042,-0.303999,LTCUSD
+S36ef39001970|NatGas|H4,True,False,False,0,nw_rqk,signal,STD,bullish_cross,{},-0.445464,-0.0410129,NatGas
+S36ef39001970|SpotBrent|H4,True,False,False,0,nw_rqk,signal,STD,bullish_cross,{},-1.69568,-0.214874,SpotBrent
+S36ef39001970|XAUCHF|H4,True,False,False,0,nw_rqk,signal,STD,bullish_cross,{},-1.20455,-0.17637,XAUCHF
+S36ef39001970|XAUGBP|H4,True,False,False,0,nw_rqk,signal,STD,bullish_cross,{},-0.888067,-0.135078,XAUGBP
+S36ef39001970|XAUJPY|H4,True,False,False,0,nw_rqk,signal,STD,bullish_cross,{},-2.20072,-0.35034,XAUJPY
+S3ee14980c46d|BCHUSD|H4,False,False,False,0,sr_logreg,zone,STD,,{},-5.49339,-0.660484,BCHUSD
+S3ee14980c46d|CA60|H4,False,False,False,0,sr_logreg,zone,STD,,{},,-1.0,CA60
+S3ee14980c46d|ETHUSD|H4,False,False,False,0,sr_logreg,zone,STD,,{},-1.46657,-0.876516,ETHUSD
+S3ee14980c46d|LDSugar|H4,False,False,False,0,sr_logreg,zone,STD,,{},-3.79385,-1.04961,LDSugar
+S3ee14980c46d|LTCUSD|H4,False,False,False,0,sr_logreg,zone,STD,,{},-5.67624,-0.840317,LTCUSD
+S3ee14980c46d|NatGas|H4,False,False,False,0,sr_logreg,zone,STD,,{},-0.568438,-0.880764,NatGas
+S3ee14980c46d|SpotBrent|H4,False,False,False,0,sr_logreg,zone,STD,,{},-0.925105,-0.562988,SpotBrent
+S3ee14980c46d|XAUCHF|H4,False,False,False,0,sr_logreg,zone,STD,,{},-7.14302,-0.799072,XAUCHF
+S3ee14980c46d|XAUGBP|H4,False,False,False,0,sr_logreg,zone,STD,,{},0.0315978,-0.948565,XAUGBP
+S3ee14980c46d|XAUJPY|H4,False,False,False,0,sr_logreg,zone,STD,,{},-1.23888,-0.385327,XAUJPY
+S435fffa1f1a9|BCHUSD|H4,True,False,False,0,zlma_levels,direction,STD,a,{},-1.523,-0.108153,BCHUSD
+S435fffa1f1a9|CA60|H4,False,False,False,0,zlma_levels,direction,STD,a,{},-0.0892456,-0.0173638,CA60
+S435fffa1f1a9|ETHUSD|H4,True,False,False,0,zlma_levels,direction,STD,a,{},-1.23196,-0.0791289,ETHUSD
+S435fffa1f1a9|LDSugar|H4,True,False,False,0,zlma_levels,direction,STD,a,{},-0.764886,-0.0671436,LDSugar
+S435fffa1f1a9|LTCUSD|H4,True,False,False,0,zlma_levels,direction,STD,a,{},-2.34097,-0.120314,LTCUSD
+S435fffa1f1a9|NatGas|H4,True,False,False,0,zlma_levels,direction,STD,a,{},-1.46681,-0.0891749,NatGas
+S435fffa1f1a9|SpotBrent|H4,True,False,False,0,zlma_levels,direction,STD,a,{},-0.484654,-0.0283168,SpotBrent
+S435fffa1f1a9|XAUCHF|H4,True,False,False,0,zlma_levels,direction,STD,a,{},-1.16232,-0.0883885,XAUCHF
+S435fffa1f1a9|XAUGBP|H4,True,False,False,0,zlma_levels,direction,STD,a,{},-2.07872,-0.178312,XAUGBP
+S435fffa1f1a9|XAUJPY|H4,True,False,False,0,zlma_levels,direction,STD,a,{},-1.01801,-0.0908875,XAUJPY
+S4af7623430ca|BCHUSD|H4,True,False,False,0,ai_neural_trend,signal,STD,buy,{},-1.19007,-0.135246,BCHUSD
+S4af7623430ca|CA60|H4,False,False,False,0,ai_neural_trend,signal,STD,buy,{},-1.16677,-0.304773,CA60
+S4af7623430ca|ETHUSD|H4,True,True,False,0,ai_neural_trend,signal,STD,buy,{},0.446329,0.0798703,ETHUSD
+S4af7623430ca|LDSugar|H4,False,False,False,0,ai_neural_trend,signal,STD,buy,{},-2.18385,-0.266387,LDSugar
+S4af7623430ca|LTCUSD|H4,True,False,False,0,ai_neural_trend,signal,STD,buy,{},-2.24013,-0.249908,LTCUSD
+S4af7623430ca|NatGas|H4,True,False,False,0,ai_neural_trend,signal,STD,buy,{},-0.58009,-0.0526658,NatGas
+S4af7623430ca|SpotBrent|H4,True,False,False,0,ai_neural_trend,signal,STD,buy,{},-0.983171,-0.128127,SpotBrent
+S4af7623430ca|XAUCHF|H4,False,False,False,0,ai_neural_trend,signal,STD,buy,{},0.076741,0.0182079,XAUCHF
+S4af7623430ca|XAUGBP|H4,True,False,False,0,ai_neural_trend,signal,STD,buy,{},-0.974289,-0.175236,XAUGBP
+S4af7623430ca|XAUJPY|H4,True,False,False,0,ai_neural_trend,signal,STD,buy,{},-1.15998,-0.209916,XAUJPY
+S57298fb2e6c9|BCHUSD|H4,True,False,False,0,tma_overlay,signal,STD,engulf_bull,{},-2.50793,-0.175668,BCHUSD
+S57298fb2e6c9|CA60|H4,False,False,False,0,tma_overlay,signal,STD,engulf_bull,{},-2.27742,-0.231865,CA60
+S57298fb2e6c9|ETHUSD|H4,True,False,False,0,tma_overlay,signal,STD,engulf_bull,{},-0.711436,-0.0507049,ETHUSD
+S57298fb2e6c9|LDSugar|H4,False,False,False,0,tma_overlay,signal,STD,engulf_bull,{},-1.64839,-0.278292,LDSugar
+S57298fb2e6c9|LTCUSD|H4,True,False,False,0,tma_overlay,signal,STD,engulf_bull,{},-2.52048,-0.0995952,LTCUSD
+S57298fb2e6c9|NatGas|H4,True,False,False,0,tma_overlay,signal,STD,engulf_bull,{},-1.19049,-0.0692871,NatGas
+S57298fb2e6c9|SpotBrent|H4,True,False,False,0,tma_overlay,signal,STD,engulf_bull,{},-1.89134,-0.165489,SpotBrent
+S57298fb2e6c9|XAUCHF|H4,True,False,False,0,tma_overlay,signal,STD,engulf_bull,{},-0.502994,-0.0441172,XAUCHF
+S57298fb2e6c9|XAUGBP|H4,True,False,False,0,tma_overlay,signal,STD,engulf_bull,{},-1.17653,-0.0997856,XAUGBP
+S57298fb2e6c9|XAUJPY|H4,True,False,False,0,tma_overlay,signal,STD,engulf_bull,{},-0.266884,-0.0222139,XAUJPY
+S581c1698ebb0|BCHUSD|H4,False,False,False,0,pro_scalper,signal,STD,early_buy_start,{},0.233698,0.0635117,BCHUSD
+S581c1698ebb0|CA60|H4,False,False,False,0,pro_scalper,signal,STD,early_buy_start,{},-4.14154,-0.728275,CA60
+S581c1698ebb0|ETHUSD|H4,False,False,False,0,pro_scalper,signal,STD,early_buy_start,{},0.595474,0.230868,ETHUSD
+S581c1698ebb0|LDSugar|H4,False,False,False,0,pro_scalper,signal,STD,early_buy_start,{},-1.39524,-0.464393,LDSugar
+S581c1698ebb0|LTCUSD|H4,False,False,False,0,pro_scalper,signal,STD,early_buy_start,{},-3.27656,-0.434741,LTCUSD
+S581c1698ebb0|NatGas|H4,False,False,False,0,pro_scalper,signal,STD,early_buy_start,{},-1.78829,-0.263508,NatGas
+S581c1698ebb0|SpotBrent|H4,False,False,False,0,pro_scalper,signal,STD,early_buy_start,{},-3.96366,-0.504863,SpotBrent
+S581c1698ebb0|XAUCHF|H4,False,False,False,0,pro_scalper,signal,STD,early_buy_start,{},-0.782794,-0.290454,XAUCHF
+S581c1698ebb0|XAUGBP|H4,False,False,False,0,pro_scalper,signal,STD,early_buy_start,{},-1.28216,-0.287977,XAUGBP
+S581c1698ebb0|XAUJPY|H4,False,False,False,0,pro_scalper,signal,STD,early_buy_start,{},0.200529,0.0867513,XAUJPY
+S5874ffb463b9|BCHUSD|H4,True,False,False,0,ut_bot,signal,OWN,buy,{},-2.40159,-0.125833,BCHUSD
+S5874ffb463b9|CA60|H4,True,False,False,0,ut_bot,signal,OWN,buy,{},-1.56049,-0.219047,CA60
+S5874ffb463b9|ETHUSD|H4,True,False,False,0,ut_bot,signal,OWN,buy,{},-4.07139,-0.20086,ETHUSD
+S5874ffb463b9|LDSugar|H4,True,False,False,0,ut_bot,signal,OWN,buy,{},-1.7492,-0.116806,LDSugar
+S5874ffb463b9|LTCUSD|H4,True,False,False,0,ut_bot,signal,OWN,buy,{},-3.6577,-0.199,LTCUSD
+S5874ffb463b9|NatGas|H4,True,True,False,0,ut_bot,signal,OWN,buy,{},0.317527,0.0167858,NatGas
+S5874ffb463b9|SpotBrent|H4,True,False,False,0,ut_bot,signal,OWN,buy,{},-1.00994,-0.0626433,SpotBrent
+S5874ffb463b9|XAUCHF|H4,True,False,False,0,ut_bot,signal,OWN,buy,{},-2.13835,-0.157945,XAUCHF
+S5874ffb463b9|XAUGBP|H4,True,False,False,0,ut_bot,signal,OWN,buy,{},-0.982154,-0.0690067,XAUGBP
+S5874ffb463b9|XAUJPY|H4,True,False,False,0,ut_bot,signal,OWN,buy,{},-1.01775,-0.0836278,XAUJPY
+S58f5f32fd641|BCHUSD|H4,False,False,False,0,cm_slingshot,signal,STD,entry_up,{},-0.531716,-0.20336,BCHUSD
+S58f5f32fd641|CA60|H4,False,False,False,0,cm_slingshot,signal,STD,entry_up,{},-0.69748,-0.369658,CA60
+S58f5f32fd641|ETHUSD|H4,False,False,False,0,cm_slingshot,signal,STD,entry_up,{},0.30794,0.128318,ETHUSD
+S58f5f32fd641|LDSugar|H4,False,False,False,0,cm_slingshot,signal,STD,entry_up,{},-5.63566,-0.902289,LDSugar
+S58f5f32fd641|LTCUSD|H4,False,False,False,0,cm_slingshot,signal,STD,entry_up,{},-2.73798,-0.500195,LTCUSD
+S58f5f32fd641|NatGas|H4,False,False,False,0,cm_slingshot,signal,STD,entry_up,{},0.182799,0.154848,NatGas
+S58f5f32fd641|SpotBrent|H4,False,False,False,0,cm_slingshot,signal,STD,entry_up,{},-1.72823,-0.353688,SpotBrent
+S58f5f32fd641|XAUCHF|H4,False,False,False,0,cm_slingshot,signal,STD,entry_up,{},-5.21157,-0.766608,XAUCHF
+S58f5f32fd641|XAUGBP|H4,False,False,False,0,cm_slingshot,signal,STD,entry_up,{},-6.8319,-0.807372,XAUGBP
+S58f5f32fd641|XAUJPY|H4,False,False,False,0,cm_slingshot,signal,STD,entry_up,{},-0.440435,-0.248287,XAUJPY
+S5f3838604a7c|BCHUSD|H4,True,False,False,0,nw_rqk,signal,STD,bullish_change,{},-1.07102,-0.0962004,BCHUSD
+S5f3838604a7c|CA60|H4,False,False,False,0,nw_rqk,signal,STD,bullish_change,{},-2.08159,-0.289762,CA60
+S5f3838604a7c|ETHUSD|H4,True,True,False,0,nw_rqk,signal,STD,bullish_change,{},0.253079,0.0209905,ETHUSD
+S5f3838604a7c|LDSugar|H4,True,False,False,0,nw_rqk,signal,STD,bullish_change,{},-1.43494,-0.136486,LDSugar
+S5f3838604a7c|LTCUSD|H4,True,False,False,0,nw_rqk,signal,STD,bullish_change,{},-3.33124,-0.163929,LTCUSD
+S5f3838604a7c|NatGas|H4,True,False,False,0,nw_rqk,signal,STD,bullish_change,{},-0.492494,-0.0328799,NatGas
+S5f3838604a7c|SpotBrent|H4,True,False,False,0,nw_rqk,signal,STD,bullish_change,{},-0.765023,-0.0662059,SpotBrent
+S5f3838604a7c|XAUCHF|H4,True,False,False,0,nw_rqk,signal,STD,bullish_change,{},-0.99451,-0.0741933,XAUCHF
+S5f3838604a7c|XAUGBP|H4,True,False,False,0,nw_rqk,signal,STD,bullish_change,{},-1.70639,-0.125779,XAUGBP
+S5f3838604a7c|XAUJPY|H4,True,False,False,0,nw_rqk,signal,STD,bullish_change,{},-1.3549,-0.149911,XAUJPY
+S63284267ea38|BCHUSD|H4,False,False,False,0,ict_turtle,signal,STD,buy,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-0.325881,-0.170399,BCHUSD
+S63284267ea38|CA60|H4,False,False,False,0,ict_turtle,signal,STD,buy,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-0.781696,-0.423044,CA60
+S63284267ea38|ETHUSD|H4,False,False,False,0,ict_turtle,signal,STD,buy,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.42583,-0.513956,ETHUSD
+S63284267ea38|LDSugar|H4,False,False,False,0,ict_turtle,signal,STD,buy,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",0.267195,0.132937,LDSugar
+S63284267ea38|LTCUSD|H4,False,False,False,0,ict_turtle,signal,STD,buy,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.73838,-0.542027,LTCUSD
+S63284267ea38|NatGas|H4,False,False,False,0,ict_turtle,signal,STD,buy,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.504,-0.448445,NatGas
+S63284267ea38|SpotBrent|H4,False,False,False,0,ict_turtle,signal,STD,buy,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-0.215258,-1.10717,SpotBrent
+S63284267ea38|XAUCHF|H4,False,False,False,0,ict_turtle,signal,STD,buy,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",0.773027,-1.0,XAUCHF
+S63284267ea38|XAUGBP|H4,False,False,False,0,ict_turtle,signal,STD,buy,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.96316,-1.0,XAUGBP
+S63284267ea38|XAUJPY|H4,False,False,False,0,ict_turtle,signal,STD,buy,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-0.433621,-0.194444,XAUJPY
+S641efa520ee7|BCHUSD|H4,False,False,False,0,pro_scalper,direction,STD,a,{},0.314085,0.111747,BCHUSD
+S641efa520ee7|CA60|H4,False,False,False,0,pro_scalper,direction,STD,a,{},-2.86928,-0.422569,CA60
+S641efa520ee7|ETHUSD|H4,False,False,False,0,pro_scalper,direction,STD,a,{},0.680309,0.13572,ETHUSD
+S641efa520ee7|LDSugar|H4,False,False,False,0,pro_scalper,direction,STD,a,{},-2.95459,-0.465734,LDSugar
+S641efa520ee7|LTCUSD|H4,False,False,False,0,pro_scalper,direction,STD,a,{},-2.76889,-0.280064,LTCUSD
+S641efa520ee7|NatGas|H4,False,False,False,0,pro_scalper,direction,STD,a,{},-1.41789,-0.270358,NatGas
+S641efa520ee7|SpotBrent|H4,False,False,False,0,pro_scalper,direction,STD,a,{},-2.56172,-0.280181,SpotBrent
+S641efa520ee7|XAUCHF|H4,False,False,False,0,pro_scalper,direction,STD,a,{},-1.1683,-0.224146,XAUCHF
+S641efa520ee7|XAUGBP|H4,True,False,False,0,pro_scalper,direction,STD,a,{},-1.25193,-0.172421,XAUGBP
+S641efa520ee7|XAUJPY|H4,False,False,False,0,pro_scalper,direction,STD,a,{},-1.47871,-0.179237,XAUJPY
+S670233176d84|BCHUSD|H4,False,False,False,0,cm_slingshot,signal,STD,pullback_up,{},-1.49556,-0.277784,BCHUSD
+S670233176d84|CA60|H4,False,False,False,0,cm_slingshot,signal,STD,pullback_up,{},-1.61365,-0.508281,CA60
+S670233176d84|ETHUSD|H4,False,False,False,0,cm_slingshot,signal,STD,pullback_up,{},-0.785512,-0.17397,ETHUSD
+S670233176d84|LDSugar|H4,False,False,False,0,cm_slingshot,signal,STD,pullback_up,{},-4.41686,-0.735273,LDSugar
+S670233176d84|LTCUSD|H4,False,False,False,0,cm_slingshot,signal,STD,pullback_up,{},-2.07696,-0.314139,LTCUSD
+S670233176d84|NatGas|H4,False,False,False,0,cm_slingshot,signal,STD,pullback_up,{},0.362055,0.114316,NatGas
+S670233176d84|SpotBrent|H4,False,False,False,0,cm_slingshot,signal,STD,pullback_up,{},-1.22169,-0.187977,SpotBrent
+S670233176d84|XAUCHF|H4,False,False,False,0,cm_slingshot,signal,STD,pullback_up,{},-4.71132,-0.695365,XAUCHF
+S670233176d84|XAUGBP|H4,False,False,False,0,cm_slingshot,signal,STD,pullback_up,{},-1.84168,-0.3711,XAUGBP
+S670233176d84|XAUJPY|H4,False,False,False,0,cm_slingshot,signal,STD,pullback_up,{},-0.146836,-0.0720656,XAUJPY
+S686f48427b20|BCHUSD|H4,True,False,False,0,tma_overlay,signal,STD,strike_bull,{},-1.44226,-0.26913,BCHUSD
+S686f48427b20|CA60|H4,False,False,False,0,tma_overlay,signal,STD,strike_bull,{},-0.0963897,-0.0406019,CA60
+S686f48427b20|ETHUSD|H4,True,True,False,0,tma_overlay,signal,STD,strike_bull,{},0.722079,0.116161,ETHUSD
+S686f48427b20|LDSugar|H4,False,False,False,0,tma_overlay,signal,STD,strike_bull,{},-0.343171,-0.0464984,LDSugar
+S686f48427b20|LTCUSD|H4,True,False,False,0,tma_overlay,signal,STD,strike_bull,{},-2.82378,-0.218927,LTCUSD
+S686f48427b20|NatGas|H4,True,False,False,0,tma_overlay,signal,STD,strike_bull,{},-0.414318,-0.0976821,NatGas
+S686f48427b20|SpotBrent|H4,True,False,False,0,tma_overlay,signal,STD,strike_bull,{},-1.35999,-0.210865,SpotBrent
+S686f48427b20|XAUCHF|H4,True,False,False,0,tma_overlay,signal,STD,strike_bull,{},-3.02726,-0.329634,XAUCHF
+S686f48427b20|XAUGBP|H4,True,False,False,0,tma_overlay,signal,STD,strike_bull,{},-0.608992,-0.104338,XAUGBP
+S686f48427b20|XAUJPY|H4,True,False,False,0,tma_overlay,signal,STD,strike_bull,{},-2.38784,-0.288508,XAUJPY
+S69bd74e6f95f|BCHUSD|H4,False,False,False,0,pattern_scan,signal,STD,pat_tb,{},0.59079,0.598745,BCHUSD
+S69bd74e6f95f|CA60|H4,False,False,False,0,pattern_scan,signal,STD,pat_tb,{},,-1.03476,CA60
+S69bd74e6f95f|ETHUSD|H4,False,False,False,0,pattern_scan,signal,STD,pat_tb,{},1.14208,-1.0,ETHUSD
+S69bd74e6f95f|LDSugar|H4,False,False,False,0,pattern_scan,signal,STD,pat_tb,{},0.37704,-1.0,LDSugar
+S69bd74e6f95f|LTCUSD|H4,False,False,False,0,pattern_scan,signal,STD,pat_tb,{},-2.46963,-1.0,LTCUSD
+S69bd74e6f95f|NatGas|H4,False,False,False,0,pattern_scan,signal,STD,pat_tb,{},-1.88698,-1.12087,NatGas
+S69bd74e6f95f|SpotBrent|H4,False,False,False,0,pattern_scan,signal,STD,pat_tb,{},-1.01448,-0.468892,SpotBrent
+S69bd74e6f95f|XAUCHF|H4,False,False,False,0,pattern_scan,signal,STD,pat_tb,{},-2.48214,-0.712864,XAUCHF
+S69bd74e6f95f|XAUGBP|H4,False,False,False,0,pattern_scan,signal,STD,pat_tb,{},-2.29808,-1.0,XAUGBP
+S69bd74e6f95f|XAUJPY|H4,False,False,False,0,pattern_scan,signal,STD,pat_tb,{},-0.49401,-0.217352,XAUJPY
+S6b1e82d26261|BCHUSD|H4,False,False,False,0,pattern_scan,signal,STD,pat_ihs,{},-291.307,-1.00344,BCHUSD
+S6b1e82d26261|CA60|H4,False,False,False,0,pattern_scan,signal,STD,pat_ihs,{},,-1.16359,CA60
+S6b1e82d26261|ETHUSD|H4,False,False,False,0,pattern_scan,signal,STD,pat_ihs,{},,-1.0,ETHUSD
+S6b1e82d26261|LDSugar|H4,False,False,False,0,pattern_scan,signal,STD,pat_ihs,{},0.419846,-0.864823,LDSugar
+S6b1e82d26261|LTCUSD|H4,False,False,False,0,pattern_scan,signal,STD,pat_ihs,{},-1.22837,-1.0,LTCUSD
+S6b1e82d26261|NatGas|H4,False,False,False,0,pattern_scan,signal,STD,pat_ihs,{},-12.0,-1.0,NatGas
+S6b1e82d26261|SpotBrent|H4,False,False,False,0,pattern_scan,signal,STD,pat_ihs,{},-11.0,-1.0,SpotBrent
+S6b1e82d26261|XAUCHF|H4,False,False,False,0,pattern_scan,signal,STD,pat_ihs,{},,-1.0,XAUCHF
+S6b1e82d26261|XAUGBP|H4,False,False,False,0,pattern_scan,signal,STD,pat_ihs,{},,-1.0,XAUGBP
+S6b1e82d26261|XAUJPY|H4,False,False,False,0,pattern_scan,signal,STD,pat_ihs,{},0.786455,-1.0,XAUJPY
+S6cf1cc8be411|BCHUSD|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",0.364086,0.203729,BCHUSD
+S6cf1cc8be411|CA60|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",0.489479,-1.05165,CA60
+S6cf1cc8be411|ETHUSD|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.60226,-0.459598,ETHUSD
+S6cf1cc8be411|LDSugar|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.13329,-0.460948,LDSugar
+S6cf1cc8be411|LTCUSD|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-0.42035,-0.269654,LTCUSD
+S6cf1cc8be411|NatGas|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.17847,-0.540962,NatGas
+S6cf1cc8be411|SpotBrent|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-0.403293,-1.0,SpotBrent
+S6cf1cc8be411|XAUCHF|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-2.00533,-0.572793,XAUCHF
+S6cf1cc8be411|XAUGBP|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.14106,-1.04144,XAUGBP
+S6cf1cc8be411|XAUJPY|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.5561,-0.60878,XAUJPY
+S73b1ceac430a|BCHUSD|H4,False,False,False,0,pattern_scan,signal,STD,pat_db,{},-1.98417,-0.471322,BCHUSD
+S73b1ceac430a|CA60|H4,False,False,False,0,pattern_scan,signal,STD,pat_db,{},-0.608003,-1.0,CA60
+S73b1ceac430a|ETHUSD|H4,False,False,False,0,pattern_scan,signal,STD,pat_db,{},-1.20693,-0.457468,ETHUSD
+S73b1ceac430a|LDSugar|H4,False,False,False,0,pattern_scan,signal,STD,pat_db,{},-11.2203,-1.01555,LDSugar
+S73b1ceac430a|LTCUSD|H4,False,False,False,0,pattern_scan,signal,STD,pat_db,{},-3.68019,-0.673184,LTCUSD
+S73b1ceac430a|NatGas|H4,False,False,False,0,pattern_scan,signal,STD,pat_db,{},-12.3761,-1.0879,NatGas
+S73b1ceac430a|SpotBrent|H4,False,False,False,0,pattern_scan,signal,STD,pat_db,{},-0.599713,-0.210643,SpotBrent
+S73b1ceac430a|XAUCHF|H4,False,False,False,0,pattern_scan,signal,STD,pat_db,{},-4.21546,-0.815245,XAUCHF
+S73b1ceac430a|XAUGBP|H4,False,False,False,0,pattern_scan,signal,STD,pat_db,{},-1.90635,-0.455956,XAUGBP
+S73b1ceac430a|XAUJPY|H4,False,False,False,0,pattern_scan,signal,STD,pat_db,{},-9.30324,-0.948928,XAUJPY
+S74266b180cf4|BCHUSD|H4,False,False,False,0,pattern_scan,signal,OWN,pat_db,{},-0.0658708,-0.00679284,BCHUSD
+S74266b180cf4|CA60|H4,False,False,False,0,pattern_scan,signal,OWN,pat_db,{},0.525233,-0.350003,CA60
+S74266b180cf4|ETHUSD|H4,False,False,False,0,pattern_scan,signal,OWN,pat_db,{},-2.05903,-0.20362,ETHUSD
+S74266b180cf4|LDSugar|H4,False,False,False,0,pattern_scan,signal,OWN,pat_db,{},-0.632304,-0.167831,LDSugar
+S74266b180cf4|LTCUSD|H4,False,False,False,0,pattern_scan,signal,OWN,pat_db,{},-2.06829,-0.204264,LTCUSD
+S74266b180cf4|NatGas|H4,False,False,False,0,pattern_scan,signal,OWN,pat_db,{},-0.254629,-0.0221377,NatGas
+S74266b180cf4|SpotBrent|H4,False,False,False,0,pattern_scan,signal,OWN,pat_db,{},-0.479504,-0.0471931,SpotBrent
+S74266b180cf4|XAUCHF|H4,False,False,False,0,pattern_scan,signal,OWN,pat_db,{},-0.0845246,-0.0210535,XAUCHF
+S74266b180cf4|XAUGBP|H4,False,False,False,0,pattern_scan,signal,OWN,pat_db,{},-0.173569,-0.0252921,XAUGBP
+S74266b180cf4|XAUJPY|H4,False,False,False,0,pattern_scan,signal,OWN,pat_db,{},-0.278607,-0.0701812,XAUJPY
+S7cb8ebfb9cf2|BCHUSD|H4,True,False,False,0,ott,signal,STD,line_buy,{},-2.61912,-0.195798,BCHUSD
+S7cb8ebfb9cf2|CA60|H4,False,False,False,0,ott,signal,STD,line_buy,{},-1.0966,-0.26357,CA60
+S7cb8ebfb9cf2|ETHUSD|H4,True,False,False,0,ott,signal,STD,line_buy,{},-0.462094,-0.039075,ETHUSD
+S7cb8ebfb9cf2|LDSugar|H4,False,False,False,0,ott,signal,STD,line_buy,{},-1.29245,-0.209778,LDSugar
+S7cb8ebfb9cf2|LTCUSD|H4,True,False,False,0,ott,signal,STD,line_buy,{},-3.31615,-0.327653,LTCUSD
+S7cb8ebfb9cf2|NatGas|H4,True,False,False,0,ott,signal,STD,line_buy,{},-0.256955,-0.0226143,NatGas
+S7cb8ebfb9cf2|SpotBrent|H4,True,False,False,0,ott,signal,STD,line_buy,{},-1.13271,-0.125613,SpotBrent
+S7cb8ebfb9cf2|XAUCHF|H4,False,False,False,0,ott,signal,STD,line_buy,{},-0.760132,-0.233387,XAUCHF
+S7cb8ebfb9cf2|XAUGBP|H4,False,False,False,0,ott,signal,STD,line_buy,{},-0.298763,-0.0821561,XAUGBP
+S7cb8ebfb9cf2|XAUJPY|H4,False,False,False,0,ott,signal,STD,line_buy,{},-1.48844,-0.239071,XAUJPY
+S8130777e0371|BCHUSD|H4,True,False,False,0,ai_neural_trend,direction,STD,a,{},-1.90075,-0.173856,BCHUSD
+S8130777e0371|CA60|H4,False,False,False,0,ai_neural_trend,direction,STD,a,{},-1.11925,-0.271141,CA60
+S8130777e0371|ETHUSD|H4,True,True,False,0,ai_neural_trend,direction,STD,a,{},0.507064,0.0631113,ETHUSD
+S8130777e0371|LDSugar|H4,False,False,False,0,ai_neural_trend,direction,STD,a,{},-2.23713,-0.272017,LDSugar
+S8130777e0371|LTCUSD|H4,True,False,False,0,ai_neural_trend,direction,STD,a,{},-3.05949,-0.242106,LTCUSD
+S8130777e0371|NatGas|H4,True,False,False,0,ai_neural_trend,direction,STD,a,{},-0.553211,-0.0494412,NatGas
+S8130777e0371|SpotBrent|H4,True,False,False,0,ai_neural_trend,direction,STD,a,{},-1.42523,-0.176259,SpotBrent
+S8130777e0371|XAUCHF|H4,False,False,False,0,ai_neural_trend,direction,STD,a,{},-0.386985,-0.084135,XAUCHF
+S8130777e0371|XAUGBP|H4,True,False,False,0,ai_neural_trend,direction,STD,a,{},-1.18443,-0.202514,XAUGBP
+S8130777e0371|XAUJPY|H4,True,False,False,0,ai_neural_trend,direction,STD,a,{},-1.22307,-0.198726,XAUJPY
+S819aeb7f7c2d|BCHUSD|H4,True,False,False,0,ott,signal,STD,price_buy,{},-3.0036,-0.157849,BCHUSD
+S819aeb7f7c2d|CA60|H4,True,False,False,0,ott,signal,STD,price_buy,{},-2.47418,-0.275119,CA60
+S819aeb7f7c2d|ETHUSD|H4,True,False,False,0,ott,signal,STD,price_buy,{},-2.54991,-0.10336,ETHUSD
+S819aeb7f7c2d|LDSugar|H4,True,False,False,0,ott,signal,STD,price_buy,{},-1.4567,-0.093954,LDSugar
+S819aeb7f7c2d|LTCUSD|H4,True,False,False,0,ott,signal,STD,price_buy,{},-3.2514,-0.181076,LTCUSD
+S819aeb7f7c2d|NatGas|H4,True,False,False,0,ott,signal,STD,price_buy,{},-0.291854,-0.014135,NatGas
+S819aeb7f7c2d|SpotBrent|H4,True,False,False,0,ott,signal,STD,price_buy,{},-0.769262,-0.0331482,SpotBrent
+S819aeb7f7c2d|XAUCHF|H4,True,False,False,1,ott,signal,STD,price_buy,{},-0.763173,-0.0749831,XAUCHF
+S819aeb7f7c2d|XAUGBP|H4,True,False,False,0,ott,signal,STD,price_buy,{},-1.0568,-0.100315,XAUGBP
+S819aeb7f7c2d|XAUJPY|H4,True,False,False,0,ott,signal,STD,price_buy,{},-0.59005,-0.0759609,XAUJPY
+S865395fa9243|BCHUSD|H4,False,False,False,0,ict_unicorn,signal,OWN,overlap_bull,"{""window_from"": ""first_ready""}",,,BCHUSD
+S865395fa9243|CA60|H4,False,False,False,0,ict_unicorn,signal,OWN,overlap_bull,"{""window_from"": ""first_ready""}",,,CA60
+S865395fa9243|ETHUSD|H4,False,False,False,0,ict_unicorn,signal,OWN,overlap_bull,"{""window_from"": ""first_ready""}",,,ETHUSD
+S865395fa9243|LDSugar|H4,False,False,False,0,ict_unicorn,signal,OWN,overlap_bull,"{""window_from"": ""first_ready""}",,,LDSugar
+S865395fa9243|LTCUSD|H4,False,False,False,0,ict_unicorn,signal,OWN,overlap_bull,"{""window_from"": ""first_ready""}",,,LTCUSD
+S865395fa9243|NatGas|H4,False,False,False,0,ict_unicorn,signal,OWN,overlap_bull,"{""window_from"": ""first_ready""}",,,NatGas
+S865395fa9243|SpotBrent|H4,False,False,False,0,ict_unicorn,signal,OWN,overlap_bull,"{""window_from"": ""first_ready""}",,,SpotBrent
+S865395fa9243|XAUCHF|H4,False,False,False,0,ict_unicorn,signal,OWN,overlap_bull,"{""window_from"": ""first_ready""}",,,XAUCHF
+S865395fa9243|XAUGBP|H4,False,False,False,0,ict_unicorn,signal,OWN,overlap_bull,"{""window_from"": ""first_ready""}",,,XAUGBP
+S865395fa9243|XAUJPY|H4,False,False,False,0,ict_unicorn,signal,OWN,overlap_bull,"{""window_from"": ""first_ready""}",,,XAUJPY
+S86e535152925|BCHUSD|H4,False,False,False,0,alphatrend,signal,STD,buy_cross,{},0.530753,0.156336,BCHUSD
+S86e535152925|CA60|H4,False,False,False,0,alphatrend,signal,STD,buy_cross,{},-0.70447,-0.225108,CA60
+S86e535152925|ETHUSD|H4,True,True,False,0,alphatrend,signal,STD,buy_cross,{},1.01702,0.249093,ETHUSD
+S86e535152925|LDSugar|H4,False,False,False,0,alphatrend,signal,STD,buy_cross,{},-0.0291837,-0.00817213,LDSugar
+S86e535152925|LTCUSD|H4,True,False,False,0,alphatrend,signal,STD,buy_cross,{},-2.25202,-0.35709,LTCUSD
+S86e535152925|NatGas|H4,False,False,False,0,alphatrend,signal,STD,buy_cross,{},-0.59126,-0.0689372,NatGas
+S86e535152925|SpotBrent|H4,False,False,False,0,alphatrend,signal,STD,buy_cross,{},-2.98489,-0.432268,SpotBrent
+S86e535152925|XAUCHF|H4,False,False,False,0,alphatrend,signal,STD,buy_cross,{},-0.250068,-0.0613669,XAUCHF
+S86e535152925|XAUGBP|H4,False,False,False,0,alphatrend,signal,STD,buy_cross,{},-0.759292,-0.193829,XAUGBP
+S86e535152925|XAUJPY|H4,False,False,False,0,alphatrend,signal,STD,buy_cross,{},0.353685,0.108009,XAUJPY
+S8b186c4480bd|BCHUSD|H4,False,False,False,0,pro_scalper,direction,STD,a,{},0.667423,0.240567,BCHUSD
+S8b186c4480bd|CA60|H4,False,False,False,0,pro_scalper,direction,STD,a,{},-0.0551141,-0.857802,CA60
+S8b186c4480bd|ETHUSD|H4,False,False,False,0,pro_scalper,direction,STD,a,{},-0.18725,-0.0641811,ETHUSD
+S8b186c4480bd|LDSugar|H4,False,False,False,0,pro_scalper,direction,STD,a,{},0.530425,-1.0,LDSugar
+S8b186c4480bd|LTCUSD|H4,False,False,False,0,pro_scalper,direction,STD,a,{},-4.15795,-0.635601,LTCUSD
+S8b186c4480bd|NatGas|H4,False,False,False,0,pro_scalper,direction,STD,a,{},-1.80089,-0.444274,NatGas
+S8b186c4480bd|SpotBrent|H4,False,False,False,0,pro_scalper,direction,STD,a,{},-4.23606,-0.619473,SpotBrent
+S8b186c4480bd|XAUCHF|H4,False,False,False,0,pro_scalper,direction,STD,a,{},-0.796296,-0.303059,XAUCHF
+S8b186c4480bd|XAUGBP|H4,False,False,False,0,pro_scalper,direction,STD,a,{},-2.91432,-0.529081,XAUGBP
+S8b186c4480bd|XAUJPY|H4,False,False,False,0,pro_scalper,direction,STD,a,{},0.146601,0.0763527,XAUJPY
+S8bcf9a77a599|BCHUSD|H4,True,True,False,0,cm_ultima,direction,STD,a,{},0.0568384,0.00673118,BCHUSD
+S8bcf9a77a599|CA60|H4,False,False,False,0,cm_ultima,direction,STD,a,{},-2.28653,-0.351193,CA60
+S8bcf9a77a599|ETHUSD|H4,True,True,False,0,cm_ultima,direction,STD,a,{},0.275581,0.0244241,ETHUSD
+S8bcf9a77a599|LDSugar|H4,False,False,False,0,cm_ultima,direction,STD,a,{},-0.890734,-0.139802,LDSugar
+S8bcf9a77a599|LTCUSD|H4,True,False,False,0,cm_ultima,direction,STD,a,{},-2.17942,-0.156809,LTCUSD
+S8bcf9a77a599|NatGas|H4,True,False,False,0,cm_ultima,direction,STD,a,{},-1.04823,-0.0822554,NatGas
+S8bcf9a77a599|SpotBrent|H4,True,False,False,0,cm_ultima,direction,STD,a,{},-1.49025,-0.193588,SpotBrent
+S8bcf9a77a599|XAUCHF|H4,True,False,False,0,cm_ultima,direction,STD,a,{},-1.2519,-0.127475,XAUCHF
+S8bcf9a77a599|XAUGBP|H4,True,False,False,0,cm_ultima,direction,STD,a,{},-0.989275,-0.107027,XAUGBP
+S8bcf9a77a599|XAUJPY|H4,True,False,False,0,cm_ultima,direction,STD,a,{},-0.589217,-0.0838175,XAUJPY
+S8c0523dd1e6c|BCHUSD|H4,False,False,False,0,ict_unicorn,direction,STD,a,"{""window_from"": ""first_ready""}",-1.32789,-1.0,BCHUSD
+S8c0523dd1e6c|CA60|H4,False,False,False,0,ict_unicorn,direction,STD,a,"{""window_from"": ""first_ready""}",,-1.05172,CA60
+S8c0523dd1e6c|ETHUSD|H4,False,False,False,0,ict_unicorn,direction,STD,a,"{""window_from"": ""first_ready""}",0.133203,-1.0,ETHUSD
+S8c0523dd1e6c|LDSugar|H4,False,False,False,0,ict_unicorn,direction,STD,a,"{""window_from"": ""first_ready""}",,-1.26344,LDSugar
+S8c0523dd1e6c|LTCUSD|H4,False,False,False,0,ict_unicorn,direction,STD,a,"{""window_from"": ""first_ready""}",-1.13615,-1.0,LTCUSD
+S8c0523dd1e6c|NatGas|H4,False,False,False,0,ict_unicorn,direction,STD,a,"{""window_from"": ""first_ready""}",-0.992008,-1.0,NatGas
+S8c0523dd1e6c|SpotBrent|H4,False,False,False,0,ict_unicorn,direction,STD,a,"{""window_from"": ""first_ready""}",-0.196407,-1.0,SpotBrent
+S8c0523dd1e6c|XAUCHF|H4,False,False,False,0,ict_unicorn,direction,STD,a,"{""window_from"": ""first_ready""}",,-1.0,XAUCHF
+S8c0523dd1e6c|XAUGBP|H4,False,False,False,0,ict_unicorn,direction,STD,a,"{""window_from"": ""first_ready""}",-0.817614,-1.0,XAUGBP
+S8c0523dd1e6c|XAUJPY|H4,False,False,False,0,ict_unicorn,direction,STD,a,"{""window_from"": ""first_ready""}",0.584369,-1.0,XAUJPY
+S8d5907f85e70|BCHUSD|H4,False,False,False,0,ml_adaptive_st,signal,STD,buy,{},-0.220667,-0.0631851,BCHUSD
+S8d5907f85e70|CA60|H4,False,False,False,0,ml_adaptive_st,signal,STD,buy,{},-0.834459,-0.25685,CA60
+S8d5907f85e70|ETHUSD|H4,False,False,False,0,ml_adaptive_st,signal,STD,buy,{},0.181411,0.05719,ETHUSD
+S8d5907f85e70|LDSugar|H4,False,False,False,0,ml_adaptive_st,signal,STD,buy,{},-0.0987104,-0.0260424,LDSugar
+S8d5907f85e70|LTCUSD|H4,False,False,False,0,ml_adaptive_st,signal,STD,buy,{},-2.34416,-0.478006,LTCUSD
+S8d5907f85e70|NatGas|H4,False,False,False,0,ml_adaptive_st,signal,STD,buy,{},-0.670445,-0.0881234,NatGas
+S8d5907f85e70|SpotBrent|H4,False,False,False,0,ml_adaptive_st,signal,STD,buy,{},-1.77307,-0.313485,SpotBrent
+S8d5907f85e70|XAUCHF|H4,False,False,False,0,ml_adaptive_st,signal,STD,buy,{},-1.81237,-0.378887,XAUCHF
+S8d5907f85e70|XAUGBP|H4,False,False,False,0,ml_adaptive_st,signal,STD,buy,{},-0.177269,-0.0609179,XAUGBP
+S8d5907f85e70|XAUJPY|H4,False,False,False,0,ml_adaptive_st,signal,STD,buy,{},0.116566,0.0405573,XAUJPY
+S8edb18931b85|BCHUSD|H4,True,False,False,0,nw_rqk,direction,STD,a,{},-1.07102,-0.0962004,BCHUSD
+S8edb18931b85|CA60|H4,False,False,False,0,nw_rqk,direction,STD,a,{},-2.08159,-0.289762,CA60
+S8edb18931b85|ETHUSD|H4,True,True,False,0,nw_rqk,direction,STD,a,{},0.231517,0.0191929,ETHUSD
+S8edb18931b85|LDSugar|H4,True,False,False,0,nw_rqk,direction,STD,a,{},-1.43494,-0.136486,LDSugar
+S8edb18931b85|LTCUSD|H4,True,False,False,0,nw_rqk,direction,STD,a,{},-3.33124,-0.163929,LTCUSD
+S8edb18931b85|NatGas|H4,True,False,False,0,nw_rqk,direction,STD,a,{},-0.492494,-0.0328799,NatGas
+S8edb18931b85|SpotBrent|H4,True,False,False,0,nw_rqk,direction,STD,a,{},-0.765023,-0.0662059,SpotBrent
+S8edb18931b85|XAUCHF|H4,True,False,False,0,nw_rqk,direction,STD,a,{},-0.990984,-0.073697,XAUCHF
+S8edb18931b85|XAUGBP|H4,True,False,False,0,nw_rqk,direction,STD,a,{},-1.70639,-0.125779,XAUGBP
+S8edb18931b85|XAUJPY|H4,True,False,False,0,nw_rqk,direction,STD,a,{},-1.3549,-0.149911,XAUJPY
+S926d739bf25c|BCHUSD|H4,True,False,False,0,ott,direction,STD,a,{},-2.54199,-0.193023,BCHUSD
+S926d739bf25c|CA60|H4,False,False,False,0,ott,direction,STD,a,{},-1.0966,-0.26357,CA60
+S926d739bf25c|ETHUSD|H4,True,False,False,0,ott,direction,STD,a,{},-0.797782,-0.0648659,ETHUSD
+S926d739bf25c|LDSugar|H4,False,False,False,0,ott,direction,STD,a,{},-1.29245,-0.209778,LDSugar
+S926d739bf25c|LTCUSD|H4,True,False,False,0,ott,direction,STD,a,{},-3.38502,-0.325062,LTCUSD
+S926d739bf25c|NatGas|H4,True,False,False,0,ott,direction,STD,a,{},-0.292271,-0.0253506,NatGas
+S926d739bf25c|SpotBrent|H4,True,False,False,0,ott,direction,STD,a,{},-1.18116,-0.131137,SpotBrent
+S926d739bf25c|XAUCHF|H4,False,False,False,0,ott,direction,STD,a,{},-0.760132,-0.233387,XAUCHF
+S926d739bf25c|XAUGBP|H4,False,False,False,0,ott,direction,STD,a,{},-0.298763,-0.0821561,XAUGBP
+S926d739bf25c|XAUJPY|H4,False,False,False,0,ott,direction,STD,a,{},-1.48844,-0.239071,XAUJPY
+S9562201c7901|BCHUSD|H4,True,False,False,1,alphatrend,zone,STD,alert_candle_over,{},-0.143309,-0.0244186,BCHUSD
+S9562201c7901|CA60|H4,False,False,False,0,alphatrend,zone,STD,alert_candle_over,{},-0.984709,-0.191305,CA60
+S9562201c7901|ETHUSD|H4,True,True,False,0,alphatrend,zone,STD,alert_candle_over,{},0.930898,0.160172,ETHUSD
+S9562201c7901|LDSugar|H4,False,False,False,0,alphatrend,zone,STD,alert_candle_over,{},-0.163717,-0.0282043,LDSugar
+S9562201c7901|LTCUSD|H4,True,False,False,0,alphatrend,zone,STD,alert_candle_over,{},-1.83133,-0.165379,LTCUSD
+S9562201c7901|NatGas|H4,True,False,False,1,alphatrend,zone,STD,alert_candle_over,{},-0.576627,-0.0467084,NatGas
+S9562201c7901|SpotBrent|H4,True,False,False,0,alphatrend,zone,STD,alert_candle_over,{},-0.383,-0.0567248,SpotBrent
+S9562201c7901|XAUCHF|H4,True,False,False,0,alphatrend,zone,STD,alert_candle_over,{},-0.182005,-0.0337583,XAUCHF
+S9562201c7901|XAUGBP|H4,True,False,False,0,alphatrend,zone,STD,alert_candle_over,{},-0.677114,-0.105889,XAUGBP
+S9562201c7901|XAUJPY|H4,True,False,False,0,alphatrend,zone,STD,alert_candle_over,{},-0.75407,-0.132427,XAUJPY
+S9f433e3b6a06|BCHUSD|H4,True,False,False,0,chandelier,signal,OWN,buy,{},-0.74285,-0.0658878,BCHUSD
+S9f433e3b6a06|CA60|H4,False,False,False,0,chandelier,signal,OWN,buy,{},-0.722477,-0.526724,CA60
+S9f433e3b6a06|ETHUSD|H4,False,False,False,0,chandelier,signal,OWN,buy,{},0.708669,0.0941171,ETHUSD
+S9f433e3b6a06|LDSugar|H4,False,False,False,0,chandelier,signal,OWN,buy,{},-2.06491,-0.297985,LDSugar
+S9f433e3b6a06|LTCUSD|H4,False,False,False,0,chandelier,signal,OWN,buy,{},-2.35548,-0.285729,LTCUSD
+S9f433e3b6a06|NatGas|H4,False,False,False,0,chandelier,signal,OWN,buy,{},-0.598898,-0.0581146,NatGas
+S9f433e3b6a06|SpotBrent|H4,False,False,False,0,chandelier,signal,OWN,buy,{},-2.28303,-0.326738,SpotBrent
+S9f433e3b6a06|XAUCHF|H4,False,False,False,0,chandelier,signal,OWN,buy,{},-0.332834,-0.0537694,XAUCHF
+S9f433e3b6a06|XAUGBP|H4,False,False,False,0,chandelier,signal,OWN,buy,{},-1.73416,-0.216928,XAUGBP
+S9f433e3b6a06|XAUJPY|H4,False,False,False,0,chandelier,signal,OWN,buy,{},-1.43614,-0.574312,XAUJPY
+Sa0154e3d1175|BCHUSD|H4,False,False,False,0,alphatrend,signal,STD,alert_buy_conf,{},-1.03912,-0.153183,BCHUSD
+Sa0154e3d1175|CA60|H4,False,False,False,0,alphatrend,signal,STD,alert_buy_conf,{},0.063678,0.0248555,CA60
+Sa0154e3d1175|ETHUSD|H4,False,False,False,0,alphatrend,signal,STD,alert_buy_conf,{},0.727004,0.24158,ETHUSD
+Sa0154e3d1175|LDSugar|H4,False,False,False,0,alphatrend,signal,STD,alert_buy_conf,{},-1.20423,-0.310633,LDSugar
+Sa0154e3d1175|LTCUSD|H4,False,False,False,0,alphatrend,signal,STD,alert_buy_conf,{},-2.31381,-0.478642,LTCUSD
+Sa0154e3d1175|NatGas|H4,False,False,False,0,alphatrend,signal,STD,alert_buy_conf,{},-0.391997,-0.0488285,NatGas
+Sa0154e3d1175|SpotBrent|H4,False,False,False,0,alphatrend,signal,STD,alert_buy_conf,{},-2.87895,-0.45836,SpotBrent
+Sa0154e3d1175|XAUCHF|H4,False,False,False,0,alphatrend,signal,STD,alert_buy_conf,{},-0.672664,-0.190379,XAUCHF
+Sa0154e3d1175|XAUGBP|H4,False,False,False,0,alphatrend,signal,STD,alert_buy_conf,{},-0.833812,-0.227591,XAUGBP
+Sa0154e3d1175|XAUJPY|H4,False,False,False,0,alphatrend,signal,STD,alert_buy_conf,{},0.221628,0.0833407,XAUJPY
+Sa2c832a52f76|BCHUSD|H4,False,False,False,0,ict_turtle,signal,STD,buy,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-0.869432,-0.36789,BCHUSD
+Sa2c832a52f76|CA60|H4,False,False,False,0,ict_turtle,signal,STD,buy,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-0.930166,-1.2169,CA60
+Sa2c832a52f76|ETHUSD|H4,False,False,False,0,ict_turtle,signal,STD,buy,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.41082,-0.448085,ETHUSD
+Sa2c832a52f76|LDSugar|H4,False,False,False,0,ict_turtle,signal,STD,buy,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",0.364825,0.189584,LDSugar
+Sa2c832a52f76|LTCUSD|H4,False,False,False,0,ict_turtle,signal,STD,buy,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-3.95562,-0.826084,LTCUSD
+Sa2c832a52f76|NatGas|H4,False,False,False,0,ict_turtle,signal,STD,buy,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.39418,-0.448445,NatGas
+Sa2c832a52f76|SpotBrent|H4,False,False,False,0,ict_turtle,signal,STD,buy,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.37389,-1.12248,SpotBrent
+Sa2c832a52f76|XAUCHF|H4,False,False,False,0,ict_turtle,signal,STD,buy,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-0.0544768,-1.0,XAUCHF
+Sa2c832a52f76|XAUGBP|H4,False,False,False,0,ict_turtle,signal,STD,buy,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.33013,-1.0,XAUGBP
+Sa2c832a52f76|XAUJPY|H4,False,False,False,0,ict_turtle,signal,STD,buy,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-0.210554,-1.0,XAUJPY
+Saa72672ca43a|BCHUSD|H4,False,False,False,0,ict_unicorn,signal,OWN,buy,"{""window_from"": ""first_ready""}",-1.64766,-1.0,BCHUSD
+Saa72672ca43a|CA60|H4,False,False,False,0,ict_unicorn,signal,OWN,buy,"{""window_from"": ""first_ready""}",,-0.215,CA60
+Saa72672ca43a|ETHUSD|H4,False,False,False,0,ict_unicorn,signal,OWN,buy,"{""window_from"": ""first_ready""}",-0.364953,-0.215,ETHUSD
+Saa72672ca43a|LDSugar|H4,False,False,False,0,ict_unicorn,signal,OWN,buy,"{""window_from"": ""first_ready""}",,-0.058,LDSugar
+Saa72672ca43a|LTCUSD|H4,False,False,False,0,ict_unicorn,signal,OWN,buy,"{""window_from"": ""first_ready""}",-1.3101,-0.264974,LTCUSD
+Saa72672ca43a|NatGas|H4,False,False,False,0,ict_unicorn,signal,OWN,buy,"{""window_from"": ""first_ready""}",0.849971,-0.217276,NatGas
+Saa72672ca43a|SpotBrent|H4,False,False,False,0,ict_unicorn,signal,OWN,buy,"{""window_from"": ""first_ready""}",-1.45289,-1.0,SpotBrent
+Saa72672ca43a|XAUCHF|H4,False,False,False,0,ict_unicorn,signal,OWN,buy,"{""window_from"": ""first_ready""}",,-0.48008,XAUCHF
+Saa72672ca43a|XAUGBP|H4,False,False,False,0,ict_unicorn,signal,OWN,buy,"{""window_from"": ""first_ready""}",-0.0167938,-1.0,XAUGBP
+Saa72672ca43a|XAUJPY|H4,False,False,False,0,ict_unicorn,signal,OWN,buy,"{""window_from"": ""first_ready""}",-0.374008,-1.0,XAUJPY
+Sad84ebb6960b|BCHUSD|H4,False,False,False,0,ict_unicorn,signal,STD,buy,"{""window_from"": ""first_ready""}",-11.1549,-1.09847,BCHUSD
+Sad84ebb6960b|CA60|H4,False,False,False,0,ict_unicorn,signal,STD,buy,"{""window_from"": ""first_ready""}",,-1.13717,CA60
+Sad84ebb6960b|ETHUSD|H4,False,False,False,0,ict_unicorn,signal,STD,buy,"{""window_from"": ""first_ready""}",-2.67013,-1.0,ETHUSD
+Sad84ebb6960b|LDSugar|H4,False,False,False,0,ict_unicorn,signal,STD,buy,"{""window_from"": ""first_ready""}",,-1.0,LDSugar
+Sad84ebb6960b|LTCUSD|H4,False,False,False,0,ict_unicorn,signal,STD,buy,"{""window_from"": ""first_ready""}",-7.67257,-1.0,LTCUSD
+Sad84ebb6960b|NatGas|H4,False,False,False,0,ict_unicorn,signal,STD,buy,"{""window_from"": ""first_ready""}",-3.71476,-1.0,NatGas
+Sad84ebb6960b|SpotBrent|H4,False,False,False,0,ict_unicorn,signal,STD,buy,"{""window_from"": ""first_ready""}",0.909877,-1.0,SpotBrent
+Sad84ebb6960b|XAUCHF|H4,False,False,False,0,ict_unicorn,signal,STD,buy,"{""window_from"": ""first_ready""}",,-1.00167,XAUCHF
+Sad84ebb6960b|XAUGBP|H4,False,False,False,0,ict_unicorn,signal,STD,buy,"{""window_from"": ""first_ready""}",,-1.0,XAUGBP
+Sad84ebb6960b|XAUJPY|H4,False,False,False,0,ict_unicorn,signal,STD,buy,"{""window_from"": ""first_ready""}",-2.51453,-1.0,XAUJPY
+Saddba5c15eec|BCHUSD|H4,True,False,False,0,pro_scalper,direction,STD,a,{},-4.41254,-0.159316,BCHUSD
+Saddba5c15eec|CA60|H4,True,False,False,0,pro_scalper,direction,STD,a,{},-1.97301,-0.178622,CA60
+Saddba5c15eec|ETHUSD|H4,True,False,False,0,pro_scalper,direction,STD,a,{},-2.65902,-0.0978554,ETHUSD
+Saddba5c15eec|LDSugar|H4,True,False,False,0,pro_scalper,direction,STD,a,{},-1.20968,-0.0579654,LDSugar
+Saddba5c15eec|LTCUSD|H4,True,False,False,0,pro_scalper,direction,STD,a,{},-3.4507,-0.114738,LTCUSD
+Saddba5c15eec|NatGas|H4,True,False,False,0,pro_scalper,direction,STD,a,{},-1.18973,-0.0455962,NatGas
+Saddba5c15eec|SpotBrent|H4,True,False,False,0,pro_scalper,direction,STD,a,{},-0.664671,-0.0257667,SpotBrent
+Saddba5c15eec|XAUCHF|H4,True,False,False,0,pro_scalper,direction,STD,a,{},-0.153111,-0.00750789,XAUCHF
+Saddba5c15eec|XAUGBP|H4,True,False,False,0,pro_scalper,direction,STD,a,{},-0.91271,-0.0281436,XAUGBP
+Saddba5c15eec|XAUJPY|H4,True,False,False,0,pro_scalper,direction,STD,a,{},-0.46399,-0.0150539,XAUJPY
+Sb21fba12012f|BCHUSD|H4,False,False,False,0,alphatrend,signal,STD,buy_label,{},-0.210334,-0.0402172,BCHUSD
+Sb21fba12012f|CA60|H4,False,False,False,0,alphatrend,signal,STD,buy_label,{},0.0781194,0.0293171,CA60
+Sb21fba12012f|ETHUSD|H4,False,False,False,1,alphatrend,signal,STD,buy_label,{},0.549685,0.172954,ETHUSD
+Sb21fba12012f|LDSugar|H4,False,False,False,0,alphatrend,signal,STD,buy_label,{},-1.37707,-0.27414,LDSugar
+Sb21fba12012f|LTCUSD|H4,False,False,False,0,alphatrend,signal,STD,buy_label,{},-2.83949,-0.520913,LTCUSD
+Sb21fba12012f|NatGas|H4,False,False,False,0,alphatrend,signal,STD,buy_label,{},-0.737664,-0.0824691,NatGas
+Sb21fba12012f|SpotBrent|H4,False,False,False,0,alphatrend,signal,STD,buy_label,{},-2.46856,-0.404949,SpotBrent
+Sb21fba12012f|XAUCHF|H4,False,False,False,0,alphatrend,signal,STD,buy_label,{},-0.601256,-0.175102,XAUCHF
+Sb21fba12012f|XAUGBP|H4,False,False,False,0,alphatrend,signal,STD,buy_label,{},-1.53183,-0.452157,XAUGBP
+Sb21fba12012f|XAUJPY|H4,False,False,False,0,alphatrend,signal,STD,buy_label,{},0.118097,0.0410446,XAUJPY
+Sb2bcd78e7923|BCHUSD|H4,True,False,False,0,ut_bot,signal,STD,buy,{},-1.52836,-0.0872219,BCHUSD
+Sb2bcd78e7923|CA60|H4,True,False,False,0,ut_bot,signal,STD,buy,{},-1.32469,-0.17259,CA60
+Sb2bcd78e7923|ETHUSD|H4,True,False,False,0,ut_bot,signal,STD,buy,{},-2.01504,-0.117272,ETHUSD
+Sb2bcd78e7923|LDSugar|H4,True,False,False,0,ut_bot,signal,STD,buy,{},-1.61289,-0.107111,LDSugar
+Sb2bcd78e7923|LTCUSD|H4,True,False,False,0,ut_bot,signal,STD,buy,{},-2.58372,-0.139906,LTCUSD
+Sb2bcd78e7923|NatGas|H4,True,True,False,1,ut_bot,signal,STD,buy,{},0.338697,0.0172348,NatGas
+Sb2bcd78e7923|SpotBrent|H4,True,False,False,0,ut_bot,signal,STD,buy,{},-1.26338,-0.0704325,SpotBrent
+Sb2bcd78e7923|XAUCHF|H4,True,False,False,0,ut_bot,signal,STD,buy,{},-2.15515,-0.167161,XAUCHF
+Sb2bcd78e7923|XAUGBP|H4,True,False,False,0,ut_bot,signal,STD,buy,{},-0.308745,-0.0235664,XAUGBP
+Sb2bcd78e7923|XAUJPY|H4,True,False,False,0,ut_bot,signal,STD,buy,{},-0.504475,-0.0375445,XAUJPY
+Sb48a4a0688dd|BCHUSD|H4,False,False,False,0,ict_unicorn,direction,STD,a,"{""window_from"": ""first_ready""}",-11.1549,-1.09847,BCHUSD
+Sb48a4a0688dd|CA60|H4,False,False,False,0,ict_unicorn,direction,STD,a,"{""window_from"": ""first_ready""}",,-1.13717,CA60
+Sb48a4a0688dd|ETHUSD|H4,False,False,False,0,ict_unicorn,direction,STD,a,"{""window_from"": ""first_ready""}",-0.703579,-1.0,ETHUSD
+Sb48a4a0688dd|LDSugar|H4,False,False,False,0,ict_unicorn,direction,STD,a,"{""window_from"": ""first_ready""}",,-1.0,LDSugar
+Sb48a4a0688dd|LTCUSD|H4,False,False,False,0,ict_unicorn,direction,STD,a,"{""window_from"": ""first_ready""}",-1.01297,-1.0,LTCUSD
+Sb48a4a0688dd|NatGas|H4,False,False,False,0,ict_unicorn,direction,STD,a,"{""window_from"": ""first_ready""}",0.124759,-1.0,NatGas
+Sb48a4a0688dd|SpotBrent|H4,False,False,False,0,ict_unicorn,direction,STD,a,"{""window_from"": ""first_ready""}",-1.33562,-1.0,SpotBrent
+Sb48a4a0688dd|XAUCHF|H4,False,False,False,0,ict_unicorn,direction,STD,a,"{""window_from"": ""first_ready""}",,-1.00167,XAUCHF
+Sb48a4a0688dd|XAUGBP|H4,False,False,False,0,ict_unicorn,direction,STD,a,"{""window_from"": ""first_ready""}",-0.708089,-1.0,XAUGBP
+Sb48a4a0688dd|XAUJPY|H4,False,False,False,0,ict_unicorn,direction,STD,a,"{""window_from"": ""first_ready""}",0.532411,-1.0,XAUJPY
+Sb721ac82cf78|BCHUSD|H4,False,False,False,0,pattern_scan,signal,OWN,pat_wf,{},,-0.0626567,BCHUSD
+Sb721ac82cf78|CA60|H4,False,False,False,0,pattern_scan,signal,OWN,pat_wf,{},,1.0267,CA60
+Sb721ac82cf78|ETHUSD|H4,False,False,False,0,pattern_scan,signal,OWN,pat_wf,{},,-1.0,ETHUSD
+Sb721ac82cf78|LDSugar|H4,False,False,False,0,pattern_scan,signal,OWN,pat_wf,{},,-1.00422,LDSugar
+Sb721ac82cf78|LTCUSD|H4,False,False,False,0,pattern_scan,signal,OWN,pat_wf,{},,-0.525121,LTCUSD
+Sb721ac82cf78|NatGas|H4,False,False,False,0,pattern_scan,signal,OWN,pat_wf,{},0.436767,-0.77012,NatGas
+Sb721ac82cf78|SpotBrent|H4,False,False,False,0,pattern_scan,signal,OWN,pat_wf,{},,-0.805683,SpotBrent
+Sb721ac82cf78|XAUCHF|H4,False,False,False,0,pattern_scan,signal,OWN,pat_wf,{},,0.218315,XAUCHF
+Sb721ac82cf78|XAUGBP|H4,False,False,False,0,pattern_scan,signal,OWN,pat_wf,{},,-0.643423,XAUGBP
+Sb721ac82cf78|XAUJPY|H4,False,False,False,0,pattern_scan,signal,OWN,pat_wf,{},,-1.0,XAUJPY
+Sbfca16f6a13c|BCHUSD|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-0.287635,-0.134414,BCHUSD
+Sbfca16f6a13c|CA60|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",0.0747777,0.0378943,CA60
+Sbfca16f6a13c|ETHUSD|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.18308,-0.388214,ETHUSD
+Sbfca16f6a13c|LDSugar|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",0.0632881,0.026276,LDSugar
+Sbfca16f6a13c|LTCUSD|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.36837,-0.501258,LTCUSD
+Sbfca16f6a13c|NatGas|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-2.05159,-0.40122,NatGas
+Sbfca16f6a13c|SpotBrent|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.41824,-1.10717,SpotBrent
+Sbfca16f6a13c|XAUCHF|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",0.353614,-1.0,XAUCHF
+Sbfca16f6a13c|XAUGBP|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.36025,-1.0,XAUGBP
+Sbfca16f6a13c|XAUJPY|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 1440, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-0.452983,-0.128532,XAUJPY
+Sc25a59d5731a|BCHUSD|H4,True,False,False,0,ott,signal,STD,ott_up,{},-1.15051,-0.104651,BCHUSD
+Sc25a59d5731a|CA60|H4,False,False,False,0,ott,signal,STD,ott_up,{},-0.574973,-0.170884,CA60
+Sc25a59d5731a|ETHUSD|H4,True,True,False,0,ott,signal,STD,ott_up,{},0.272911,0.0385802,ETHUSD
+Sc25a59d5731a|LDSugar|H4,False,False,False,0,ott,signal,STD,ott_up,{},-0.834305,-0.213623,LDSugar
+Sc25a59d5731a|LTCUSD|H4,True,False,False,0,ott,signal,STD,ott_up,{},-2.0909,-0.182175,LTCUSD
+Sc25a59d5731a|NatGas|H4,True,False,False,0,ott,signal,STD,ott_up,{},-0.300823,-0.0331551,NatGas
+Sc25a59d5731a|SpotBrent|H4,True,False,False,0,ott,signal,STD,ott_up,{},-1.72027,-0.293616,SpotBrent
+Sc25a59d5731a|XAUCHF|H4,False,False,False,0,ott,signal,STD,ott_up,{},-1.20085,-0.271578,XAUCHF
+Sc25a59d5731a|XAUGBP|H4,False,False,False,0,ott,signal,STD,ott_up,{},-0.647161,-0.183246,XAUGBP
+Sc25a59d5731a|XAUJPY|H4,False,False,False,0,ott,signal,STD,ott_up,{},-0.556382,-0.150264,XAUJPY
+Sc55e6f4e6def|BCHUSD|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",0.543314,0.347199,BCHUSD
+Sc55e6f4e6def|CA60|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",0.143792,-1.0,CA60
+Sc55e6f4e6def|ETHUSD|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-2.67386,-0.603935,ETHUSD
+Sc55e6f4e6def|LDSugar|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.14174,-0.53309,LDSugar
+Sc55e6f4e6def|LTCUSD|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-0.628883,-0.240662,LTCUSD
+Sc55e6f4e6def|NatGas|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.17847,-0.540962,NatGas
+Sc55e6f4e6def|SpotBrent|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.22144,-1.0,SpotBrent
+Sc55e6f4e6def|XAUCHF|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.55726,-1.0,XAUCHF
+Sc55e6f4e6def|XAUGBP|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-2.40578,-1.0,XAUGBP
+Sc55e6f4e6def|XAUJPY|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.43776,-1.0,XAUJPY
+Sc85ec4d02e3f|BCHUSD|H4,False,False,False,0,cm_slingshot,direction,STD,a,{},-0.358699,-0.166222,BCHUSD
+Sc85ec4d02e3f|CA60|H4,False,False,False,0,cm_slingshot,direction,STD,a,{},-1.24774,-1.08763,CA60
+Sc85ec4d02e3f|ETHUSD|H4,False,False,False,0,cm_slingshot,direction,STD,a,{},-0.882018,-0.351462,ETHUSD
+Sc85ec4d02e3f|LDSugar|H4,False,False,False,0,cm_slingshot,direction,STD,a,{},-12.0076,-1.00507,LDSugar
+Sc85ec4d02e3f|LTCUSD|H4,False,False,False,0,cm_slingshot,direction,STD,a,{},-1.66961,-0.456335,LTCUSD
+Sc85ec4d02e3f|NatGas|H4,False,False,False,0,cm_slingshot,direction,STD,a,{},0.182703,0.0824694,NatGas
+Sc85ec4d02e3f|SpotBrent|H4,False,False,False,0,cm_slingshot,direction,STD,a,{},-10.6868,-0.956286,SpotBrent
+Sc85ec4d02e3f|XAUCHF|H4,False,False,False,0,cm_slingshot,direction,STD,a,{},-1.68053,-0.446106,XAUCHF
+Sc85ec4d02e3f|XAUGBP|H4,False,False,False,0,cm_slingshot,direction,STD,a,{},-0.228535,-0.0931905,XAUGBP
+Sc85ec4d02e3f|XAUJPY|H4,False,False,False,0,cm_slingshot,direction,STD,a,{},-0.666626,-0.280274,XAUJPY
+Sccfff38ed507|BCHUSD|H4,True,False,False,0,ott,direction,STD,a,{},-3.54774,-0.162478,BCHUSD
+Sccfff38ed507|CA60|H4,False,False,False,0,ott,direction,STD,a,{},-3.87017,-0.28094,CA60
+Sccfff38ed507|ETHUSD|H4,True,False,False,0,ott,direction,STD,a,{},-0.958661,-0.054592,ETHUSD
+Sccfff38ed507|LDSugar|H4,False,False,False,0,ott,direction,STD,a,{},-0.412822,-0.0521506,LDSugar
+Sccfff38ed507|LTCUSD|H4,True,False,False,0,ott,direction,STD,a,{},-2.57934,-0.175803,LTCUSD
+Sccfff38ed507|NatGas|H4,True,False,False,0,ott,direction,STD,a,{},-0.987176,-0.0562784,NatGas
+Sccfff38ed507|SpotBrent|H4,True,False,False,0,ott,direction,STD,a,{},-1.29856,-0.0682499,SpotBrent
+Sccfff38ed507|XAUCHF|H4,True,False,False,0,ott,direction,STD,a,{},-1.8898,-0.13381,XAUCHF
+Sccfff38ed507|XAUGBP|H4,True,False,False,0,ott,direction,STD,a,{},-1.93011,-0.283434,XAUGBP
+Sccfff38ed507|XAUJPY|H4,True,False,False,0,ott,direction,STD,a,{},-1.86304,-0.139935,XAUJPY
+Sd26b2ebd134c|BCHUSD|H4,False,False,False,0,pattern_scan,signal,OWN,pat_tb,{},-1.61593,-0.246051,BCHUSD
+Sd26b2ebd134c|CA60|H4,False,False,False,0,pattern_scan,signal,OWN,pat_tb,{},,-0.115058,CA60
+Sd26b2ebd134c|ETHUSD|H4,False,False,False,0,pattern_scan,signal,OWN,pat_tb,{},0.835983,-0.115557,ETHUSD
+Sd26b2ebd134c|LDSugar|H4,False,False,False,0,pattern_scan,signal,OWN,pat_tb,{},0.462888,-0.115457,LDSugar
+Sd26b2ebd134c|LTCUSD|H4,False,False,False,0,pattern_scan,signal,OWN,pat_tb,{},-0.099099,-0.154325,LTCUSD
+Sd26b2ebd134c|NatGas|H4,False,False,False,0,pattern_scan,signal,OWN,pat_tb,{},-0.874404,-0.132329,NatGas
+Sd26b2ebd134c|SpotBrent|H4,False,False,False,0,pattern_scan,signal,OWN,pat_tb,{},-0.565819,-0.0668919,SpotBrent
+Sd26b2ebd134c|XAUCHF|H4,False,False,False,0,pattern_scan,signal,OWN,pat_tb,{},-1.31545,-0.215647,XAUCHF
+Sd26b2ebd134c|XAUGBP|H4,False,False,False,0,pattern_scan,signal,OWN,pat_tb,{},-0.200013,-0.38092,XAUGBP
+Sd26b2ebd134c|XAUJPY|H4,False,False,False,0,pattern_scan,signal,OWN,pat_tb,{},-0.918255,-0.392435,XAUJPY
+Sd89e760be2c7|BCHUSD|H4,True,False,False,0,cm_ultima,signal,STD,price_cross_up_2,{},-1.71944,-0.164175,BCHUSD
+Sd89e760be2c7|CA60|H4,False,False,False,0,cm_ultima,signal,STD,price_cross_up_2,{},0.0194627,0.00437448,CA60
+Sd89e760be2c7|ETHUSD|H4,True,True,False,0,cm_ultima,signal,STD,price_cross_up_2,{},0.63396,0.0777469,ETHUSD
+Sd89e760be2c7|LDSugar|H4,False,False,False,0,cm_ultima,signal,STD,price_cross_up_2,{},-0.77756,-0.13842,LDSugar
+Sd89e760be2c7|LTCUSD|H4,True,False,False,0,cm_ultima,signal,STD,price_cross_up_2,{},-2.24832,-0.190195,LTCUSD
+Sd89e760be2c7|NatGas|H4,True,True,False,0,cm_ultima,signal,STD,price_cross_up_2,{},0.193561,0.0262434,NatGas
+Sd89e760be2c7|SpotBrent|H4,True,False,False,0,cm_ultima,signal,STD,price_cross_up_2,{},-1.3362,-0.171159,SpotBrent
+Sd89e760be2c7|XAUCHF|H4,True,False,False,0,cm_ultima,signal,STD,price_cross_up_2,{},-0.62991,-0.0823815,XAUCHF
+Sd89e760be2c7|XAUGBP|H4,True,False,False,0,cm_ultima,signal,STD,price_cross_up_2,{},-0.836176,-0.0916201,XAUGBP
+Sd89e760be2c7|XAUJPY|H4,True,False,False,0,cm_ultima,signal,STD,price_cross_up_2,{},-1.23608,-0.173159,XAUJPY
+Se16fbd514ff4|BCHUSD|H4,False,False,False,0,sr_logreg,zone,STD,sup_retest,{},-12.0,-1.5207,BCHUSD
+Se16fbd514ff4|CA60|H4,False,False,False,0,sr_logreg,zone,STD,sup_retest,{},,-1.12673,CA60
+Se16fbd514ff4|ETHUSD|H4,False,False,False,0,sr_logreg,zone,STD,sup_retest,{},0.351361,-1.0,ETHUSD
+Se16fbd514ff4|LDSugar|H4,False,False,False,0,sr_logreg,zone,STD,sup_retest,{},,-1.0,LDSugar
+Se16fbd514ff4|LTCUSD|H4,False,False,False,0,sr_logreg,zone,STD,sup_retest,{},-0.785944,-1.0,LTCUSD
+Se16fbd514ff4|NatGas|H4,False,False,False,0,sr_logreg,zone,STD,sup_retest,{},-1.8051,-1.0,NatGas
+Se16fbd514ff4|SpotBrent|H4,False,False,False,0,sr_logreg,zone,STD,sup_retest,{},-2.66107,-1.0,SpotBrent
+Se16fbd514ff4|XAUCHF|H4,False,False,False,0,sr_logreg,zone,STD,sup_retest,{},,-1.0,XAUCHF
+Se16fbd514ff4|XAUGBP|H4,False,False,False,0,sr_logreg,zone,STD,sup_retest,{},0.43363,-1.0,XAUGBP
+Se16fbd514ff4|XAUJPY|H4,False,False,False,0,sr_logreg,zone,STD,sup_retest,{},,-1.0,XAUJPY
+Se33f0d472440|BCHUSD|H4,True,False,False,0,chandelier,signal,STD,buy,{},-0.793305,-0.167243,BCHUSD
+Se33f0d472440|CA60|H4,False,False,False,0,chandelier,signal,STD,buy,{},-0.490631,-0.176378,CA60
+Se33f0d472440|ETHUSD|H4,True,False,False,0,chandelier,signal,STD,buy,{},-0.417086,-0.0523935,ETHUSD
+Se33f0d472440|LDSugar|H4,False,False,False,0,chandelier,signal,STD,buy,{},0.163196,0.0401827,LDSugar
+Se33f0d472440|LTCUSD|H4,True,False,False,0,chandelier,signal,STD,buy,{},-2.87763,-0.474524,LTCUSD
+Se33f0d472440|NatGas|H4,False,False,False,0,chandelier,signal,STD,buy,{},-1.41621,-0.141265,NatGas
+Se33f0d472440|SpotBrent|H4,False,False,False,0,chandelier,signal,STD,buy,{},-0.920403,-0.15994,SpotBrent
+Se33f0d472440|XAUCHF|H4,False,False,False,0,chandelier,signal,STD,buy,{},-0.371594,-0.0999064,XAUCHF
+Se33f0d472440|XAUGBP|H4,True,False,False,0,chandelier,signal,STD,buy,{},-1.77276,-0.342798,XAUGBP
+Se33f0d472440|XAUJPY|H4,False,False,False,0,chandelier,signal,STD,buy,{},-1.0435,-0.231269,XAUJPY
+Se66e9ada7eee|BCHUSD|H4,False,False,False,0,pivot_st,signal,STD,buy,{},-1.65023,-0.348693,BCHUSD
+Se66e9ada7eee|CA60|H4,False,False,False,0,pivot_st,signal,STD,buy,{},-0.352644,-0.139347,CA60
+Se66e9ada7eee|ETHUSD|H4,False,False,False,0,pivot_st,signal,STD,buy,{},0.146681,0.0543115,ETHUSD
+Se66e9ada7eee|LDSugar|H4,False,False,False,0,pivot_st,signal,STD,buy,{},-3.03153,-0.621086,LDSugar
+Se66e9ada7eee|LTCUSD|H4,False,False,False,0,pivot_st,signal,STD,buy,{},-1.92145,-0.513607,LTCUSD
+Se66e9ada7eee|NatGas|H4,False,False,False,0,pivot_st,signal,STD,buy,{},-2.07855,-0.457904,NatGas
+Se66e9ada7eee|SpotBrent|H4,False,False,False,0,pivot_st,signal,STD,buy,{},-2.68877,-0.55575,SpotBrent
+Se66e9ada7eee|XAUCHF|H4,False,False,False,0,pivot_st,signal,STD,buy,{},-0.870557,-0.311376,XAUCHF
+Se66e9ada7eee|XAUGBP|H4,False,False,False,0,pivot_st,signal,STD,buy,{},0.209687,0.075921,XAUGBP
+Se66e9ada7eee|XAUJPY|H4,False,False,False,0,pivot_st,signal,STD,buy,{},0.384087,0.190676,XAUJPY
+Se91dd25e18c4|BCHUSD|H4,True,True,False,0,hull_suite,signal,STD,up,{},0.167296,0.0353115,BCHUSD
+Se91dd25e18c4|CA60|H4,False,False,False,0,hull_suite,signal,STD,up,{},-1.04073,-0.257537,CA60
+Se91dd25e18c4|ETHUSD|H4,True,True,False,0,hull_suite,signal,STD,up,{},0.572908,0.0868696,ETHUSD
+Se91dd25e18c4|LDSugar|H4,False,False,False,0,hull_suite,signal,STD,up,{},-1.05585,-0.209468,LDSugar
+Se91dd25e18c4|LTCUSD|H4,True,False,False,0,hull_suite,signal,STD,up,{},-1.29276,-0.188571,LTCUSD
+Se91dd25e18c4|NatGas|H4,False,False,False,0,hull_suite,signal,STD,up,{},-0.626197,-0.0599837,NatGas
+Se91dd25e18c4|SpotBrent|H4,True,False,False,0,hull_suite,signal,STD,up,{},-2.44097,-0.332719,SpotBrent
+Se91dd25e18c4|XAUCHF|H4,True,False,False,0,hull_suite,signal,STD,up,{},-0.553801,-0.0896529,XAUCHF
+Se91dd25e18c4|XAUGBP|H4,True,False,False,0,hull_suite,signal,STD,up,{},-1.37945,-0.209468,XAUGBP
+Se91dd25e18c4|XAUJPY|H4,True,False,False,0,hull_suite,signal,STD,up,{},-1.11713,-0.198045,XAUJPY
+Sf08a9e2e6d64|BCHUSD|H4,True,False,False,0,zlma_levels,signal,STD,signal_up,{},-0.473715,-0.102305,BCHUSD
+Sf08a9e2e6d64|CA60|H4,False,False,False,0,zlma_levels,signal,STD,signal_up,{},-0.392244,-0.14464,CA60
+Sf08a9e2e6d64|ETHUSD|H4,True,True,False,0,zlma_levels,signal,STD,signal_up,{},0.515742,0.0941996,ETHUSD
+Sf08a9e2e6d64|LDSugar|H4,False,False,False,0,zlma_levels,signal,STD,signal_up,{},-0.356406,-0.0772982,LDSugar
+Sf08a9e2e6d64|LTCUSD|H4,True,False,False,0,zlma_levels,signal,STD,signal_up,{},-3.54368,-0.434941,LTCUSD
+Sf08a9e2e6d64|NatGas|H4,False,False,False,0,zlma_levels,signal,STD,signal_up,{},0.168001,0.0386893,NatGas
+Sf08a9e2e6d64|SpotBrent|H4,False,False,False,0,zlma_levels,signal,STD,signal_up,{},-0.24292,-0.031195,SpotBrent
+Sf08a9e2e6d64|XAUCHF|H4,False,False,False,0,zlma_levels,signal,STD,signal_up,{},-0.497618,-0.107997,XAUCHF
+Sf08a9e2e6d64|XAUGBP|H4,True,False,False,0,zlma_levels,signal,STD,signal_up,{},-2.50991,-0.325048,XAUGBP
+Sf08a9e2e6d64|XAUJPY|H4,True,False,False,0,zlma_levels,signal,STD,signal_up,{},-0.505909,-0.119779,XAUJPY
+Sf2aeea24c336|BCHUSD|H4,True,False,False,0,alphatrend,direction,STD,a,{},-1.30036,-0.0990187,BCHUSD
+Sf2aeea24c336|CA60|H4,False,False,False,0,alphatrend,direction,STD,a,{},-1.92672,-0.195871,CA60
+Sf2aeea24c336|ETHUSD|H4,True,False,False,0,alphatrend,direction,STD,a,{},-0.0908837,-0.0075955,ETHUSD
+Sf2aeea24c336|LDSugar|H4,False,False,False,0,alphatrend,direction,STD,a,{},-0.673608,-0.0917077,LDSugar
+Sf2aeea24c336|LTCUSD|H4,True,False,False,0,alphatrend,direction,STD,a,{},-2.1021,-0.148033,LTCUSD
+Sf2aeea24c336|NatGas|H4,True,False,False,0,alphatrend,direction,STD,a,{},-1.03563,-0.0698705,NatGas
+Sf2aeea24c336|SpotBrent|H4,True,False,False,0,alphatrend,direction,STD,a,{},-1.02147,-0.115608,SpotBrent
+Sf2aeea24c336|XAUCHF|H4,True,False,False,0,alphatrend,direction,STD,a,{},-3.33003,-0.267174,XAUCHF
+Sf2aeea24c336|XAUGBP|H4,True,False,False,0,alphatrend,direction,STD,a,{},-1.27235,-0.166152,XAUGBP
+Sf2aeea24c336|XAUJPY|H4,True,False,False,0,alphatrend,direction,STD,a,{},-1.15856,-0.120884,XAUJPY
+Sf6770e1f41bc|BCHUSD|H4,False,False,False,0,zlma_levels,signal,STD,retest_up,{},0.205191,0.100558,BCHUSD
+Sf6770e1f41bc|CA60|H4,False,False,False,0,zlma_levels,signal,STD,retest_up,{},-0.203094,-0.487963,CA60
+Sf6770e1f41bc|ETHUSD|H4,False,False,False,0,zlma_levels,signal,STD,retest_up,{},0.232151,0.123053,ETHUSD
+Sf6770e1f41bc|LDSugar|H4,False,False,False,0,zlma_levels,signal,STD,retest_up,{},0.343366,-0.107165,LDSugar
+Sf6770e1f41bc|LTCUSD|H4,False,False,False,0,zlma_levels,signal,STD,retest_up,{},-0.576638,-0.201492,LTCUSD
+Sf6770e1f41bc|NatGas|H4,False,False,False,0,zlma_levels,signal,STD,retest_up,{},-0.297711,-0.095833,NatGas
+Sf6770e1f41bc|SpotBrent|H4,False,False,False,0,zlma_levels,signal,STD,retest_up,{},-0.754297,-0.188144,SpotBrent
+Sf6770e1f41bc|XAUCHF|H4,False,False,False,0,zlma_levels,signal,STD,retest_up,{},-0.125323,-0.0498668,XAUCHF
+Sf6770e1f41bc|XAUGBP|H4,False,False,False,0,zlma_levels,signal,STD,retest_up,{},-1.08193,-0.320817,XAUGBP
+Sf6770e1f41bc|XAUJPY|H4,False,False,False,0,zlma_levels,signal,STD,retest_up,{},-0.554396,-0.217692,XAUJPY
+Sfa9dd860a6a0|BCHUSD|H4,False,False,False,0,pattern_scan,signal,OWN,bull_signal,{},-0.618453,-0.0500036,BCHUSD
+Sfa9dd860a6a0|CA60|H4,False,False,False,0,pattern_scan,signal,OWN,bull_signal,{},0.67599,-0.123315,CA60
+Sfa9dd860a6a0|ETHUSD|H4,False,False,False,0,pattern_scan,signal,OWN,bull_signal,{},-1.96053,-0.153013,ETHUSD
+Sfa9dd860a6a0|LDSugar|H4,False,False,False,0,pattern_scan,signal,OWN,bull_signal,{},-0.838496,-0.135034,LDSugar
+Sfa9dd860a6a0|LTCUSD|H4,False,False,False,0,pattern_scan,signal,OWN,bull_signal,{},-1.07429,-0.156242,LTCUSD
+Sfa9dd860a6a0|NatGas|H4,False,False,False,0,pattern_scan,signal,OWN,bull_signal,{},-1.42861,-0.106018,NatGas
+Sfa9dd860a6a0|SpotBrent|H4,False,False,False,0,pattern_scan,signal,OWN,bull_signal,{},-0.948892,-0.0732849,SpotBrent
+Sfa9dd860a6a0|XAUCHF|H4,False,False,False,0,pattern_scan,signal,OWN,bull_signal,{},-0.628097,-0.0659448,XAUCHF
+Sfa9dd860a6a0|XAUGBP|H4,False,False,False,0,pattern_scan,signal,OWN,bull_signal,{},-0.936857,-0.169584,XAUGBP
+Sfa9dd860a6a0|XAUJPY|H4,False,False,False,0,pattern_scan,signal,OWN,bull_signal,{},-1.31802,-0.26818,XAUJPY
+Sfcadcf41c428|BCHUSD|H4,False,False,False,0,ai_st_knn,signal,STD,major_long,{},-0.693317,-0.153371,BCHUSD
+Sfcadcf41c428|CA60|H4,False,False,False,0,ai_st_knn,signal,STD,major_long,{},,,CA60
+Sfcadcf41c428|ETHUSD|H4,False,False,False,0,ai_st_knn,signal,STD,major_long,{},-0.0298272,-0.00965792,ETHUSD
+Sfcadcf41c428|LDSugar|H4,False,False,False,0,ai_st_knn,signal,STD,major_long,{},-0.649305,-0.232412,LDSugar
+Sfcadcf41c428|LTCUSD|H4,False,False,False,0,ai_st_knn,signal,STD,major_long,{},-2.55068,-0.359166,LTCUSD
+Sfcadcf41c428|NatGas|H4,False,False,False,0,ai_st_knn,signal,STD,major_long,{},0.357492,0.072296,NatGas
+Sfcadcf41c428|SpotBrent|H4,False,False,False,1,ai_st_knn,signal,STD,major_long,{},-0.235227,-0.0885634,SpotBrent
+Sfcadcf41c428|XAUCHF|H4,False,False,False,0,ai_st_knn,signal,STD,major_long,{},-0.813361,-0.218119,XAUCHF
+Sfcadcf41c428|XAUGBP|H4,False,False,False,0,ai_st_knn,signal,STD,major_long,{},-2.63469,-0.677616,XAUGBP
+Sfcadcf41c428|XAUJPY|H4,False,False,False,0,ai_st_knn,signal,STD,major_long,{},-0.664616,-0.193799,XAUJPY
+Sfe2c5f750c97|BCHUSD|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-0.838187,-0.354286,BCHUSD
+Sfe2c5f750c97|CA60|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-0.121324,-1.2169,CA60
+Sfe2c5f750c97|ETHUSD|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-0.734992,-0.220015,ETHUSD
+Sfe2c5f750c97|LDSugar|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",0.179134,0.0775898,LDSugar
+Sfe2c5f750c97|LTCUSD|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-2.44048,-0.605347,LTCUSD
+Sfe2c5f750c97|NatGas|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.79886,-0.349181,NatGas
+Sfe2c5f750c97|SpotBrent|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-0.58754,-1.12248,SpotBrent
+Sfe2c5f750c97|XAUCHF|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",0.0619809,-1.0,XAUCHF
+Sfe2c5f750c97|XAUGBP|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-1.63987,-1.0,XAUGBP
+Sfe2c5f750c97|XAUJPY|H4,False,False,False,0,ict_turtle,direction,STD,a,"{""higher_tf_minutes"": 10080, ""tf_minutes"": 240, ""window_from"": ""first_ready""}",-0.0173971,-1.0,XAUJPY

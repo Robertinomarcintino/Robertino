@@ -1,0 +1,5 @@
+22:30:40 run P3-0213 started (smoke=False), 210 units in 3 groups, workers 3, list 7411eeec798ddf58
+22:31:56 group 1/3 XAUGBP H1 - done: 70 units (0 classified, 0 errors, 73s); units done 70/210, about 151 s left
+22:31:57 group 2/3 XAUCHF H1 - done: 70 units (0 classified, 0 errors, 74s); units done 140/210, about 39 s left
+22:32:31 group 3/3 SpotBrent H1 - done: 70 units (0 classified, 0 errors, 107s); units done 210/210, about 0 s left
+22:32:36 done: 210 units run, 0 classified, expected by luck 0.000 (counted; bell-shape 0.000), 0 errors (116s)

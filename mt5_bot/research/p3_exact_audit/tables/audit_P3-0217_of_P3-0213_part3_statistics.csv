@@ -1,0 +1,14 @@
+item,value
+unit_zones,630
+unit_zones_with_trades,621
+trade_count_differs,0
+mean_r_largest_abs_difference,4.225145631142624e-06
+weekly_t_compared,600
+weeks_counted_differ,0
+weekly_t_differs_by_more_than_1e-4,3
+of_them_with_abs_t_below_10,0
+weekly_t_defined_on_one_side_only,0
+zone_pass_flag_differs,0
+zone_passes_recomputed_z1_z2_z3,"[1, 0, 4]"
+units,210
+units_classified_recomputed,0

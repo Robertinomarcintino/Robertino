@@ -59,7 +59,8 @@ else:
 w("| Enough trades in all three periods | %d |" % int(enough.sum()))
 w("| of those: profit after costs in all three periods | %d |" % int((enough & pos).sum()))
 w("| of those: strength score 2 or more in all three periods | %d |" % int((enough & strong).sum()))
-w("\nPass rule (frozen before the run): in EACH of the three periods profit after costs, at least %d trades, strength score at least 2. Periods: 1 = up to 2018, 2 = 2019 to Nov 2022, 3 = Dec 2022 to Nov 2025.\n" % NEED)
+PERIODS = {"long": "1 = up to 2018, 2 = 2019 to Nov 2022, 3 = Dec 2022 to Nov 2025", "recent": "1 = up to 2021, 2 = Jan to Nov 2022 (eleven months), 3 = Dec 2022 to Nov 2025"}[h.get("history_track", "long")]   # the two history tracks of PLAN section 11
+w("\nPass rule (frozen before the run): in EACH of the three periods profit after costs, at least %d trades, strength score at least 2. Periods: %s.\n" % (NEED, PERIODS))
 w("| Period | Setups with enough trades | of them with profit | Passed the period | Highest strength score |\n|---|---|---|---|---|")
 for k in (1, 2, 3):
     e = p["ok_min_trades"][k].astype(bool)

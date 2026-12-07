@@ -1,0 +1,122 @@
+A  units against their own random comparison
+ zone  units_with_enough_trades  units_compared  not_compared_spread_10_or_more_or_missing  median_weekly_t_of_units  median_of_random_mean_t  share_units_above_their_random_mean  median_distance_in_spreads  quartile_25  quartile_75  share_2_spreads_above  share_2_spreads_below  units_mean_r_positive  units_zone_passed  passes_expected_by_luck_counted  passes_expected_by_luck_bell
+    1                       360             360                                          0                   -0.0385                  -0.3713                               0.6889                      0.4434      -0.1744       1.0107                 0.0472                 0.0194                    176                  5                           2.6297                        5.9213
+    2                       198             198                                          0                   -0.5045                  -0.4454                               0.5152                      0.0316      -0.6747       0.7500                 0.0051                 0.0253                     71                  3                           2.0888                        3.0479
+    3                       393             393                                          0                    0.1912                  -0.3642                               0.6870                      0.4252      -0.1259       1.0010                 0.0076                 0.0127                    222                  2                           4.4112                        7.7202
+
+B  by side
+ zone side_name  trades  winners_share  mean_r
+    1       buy   49640         0.2990  0.1376
+    1      sell   49891         0.2573 -0.0873
+    2       buy   17783         0.2859 -0.0160
+    2      sell   17756         0.2771 -0.0604
+    3       buy   57323         0.3002  0.1749
+    3      sell   57843         0.2569 -0.1341
+
+B  by exit reason
+ zone              exit_reason  trades  winners_share  mean_r  share_of_zone_trades
+    1                 gap_stop    2872         0.0181 -1.5847                0.0289
+    1 opposite_signal_at_close   52243         0.4627  0.7994                0.5249
+    1        own_exit_at_close     910         0.6341  1.5681                0.0091
+    1                     stop   38447         0.0000 -1.0000                0.3863
+    1                   target    1025         1.0000  0.6548                0.0103
+    1            trailing_stop    4034         0.4596  0.4002                0.0405
+    2                 gap_stop     327         0.0581 -1.1429                0.0092
+    2 opposite_signal_at_close   19401         0.4550  0.6025                0.5459
+    2        own_exit_at_close     294         0.5850  0.9781                0.0083
+    2                     stop   13753         0.0000 -1.0000                0.3870
+    2                   target     302         1.0000  0.7179                0.0085
+    2            trailing_stop    1462         0.4692  0.3936                0.0411
+    3                 gap_stop    1181         0.0322 -1.2323                0.0103
+    3 opposite_signal_at_close   61848         0.4521  0.7263                0.5370
+    3        own_exit_at_close    1052         0.6274  1.2706                0.0091
+    3                     stop   45168         0.0000 -1.0000                0.3922
+    3                   target    1231         1.0000  0.6659                0.0107
+    3            trailing_stop    4686         0.4637  0.3870                0.0407
+
+B  by side and exit reason
+ zone side_name              exit_reason  trades  mean_r
+    1       buy                 gap_stop    1449 -1.5036
+    1       buy opposite_signal_at_close   26503  0.9649
+    1       buy        own_exit_at_close     469  1.7609
+    1       buy                     stop   18565 -1.0000
+    1       buy                   target     569  0.6336
+    1       buy            trailing_stop    2085  0.3907
+    1      sell                 gap_stop    1423 -1.6673
+    1      sell opposite_signal_at_close   25740  0.6289
+    1      sell        own_exit_at_close     441  1.3631
+    1      sell                     stop   19882 -1.0000
+    1      sell                   target     456  0.6813
+    1      sell            trailing_stop    1949  0.4104
+    2       buy                 gap_stop     101 -1.1500
+    2       buy opposite_signal_at_close    9839  0.6145
+    2       buy        own_exit_at_close     148  0.8957
+    2       buy                     stop    6781 -1.0000
+    2       buy                   target     150  0.7451
+    2       buy            trailing_stop     764  0.4213
+    2      sell                 gap_stop     226 -1.1397
+    2      sell opposite_signal_at_close    9562  0.5901
+    2      sell        own_exit_at_close     146  1.0617
+    2      sell                     stop    6972 -1.0000
+    2      sell                   target     152  0.6910
+    2      sell            trailing_stop     698  0.3633
+    3       buy                 gap_stop     450 -1.2151
+    3       buy opposite_signal_at_close   31356  0.9652
+    3       buy        own_exit_at_close     533  1.4366
+    3       buy                     stop   21921 -1.0000
+    3       buy                   target     665  0.6664
+    3       buy            trailing_stop    2398  0.4249
+    3      sell                 gap_stop     731 -1.2429
+    3      sell opposite_signal_at_close   30492  0.4806
+    3      sell        own_exit_at_close     519  1.1000
+    3      sell                     stop   23247 -1.0000
+    3      sell                   target     566  0.6654
+    3      sell            trailing_stop    2288  0.3473
+
+C  time to stop
+ zone         frame  stopped_trades  on_the_first_candle_after_entry  within_3_days  within_7_days  median_days
+    1    own levels            2675                           0.2340         0.7282         0.8464       0.6667
+    1 standard stop           38644                           0.1186         0.8273         0.9601       0.8333
+    2    own levels             881                           0.3292         0.7957         0.8774       0.3333
+    2 standard stop           13199                           0.1228         0.8438         0.9558       0.8333
+    3    own levels            2887                           0.2851         0.7839         0.8843       0.3333
+    3 standard stop           43462                           0.1269         0.8391         0.9583       0.8333
+
+D  by frame
+ zone         frame  trades  winners_share  mean_r  stopped_share
+    1    own levels    7920         0.3723 -0.0601         0.3378
+    1 standard stop   91611         0.2700  0.0322         0.4218
+    2    own levels    2696         0.3743 -0.0322         0.3268
+    2 standard stop   32843         0.2739 -0.0387         0.4019
+    3    own levels    8989         0.3841 -0.0256         0.3212
+    3 standard stop  106177         0.2695  0.0235         0.4093
+
+E  results of 20 R and more in size, by zone and side
+ zone side_name  trades  mean_r  median_r  large_trades  mean_r_without_large
+    1       buy   49640  0.1376   -0.5263            93                0.0649
+    1      sell   49891 -0.0873   -0.6300            13               -0.0932
+    2       buy   17783 -0.0160   -0.5140            10               -0.0303
+    2      sell   17756 -0.0604   -0.5764             4               -0.0659
+    3       buy   57323  0.1749   -0.5127           158                0.0740
+    3      sell   57843 -0.1341   -0.6088             0               -0.1341
+
+E  the same by zone and instrument (10 largest sums in size)
+ zone      inst  large_trades  units  highest_r  lowest_r   sum_r
+    1    ETHUSD            29     23     667.27     20.53 1734.63
+    3    BCHUSD            37     25      96.71     20.02 1734.56
+    3    XAUJPY            36     30      64.89     20.40 1318.34
+    3    XAUGBP            28     25      48.54     20.25  995.12
+    3    XAUCHF            23     21      47.00     20.58  806.01
+    1    BCHUSD            29     24      39.71     20.07  776.61
+    3    ETHUSD            25     19      77.76     20.23  743.42
+    1    LTCUSD            17     14     100.79     20.10  671.16
+    1 SpotBrent            16     12      45.33     20.12  427.26
+    2    XAUJPY             7      7      30.72     20.95  180.10
+
+F  instrument and side with a positive pooled mean R in all three zones (1,000 trades and more per zone and side; a description of all setups together, not a tested setup)
+zone                   1       2       3
+inst   side_name                        
+NatGas buy        0.0584  0.3890  0.0308
+XAUJPY buy        0.1215  0.1899  0.6442
+
+run P3-0216 | data 8c1cdac9326c644a | stored tables of P3-0212 only, zones 1 to 3; no candle read | cost model cm-mt5-0.1 | 2026-12-07

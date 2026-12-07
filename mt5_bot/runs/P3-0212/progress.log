@@ -1,0 +1,12 @@
+22:28:48 run P3-0212 started (smoke=False), 700 units in 10 groups, workers 3, list b60bf7b67270e944
+22:29:06 group 1/10 CA60 H4 - done: 70 units (0 classified, 0 errors, 17s); units done 70/700, about 163 s left
+22:29:16 group 2/10 LDSugar H4 - done: 70 units (0 classified, 0 errors, 10s); units done 140/700, about 112 s left
+22:29:31 group 3/10 BCHUSD H4 - done: 70 units (0 classified, 0 errors, 41s); units done 210/700, about 101 s left
+22:29:33 group 4/10 ETHUSD H4 - done: 70 units (0 classified, 0 errors, 43s); units done 280/700, about 67 s left
+22:29:55 group 5/10 LTCUSD H4 - done: 70 units (0 classified, 0 errors, 38s); units done 350/700, about 67 s left
+22:30:12 group 6/10 NatGas H4 - done: 70 units (0 classified, 0 errors, 40s); units done 420/700, about 56 s left
+22:30:15 group 7/10 SpotBrent H4 - done: 70 units (0 classified, 0 errors, 41s); units done 490/700, about 37 s left
+22:30:20 group 8/10 XAUCHF H4 - done: 70 units (0 classified, 0 errors, 25s); units done 560/700, about 23 s left
+22:30:31 group 9/10 XAUGBP H4 - done: 70 units (0 classified, 0 errors, 19s); units done 630/700, about 11 s left
+22:30:34 group 10/10 XAUJPY H4 - done: 70 units (0 classified, 0 errors, 18s); units done 700/700, about 0 s left
+22:30:39 done: 700 units run, 0 classified, expected by luck 0.000 (counted; bell-shape 0.001), 0 errors (111s)

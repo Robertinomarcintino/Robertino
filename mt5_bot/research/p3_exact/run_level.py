@@ -5,6 +5,13 @@
                                           [--workers N] [--smoke DIR]
     python -m research.p3_exact.run_level --units LIST.json --sha256 HEX --rehearse DIR          (technical rehearsal, discovery only, no trade simulated)
 
+* Round four. Luck (F1): every unit's benchmark sets run through the unit's OWN exit frame with the same kernel (luck.benchmark_frame; signal_close units; next_open units keep the earlier benchmark). ``--n-sets``
+  stays 1,000 by default. ``--luck-share Q`` (F5): the benchmark is computed only for the units whose SHA-256 of the unit id falls in the lowest share Q, plus every classified unit; expected by luck = sum over the
+  sample / Q with a 90% range. G1: the per-unit tables (zone rows, summary, luck, timing) are written compressed, in one or several ``<name>.partNNN.csv.gz`` files cut by ``--merged-max-mb``
+  (``read_merged`` reads them). G2: the per-trade file holds the classified units only (``tables/trades_classified_units.csv.gz``); ``python -m research.p3_exact.rerun_unit`` recomputes any other unit.
+  G3: the registry rows are the compact table (``COMPACT_REG_COLS``). G4: ``--big-root DIR`` puts the bulky tables and the part files under DIR/<run_id>/; runs/<run_id>/ keeps run.json, summary.txt, the
+  classified units' tables and ``big_files.json`` (size and SHA-256 of every file under the big root).
+
 * Real size (round three). The units are processed in GROUPS (instrument, bar size, higher bar size), groups in sorted order. After a group its rows are written to ``runs/<run_id>/parts/`` (one
   gz CSV per table kind, temporary name then rename; a ``<group>.done.json`` record is written last with the list SHA-256, the group key, the unit ids, the code hashes of the run and the SHA-256 of
   each part), then the chart, the indicator cache and the trades are freed. The final tables are merged from the parts in sorted group order, so they do not depend on the order of completion.

@@ -119,6 +119,8 @@ def _run(o, h, l, c, sp, slip, ok, fc, sp_c, slip_c, ok_c, atr, ev_l, ev_s, xo_l
     nt = 0
     mb = max_bars
     for k in range(n):
+        if pos == 0 and pend == 0 and not ev_l[k] and not ev_s[k]:      # flat, nothing pending, no event at this close: nothing in the loop body can act on this bar (speed only)
+            continue
         reversal_now = False
         # 1. exit scheduled at this open (next_open mode only)
         if pos != 0 and xe == k:

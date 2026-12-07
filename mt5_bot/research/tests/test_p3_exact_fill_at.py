@@ -259,8 +259,8 @@ def test_runner_tables_carry_the_next_open_columns_and_the_summary_line(tmp_path
     out = RL.run_level(p, sha, tmp_path / "runs", smoke=True, n_sets=10, log=lambda *_: None)
     import pandas as pd
     d = Path(out["run_dir"]) / "tables"
-    zr = pd.read_csv(d / "unit_zone_rows.csv", comment="#")
-    sm = pd.read_csv(d / "unit_summary.csv", comment="#")
+    zr = RL.read_merged(d, "unit_zone_rows")
+    sm = RL.read_merged(d, "unit_summary")
     assert {"fill_at", "mean_next_open_worse_r", "share_next_bar_not_at_close"} <= set(zr.columns) and {"fill_at", "mean_next_open_worse_r", "share_next_bar_not_at_close"} <= set(sm.columns)
     assert set(sm["fill_at"]) == {"signal_close"} and sm["trades_total"].iloc[0] > 0 and np.isfinite(sm["mean_next_open_worse_r"].iloc[0])
     assert "fill at the signal close" in (Path(out["run_dir"]) / "summary.txt").read_text()

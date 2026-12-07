@@ -232,36 +232,63 @@ def atr_of(chart: ChartData, n: int) -> np.ndarray:
     return pine_ta.atr(np.asarray(chart.h, np.float64), np.asarray(chart.l, np.float64), np.asarray(chart.c, np.float64), int(n))
 
 
+def _comp_sig(unit: U.Unit) -> list:
+    return [[c.name, c.indicator, list(c.keys), c.params_json, c.tf] for c in unit.components] + [unit.htf, unit.htf_align]
+
+
 def unit_events(unit: U.Unit, chart: ChartData, htf: ChartData = None, *, cache: dict = None, compute=None) -> dict:
-    """Indicators -> entry events, own / state exit events, own stop and target levels, ATR and the warm-up end of one unit (everything before the kernel)."""
+    """Indicators -> entry events, own / state exit events, own stop and target levels, ATR and the warm-up end of one unit (everything before the kernel).
+    G5: with a ``cache`` (a dict shared by the units of one chart) the ATR of each length, the entry events and the exit event arrays are computed ONCE per chart and shared by every unit that has the same
+    entry / components / exit marks (the 45 frames of one entry share them). The arrays returned are shared: callers copy before they change them."""
     if chart.symbol != unit.instrument or chart.tf != unit.tf:
         raise ValueError("chart data %s %s is not the unit's %s %s" % (chart.symbol, chart.tf, unit.instrument, unit.tf))
     ctx = IndicatorContext(unit, chart, htf, cache, compute)
     ex = unit.exit
-    lo, sh = S.eval_node(unit.entry, ctx)
     n = len(chart.t)
-    xl, xs = np.zeros(n, bool), np.zeros(n, bool)
-    for e in ex["own_exits"]:
-        arr = S._bool(ctx.get(e["comp"], e["key"]))
-        if e.get("unless_also"):                                 # optional (pair units): the mark does not count on a candle that carries the other mark of its indicator too
-            arr = arr & ~S._bool(ctx.get(e["comp"], e["unless_also"]))
-        if e["closes"] in ("long", "both"):
-            xl |= arr
-        if e["closes"] in ("short", "both"):
-            xs |= arr
-    for e in ex["state_exits"]:                                   # C8: not +1 (NaN included) closes a long, not -1 closes a short, at the next open
-        s_ = np.asarray(ctx.get(e["comp"], e["key"]), np.float64)
-        with np.errstate(invalid="ignore"):
-            xl |= ~(s_ == 1.0)
-            xs |= ~(s_ == -1.0)
+    cs = U.canonical(_comp_sig(unit))
+    ck = None if cache is None else (chart.key, "ev", U.canonical(unit.entry), cs)
+    if ck is not None and ck in cache:
+        lo, sh, both = cache[ck]
+    else:
+        lo, sh = S.eval_node(unit.entry, ctx)
+        both = S.both_marks_candles(unit.entry, ctx)
+        if ck is not None:
+            cache[ck] = (lo, sh, both)
+    xk = None if cache is None else (chart.key, "xo", U.canonical([ex["own_exits"], ex["state_exits"]]), cs)
+    if xk is not None and xk in cache:
+        xl, xs = cache[xk]
+    else:
+        xl, xs = np.zeros(n, bool), np.zeros(n, bool)
+        for e in ex["own_exits"]:
+            arr = S._bool(ctx.get(e["comp"], e["key"]))
+            if e.get("unless_also"):                                 # optional (pair units): the mark does not count on a candle that carries the other mark of its indicator too
+                arr = arr & ~S._bool(ctx.get(e["comp"], e["unless_also"]))
+            if e["closes"] in ("long", "both"):
+                xl |= arr
+            if e["closes"] in ("short", "both"):
+                xs |= arr
+        for e in ex["state_exits"]:                                   # C8: not +1 (NaN included) closes a long, not -1 closes a short, at the next open
+            s_ = np.asarray(ctx.get(e["comp"], e["key"]), np.float64)
+            with np.errstate(invalid="ignore"):
+                xl |= ~(s_ == 1.0)
+                xs |= ~(s_ == -1.0)
+        if xk is not None:
+            cache[xk] = (xl, xs)
     st, tg = ex["stop"], ex["target"]
     stop_l = stop_s = tgt_l = tgt_s = None
     if st["mode"] in ("own_fixed", "own_trailing", "trail_band"):
         stop_l, stop_s = ctx.get(st["comp"], st["long_key"]), ctx.get(st["comp"], st["short_key"])
     if tg["mode"] == "own_fixed":
         tgt_l, tgt_s = ctx.get(tg["comp"], tg["long_key"]), ctx.get(tg["comp"], tg["short_key"])
-    atr = atr_of(chart, first_stop_atr_len(st))
-    return {"lo": lo, "sh": sh, "xl": xl, "xs": xs, "stop_l": stop_l, "stop_s": stop_s, "tgt_l": tgt_l, "tgt_s": tgt_s, "atr": atr, "warmup": warmup_end(unit, chart, htf), "both_marks": S.both_marks_candles(unit.entry, ctx)}
+    an = first_stop_atr_len(st)
+    ak = None if cache is None else (chart.key, "atr", an)
+    if ak is not None and ak in cache:
+        atr = cache[ak]
+    else:
+        atr = atr_of(chart, an)
+        if ak is not None:
+            cache[ak] = atr
+    return {"lo": lo, "sh": sh, "xl": xl, "xs": xs, "stop_l": stop_l, "stop_s": stop_s, "tgt_l": tgt_l, "tgt_s": tgt_s, "atr": atr, "warmup": warmup_end(unit, chart, htf), "both_marks": both}
 
 
 def run_unit(unit: U.Unit, chart: ChartData, htf: ChartData = None, *, stress: bool = False, cache: dict = None, compute=None) -> UnitRun:
@@ -269,4 +296,4 @@ def run_unit(unit: U.Unit, chart: ChartData, htf: ChartData = None, *, stress: b
     ev = unit_events(unit, chart, htf, cache=cache, compute=compute)
     tr, counts = simulate(chart, ev["lo"], ev["sh"], ev["xl"], ev["xs"], exit_rule=unit.exit, atr=ev["atr"], stop_long=ev["stop_l"], stop_short=ev["stop_s"], target_long=ev["tgt_l"],
                           target_short=ev["tgt_s"], warmup=ev["warmup"], stress=stress, fill_at=unit.fill_at)
-    return UnitRun(unit.unit_id, len(chart.t), ev["warmup"], tr, counts, stress)
+    return UnitRun(unit.unit_id, len(chart.t), ev["warmup"], tr, counts, stress, extra={"ev": ev})

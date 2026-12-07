@@ -157,7 +157,7 @@ def run_groups(tmp_path, name, p, sha, charts, **kw):
 
 def tables_of(out):
     d = Path(out["run_dir"])
-    names = ["unit_zone_rows.csv", "unit_summary.csv", "classified_full_stats.csv", "classified_by_year.csv", "luck_by_unit.csv", "unit_errors.csv", "trades_all_units.csv.gz"]
+    names = ["unit_zone_rows.part001.csv.gz", "unit_summary.part001.csv.gz", "classified_full_stats.csv", "classified_by_year.csv", "luck_by_unit.part001.csv.gz", "unit_errors.csv", "trades_classified_units.csv.gz"]
     t = {n: (d / "tables" / n).read_bytes() for n in names}
     t["registry"] = Path(out["registry_file"]).read_bytes()
     return t
@@ -181,8 +181,8 @@ def test_groups_are_sorted_parts_exist_and_the_done_record_checks_out(tmp_path):
     lines = [x for x in (d / "progress.log").read_text().splitlines() if " done: " in x and "group" in x]
     assert len(lines) == 5 and "units done" in lines[-1] and "left" in lines[-1]                       # C9
     assert out["n_units_run"] == 5 and out["n_units_error"] == 1
-    sm = pd.read_csv(d / "tables" / "unit_summary.csv", comment="#")
-    assert "seconds" not in sm.columns and (d / "tables" / "unit_seconds.csv").exists()
+    sm = RL.read_merged(d / "tables", "unit_summary")
+    assert "seconds" not in sm.columns and (d / "tables" / "unit_seconds.part001.csv.gz").exists()
 
 
 def test_interrupted_run_continues_and_gives_byte_identical_tables(tmp_path):
@@ -278,7 +278,7 @@ def test_history_start_columns_for_period_exact(tmp_path):
     units2, charts, p, sha, gate_dir = exact_setup(tmp_path, units=units)
     out = RL.run_level(p, sha, tmp_path / "runs", period="exact", addendum_id="ADD-1", unit_loader=loader, gate_state_dir=gate_dir, n_sets=5, run_id="X-0001", afford=lambda s, tf: True,
                        log=lambda *_: None)
-    s = pd.read_csv(Path(out["run_dir"]) / "tables" / "unit_summary.csv", comment="#").set_index("instrument")
+    s = RL.read_merged(Path(out["run_dir"]) / "tables", "unit_summary").set_index("instrument")
     for c in ("first_bar_prepared", "first_bar_discovery", "history_start_differs", "zone1_bars_after_warmup", "zone1_empty_after_warmup"):
         assert c in s.columns
     assert s.loc["GBPUSD", "first_bar_prepared"] == gb.t[0] and s.loc["GBPUSD", "first_bar_discovery"] == gb_disc.t[0] and bool(s.loc["GBPUSD", "history_start_differs"])

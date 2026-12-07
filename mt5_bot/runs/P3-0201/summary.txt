@@ -1,0 +1,21 @@
+run P3-0201   period exact   smoke False   workers 3
+unit list sha256 4b941eabd92ee36d029e4270c64fd95ab6897f4a46ffd15bd71499aa401aac8b
+data hash 8c1cdac9326c644a | cost model cm-mt5-0.1
+data 1987-01-01 .. 2025-11-30 (exact)
+
+units listed      3816   (charts: 53)
+units run         3816
+units with error  0 (tables/unit_errors.csv)
+
+units classified  0
+expected by luck  0.005   (D-146: per unit the product over the three zones of the chance that random entries pass the zone, from 1000 benchmark sets; sum over units)
+classified minus expected  -0.005
+  the same by counting (product of the shares of sets that pass each zone): 0.001; old measure (share of sets that pass all three zones at once): 0.001
+  assumes: weekly t of random entries bell-shaped, the three zones independent; with few sets the estimate leans to the high side; a zone counts 0 where the unit has too few trades
+benchmark shortfall share  mean 0.1994  max 1.0000   (share of benchmark sets with fewer random trades than the unit made; units with trades only)
+history start: charts whose first prepared bar differs from the discovery preparation: 0; units with no zone-1 bar after the warm-up: 50
+fill at the signal close: pooled over all taken trades (774194), mean of (next open minus fill close) in R, positive = worse for the trade: 0.0037; share of entries whose next bar does not open at the close time: 0.1832
+
+per-trade file  tables/trades_all_units.csv.gz  sha256 3f2aa2653557068ab69c2d785f8f4a4d35e6ce0830590b85f03a2703e085d005
+registry rows    /home/user/Robertino/mt5_bot/reports/registry_p3_exact_P3-0201.csv.gz
+wall time 310 s

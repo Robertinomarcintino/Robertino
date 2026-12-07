@@ -21,3 +21,8 @@ mt5_bot/data/*
 mt5_bot/research/p3_impulse/tables/impulse_trades_compact.csv.gz
 mt5_bot/research/p3_impulse/tables/impulse_part1_events_partA.csv.gz
 mt5_bot/research/p3_videoset_b/tables/vs_P3-0195_v5_daily.csv.gz
+
+# exact-indicator track: per-run work folders and the full per-trade file stay outside the public repository (run log D-145 n; SHA-256 of the per-trade file in the run log)
+mt5_bot/runs/*/numba_cache/
+mt5_bot/runs/*/parts/
+mt5_bot/runs/*/tables/trades_all_units.csv.gz

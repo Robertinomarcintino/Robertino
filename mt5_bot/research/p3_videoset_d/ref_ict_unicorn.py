@@ -90,7 +90,7 @@ def compute(bars: dict, swing_len: int = 10, fvg_sensitivity: str = "Normal", re
             risk: str = "Normal", tp_percent: float = 0.3, sl_percent: float = 0.4, atr_len: int = 10, unicorn_atr_len: int = 50, tpsl_len: int = 100,
             entry_wait: int = 1, unicorn_rr: float = 0.57, dynamic_rr: float = 0.86, unicorn_sl_offset: float = 4.75, max_atr_mult: float = 3.5,
             max_obs: int = 40, max_fvgs: int = 20, ob_zone_count: int = 20, untouched_bars: int = 200, window_bars: int = 3000,
-            from_bar0: bool = False) -> dict:
+            from_bar0: bool = False, window_from: str = "published") -> dict:
     TT = [int(v) * 1000 for v in bars["t"]]            # bar times in milliseconds, as the script's time
     O, H, L, C = ([float(v) for v in bars[k]] for k in ("o", "h", "l", "c"))
     n = len(C)
@@ -102,6 +102,13 @@ def compute(bars: dict, swing_len: int = 10, fvg_sensitivity: str = "Normal", re
     upper_s, lower_s = R.highest(H, swing_len), R.lowest(L, swing_len)
     hi_t, lo_t = R.highest(H, tpsl_len), R.lowest(L, tpsl_len)
 
+    if window_from not in ("published", "first_ready"):
+        raise ValueError("window_from must be 'published' or 'first_ready'")
+    ready_from = None
+    if window_from == "first_ready":          # test setting: first bar on which swing, ATRs, third gap bar and the stop / target history are all defined
+        ready_from = swing_len
+        for v in ((atr_len - 1, 2) + ((tpsl_len - 1, unicorn_atr_len - 1) if tpsl_method == "Unicorn" else (unicorn_atr_len - 1,) if tpsl_method == "Dynamic" else ())):
+            ready_from = max(ready_from, v)
     swing_type = 0
     swing_hist = []          # swing state history (previous-bar value)
     top, bottom = Swing(), Swing()
@@ -130,7 +137,7 @@ def compute(bars: dict, swing_len: int = 10, fvg_sensitivity: str = "Normal", re
             bottom = Swing(i - swing_len, lb)
         swing_hist.append(swing_type)
 
-        in_window = True if from_bar0 else (i > last_bar_index - window_bars)
+        in_window = (i >= ready_from) if ready_from is not None else (True if from_bar0 else (i > last_bar_index - window_bars))
         buy = sell = tpt = slt = False
         if in_window:
             # ---- bullish order blocks

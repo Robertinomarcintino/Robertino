@@ -26,7 +26,7 @@ META = {
     "pine_version": 5,
     "defaults": {"mss_len": 10, "higher_tf_minutes": 60, "breakout": "Wick", "entry_method": "Classic", "tpsl_method": "Dynamic", "risk": "Low",
                  "tp_percent": 0.3, "sl_percent": 0.4, "atr_len": 5, "rr": 0.9, "max_tp_last_hour": False, "window_bars": 4900,
-                 "from_bar0": False, "bar_len_cast": "trunc"},
+                 "from_bar0": False, "bar_len_cast": "trunc", "window_from": "published"},
     "outputs": {
         "buy": {"kind": "event", "desc": "long entry taken on this bar (the script's buy alert tick / Buy label). Signal."},
         "sell": {"kind": "event", "desc": "short entry taken on this bar (sell alert tick / Sell label). Signal."},
@@ -70,7 +70,7 @@ def bar_length(tf_minutes: float, higher_tf_minutes: float, cast: str = "trunc")
 
 def compute(bars: dict, tf_minutes: float | None = None, mss_len: int = 10, higher_tf_minutes: float = 60, breakout: str = "Wick", entry_method: str = "Classic",
             tpsl_method: str = "Dynamic", risk: str = "Low", tp_percent: float = 0.3, sl_percent: float = 0.4, atr_len: int = 5, rr: float = 0.9,
-            max_tp_last_hour: bool = False, window_bars: int = 4900, from_bar0: bool = False, bar_len_cast: str = "trunc") -> dict:
+            max_tp_last_hour: bool = False, window_bars: int = 4900, from_bar0: bool = False, bar_len_cast: str = "trunc", window_from: str = "published") -> dict:
     t = np.asarray(bars["t"])
     h, l, c = (np.asarray(bars[k], dtype=np.float64) for k in ("h", "l", "c"))
     m = len(c)
@@ -83,7 +83,11 @@ def compute(bars: dict, tf_minutes: float | None = None, mss_len: int = 10, high
     lo_m = T.lowest(l, mss_len)
     hi_m1 = T.shift(hi_m, 1)
     lo_m1 = T.shift(lo_m, 1)
+    if window_from not in ("published", "first_ready"):
+        raise ValueError("window_from must be 'published' or 'first_ready'")
     start = 0 if from_bar0 else max(0, m - window_bars)
+    if window_from == "first_ready":          # test setting: the window starts on the first bar on which the range (N bars), the previous-bar swing extreme and the ATR all exist
+        start = max(nb_ - 1, mss_len, atr_len - 1)
     close_mode = breakout == "Close"
 
     nan = np.nan

@@ -615,7 +615,8 @@ ROLES["ict_turtle"] = {
                   ["state_code"], extra={"window_start_measured": {"EURUSD D1": 3518, "XAUUSD H4": 0, "NAS100 H1": 11939}, "window_start_formula": "len(bars) - window_bars (0 if the window covers bar 0)"}),
     "uses_volume": _vol(False),
     "not_available": ["higher_tf_minutes not larger than the chart bar size: raises ValueError (as the original stops)"],
-    "notes": ["MEASURED WITH NON-DEFAULT HIGHER BAR SIZE (the default 60 minutes is not larger than any of H1, H4, D1): D1 with 10080 minutes (one week, N = 7), H4 with 1440 (one day, N = 6), H1 with 240 (4 hours, N = 4); chart size passed as tf_minutes 1440 / 240 / 60.",
+    "notes": ["TEST SETTING window_from=first_ready: the window starts on the first bar on which the N-bar range, the swing extreme and the ATR exist (bar max(N-1, mss_len, atr_len-1)); nothing else of the logic changes. CAUTION: the published window with from_bar0=True (or a window that covers bar 0) freezes the undefined range of bar 0 in the first setup, which then never leaves the waiting state: nothing is ever marked.",
+"MEASURED WITH NON-DEFAULT HIGHER BAR SIZE (the default 60 minutes is not larger than any of H1, H4, D1): D1 with 10080 minutes (one week, N = 7), H4 with 1440 (one day, N = 6), H1 with 240 (4 hours, N = 4); chart size passed as tf_minutes 1440 / 240 / 60.",
               "XAUUSD H4 has only 4453 bars, fewer than the 4900-bar window: the window covers bar 0, the range is undefined there, and with the published window NO signal and no range ever appears (measured: all event keys never true, range keys never defined). A measurement with window_bars = length - 400 (NOT the default) gave first events at bar 455 (buy) and 528 (sell) on that pair; this is only to show the start-up and is not the default behaviour.",
               "EURUSD D1 and NAS100 H1 have more than 4900 bars, so their window starts at len - 4900 (3518 and 11939) and the first state appears there. bars_default (4900) is a history length (window + N - 1), the measured value is the index where the window starts.",
               "The script's alert conditions are gated by 'not the initial run'; buy / sell / tp_tick / sl_tick here are the ticks themselves (what the chart marks show).",
@@ -650,7 +651,8 @@ ROLES["ict_unicorn"] = {
                   extra={"window_start_measured": {"EURUSD D1": 5418, "XAUUSD H4": 1453, "NAS100 H1": 13839}, "window_start_formula": "len(bars) - window_bars (0 if the window covers bar 0)"}),
     "uses_volume": _vol(False),
     "not_available": ["the script's debug-only options (inverse fair value gaps, zone-combining and other filters that its normal dialog does not offer) are fixed at their defaults and not available as switches"],
-    "notes": ["Everything runs only on the last 3000 bars of the chart, so what is marked depends on the day the data end; with at most 3000 bars given the window is the whole series.",
+    "notes": ["TEST SETTING window_from=first_ready: the window starts on the first bar on which swing, both ATRs, the third gap bar and (stop method Unicorn / Dynamic) the stop / target history exist; nothing else of the logic changes. CAUTION: with the published window and from_bar0=True an entry before the stop history exists gets an undefined stop and target and the setup stays stuck for good.",
+"Everything runs only on the last 3000 bars of the chart, so what is marked depends on the day the data end; with at most 3000 bars given the window is the whole series.",
               "The three standard pairs all have more than 3100 bars, so the stuck case does not arise there. bars_default (3100) is a history length, the measured value is the index where the window starts (len - 3000): 5418 / 1453 / 13839; first events follow later (first overlap 5486 / 2344 / 14166).",
               "On EURUSD D1 and NAS100 H1 no stop-loss tick / mark occurred in the window (sl_tick, mark_sl_top never true); on XAUUSD H4 mark_sl_bottom first appears at 3753.",
               "bb_bull_new / bb_bear_new are list-wide events that the output-only copy cannot read (constant false there).",
@@ -1146,8 +1148,9 @@ _finish()
 # ---------------------------------------------------------------------------------------------------------------------------------------------------------------- bars the test engine discards
 # test_warmup(short, params, tf_minutes) = the index of the LAST bar that does not count (PLAN.md 11.3: learning and warm-up bars are not counted); the engine discards every signal on a bar with index <= this value.
 # Every figure is a formula of the code's own lengths (never of a result). `params` override the published defaults (META["defaults"]) inside the formula; a key that the indicator does not have raises ValueError.
-# ict_turtle / ict_unicorn: the formula defaults here to from_bar0=True (the lead's test setting; the published default of the rebuilds is False); from_bar0=False gives the window formula (a history length).
-_TEST_DEFAULTS = {"ict_turtle": {"from_bar0": True}, "ict_unicorn": {"from_bar0": True}}
+# ict_turtle / ict_unicorn: the formula defaults here to window_from="first_ready" (the lead's test setting: the processing window starts on the first bar on which every input of a complete setup is defined; the figure is the last bar BEFORE that start).
+# window_from="published" gives the published window: from_bar0=True -> first-defined bar of the inputs (CAUTION below), from_bar0=False -> window formula (a history length).
+_TEST_DEFAULTS = {"ict_turtle": {"window_from": "first_ready"}, "ict_unicorn": {"window_from": "first_ready"}}
 _STORED_TF_MINUTES = {"ict_turtle": 15}          # the stored test_bars of ict_turtle is taken at a 15-minute chart (higher size at its published 60 minutes: N = 4)
 
 
@@ -1194,20 +1197,23 @@ def _tw_turtle(p, tf):
         raise ValueError("test_warmup: higher_tf_minutes must be larger than tf_minutes (the original stops with an error)")
     v = p["higher_tf_minutes"] / tf
     n = int(v) if p["bar_len_cast"] == "trunc" else int(math.floor(v + 0.5))
+    ready = max(n - 1, p["mss_len"], p["atr_len"] - 1)
+    if p["window_from"] == "first_ready":
+        return ready - 1
     if p["from_bar0"]:
-        return max(n - 1, p["mss_len"], p["atr_len"] - 1)
+        return ready
     return p["window_bars"] + n - 1
 
 
 def _tw_unicorn(p, tf):
-    if not p["from_bar0"]:
+    if p["window_from"] != "first_ready" and not p["from_bar0"]:
         return p["window_bars"] + p["tpsl_len"]
     need = [p["swing_len"], p["atr_len"] - 1, 2]
     if p["tpsl_method"] == "Unicorn":
         need += [p["tpsl_len"] - 1, p["unicorn_atr_len"] - 1]
     elif p["tpsl_method"] == "Dynamic":
         need += [p["unicorn_atr_len"] - 1]
-    return max(need)
+    return max(need) - (1 if p["window_from"] == "first_ready" else 0)
 
 
 _TW = {
@@ -1269,8 +1275,8 @@ _TB_TEXT = {
     "pro_scalper": "end of the start-up: osc_lookback-1 (the dynamic thresholds)",
     "pattern_scan": "end of the start-up: the larger of the ATR (13) and pivot_left + pivot_right",
     "sr_logreg": "first bar on which a pivot can be confirmed: 2 * pivot_len. The code has NO fixed sample size: the model is trained one pass over all pivots since the first loaded bar, so scores depend on how much history exists; this figure is the earliest possible pivot, not a full sample set",
-    "ict_turtle": "from_bar0=True: first bar on which every input of a complete setup is defined: the larger of the range (N-1, N = higher_tf_minutes / tf_minutes bars), the swing extreme of the previous bar (mss_len) and the ATR (atr_len-1). CAUTION (read from the code): with from_bar0=True the first setup is created on bar 0 and freezes the range of bar 0, which is undefined for N > 1, so no setup ever leaves the waiting state and the rebuild marks nothing at all. from_bar0=False: window_bars + N - 1 (a history length, the window starts at len(bars) - window_bars)",
-    "ict_unicorn": "from_bar0=True: first bar on which every input of a complete setup is defined: the larger of the swing length (swing_len), the ATR (atr_len-1), the third bar of a gap (2) and, at the published stop method Unicorn, the stop history (tpsl_len-1) and the second ATR (unicorn_atr_len-1) [Dynamic: only unicorn_atr_len-1; Fixed: none]. An entry before that bar would leave stop and target undefined and the setup stuck for good. from_bar0=False: window_bars + tpsl_len (a history length)",
+    "ict_turtle": "window_from=first_ready (test setting): the window starts on bar S = max(N-1, mss_len, atr_len-1), N = int(higher_tf_minutes / tf_minutes) (the range of N bars, the swing extreme of the previous bar and the ATR all exist); test_bars = S - 1 (the last bar before the window; the logic runs causally from S to the last bar; N = 4 at tf 15 / higher 60 gives S = 10). CAUTION (read from the code): window_from=published with from_bar0=True starts the first setup on bar 0 and freezes the range of bar 0, which is undefined for N > 1, so no setup ever leaves the waiting state and the rebuild marks nothing at all (window_from=published, from_bar0=False: window_bars + N - 1, a history length)",
+    "ict_unicorn": "window_from=first_ready (test setting): the window starts on bar S = max(swing_len, atr_len-1, 2, and at the stop method Unicorn tpsl_len-1 and unicorn_atr_len-1 [Dynamic: unicorn_atr_len-1; Fixed: none]) (swing, both ATRs, third bar of a gap, stop / target history all exist); test_bars = S - 1 (the last bar before the window; S = 99 at the defaults). CAUTION: with the published window from_bar0=True an entry before the stop history exists would leave stop and target undefined and the setup stuck for good (window_from=published, from_bar0=False: window_bars + tpsl_len, a history length)",
 }
 
 

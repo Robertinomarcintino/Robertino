@@ -38,7 +38,7 @@ def _bar_len(tf_min, htf_min, cast):
 
 def compute(bars: dict, tf_minutes=None, mss_len: int = 10, higher_tf_minutes: float = 60, breakout: str = "Wick", entry_method: str = "Classic",
             tpsl_method: str = "Dynamic", risk: str = "Low", tp_percent: float = 0.3, sl_percent: float = 0.4, atr_len: int = 5, rr: float = 0.9,
-            max_tp_last_hour: bool = False, window_bars: int = 4900, from_bar0: bool = False, bar_len_cast: str = "trunc") -> dict:
+            max_tp_last_hour: bool = False, window_bars: int = 4900, from_bar0: bool = False, bar_len_cast: str = "trunc", window_from: str = "published") -> dict:
     TT = [int(v) for v in bars["t"]]
     H, L, C = ([float(v) for v in bars[k]] for k in ("h", "l", "c"))
     n = len(C)
@@ -49,6 +49,9 @@ def compute(bars: dict, tf_minutes=None, mss_len: int = 10, higher_tf_minutes: f
     high12, low12 = R.highest(H, blen), R.lowest(L, blen)
     high_mss, low_mss = R.highest(H, mss_len), R.lowest(L, mss_len)
     max_dist = None if from_bar0 else window_bars
+    if window_from not in ("published", "first_ready"):
+        raise ValueError("window_from must be 'published' or 'first_ready'")
+    ready_from = max(blen - 1, mss_len, atr_len - 1) if window_from == "first_ready" else None      # test setting: first bar on which range, swing extreme and ATR are all defined
 
     keys = list(META["outputs"])
     out = {k: [] for k in keys}
@@ -60,7 +63,7 @@ def compute(bars: dict, tf_minutes=None, mss_len: int = 10, higher_tf_minutes: f
         buy = sell = tpt = slt = False
         grab_buy = grab_sell = False
         r_top_sl = r_bot_sl = r_top_tp = r_bot_tp = False
-        in_window = True if max_dist is None else (i > last_bar_index - max_dist)
+        in_window = (i >= ready_from) if ready_from is not None else (True if max_dist is None else (i > last_bar_index - max_dist))
         if in_window:
             create = True
             if last is not None and R.isn(last.exit_price):

@@ -30,7 +30,7 @@ META = {
     "defaults": {"swing_len": 10, "fvg_sensitivity": "Normal", "require_retracement": False, "tpsl_method": "Unicorn", "risk": "Normal",
                  "tp_percent": 0.3, "sl_percent": 0.4, "atr_len": 10, "unicorn_atr_len": 50, "tpsl_len": 100, "entry_wait": 1,
                  "unicorn_rr": 0.57, "dynamic_rr": 0.86, "unicorn_sl_offset": 4.75, "max_atr_mult": 3.5, "max_obs": 40, "max_fvgs": 20,
-                 "ob_zone_count": 20, "untouched_bars": 200, "window_bars": 3000, "from_bar0": False},
+                 "ob_zone_count": 20, "untouched_bars": 200, "window_bars": 3000, "from_bar0": False, "window_from": "published"},
     "outputs": {
         "buy": {"kind": "event", "desc": "long entry taken on this bar (Buy label / buy alert tick). Signal."},
         "sell": {"kind": "event", "desc": "short entry taken on this bar (Sell label / sell alert tick). Signal."},
@@ -88,7 +88,7 @@ def compute(bars: dict, swing_len: int = 10, fvg_sensitivity: str = "Normal", re
             risk: str = "Normal", tp_percent: float = 0.3, sl_percent: float = 0.4, atr_len: int = 10, unicorn_atr_len: int = 50, tpsl_len: int = 100,
             entry_wait: int = 1, unicorn_rr: float = 0.57, dynamic_rr: float = 0.86, unicorn_sl_offset: float = 4.75, max_atr_mult: float = 3.5,
             max_obs: int = 40, max_fvgs: int = 20, ob_zone_count: int = 20, untouched_bars: int = 200, window_bars: int = 3000,
-            from_bar0: bool = False) -> dict:
+            from_bar0: bool = False, window_from: str = "published") -> dict:
     o, h, l, c = (np.asarray(bars[k], dtype=np.float64) for k in ("o", "h", "l", "c"))
     m = len(c)
     sens = _SENS[fvg_sensitivity]
@@ -98,7 +98,16 @@ def compute(bars: dict, swing_len: int = 10, fvg_sensitivity: str = "Normal", re
     hi_s, lo_s = T.highest(h, swing_len), T.lowest(l, swing_len)
     h_back, l_back = T.shift(h, swing_len), T.shift(l, swing_len)
     hi_t, lo_t = T.highest(h, tpsl_len), T.lowest(l, tpsl_len)
+    if window_from not in ("published", "first_ready"):
+        raise ValueError("window_from must be 'published' or 'first_ready'")
     start = 0 if from_bar0 else max(0, m - window_bars)
+    if window_from == "first_ready":          # test setting: the first bar on which swing, ATRs, the third bar of a gap and (stop methods Unicorn / Dynamic) the stop / target history all exist
+        need = [swing_len, atr_len - 1, 2]
+        if tpsl_method == "Unicorn":
+            need += [tpsl_len - 1, unicorn_atr_len - 1]
+        elif tpsl_method == "Dynamic":
+            need += [unicorn_atr_len - 1]
+        start = max(need)
     nan = np.nan
 
     names_b = ("buy", "sell", "tp_tick", "sl_tick", "mark_sl_top", "mark_sl_bottom", "mark_tp_top", "mark_tp_bottom", "overlap_bull", "overlap_bear",

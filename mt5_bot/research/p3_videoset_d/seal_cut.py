@@ -6,6 +6,11 @@
 For each file: writes `<name>.cut.csv` next to it with the header and every row whose bar time is before SEALED_START (PLAN section 4: the sealed
 period starts 2025-12-01), then DELETES the original. Prints counts and the first / last kept time only; never a value of a removed row.
 Rows are copied as text, unchanged. A file whose time column cannot be read is left untouched and reported.
+
+Where the cut lies (corrected 2026-12-07, I-054): the chart platform stamps a bar with its OPENING time in UTC, and the trading day of Monday 2025-12-01 opens on
+Sunday 2025-11-30 at 17:00 New York time (22:00 UTC). Our own data (broker server time) counts that bar as 2025-12-01, so it is sealed. The cut is therefore
+Saturday 2025-11-29 00:00 UTC: everything stamped on or after it is removed. For markets that trade at weekends this removes two more days than strictly
+needed, which only makes an equality test slightly shorter.
 """
 from __future__ import annotations
 
@@ -17,7 +22,8 @@ from pathlib import Path
 
 from . import export_csv as X
 
-SEALED_START = int(datetime(2025, 12, 1, tzinfo=timezone.utc).timestamp())
+SEALED_START = int(datetime(2025, 11, 29, tzinfo=timezone.utc).timestamp())      # see the module text: first sealed bar opens 2025-11-30 22:00 UTC
+SEALED_START_MS = SEALED_START * 1000
 
 
 def cut_text(text: str) -> tuple:
@@ -62,7 +68,7 @@ def assert_unsealed(t) -> None:
     import numpy as np
     t = np.asarray(t)
     if len(t) and int(t.max()) >= SEALED_START:
-        raise SystemExit("REFUSED: the file contains %d rows of the sealed period (from 2025-12-01). Run `python -m research.p3_videoset_d.seal_cut <file>` first."
+        raise SystemExit("REFUSED: the data contains %d rows of the sealed period (trading day 2025-12-01 and later). Run `python -m research.p3_videoset_d.seal_cut <file>` first."
                          % int((t >= SEALED_START).sum()))
 
 

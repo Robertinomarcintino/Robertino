@@ -338,3 +338,8 @@ def test_seal_cut_removes_sealed_rows_and_compare_refuses(tmp_path):
     iso.write_text("time,open,high,low,close\n2025-11-28T00:00:00Z,1,2,0.5,1.5\n2025-12-01T00:00:00Z,1,2,0.5,1.5\n2026-03-02T00:00:00+00:00,1,2,0.5,1.5\n", encoding="utf-8")
     d2 = X.load_export(S.cut_file(iso))
     assert len(d2.t) == 1
+    # corrected 2026-12-07: the platform stamps the trading day of Monday 2025-12-01 with its opening time, Sunday 2025-11-30 22:00 UTC; that bar is sealed too.
+    sun = tmp_path / "s.csv"
+    sun.write_text("time,open,high,low,close\n2025-11-27T22:00:00Z,1,2,0.5,1.5\n2025-11-30T22:00:00Z,1,2,0.5,1.5\n", encoding="utf-8")
+    d3 = X.load_export(S.cut_file(sun))
+    assert len(d3.t) == 1

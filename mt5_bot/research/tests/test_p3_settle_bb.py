@@ -593,7 +593,9 @@ def test_real_mode_refuses_while_addendum_sha_is_none_and_without_or_with_the_wr
     lp = tmp_path / "list.json"
     lp.write_bytes(BB.list_bytes(BB.make_list()))
     sha = BL.sha256_file(lp)
-    assert BB.ADDENDUM_SHA256 is None                                 # the lead sets it when the addendum is frozen
+    # lead, when addendum 21 was frozen: the constant now holds the frozen file's SHA-256 and the frozen file has it; the refusal for None is tested by setting None here
+    assert BB.ADDENDUM_SHA256 == BL.sha256_file(BB.ADDENDUM_FILE)
+    monkeypatch.setattr(BB, "ADDENDUM_SHA256", None)
     with pytest.raises(RB.Refusal, match="ADDENDUM_SHA256 is None"):
         RB.check_real_mode("A21", lp, sha, "2,3", tmp_path / "state")
     add = tmp_path / "add21.md"

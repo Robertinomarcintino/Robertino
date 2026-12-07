@@ -30,7 +30,7 @@ MT5 = HERE.parents[1]
 READINGS = HERE / "readings_3bb.txt"
 FAMILY = "s3bb_spike_causal_overnight"
 ADDENDUM_FILE = MT5 / "library" / "00_phase3_programme_addendum21.md"
-ADDENDUM_SHA256 = None            # the lead sets this when the addendum is frozen; the real run refuses while it is None
+ADDENDUM_SHA256 = "6262fcc8c6e3c5ef727e1c14d058de6cd4bcf4421f37d51a5b7b9809834f05ca"            # set by the lead when addendum 21 was frozen; None makes the real run refuse
 LIST_SCHEMA = "p3_settle_bb_defs/1"
 ADDENDUM_ID = "S3BB-COCOA-M1"     # id of the frozen addendum 21; the list carries it so that the gate can tie list and addendum together (lead)
 

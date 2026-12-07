@@ -1,0 +1,233 @@
+{
+ "addendum": "S3BB-COCOA-M1",
+ "list_id": "s3bb-cocoa-1",
+ "n_counted": 16,
+ "n_units": 32,
+ "schema": "p3_settle_bb_defs/1",
+ "units": [
+  {
+   "counted": true,
+   "exit": "E0",
+   "g": 2,
+   "mirror": false,
+   "variant_id": "SBB-G2-E0-M1-cocoa"
+  },
+  {
+   "counted": true,
+   "exit": "TG10",
+   "g": 2,
+   "mirror": false,
+   "variant_id": "SBB-G2-TG10-M1-cocoa"
+  },
+  {
+   "counted": true,
+   "exit": "TG15",
+   "g": 2,
+   "mirror": false,
+   "variant_id": "SBB-G2-TG15-M1-cocoa"
+  },
+  {
+   "counted": true,
+   "exit": "TG20",
+   "g": 2,
+   "mirror": false,
+   "variant_id": "SBB-G2-TG20-M1-cocoa"
+  },
+  {
+   "counted": true,
+   "exit": "TR05",
+   "g": 2,
+   "mirror": false,
+   "variant_id": "SBB-G2-TR05-M1-cocoa"
+  },
+  {
+   "counted": true,
+   "exit": "TR10",
+   "g": 2,
+   "mirror": false,
+   "variant_id": "SBB-G2-TR10-M1-cocoa"
+  },
+  {
+   "counted": true,
+   "exit": "X5",
+   "g": 2,
+   "mirror": false,
+   "variant_id": "SBB-G2-X5-M1-cocoa"
+  },
+  {
+   "counted": true,
+   "exit": "X50",
+   "g": 2,
+   "mirror": false,
+   "variant_id": "SBB-G2-X50-M1-cocoa"
+  },
+  {
+   "counted": true,
+   "exit": "E0",
+   "g": 4,
+   "mirror": false,
+   "variant_id": "SBB-G4-E0-M1-cocoa"
+  },
+  {
+   "counted": true,
+   "exit": "TG10",
+   "g": 4,
+   "mirror": false,
+   "variant_id": "SBB-G4-TG10-M1-cocoa"
+  },
+  {
+   "counted": true,
+   "exit": "TG15",
+   "g": 4,
+   "mirror": false,
+   "variant_id": "SBB-G4-TG15-M1-cocoa"
+  },
+  {
+   "counted": true,
+   "exit": "TG20",
+   "g": 4,
+   "mirror": false,
+   "variant_id": "SBB-G4-TG20-M1-cocoa"
+  },
+  {
+   "counted": true,
+   "exit": "TR05",
+   "g": 4,
+   "mirror": false,
+   "variant_id": "SBB-G4-TR05-M1-cocoa"
+  },
+  {
+   "counted": true,
+   "exit": "TR10",
+   "g": 4,
+   "mirror": false,
+   "variant_id": "SBB-G4-TR10-M1-cocoa"
+  },
+  {
+   "counted": true,
+   "exit": "X5",
+   "g": 4,
+   "mirror": false,
+   "variant_id": "SBB-G4-X5-M1-cocoa"
+  },
+  {
+   "counted": true,
+   "exit": "X50",
+   "g": 4,
+   "mirror": false,
+   "variant_id": "SBB-G4-X50-M1-cocoa"
+  },
+  {
+   "counted": false,
+   "exit": "E0",
+   "g": 2,
+   "mirror": true,
+   "variant_id": "SBBM-G2-E0-M1-cocoa"
+  },
+  {
+   "counted": false,
+   "exit": "TG10",
+   "g": 2,
+   "mirror": true,
+   "variant_id": "SBBM-G2-TG10-M1-cocoa"
+  },
+  {
+   "counted": false,
+   "exit": "TG15",
+   "g": 2,
+   "mirror": true,
+   "variant_id": "SBBM-G2-TG15-M1-cocoa"
+  },
+  {
+   "counted": false,
+   "exit": "TG20",
+   "g": 2,
+   "mirror": true,
+   "variant_id": "SBBM-G2-TG20-M1-cocoa"
+  },
+  {
+   "counted": false,
+   "exit": "TR05",
+   "g": 2,
+   "mirror": true,
+   "variant_id": "SBBM-G2-TR05-M1-cocoa"
+  },
+  {
+   "counted": false,
+   "exit": "TR10",
+   "g": 2,
+   "mirror": true,
+   "variant_id": "SBBM-G2-TR10-M1-cocoa"
+  },
+  {
+   "counted": false,
+   "exit": "X5",
+   "g": 2,
+   "mirror": true,
+   "variant_id": "SBBM-G2-X5-M1-cocoa"
+  },
+  {
+   "counted": false,
+   "exit": "X50",
+   "g": 2,
+   "mirror": true,
+   "variant_id": "SBBM-G2-X50-M1-cocoa"
+  },
+  {
+   "counted": false,
+   "exit": "E0",
+   "g": 4,
+   "mirror": true,
+   "variant_id": "SBBM-G4-E0-M1-cocoa"
+  },
+  {
+   "counted": false,
+   "exit": "TG10",
+   "g": 4,
+   "mirror": true,
+   "variant_id": "SBBM-G4-TG10-M1-cocoa"
+  },
+  {
+   "counted": false,
+   "exit": "TG15",
+   "g": 4,
+   "mirror": true,
+   "variant_id": "SBBM-G4-TG15-M1-cocoa"
+  },
+  {
+   "counted": false,
+   "exit": "TG20",
+   "g": 4,
+   "mirror": true,
+   "variant_id": "SBBM-G4-TG20-M1-cocoa"
+  },
+  {
+   "counted": false,
+   "exit": "TR05",
+   "g": 4,
+   "mirror": true,
+   "variant_id": "SBBM-G4-TR05-M1-cocoa"
+  },
+  {
+   "counted": false,
+   "exit": "TR10",
+   "g": 4,
+   "mirror": true,
+   "variant_id": "SBBM-G4-TR10-M1-cocoa"
+  },
+  {
+   "counted": false,
+   "exit": "X5",
+   "g": 4,
+   "mirror": true,
+   "variant_id": "SBBM-G4-X5-M1-cocoa"
+  },
+  {
+   "counted": false,
+   "exit": "X50",
+   "g": 4,
+   "mirror": true,
+   "variant_id": "SBBM-G4-X50-M1-cocoa"
+  }
+ ]
+}

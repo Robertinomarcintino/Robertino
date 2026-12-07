@@ -382,7 +382,7 @@ def _canon_signature(d: dict) -> str:
 
 
 def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test_warmup=None, meta_defaults=None, universe=None, afford=None, bars_file_exists=None, same_as=None, charts=None,
-               only_tf: str = None) -> dict:
+               only_tf: str = None, only_track: str = None, track_of=None) -> dict:
     """Pure function (the CLI writes the files): returns {"json_text", "md_text", "units", "counts", ...}. Every argument after addendum_id is an injection point for tests; the defaults read the project."""
     if level not in LEVELS:
         raise MakeLevelError("level %r unknown (known: %s)" % (level, ", ".join(LEVELS)))
@@ -407,6 +407,15 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
         if only_tf not in BAR_SIZES:
             raise MakeLevelError("bar size %r unknown (known: %s)" % (only_tf, ", ".join(BAR_SIZES)))
         chart_list = [x for x in chart_list if x[1] == only_tf]
+    if only_track is not None:                                            # one list per history track where the lead splits a list (run log D-151): the zones of the two tracks differ
+        if only_track not in ("long", "recent"):
+            raise MakeLevelError("track %r unknown (long or recent)" % (only_track,))
+        if track_of is None:
+            def track_of(symbol):                                         # the same expression as data.chart_from_prepared, so the list and the engine read one track
+                from research.common import dataloader as dl
+                from research.p3_videoset import data as DT
+                return dl.track_of(DT.universe_row(symbol)["file_name"])
+        chart_list = [x for x in chart_list if track_of(x[0]) == only_track]
     bar_sizes = sorted({tf for _, tf in chart_list}, key=BAR_SIZES.index)
 
     def params_for(spec, tf):
@@ -466,10 +475,13 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
                 warm.setdefault((sp.indicator, tf, vlabel), w)
     units.sort(key=lambda x: (x[3].instrument, BAR_SIZES.index(x[3].tf), x[0], x[1]))
     uds = [x[3].to_dict(with_hash=True) for x in units]
-    header = {"schema": U.SCHEMA, "list_id": "p3_exact_%s_group%s_%s%s" % (level, group, "%s_" % only_tf if only_tf else "", addendum_id), "level": level, "addendum": str(addendum_id), "group": group,
+    header = {"schema": U.SCHEMA, "list_id": "p3_exact_%s_group%s_%s%s%s" % (level, group, "%s_" % only_tf if only_tf else "", "%s_" % only_track if only_track else "", addendum_id), "level": level,
+              "addendum": str(addendum_id), "group": group,
               "n_units": len(uds), "units": uds}
     if only_tf is not None:
         header["bar_size"] = only_tf
+    if only_track is not None:
+        header["history_track"] = only_track
     # the direction specs not listed because a signal spec gave the same marks on the three standard pairs (D7 ii): kept in the header so that the lead's all-charts check reads them from the frozen file
     header["same_as_pairs"] = sorted([sp_key, twin[0].key] for sp_key, twin in dropped_dir.items())
     json_text = json.dumps(header, sort_keys=True, indent=1, ensure_ascii=True, allow_nan=False) + "\n"
@@ -507,7 +519,7 @@ def companion_text(level: str, group: str, addendum_id: str, res: dict, roles_mo
           "- Signal role: one unit per signal entry of roles.py; buy mark = long, sell mark = short. An entry flagged EMPTY_AT_DEFAULTS is not listed. An entry with one side only is a one-sided unit; the indicator's own exit mark, where roles.py has one, is its exit.",
           "- Direction role: one unit per direction entry; a flip of the state opens (+1 long, -1 short) and the trade also closes when the state is not +1 (long) / not -1 (short) at a close, a NaN state included.",
           "- Zone role: only through events the indicator itself marks at the zone. Listed: sr_logreg (three units) and alphatrend (one unit); the reading of these events is the lead's (run log D-134 (d)).",
-          "- Exit frame (the lead's values, run log D-139): the opposite event closes and reverses, stop 1.5 x ATR(14), no target, no bar limit. Signal units of an indicator that lists own levels use them: an own trailing stop for a trailing line, own fixed stop and target for setup levels, the first listed key for each side. Direction and zone units always use the default frame.",
+          "- Exit frame (the lead's values, run log D-139): the opposite event closes and reverses, stop 1.5 x ATR(14), no target, no bar limit. Every signal entry is listed with this standard frame; a signal entry of an indicator that lists own levels is listed ONCE MORE with them (frame OWN, run log D-150 a): an own trailing stop for a trailing line, own fixed stop and target for setup levels, the first listed key for each side. Lasting (latched) signal entries are not listed (D-150 d). Direction and zone units always use the standard frame.",
           "- Bar sizes (roles.py bar_sizes): ml_nn_engine daily only; ict_turtle its published range (60 minutes) on M15 and two ranges on each larger bar size (H1: 240 and 1440 minutes; H4: 1440 and 10080; D1: 10080 and 43200), each its own unit with higher_tf_minutes in the component. ict_turtle and ict_unicorn carry window_from = first_ready in their component settings (the test setting of roles.py).",
           "- Warm-up bars per component come from roles.test_warmup(indicator, parameters, bar size in minutes) at the time the list was made; events on bars up to and including that index are discarded.",
           "- Charts: universe rows of the long and recent tracks that are not duplicate_contract; group A = %s; a chart is listed when the programme's affordability flag of the bar size is True (M15: the H1 flag and an M15 bars file)." % ", ".join(GROUP_A), ""]
@@ -583,9 +595,10 @@ def main(argv=None) -> int:
     ap.add_argument("--addendum-id", required=True)
     ap.add_argument("--out", required=True, help="folder for units_<ID>.json and units_<ID>.md")
     ap.add_argument("--tf", default=None, choices=BAR_SIZES, help="only the charts of this bar size (one list per group and bar size)")
+    ap.add_argument("--track", default=None, choices=("long", "recent"), help="only the instruments of this history track (their zones differ)")
     a = ap.parse_args(argv)
     try:
-        res = make_level(a.level, a.group, a.addendum_id, only_tf=a.tf)
+        res = make_level(a.level, a.group, a.addendum_id, only_tf=a.tf, only_track=a.track)
     except MakeLevelError as e:
         print("make_level: %s" % e, file=sys.stderr)
         return 2

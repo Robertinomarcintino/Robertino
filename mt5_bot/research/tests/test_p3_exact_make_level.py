@@ -145,6 +145,17 @@ def test_one_bar_size_per_list_and_same_as_pairs_in_the_header(made):
     assert [u.unit_id for u in one["units"]] == [u.unit_id for u in res["units"] if u.tf == "H1"]       # the same units as the H1 part of the whole list
     with pytest.raises(ML.MakeLevelError):
         ML.make_level("alone", "A", "T-TF", test_warmup=TW(), same_as=no_twin, charts=CHARTS, only_tf="M5")
+    # one history track only (D-151): the charts of the instruments on that track, the same units as that part of the whole list, the track in the header and in the list id
+    trk = {"EURUSD": "long"}
+    lt = ML.make_level("alone", "A", "T-TR", test_warmup=TW(), same_as=no_twin, charts=CHARTS, only_track="long", track_of=lambda s: trk.get(s, "recent"))
+    hl = json.loads(lt["json_text"])
+    assert hl["history_track"] == "long" and "_long_" in hl["list_id"] and {u.instrument for u in lt["units"]} == {"EURUSD"}
+    assert [u.unit_id for u in lt["units"]] == [u.unit_id for u in res["units"] if u.instrument == "EURUSD"]
+    rc = ML.make_level("alone", "A", "T-TR", test_warmup=TW(), same_as=no_twin, charts=CHARTS, only_track="recent", track_of=lambda s: trk.get(s, "recent"))
+    assert len(lt["units"]) + len(rc["units"]) == len(res["units"]) and "EURUSD" not in {u.instrument for u in rc["units"]}
+    assert "history_track" not in header
+    with pytest.raises(ML.MakeLevelError):
+        ML.make_level("alone", "A", "T-TR", test_warmup=TW(), same_as=no_twin, charts=CHARTS, only_track="old")
     # the same-as pairs of a list whose check finds twins are written into the header
     tw2 = ML.make_level("alone", "A", "T-TW", test_warmup=TW(), same_as=lambda a, b: (True, "stub evidence"), charts=[("EURUSD", "H1")])
     pairs = json.loads(tw2["json_text"])["same_as_pairs"]

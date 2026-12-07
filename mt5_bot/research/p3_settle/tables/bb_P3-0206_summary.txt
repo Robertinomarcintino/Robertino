@@ -1,0 +1,7 @@
+s3bb summary   run P3-0206   (facts only; all numbers are in the tables of this run)
+periods that must pass: 1,2,3
+counted definitions 16 | passed 0 | expected by luck 0.000
+per period, counted definitions that pass the period rule: P1 0, P2 0, P3 0
+trades per period (G2 / G4, exit E0): P1 1020/719; P2 207/135; P3 699/186
+
+run P3-0206 | data ef36f95c383a8610 | 2017-07-14 .. 2025-11-28 (exact) | cost model cm-mt5-0.1 | 2026-12-07 | M1 rules v1 | cost model cm-mt5-0.1 | 3bb, 16 counted definitions | periods that must pass: 1,2,3 | addendum S3BB-COCOA-M1 | list sha256 4473e106af32dc01

@@ -1,0 +1,21 @@
+part,item,value
+statistics,definition_periods,96.0
+statistics,trade_count_differs,0.0
+statistics,mean_r_largest_abs_difference,4.774385994610331e-07
+statistics,weekly_t_largest_abs_difference,4.9061544164175075e-05
+statistics,pass_flag_differs,0.0
+statistics,definition_periods_passing_recomputed,0.0
+trade rules,trades,47456.0
+trade rules,one R is not 2.2% of the fill,0.0
+trade rules,R is not net / one R,0.0
+trade rules,net is not gross - spread - commission - financing,0.0
+trade rules,entry time is not the close of the spike candle,0.0
+trade rules,side is not the colour (counted) / against it (mirror),0.0
+trade rules,period does not fit the date of the spike candle,0.0
+trade rules,exit candle not after the spike candle,0.0
+trade rules,more than one trade of a definition in one session,0.0
+trade rules,stop exit not at the stop level,0.0
+trade rules,target exit not at the target level,0.0
+trade rules,buy stop level is not fill x 0.978 / sell fill x 1.022,0.0
+trade rules,trade or spike candle from 2025-12-01 on,0.0
+trade rules,"longest time from spike candle to exit candle, days",4.999305555555556

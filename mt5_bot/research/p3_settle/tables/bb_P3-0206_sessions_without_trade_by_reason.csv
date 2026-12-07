@@ -1,0 +1,4 @@
+# run P3-0206 | data ef36f95c383a8610 | 2017-07-14 .. 2025-11-28 (exact) | cost model cm-mt5-0.1 | 2026-12-07 | M1 rules v1 | cost model cm-mt5-0.1 | 3bb, 16 counted definitions | periods that must pass: 1,2,3 | addendum S3BB-COCOA-M1 | list sha256 4473e106af32dc01
+g,short,no_window_bar,no_spike,no_colour,no_next_session,no_bar_before_next_window,ok,sessions
+G2,28,7,40,110,1,6,1926,2118
+G4,28,7,993,48,0,2,1040,2118

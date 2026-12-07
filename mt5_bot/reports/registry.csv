@@ -404,3 +404,4 @@ VIDEOS-S3AZ:P3-0197,P3-0197,2026-12-06,3,s3az_videos_part2a,912a533e57d11fbea94f
 VIDEOS-S3AZ:P3-0198,P3-0198,2026-12-06,3,s3az_videos_part2a,912a533e57d11fbea94fd50bc8e7f6e84a2ad5c658b2f3e3ec781ad0078c2bd8,17 cells: fx/index/commodity/crypto,M15/H1/H4/D1,both,discovery,8c1cdac9326c644a,cm-mt5-0.1,17,,,,,,,,
 EXACT-EX01:P3-0201,P3-0201,2026-12-07,3,exact_alone_groupA_D1_long,4b941eabd92ee36d029e4270c64fd95ab6897f4a46ffd15bd71499aa401aac8b,53 daily charts of group A (long history),D1,both,exact zones 1-3,8c1cdac9326c644a,cm-mt5-0.1,3816,,,,,,,,
 COCOA-S3BA:P3-0203,P3-0203,2026-12-07,3,s3ba_settlement_spike,df6a6a6cfebe56003c3a667399e2558d25892e8cd5e875732340c89029a1df36,cocoa/soft,M1,both,discovery,ef36f95c383a8610,cm-mt5-0.1,48,,,,,,,,
+COCOA-S3BB:P3-0206,P3-0206,2026-12-07,3,s3bb_spike_causal_overnight,6262fcc8c6e3c5ef727e1c14d058de6cd4bcf4421f37d51a5b7b9809834f05ca,cocoa/soft,M1,both,exact periods 1-3,ef36f95c383a8610,cm-mt5-0.1,16,,,,,,,,

@@ -1,0 +1,43 @@
+{
+  "run_id": "P3-0207",
+  "started_utc": "2026-12-07T21:29:56Z",
+  "script": "research/p3_settle/audit_bb_stats.py",
+  "arguments": [
+    "P3-0206"
+  ],
+  "data_hash": "ef36f95c383a861024abfca4be772708bba3750f698a1611df1a0e065f30fddf",
+  "export_name": "mt5bot_export_m1",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "d41f3220323dd4e3b95275b778052a164757c7fd",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/bb_audit_P3-0207_of_P3-0206.csv"
+  ],
+  "finished_utc": "2026-12-07T21:29:56Z",
+  "notes": {
+    "checked_run": "P3-0206",
+    "counted": false,
+    "candles_read": false,
+    "wall_seconds": 0.5,
+    "definition_periods": 96,
+    "trade_count_differs": 0,
+    "mean_r_largest_abs_difference": 4.774385994610331e-07,
+    "weekly_t_largest_abs_difference": 4.9061544164175075e-05,
+    "pass_flag_differs": 0,
+    "definition_periods_passing_recomputed": 0,
+    "trades": 47456,
+    "one R is not 2.2% of the fill": 0,
+    "R is not net / one R": 0,
+    "net is not gross - spread - commission - financing": 0,
+    "entry time is not the close of the spike candle": 0,
+    "side is not the colour (counted) / against it (mirror)": 0,
+    "period does not fit the date of the spike candle": 0,
+    "exit candle not after the spike candle": 0,
+    "more than one trade of a definition in one session": 0,
+    "stop exit not at the stop level": 0,
+    "target exit not at the target level": 0,
+    "buy stop level is not fill x 0.978 / sell fill x 1.022": 0,
+    "trade or spike candle from 2025-12-01 on": 0,
+    "longest time from spike candle to exit candle, days": 4.999305555555556
+  }
+}

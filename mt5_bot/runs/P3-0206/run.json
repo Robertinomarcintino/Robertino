@@ -1,0 +1,59 @@
+{
+  "run_id": "P3-0206",
+  "started_utc": "2026-12-07T21:28:12Z",
+  "script": "research/p3_settle/run_bb.py",
+  "arguments": [
+    "--period",
+    "exact",
+    "--addendum-id",
+    "S3BB-COCOA-M1",
+    "--list",
+    "research/p3_settle/lists/defs_s3bb-cocoa-1.json",
+    "--sha256",
+    "4473e106af32dc016048b71da146285867fec9144a0a5eada1ebe9c0260c142d",
+    "--periods-that-must-pass",
+    "1,2,3"
+  ],
+  "data_hash": "ef36f95c383a861024abfca4be772708bba3750f698a1611df1a0e065f30fddf",
+  "export_name": "mt5bot_export_m1",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "d41f3220323dd4e3b95275b778052a164757c7fd",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/bb_P3-0206_trades_all_definitions.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/bb_P3-0206_definitions_by_period.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/bb_P3-0206_by_year.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/bb_P3-0206_pass_and_random_comparison.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/bb_P3-0206_passed_vs_expected_by_luck.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/bb_P3-0206_second_build_comparison.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/bb_P3-0206_sessions_without_trade_by_reason.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_settle/tables/bb_P3-0206_summary.txt"
+  ],
+  "study": "S3bb",
+  "counted": true,
+  "addendum_id": "S3BB-COCOA-M1",
+  "periods_that_must_pass": [
+    1,
+    2,
+    3
+  ],
+  "m1_rules_sha256": "885492623f07f45985034d61a938dda6afb0323dea2f11ed17f23887c37479c4",
+  "readings_3bb_sha256": "a23a0406aef13184f1ac92fb9d20a7d972cd312709cc0c30f75f8add685aff46",
+  "finished_utc": "2026-12-07T21:28:52Z",
+  "notes": {
+    "wall_seconds": 40.1,
+    "n_definitions_counted": 16,
+    "passed": 0,
+    "expected_by_luck": 1.789243056430793e-08,
+    "periods_that_must_pass": [
+      1,
+      2,
+      3
+    ],
+    "second_build_trades_compared": 94912,
+    "second_build_rows_that_differ": 0,
+    "second_build_sessions_in_one_build_only": 0,
+    "m1_rules_sha256": "885492623f07f45985034d61a938dda6afb0323dea2f11ed17f23887c37479c4",
+    "readings_3bb_sha256": "a23a0406aef13184f1ac92fb9d20a7d972cd312709cc0c30f75f8add685aff46"
+  }
+}

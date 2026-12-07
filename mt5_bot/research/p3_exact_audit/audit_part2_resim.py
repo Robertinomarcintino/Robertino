@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Lead's second logic audit of run P3-0201 (run log O-204 / O-205): every unit of the frozen list is simulated once more on the zone-1 candles by a plain Python loop written for this audit from
+"""Lead's second logic audit of a run of the exact-indicator track (run log O-204 / O-205; first used for P3-0201): every unit of the frozen list is simulated once more on the zone-1 candles by a plain Python loop written for this audit from
 the text of the frozen addendum (section 3), and the trades are compared one for one with the stored trades of the run. The run's position kernel is not called.
 
 What is taken from the engine as input (not re-derived here): the candles and the cost model's spread and entry-hour test at each close (loader), and the indicator copies' output arrays (marks,
@@ -8,7 +8,7 @@ the close of the signal candle, the stop of 1.5 x ATR(14) with an ATR computed h
 Entries of the kinds "zone" and "any" take the engine's event arrays (a table look-up of the event names), the two other kinds are derived here and compared with the engine's arrays.
 
 Zone 1 only: the candles of zones 2 and 3 may not be read again (marker spent).
-Usage: python audit2_resim_P3_0201.py <run_dir> <units.json> <list sha256> <out_dir>"""
+All units of the list have one bar size. Usage: python audit_part2_resim.py <run_dir> <units.json> <list sha256> <out_dir>"""
 import json
 import sys
 from pathlib import Path
@@ -23,7 +23,6 @@ from research.p3_exact import signals as S    # noqa: E402
 from research.p3_exact import units as U      # noqa: E402
 
 run_dir, list_path, list_sha, out_dir = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3], Path(sys.argv[4])
-DAY = 86400
 
 
 def wilder_atr(h, l, c, n=14):
@@ -169,6 +168,11 @@ def near(a, b):
 
 
 units, header, _ = U.load_unit_list(list_path, list_sha)
+TFS = sorted({u.tf for u in units})
+assert len(TFS) == 1, TFS
+TF = TFS[0]
+DAY = U.TF_SECONDS[TF]                   # length of one candle of the list, in seconds (the name is kept from the daily list)
+RUN = run_dir.name
 tr = pd.read_csv(run_dir / "tables" / "trades_all_units.csv.gz", comment="#")
 tr = tr[tr["zone"] == 1]
 by_unit = {uid: g for uid, g in tr.groupby("unit_id", sort=False)}
@@ -182,7 +186,7 @@ not_taken = {k: 0 for k in ("side not traded by the setup", "signal on the last 
                             "own stop level on the wrong side", "own target level missing", "own target level on the wrong side")}
 diff_rows, unit_rows = [], []
 for sym in sorted(by_sym):
-    ch = DATA.prepare(sym, "D1")
+    ch = DATA.prepare(sym, TF)
     t = np.asarray(ch.t, np.int64)
     n = len(t)
     o, h, l, c, sp = (np.asarray(x, np.float64).tolist() for x in (ch.o, ch.h, ch.l, ch.c, ch.sp))
@@ -283,9 +287,9 @@ for sym in sorted(by_sym):
         unit_rows.append((u.unit_id, u.components[0].indicator, u.components[0].role, op, ex["stop"]["mode"], len(stored), len(mine_d), n_bad))
 out_dir.mkdir(parents=True, exist_ok=True)
 rows = [("comparison", k, v) for k, v in tot.items()] + [("entry arrays", k, v) for k, v in derive.items()] + [("signals while flat that opened no trade, by reason", k, v) for k, v in not_taken.items()]
-pd.DataFrame(rows, columns=["part", "item", "count"]).to_csv(out_dir / "audit2_P3-0201_zone1_resimulation.csv", index=False)
+pd.DataFrame(rows, columns=["part", "item", "count"]).to_csv(out_dir / ("audit2_%s_zone1_resimulation.csv" % RUN), index=False)
 pd.DataFrame(unit_rows, columns=["unit_id", "indicator", "role", "entry_kind", "stop_mode", "stored_trades", "audit_trades", "trades_not_same"]).to_csv(
-    out_dir / "audit2_P3-0201_zone1_by_unit.csv.gz", index=False)
-pd.DataFrame(diff_rows, columns=["unit_id", "t_signal", "what", "audit", "stored"]).to_csv(out_dir / "audit2_P3-0201_zone1_differences.csv.gz", index=False)
+    out_dir / ("audit2_%s_zone1_by_unit.csv.gz" % RUN), index=False)
+pd.DataFrame(diff_rows, columns=["unit_id", "t_signal", "what", "audit", "stored"]).to_csv(out_dir / ("audit2_%s_zone1_differences.csv.gz" % RUN), index=False)
 for r in rows:
     print("%-52s %-48s %d" % r)

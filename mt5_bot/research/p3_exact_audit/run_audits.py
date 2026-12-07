@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """Logic audit of a finished run of the exact-indicator track, as one logged run (run log O-204 / O-205). Nothing is counted toward N: no setup is tested, the stored trades of the audited
 run are checked. Three parts:
-  1. audit_P3_0201.py         every stored zone-1 trade against the candles (17 checks), plain numpy
-  2. audit2_resim_P3_0201.py  every unit simulated once more on the zone-1 candles by a plain Python loop written from the frozen addendum, trades compared one for one
+  1. audit_part1_candles.py   every stored zone-1 trade against the candles (17 checks), plain numpy
+  2. audit_part2_resim.py     every unit simulated once more on the zone-1 candles by a plain Python loop written from the frozen addendum, trades compared one for one
   3. here                     trade count, mean R, weekly t and the pass rule of every unit and zone (zones 1 to 3) recomputed with pandas from the stored trades and compared with the run's table
 Parts 1 and 2 read zone-1 candles only (the marker of the audited list is spent); part 3 reads no candles.
 Usage: python -m research.p3_exact_audit.run_audits <audited run dir> <units.json> <list sha256>"""
@@ -77,7 +77,7 @@ def main():
     outputs, notes = [], {"audited_run": run_dir.name, "counted": False, "trades_file_sha256": sha(run_dir / "tables" / "trades_all_units.csv.gz"), "unit_list_sha256": list_sha}
     try:
         p1 = tabs / (tag + "_part1_checks.csv")
-        r1 = subprocess.run([sys.executable, str(HERE / "audit_P3_0201.py"), str(run_dir), str(list_path), str(p1)], capture_output=True, text=True)
+        r1 = subprocess.run([sys.executable, str(HERE / "audit_part1_candles.py"), str(run_dir), str(list_path), str(p1)], capture_output=True, text=True)
         if r1.returncode:
             raise RuntimeError("part 1 failed: " + r1.stderr[-2000:])
         d1 = pd.read_csv(p1)
@@ -86,10 +86,10 @@ def main():
         notes["part1_not_as_expected_total"] = int(d1["not_as_expected"].sum())
         outputs.append(str(p1))
         d2dir = tabs / (tag + "_part2")
-        r2 = subprocess.run([sys.executable, str(HERE / "audit2_resim_P3_0201.py"), str(run_dir), str(list_path), list_sha, str(d2dir)], capture_output=True, text=True)
+        r2 = subprocess.run([sys.executable, str(HERE / "audit_part2_resim.py"), str(run_dir), str(list_path), list_sha, str(d2dir)], capture_output=True, text=True)
         if r2.returncode:
             raise RuntimeError("part 2 failed: " + r2.stderr[-2000:])
-        d2 = pd.read_csv(d2dir / "audit2_P3-0201_zone1_resimulation.csv")
+        d2 = pd.read_csv(d2dir / ("audit2_%s_zone1_resimulation.csv" % run_dir.name))
         for _, r in d2.iterrows():
             notes["part2 | %s | %s" % (r["part"], r["item"])] = int(r["count"])
         outputs += [str(p) for p in sorted(d2dir.iterdir())]

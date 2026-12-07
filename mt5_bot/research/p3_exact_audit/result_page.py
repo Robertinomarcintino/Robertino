@@ -41,19 +41,25 @@ tr["instrument"] = tr["unit_id"].str.split("|").str[1]
 L = []
 w = L.append
 foot = "run %s | data %s | %s | cost model %s | %s | copy not compared with the chart platform" % (run["run_id"], run["data_hash"][:16], notes["date_range"], run["cost_model"], run["date"])
-w("# Result of the first list: each indicator alone, daily candles (%s)\n" % run["exact"]["addendum_id"])
+TF = h.get("bar_size", "D1")
+CANDLES = {"D1": "daily", "H4": "4-hour", "H1": "hourly", "M15": "15-minute"}.get(TF, TF)
+NEED = int(z["min_trades"].astype(int).max())
+w("# Result of list %s: each indicator alone, %s candles\n" % (run["exact"]["addendum_id"], CANDLES))
 w("Every number on this page is read from the stored tables of run %s. Label of every table: **copy not compared with the chart platform** (run log I-057).\n" % run["run_id"])
 w("## 1. The count\n")
 w("| | |\n|---|---|")
-w("| Setups tested (one indicator entry on ONE instrument, daily candles) | **%d** |" % len(p))
+w("| Setups tested (one indicator entry on ONE instrument, %s candles) | **%d** |" % (CANDLES, len(p)))
 w("| Technical errors | %d |" % notes["n_units_error"])
 w("| Trades simulated | %d |" % len(tr))
 w("| **Passed all three periods** | **%d** |" % int(cls.sum()))
-w("| Expected to pass by luck alone | %.3f (by counting %.4f) |" % (lk["p_zone_product"].sum(), lk["p_emp_product"].sum()))
+if "p_count_product" in lk.columns:
+    w("| Expected to pass by luck alone | %.3f (bell-shape estimate %.3f) |" % (lk["p_count_product"].sum(), lk["p_zone_product"].sum()))
+else:
+    w("| Expected to pass by luck alone | %.3f (by counting %.4f) |" % (lk["p_zone_product"].sum(), lk["p_emp_product"].sum()))
 w("| Enough trades in all three periods | %d |" % int(enough.sum()))
 w("| of those: profit after costs in all three periods | %d |" % int((enough & pos).sum()))
 w("| of those: strength score 2 or more in all three periods | %d |" % int((enough & strong).sum()))
-w("\nPass rule (frozen before the run): in EACH of the three periods profit after costs, at least 30 trades, strength score at least 2. Periods: 1 = up to 2018, 2 = 2019 to Nov 2022, 3 = Dec 2022 to Nov 2025.\n")
+w("\nPass rule (frozen before the run): in EACH of the three periods profit after costs, at least %d trades, strength score at least 2. Periods: 1 = up to 2018, 2 = 2019 to Nov 2022, 3 = Dec 2022 to Nov 2025.\n" % NEED)
 w("| Period | Setups with enough trades | of them with profit | Passed the period | Highest strength score |\n|---|---|---|---|---|")
 for k in (1, 2, 3):
     e = p["ok_min_trades"][k].astype(bool)
@@ -75,7 +81,7 @@ m = pd.DataFrame.from_dict(meta, orient="index", columns=["indicator", "role", "
 dd = pd.DataFrame({"enough": enough, "pos": enough & pos, "cls": cls}).join(m)
 for ind, g in dd.groupby("indicator"):
     w("| %s | %d | %d | %d | %d |" % (names[ind], len(g), int(g.enough.sum()), int(g.pos.sum()), int(g.cls.sum())))
-w("\nAn indicator with 0 in the third column gave fewer than 30 trades in at least one period on daily candles; it cannot pass on daily candles whatever its quality.\n")
+w("\nAn indicator with 0 in the third column gave fewer than %d trades in at least one period on %s candles; it cannot pass on these candles whatever its quality.\n" % (NEED, CANDLES))
 w("## 4. Buys and sells, all setups together\n")
 w("Average result per trade in R after costs.\n")
 w("| Period | Buys | Sells |\n|---|---|---|")
@@ -102,7 +108,7 @@ w("| Trade count, average result, strength score and pass rule of every setup an
     a["part3 | unit_zones"], a["part3 | trade_count_differs"], a["part3 | zone_pass_flag_differs"]))
 w("\nNot covered by the audit: whether each indicator copy paints its marks where the chart platform paints them (the copies are not compared with the platform, owner's decision); the candle-by-candle checks for periods 2 and 3 (their candles may be read once only; the same code ran all three periods in one pass).\n")
 w("## 6. Files\n")
-w("- Trades of the 25 setups closest to passing: `research/p3_exact_audit/tables/%s_trades_of_25_closest_units.csv.gz`" % run["run_id"])
+w("- Trades of the 25 setups closest to passing (and of every setup that passed): `research/p3_exact_audit/tables/%s_trades_of_25_closest_units.csv.gz`" % run["run_id"])
 w("- All setups, one row each: `runs/%s/tables/lead_overview_by_unit.csv`, `unit_zone_rows.csv`, `luck_by_unit.csv`" % run["run_id"])
 w("- Frozen list and its text: `library/exact/%s.md`" % run["exact"]["addendum_id"])
 w("\n" + foot + "\n")

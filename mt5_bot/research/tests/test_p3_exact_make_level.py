@@ -156,6 +156,12 @@ def test_one_bar_size_per_list_and_same_as_pairs_in_the_header(made):
     assert "history_track" not in header
     with pytest.raises(ML.MakeLevelError):
         ML.make_level("alone", "A", "T-TR", test_warmup=TW(), same_as=no_twin, charts=CHARTS, only_track="old")
+    # a chart without a qualifying year in its zone-1 history is left out and named (D-034); without the check nothing is left out and the header has no such field
+    nh = ML.make_level("alone", "A", "T-NH", test_warmup=TW(), same_as=no_twin, charts=CHARTS, has_history=lambda s, tf: not (s == "EURUSD" and tf == "H1"))
+    hn = json.loads(nh["json_text"])
+    assert hn["not_listed_no_history"] == ["EURUSD H1"] and nh["no_history"] == [("EURUSD", "H1")] and "EURUSD H1" in nh["md_text"].split("## Charts")[1]
+    assert [u.unit_id for u in nh["units"]] == [u.unit_id for u in res["units"] if not (u.instrument == "EURUSD" and u.tf == "H1")]
+    assert "not_listed_no_history" not in header and res["no_history"] == []
     # the same-as pairs of a list whose check finds twins are written into the header
     tw2 = ML.make_level("alone", "A", "T-TW", test_warmup=TW(), same_as=lambda a, b: (True, "stub evidence"), charts=[("EURUSD", "H1")])
     pairs = json.loads(tw2["json_text"])["same_as_pairs"]

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Lead's logic audit of run P3-0201 (run log O-204 / O-205): every stored trade of zone 1 is checked against the candles by plain numpy written for this audit (no call into the engine's kernel).
+"""Lead's logic audit of a run of the exact-indicator track (run log O-204 / O-205; first used for P3-0201): every stored trade of zone 1 is checked against the candles by plain numpy written for this audit (no call into the engine's kernel).
 Zone 1 only: the candles of zones 2 and 3 may not be read again (marker spent). The bars come through the engine's loader (data, not logic); ATR is recomputed here.
-Usage: python audit_P3_0201.py <run_dir> <units.json> <out.csv>"""
+All units of the list have one bar size; it is read from the list. Usage: python audit_part1_candles.py <run_dir> <units.json> <out.csv>"""
 import json
 import sys
 from pathlib import Path
@@ -11,9 +11,9 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from research.p3_exact import data as DATA  # noqa: E402
+from research.p3_exact.units import TF_SECONDS  # noqa: E402
 
 run_dir, list_path, out_path = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
-DAY = 86400
 TOL = 1e-9
 
 
@@ -37,6 +37,10 @@ def close_to(a, b):
 
 
 header = json.loads(list_path.read_text(encoding="utf-8"))
+TFS = sorted({u["tf"] for u in header["units"]})
+assert len(TFS) == 1, TFS
+TF = TFS[0]
+DAY = TF_SECONDS[TF]                     # length of one candle of the list, in seconds (the name is kept from the daily list)
 frame_of = {}
 for u in header["units"]:
     own = u["exit"]["stop"]["mode"] != "atr" or u["exit"]["target"]["mode"] != "none"
@@ -56,7 +60,7 @@ def add(name, n_checked, n_bad):
 
 
 for sym, g in tr.groupby("instrument", sort=True):
-    ch = DATA.prepare(sym, "D1")                       # discovery (zone-1) candles
+    ch = DATA.prepare(sym, TF)                       # discovery (zone-1) candles
     t, o, h, l, c, sp = (np.asarray(x) for x in (ch.t, ch.o, ch.h, ch.l, ch.c, ch.sp))
     n = len(t)
     atr = wilder_atr(h, l, c, 14)

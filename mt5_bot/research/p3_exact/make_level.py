@@ -382,7 +382,7 @@ def _canon_signature(d: dict) -> str:
 
 
 def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test_warmup=None, meta_defaults=None, universe=None, afford=None, bars_file_exists=None, same_as=None, charts=None,
-               only_tf: str = None, only_track: str = None, track_of=None) -> dict:
+               only_tf: str = None, only_track: str = None, track_of=None, has_history=None) -> dict:
     """Pure function (the CLI writes the files): returns {"json_text", "md_text", "units", "counts", ...}. Every argument after addendum_id is an injection point for tests; the defaults read the project."""
     if level not in LEVELS:
         raise MakeLevelError("level %r unknown (known: %s)" % (level, ", ".join(LEVELS)))
@@ -416,6 +416,12 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
                 from research.p3_videoset import data as DT
                 return dl.track_of(DT.universe_row(symbol)["file_name"])
         chart_list = [x for x in chart_list if track_of(x[0]) == only_track]
+    no_history = []
+    if has_history is not None:                                           # D-034: a chart whose zone-1 history of the bar size has no qualifying year is left out of that bar size (it could only be an error row)
+        keep = []
+        for x in chart_list:
+            (keep if has_history(x[0], x[1]) else no_history).append(x)
+        chart_list = keep
     bar_sizes = sorted({tf for _, tf in chart_list}, key=BAR_SIZES.index)
 
     def params_for(spec, tf):
@@ -482,13 +488,15 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
         header["bar_size"] = only_tf
     if only_track is not None:
         header["history_track"] = only_track
+    if no_history:
+        header["not_listed_no_history"] = sorted("%s %s" % x for x in no_history)
     # the direction specs not listed because a signal spec gave the same marks on the three standard pairs (D7 ii): kept in the header so that the lead's all-charts check reads them from the frozen file
     header["same_as_pairs"] = sorted([sp_key, twin[0].key] for sp_key, twin in dropped_dir.items())
     json_text = json.dumps(header, sort_keys=True, indent=1, ensure_ascii=True, allow_nan=False) + "\n"
     ids = [u[3].unit_id for u in units]
     assert len(set(ids)) == len(ids), "duplicate unit ids"
     res = {"json_text": json_text, "units": [x[3] for x in units], "specs": kept, "all_specs": specs, "same_as_pairs": header["same_as_pairs"], "not_listed": not_listed + dup_notes[:50], "n_dup": len(dup_notes), "questions": questions, "charts": chart_list, "warmups": warm,
-           "table": table, "bar_sizes": bar_sizes, "spec_counts": spec_counts, "roles_sha256": None}
+           "table": table, "bar_sizes": bar_sizes, "spec_counts": spec_counts, "roles_sha256": None, "no_history": no_history}
     try:
         res["roles_sha256"] = hashlib.sha256(Path(roles_mod.__file__).read_bytes()).hexdigest()
     except Exception:                                                     # noqa: BLE001 - a stand-in roles module has no file
@@ -584,7 +592,20 @@ def companion_text(level: str, group: str, addendum_id: str, res: dict, roles_mo
     for s, t in charts:
         by.setdefault(s, []).append(t)
     L += ["%s: %s" % (s, " ".join(by[s])) for s in sorted(by)]
+    if res.get("no_history"):
+        L += ["", "Not listed, no qualifying year in the zone-1 history of the bar size (run log D-034; such a chart could only give error rows): " + ", ".join("%s %s" % x for x in sorted(res["no_history"]))]
     return "\n".join(L) + "\n"
+
+
+def discovery_history_exists(symbol: str, tf: str) -> bool:
+    """D-034: False when no calendar year of the chart qualifies in the zone-1 (discovery) preparation of the bar size. Reads zone-1 bars only; no indicator, no trade."""
+    from research.p3_search import harness as H
+    from . import data as DATA
+    try:
+        DATA.prepare(symbol, tf)
+    except H.NoHistory:
+        return False
+    return True
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------- CLI
@@ -598,7 +619,7 @@ def main(argv=None) -> int:
     ap.add_argument("--track", default=None, choices=("long", "recent"), help="only the instruments of this history track (their zones differ)")
     a = ap.parse_args(argv)
     try:
-        res = make_level(a.level, a.group, a.addendum_id, only_tf=a.tf, only_track=a.track)
+        res = make_level(a.level, a.group, a.addendum_id, only_tf=a.tf, only_track=a.track, has_history=discovery_history_exists)
     except MakeLevelError as e:
         print("make_level: %s" % e, file=sys.stderr)
         return 2

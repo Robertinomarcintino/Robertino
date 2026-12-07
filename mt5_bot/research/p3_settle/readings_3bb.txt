@@ -1,0 +1,57 @@
+s3bb: COCOA, ENTRY AT THE SETTLEMENT SPIKE, SECOND VERSION. Readings written BEFORE the engine of s3bb exists; no run of s3bb code exists.
+Source of the owner's values: run log O-213, O-214, O-215, O-216, O-217. Decision D-156. The frozen addendum (21) is written from this file once the owner has answered which periods count; until then
+nothing of s3bb reads a bar from 2022-01-01 on.
+Everything not listed here is the reading of readings_3ba.txt (items 1, 2, 4, 5, 6, 7, 8, 9, 10, 19, 21, 22, 23, 24, 25 and the builder's items that concern them), from the same code where possible.
+
+WHOSE VALUE (D-089). "HIS" = the owner's words, used as given. "MINE" = the lead's, not confirmed by the owner; a result is reported as a result of HIS rule only for the parts marked HIS, and as
+"his rule with the lead's values for ..." otherwise.
+
+ 1. HIS: cocoa only; 1-minute candles only (O-216). No other candle size is built from them for any rule of this section.
+ 2. HIS: the spike is a candle that stands out by its volume, at about the same time every day, "16:49 approx" on his chart (UTC, November). MINE: the time is taken on the server clock as in s3ba item 2
+    (early window = bars opening 18:44..18:54 inclusive; late window 19:44..19:54 for a session whose first bar opens 12:30..13:29). Logged description P3-0202: the busiest window bar opens at 18:48 or
+    18:49 (19:48 or 19:49) in 510 of 614 sessions of part A.
+ 3. MINE, and a CORRECTION of s3ba item 3 (see I-061): the spike candle P must be known at its own close. P = the FIRST window bar j, in time order, with RV(j) >= g, where RV(j) = tick volume of j /
+    median tick volume of the 60 bars before j, same rule as s3ba item 4 (60 array neighbours immediately before j, all in the same session, else RV undefined; median 0 -> undefined). An undefined RV is
+    not >= g. No window bar reaches g -> no trade in that session. Spike sizes g: G2 (RV >= 2) and G4 (RV >= 4), MINE. Nothing after bar j is used to choose it.
+ 4. HIS: direction = colour of P (close > open buy, close < open sell). MINE: close = open -> no trade.
+ 5. Entry at the close of P (HIS rule for marks, O-201, applied here; the owner did not answer "close or inside"; an entry inside the candle cannot be simulated on 1-minute candles). Fill as s3ba item 6.
+ 6. HIS: a fixed stop of "around 2.2%" with "some space for moves" (O-214, O-217): 2.2% of the entry fill, in every definition. 1 R = 2.2% of the fill. Mechanics as s3ba item 10 (SF).
+ 7. HIS (O-217 "exactly"): the trade stays open over night and ends during the next day, before the next spike. MINE: the time exit T = the close of the last bar of the NEXT session in the data
+    (session q+1 of the stored sessions, any size) that OPENS before the first minute of that session's own window (18:44, or 19:44 for a late session). Buy at the bid close, sell at the ask close
+    (close + spread of that bar). Session q+1 has no bar that opens before its window -> no trade (counted and reported). No next session in the loaded data -> no trade (counted). A weekend or a
+    holiday between the two sessions is held through; financing for every night held as s3ba item 7.
+ 8. HIS: three exits, each tested on its own (O-215): (i) "as on pictures": a fixed stop and a fixed target; (ii) a trailing stop after break-even; (iii) a structural change, "BOS CHOCH" (O-217).
+    Every definition has the stop of item 6 and the time exit of item 7, plus exactly one of the following (MINE: all sizes, lengths and mechanics below):
+    E0   nothing more (stop and time exit only).
+    TG10, TG15, TG20   fixed target at 1.0, 1.5, 2.0 times the stop distance from the fill (2.2%, 3.3%, 4.4%). Buy: reached when bid high >= level, filled at the level, or at the bar's open if
+         open >= level (reason target_gap). Sell on the ask side: ask low (low + sp) <= level, filled at the level or at the ask open if ask open <= level. The sizes are multiples of his stop; they
+         are NOT read from his pictures (D-155).
+    TR05, TR10   trailing stop with distance d = 0.5 or 1.0 times the stop distance (1.1%, 2.2% of the fill). Buy: best = highest bid high of the completed bars P+1 .. j-1 (no bar yet -> the fill);
+         the trailing level for bar j = best - d; it replaces the stop of item 6 from the first bar j for which best - d >= fill (the stop has reached the entry price = break-even) and is never
+         lowered afterwards. Sell on the ask side: best = lowest ask low (low + sp) of bars P+1 .. j-1; level = best + d; active from best + d <= fill; never raised. Hit and fill as the stop of
+         item 6 (level, or the bar's open / ask open beyond it); reasons trail, trail_gap.
+    X5, X50   structural change against the trade on the 1-minute candles (HIS: BOS / CHoCH; O-216: no other candle size). Swing low at bar i: low[i] strictly below the lows of the L bars before
+         and the L bars after (array neighbours, session breaks no barrier), L = 5 or 50; swing high mirrored; confirmed when bar i+L has completed. At bar j > P the last swing is the one with the
+         greatest i with i + L <= j - 1. Buy: bid close[j] < that swing low -> exit at close[j]. Sell: bid close[j] > that swing high -> exit at the ask close (close[j] + sp[j]). No confirmed swing
+         yet: no exit. A break in the trade's own direction is no exit. Whether the platform tools would label a given break BOS or CHoCH is not distinguished: either ends the trade.
+ 9. Order inside one bar j (P+1 .. time-exit bar): (a) stop of item 6 or the active trailing level (one protective level per bar: the trailing level once active); (b) target; (c) at the bar's close
+    the structure exit; (d) at the time-exit bar's close the time exit. A bar that reaches both the protective level and the target counts as the protective level. At the time-exit bar a structure
+    exit that is also true is labelled structure (same price).
+10. Definitions: spike size (G2, G4) x exit (E0, TG10, TG15, TG20, TR05, TR10, X5, X50) = 16 counted. The same 16 mirrored (side flipped, own fills and levels), reported, NOT counted.
+    Ids: SBB-<G>-<exit>-M1-cocoa, mirror SBBM-...
+11. One trade per session; the trade of session q has ended before the window of session q+1 opens, so trades never overlap.
+12. Periods by the date of P: period 1 = P before 2022-01-01 (bars from 2017-07-14); period 2 = 2022-01-01 .. 2022-11-30; period 3 = 2022-12-01 .. 2025-11-30. Nothing from 2025-12-01 on is loaded
+    (the loader refuses it). A trade of period 1 whose next session lies in period 2 needs the bars of that session; without the open marker of the frozen addendum those bars are not read and that
+    session gives no trade (rehearsals: counted).
+13. Per definition and period: trades, buys, sells, winners, mean R net of costs, weekly t (weeks Monday to Sunday of the entry, at least 10 weeks), mean R of the zero-cost pass, exits by reason,
+    mean and median holding time, nights held. Per calendar year the same as description.
+14. Pass rule of one period (PLAN section 11, unchanged): mean R > 0 net of costs, at least 60 trades, weekly t >= 2. WHICH PERIODS MUST PASS is the owner's to say before the run (put to him with
+    D-156): the plan's rule = periods 1, 2 and 3; the alternative he may choose = periods 2 and 3, with period 1 reported beside it. It is written into the frozen addendum before the marker is opened.
+15. Random comparison (counted, D-153 point 1): per definition 1,000 sets; in each set every traded session keeps its trade but gets a random side, with the same number of buys and sells per
+    period as the definition (a random reordering of the sides inside the period); results from the two given-side passes of the engine (side +1 and side -1 for every session, own fills and
+    levels). Per period the share of sets that pass item 14's period rule, counted as (passes + 1) / (sets + 2), 0 where the definition's own trades are below 60; product over the periods that must
+    pass; sum over the 16 definitions = number expected by luck, shown beside the number that passed. Seeds from the definition id, logged.
+16. Reading bars from 2022-01-01 on: only inside the one run of the frozen addendum, with its open marker in reports/gate/markers (same marker check as the exact-indicator track, D-138); the marker
+    is spent by that run. Tests and rehearsals use fixtures and the bars before 2022-01-01 only.
+17. Independent second build: all session logic, window, P, RV, exits written again from this file; compared with the engine on every trade of the 16 definitions and 16 mirrors, net and zero-cost,
+    all fields, tolerance 1e-9 relative to 1 + |value|.

@@ -264,3 +264,58 @@ def test_spent_marker_closes_validation(tmp_path):
     (tmp_path / "validation_spent_C1.json").write_text("{}")
     with pytest.raises(PermissionError):
         dl._check_marker("C1", tmp_path)
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ period "exact" (exact-indicator track, D-138)
+def test_exact_period_locked_opened_closed_and_covers_all_bars_before_the_sealed_period(repo, tmp_path):
+    md = tmp_path / "markers"
+    md.mkdir()
+    _early_h1(repo, end=(2025, 6, 1))                                       # hand-made bars from 2017 to mid 2025: discovery, confirmation and validation bars
+    kw = dict(period="exact", marker_dir=md)
+    with pytest.raises(PermissionError):
+        dl.load_bars(repo, EXP, "H1", "EURUSD", candidate_id="ADD-1", **kw)           # no marker
+    with pytest.raises(PermissionError):
+        dl.load_bars(repo, EXP, "H1", "EURUSD", **kw)                                 # no id
+    with pytest.raises(PermissionError):
+        dl.load_bars(repo, EXP, "H1", "EURUSD", candidate_id="../x", **kw)            # id rule of the other markers
+    for other in ("validation_open_ADD-1.json", "confirmation_open_ADD-1.json", "exact_open_ADD-2.json"):
+        (md / other).write_text("{}")
+    with pytest.raises(PermissionError):
+        dl.load_bars(repo, EXP, "H1", "EURUSD", candidate_id="ADD-1", **kw)          # only exact_open_<this id> opens it
+    (md / "validation_open_ADD-1.json").unlink()
+    (md / "confirmation_open_ADD-1.json").unlink()
+    (md / "exact_open_ADD-1.json").write_text("{}")
+    df = dl.load_bars(repo, EXP, "H1", "EURUSD", candidate_id="ADD-1", **kw)
+    assert df.attrs["period"] == "exact"
+    assert df["time"].max() >= dl.VALIDATION_FROM and df["time"].max() < dl.SEALED_FROM            # all three zones are in it
+    allb = dl.load_bars(repo, EXP, "H1", "EURUSD", period="structure")
+    assert len(df) == int((allb["time"] < dl.SEALED_FROM).sum())
+    disc = dl.load_bars(repo, EXP, "H1", "EURUSD")
+    assert df.iloc[:len(disc)].reset_index(drop=True).drop(columns=["dt"]).equals(disc.reset_index(drop=True).drop(columns=["dt"]))     # discovery bars are the first rows, unchanged
+    # an exact marker does not open the other locked periods
+    for per in ("confirmation", "validation"):
+        with pytest.raises(PermissionError):
+            dl.load_bars(repo, EXP, "H1", "EURUSD", period=per, candidate_id="ADD-1", marker_dir=md)
+    (md / "exact_spent_ADD-1.json").write_text("{}")
+    with pytest.raises(PermissionError):
+        dl.load_bars(repo, EXP, "H1", "EURUSD", candidate_id="ADD-1", **kw)           # spent: closed again
+    assert "exact" in dl._LOCKED and dl.EXACT_PERIOD == "exact"
+
+
+def test_exact_period_is_not_a_period_of_the_other_loaders_and_the_default_marker_folder_is_unchanged(repo):
+    from research.common import m1loader
+    assert "exact" not in dl.PERIODS and "exact" not in m1loader.PERIODS
+    with pytest.raises(ValueError):
+        m1loader.load_m1_bars("EURUSD", period="exact", repo=str(repo))
+    with pytest.raises(ValueError):
+        dl.load_bars(repo, EXP, "H1", "EURUSD", period="nonsense")
+    assert dl.DEFAULT_MARKER_DIR == dl.MT5_ROOT / "reports" / "gate" / "markers"
+    assert dl.load_bars.__defaults__[0] == "discovery"
+
+
+def test_exact_period_never_returns_sealed_bars(repo, tmp_path):
+    md = tmp_path / "markers"
+    md.mkdir()
+    (md / "exact_open_ADD-1.json").write_text("{}")
+    df = dl.load_bars(repo, EXP, "H1", "EURUSD", period="exact", candidate_id="ADD-1", marker_dir=md)
+    assert (df["time"] < dl.SEALED_FROM).all()

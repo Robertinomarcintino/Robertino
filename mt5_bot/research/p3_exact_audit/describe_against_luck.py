@@ -7,6 +7,8 @@ Tables written (research/p3_exact_audit/tables/describe_<RUN>_of_<DESCRIBED>_*.c
   B  per zone and side: trades, winners, mean R; per zone and exit reason: share and mean R
   C  stopped trades: how soon after the entry the stop was hit
   D  per zone and exit frame (standard stop / the indicator's own levels)
+  E  very large single results (|R| of 20 and more): how many, on which instruments, and the pooled mean R per zone and side with and without them
+  F  per instrument, zone and side: trades, mean R, median R
 Usage: python -m research.p3_exact_audit.describe_against_luck <described run dir> <units.json> <list sha256>"""
 import hashlib
 import json
@@ -24,6 +26,7 @@ from research.p3_exact import data as DATA     # noqa: E402
 
 SCRIPT = "research/p3_exact_audit/describe_against_luck.py"
 STOPS = ("stop", "gap_stop")
+LARGE_R = 20.0          # a description threshold only; no rule of any list uses it
 
 
 def sha(path):
@@ -103,12 +106,33 @@ def main():
         d = tr.groupby(["zone", "frame"]).agg(trades=("win", "size"), winners_share=("win", "mean"), mean_r=("r_after_commission", "mean"), stopped_share=("stopped", "mean")).reset_index()
         d.to_csv(tabs / (tag + "_D_by_frame.csv"), index=False)
         outputs.append(str(tabs / (tag + "_D_by_frame.csv")))
+        tr["inst"] = tr["unit_id"].str.split("|").str[1]
+        tr["large"] = r.abs() >= LARGE_R
+        e1 = tr.groupby(["zone", "side_name"]).agg(trades=("win", "size"), mean_r=("r_after_commission", "mean"), median_r=("r_after_commission", "median"),
+                                                 large_trades=("large", "sum")).reset_index()
+        small = tr[~tr["large"]].groupby(["zone", "side_name"])["r_after_commission"].mean().rename("mean_r_without_large").reset_index()
+        e1 = e1.merge(small, on=["zone", "side_name"], how="left")
+        e2 = tr[tr["large"]].groupby(["zone", "inst"]).agg(large_trades=("win", "size"), units=("unit_id", "nunique"), highest_r=("r_after_commission", "max"),
+                                                           lowest_r=("r_after_commission", "min"), sum_r=("r_after_commission", "sum")).reset_index()
+        e1.to_csv(tabs / (tag + "_E_large_results_by_side.csv"), index=False)
+        e2.to_csv(tabs / (tag + "_E_large_results_by_instrument.csv"), index=False)
+        f = tr.groupby(["inst", "zone", "side_name"]).agg(trades=("win", "size"), mean_r=("r_after_commission", "mean"), median_r=("r_after_commission", "median"),
+                                                          large_trades=("large", "sum")).reset_index()
+        f.to_csv(tabs / (tag + "_F_by_instrument_and_side.csv"), index=False)
+        outputs += [str(tabs / (tag + n)) for n in ("_E_large_results_by_side.csv", "_E_large_results_by_instrument.csv", "_F_by_instrument_and_side.csv")]
+        fm = f[f["trades"] >= 1000].pivot_table(index=["inst", "side_name"], columns="zone", values="mean_r")
+        fm = fm.dropna()
+        all_pos = fm[(fm > 0).all(axis=1)]
         notes["wall_seconds"] = round(time.time() - t0, 1)
         notes["trades_read"] = int(len(tr))
+        notes["large_r_threshold"] = LARGE_R
         footer = runlog.figure_footer(run.run_id, dh, "stored tables of %s only, zones 1 to 3; no candle read" % run_dir.name)
         txt = ["A  units against their own random comparison", a.round(4).to_string(index=False), "", "B  by side", b1.round(4).to_string(index=False), "", "B  by exit reason",
                b2.round(4).to_string(index=False), "", "B  by side and exit reason", b3.round(4).to_string(index=False), "", "C  time to stop", c.round(4).to_string(index=False), "",
-               "D  by frame", d.round(4).to_string(index=False), "", footer]
+               "D  by frame", d.round(4).to_string(index=False), "", "E  results of %g R and more in size, by zone and side" % LARGE_R, e1.round(4).to_string(index=False), "",
+               "E  the same by zone and instrument (10 largest sums in size)", e2.reindex(e2["sum_r"].abs().sort_values(ascending=False).index).head(10).round(2).to_string(index=False), "",
+               "F  instrument and side with a positive pooled mean R in all three zones (1,000 trades and more per zone and side; a description of all setups together, not a tested setup)",
+               all_pos.round(4).to_string(), "", footer]
         (tabs / (tag + "_summary.txt")).write_text("\n".join(txt) + "\n", encoding="utf-8")
         outputs.append(str(tabs / (tag + "_summary.txt")))
         runlog.finish_run(run, outputs, "ok", notes=notes)

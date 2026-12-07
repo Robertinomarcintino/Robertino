@@ -1,0 +1,46 @@
+audited_run: P3-0208
+counted: False
+trades_file_sha256: 9332c6b17bf5a7572410310c0c3a6c4377a9b792d31e4b4d1fb2e71693f7e1ec
+unit_list_sha256: 3d02e3a03c12f91f4d9580a6a3db8192dfb125994c76d1dd09479e048fe454c1
+part1_checks: 17
+part1_trades_checked_largest_check: 1704486
+part1_not_as_expected_total: 1
+part2 | comparison | units: 3010
+part2 | comparison | stored trades compared: 1704486
+part2 | comparison | trades of the audit: 1704485
+part2 | comparison | same in every field: 1704485
+part2 | comparison | stored trade missing in the audit: 1
+part2 | comparison | audit trade missing in the stored file: 0
+part2 | comparison | side differs: 0
+part2 | comparison | exit candle differs: 0
+part2 | comparison | exit reason differs: 0
+part2 | comparison | fill differs: 0
+part2 | comparison | stop distance differs: 0
+part2 | comparison | exit price differs: 0
+part2 | comparison | R differs: 0
+part2 | entry arrays | entries derived here (marks, flip): 2967
+part2 | entry arrays | of them equal to the engine's event arrays: 2967
+part2 | entry arrays | entries taken from the engine (zone, any): 43
+part2 | signals while flat that opened no trade, by reason | side not traded by the setup: 0
+part2 | signals while flat that opened no trade, by reason | signal on the last candle of the data: 84
+part2 | signals while flat that opened no trade, by reason | ATR not defined: 140
+part2 | signals while flat that opened no trade, by reason | entry-hour spread test not met at the close: 0
+part2 | signals while flat that opened no trade, by reason | own stop level missing: 1294
+part2 | signals while flat that opened no trade, by reason | own stop level on the wrong side: 338
+part2 | signals while flat that opened no trade, by reason | own target level missing: 0
+part2 | signals while flat that opened no trade, by reason | own target level on the wrong side: 290
+part3 | unit_zones: 9030
+part3 | unit_zones_with_trades: 8859
+part3 | trade_count_differs: 0
+part3 | mean_r_largest_abs_difference: 4.6359999998912826e-05
+part3 | weekly_t_compared: 8211
+part3 | weeks_counted_differ: 0
+part3 | weekly_t_differs_by_more_than_1e-4: 43
+part3 | of_them_with_abs_t_below_10: 0
+part3 | weekly_t_defined_on_one_side_only: 0
+part3 | zone_pass_flag_differs: 0
+part3 | zone_passes_recomputed_z1_z2_z3: [7, 11, 6]
+part3 | units: 3010
+part3 | units_classified_recomputed: 0
+wall_seconds: 283.6
+run P3-0209 | data 8c1cdac9326c644a | zone-1 candles only (parts 1, 2); stored trades of zones 1 to 3 (part 3) | cost model cm-mt5-0.1 | 2026-12-07

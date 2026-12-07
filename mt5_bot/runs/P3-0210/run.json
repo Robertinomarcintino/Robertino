@@ -1,0 +1,34 @@
+{
+  "run_id": "P3-0210",
+  "started_utc": "2026-12-07T21:55:19Z",
+  "script": "research/p3_exact_audit/describe_against_luck.py",
+  "arguments": [
+    "runs/P3-0208",
+    "/home/user/exact_lists/EX02c/units_EX02-A-H4-LONG.json",
+    "3d02e3a03c12f91f4d9580a6a3db8192dfb125994c76d1dd09479e048fe454c1"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "8d54f9aa7766bd77cfcaf7ac73f931644189d239",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/describe_P3-0210_of_P3-0208_A_units_against_random.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/describe_P3-0210_of_P3-0208_B_by_side.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/describe_P3-0210_of_P3-0208_B_by_exit_reason.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/describe_P3-0210_of_P3-0208_B_by_side_and_exit_reason.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/describe_P3-0210_of_P3-0208_C_time_to_stop.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/describe_P3-0210_of_P3-0208_D_by_frame.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/describe_P3-0210_of_P3-0208_summary.txt"
+  ],
+  "finished_utc": "2026-12-07T21:55:27Z",
+  "notes": {
+    "described_run": "P3-0208",
+    "counted": false,
+    "candles_read": false,
+    "unit_list_sha256": "3d02e3a03c12f91f4d9580a6a3db8192dfb125994c76d1dd09479e048fe454c1",
+    "trades_file_sha256": "9332c6b17bf5a7572410310c0c3a6c4377a9b792d31e4b4d1fb2e71693f7e1ec",
+    "wall_seconds": 7.8,
+    "trades_read": 2800317
+  }
+}

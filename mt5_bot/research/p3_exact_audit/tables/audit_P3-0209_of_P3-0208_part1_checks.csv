@@ -1,0 +1,18 @@
+check,trades_checked,not_as_expected
+signal candle exists,1704486,0
+entry time = close of the signal candle,1704486,0
+sell filled at the close of the signal candle,852891,0
+buy filled at the close plus the spread of the next candle's open time,829698,0
+buy before a break (weekend): fill not below the close,21897,0
+stop distance = 1.5 x ATR(14) of the signal candle (standard exit),1562710,0
+R before commission = side x (exit - fill) / stop distance,1704486,0
+exit candle found,1704486,1
+"buy, stop: exit price = fill - distance, candle's low reaches it, candle does not open beyond it",292339,0
+"sell, stop: exit price = fill + distance, candle's ask high reaches it",303440,0
+"buy, gap: candle opens at or below the stop, exit at its open",4634,0
+"sell, gap: candle's ask open at or above the stop, exit at the ask open",4249,0
+buy closed by a signal: exit price = that candle's close,485770,0
+sell closed by a signal: exit price = close plus the spread of the next candle's open time,463199,0
+standard exit: no earlier candle of the trade reaches the stop,1562710,0
+exit not before the candle after the signal candle (an exit at a close: not before the signal candle's own close),1562710,0
+one position per setup: next entry not before the previous exit,1701526,0

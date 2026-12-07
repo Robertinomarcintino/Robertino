@@ -236,13 +236,13 @@ def render_block(version: int, label: str, names: list, exprs: list, scales: lis
     for k in range(K):
         A.append("float zzsc_v%d = %s" % (k, CANDLE_EXPR[k] if k < 5 else exprs[k - 5]))
     A.append("bool zzsc_in = time < %d" % SEALED_START_MS)
-    A.append("zzsc_add(k, v, use) =>" if v4 else "zzsc_add(int k, float v, bool use) =>")
-    A.append("    int b = int(bar_index / zzsc_L)")
-    A.append("    if use and b < zzsc_B")
-    A.append("        int i = k * zzsc_B + b")
-    A.append("        float w = (bar_index %% %d) + 1" % WMOD)
-    A.append("        float h = na(v) ? %s * w : %s(v * array.get(zzsc_scale, k) + 0.5) * w" % (fmt_num(EMPTY_H), FL))
-    A.append("        array.set(zzsc_acc, i, array.get(zzsc_acc, i) + h)")
+    A.append("zzsc_add(zzsc_pk, zzsc_pv, zzsc_pu) =>" if v4 else "zzsc_add(int zzsc_pk, float zzsc_pv, bool zzsc_pu) =>")
+    A.append("    int zzsc_blk = int(bar_index / zzsc_L)")
+    A.append("    if zzsc_pu and zzsc_blk < zzsc_B")
+    A.append("        int zzsc_i = zzsc_pk * zzsc_B + zzsc_blk")
+    A.append("        float zzsc_w = (bar_index %% %d) + 1" % WMOD)
+    A.append("        float zzsc_h = na(zzsc_pv) ? %s * zzsc_w : %s(zzsc_pv * array.get(zzsc_scale, zzsc_pk) + 0.5) * zzsc_w" % (fmt_num(EMPTY_H), FL))
+    A.append("        array.set(zzsc_acc, zzsc_i, array.get(zzsc_acc, zzsc_i) + zzsc_h)")
     A.append("    true")
     A.append("if zzsc_in")
     A.append("    if zzsc_n == 0")
@@ -261,30 +261,30 @@ def render_block(version: int, label: str, names: list, exprs: list, scales: lis
     A.append("    int zzsc_bad = 0")
     A.append("    int zzsc_cbad = 0")
     A.append('    string zzsc_list = ""')
-    A.append("    for k = 0 to zzsc_K - 1")
-    A.append("        int fb = -1")
-    A.append("        int lb = -1")
-    A.append("        int nb = 0")
-    A.append("        float fd = 0.0")
-    A.append("        for b = 0 to zzsc_B - 1")
-    A.append("            float dd = array.get(zzsc_acc, k * zzsc_B + b) - array.get(zzsc_exp, k * zzsc_B + b)")
-    A.append("            if dd != 0")
-    A.append("                if fb < 0")
-    A.append("                    fb := b")
-    A.append("                    fd := dd")
-    A.append("                lb := b")
-    A.append("                nb := nb + 1")
+    A.append("    for zzsc_kk = 0 to zzsc_K - 1")
+    A.append("        int zzsc_fb1 = -1")
+    A.append("        int zzsc_lb1 = -1")
+    A.append("        int zzsc_nb1 = 0")
+    A.append("        float zzsc_fd1 = 0.0")
+    A.append("        for zzsc_bb = 0 to zzsc_B - 1")
+    A.append("            float zzsc_dd = array.get(zzsc_acc, zzsc_kk * zzsc_B + zzsc_bb) - array.get(zzsc_exp, zzsc_kk * zzsc_B + zzsc_bb)")
+    A.append("            if zzsc_dd != 0")
+    A.append("                if zzsc_fb1 < 0")
+    A.append("                    zzsc_fb1 := zzsc_bb")
+    A.append("                    zzsc_fd1 := zzsc_dd")
+    A.append("                zzsc_lb1 := zzsc_bb")
+    A.append("                zzsc_nb1 := zzsc_nb1 + 1")
     if probe:
-        A.append("        array.set(zzsc_fb, k, fb >= 0 ? fb * 100 + lb : -1)")
-    A.append("        if fb >= 0")
-    A.append("            if k < 5")
+        A.append("        array.set(zzsc_fb, zzsc_kk, zzsc_fb1 >= 0 ? zzsc_fb1 * 100 + zzsc_lb1 : -1)")
+    A.append("        if zzsc_fb1 >= 0")
+    A.append("            if zzsc_kk < 5")
     A.append("                zzsc_cbad := zzsc_cbad + 1")
     A.append("            else")
     A.append("                zzsc_bad := zzsc_bad + 1")
     A.append("            if zzsc_bad + zzsc_cbad <= 24")
-    A.append("                int bt = array.get(zzsc_blk_t, fb)")
-    A.append("                int bl = array.get(zzsc_blk_t, lb)")
-    A.append('                zzsc_list := zzsc_list + array.get(zzsc_name, k) + "  |  " + %s(year(bt)) + "-" + %s(month(bt)) + " .. " + %s(year(bl)) + "-" + %s(month(bl)) + "  |  " + %s(nb) + " of %d blocks  |  " + %s(fd) + "\\n"' % (TS, TS, TS, TS, TS, B, TS))
+    A.append("                int zzsc_bt = array.get(zzsc_blk_t, zzsc_fb1)")
+    A.append("                int zzsc_bl = array.get(zzsc_blk_t, zzsc_lb1)")
+    A.append('                zzsc_list := zzsc_list + array.get(zzsc_name, zzsc_kk) + "  |  " + %s(year(zzsc_bt)) + "-" + %s(month(zzsc_bt)) + " .. " + %s(year(zzsc_bl)) + "-" + %s(month(zzsc_bl)) + "  |  " + %s(zzsc_nb1) + " of %d blocks  |  " + %s(zzsc_fd1) + "\\n"' % (TS, TS, TS, TS, TS, B, TS))
     A.append("    bool zzsc_cok = zzsc_cbad == 0 and zzsc_n == %d and zzsc_t0 == %d" % (n, t0_ms))
     A.append('    string zzsc_l1 = zzsc_cok ? "Candles: the prepared ones (" + %s(zzsc_n) + " checked, " + %s(bar_index + 1) + " on chart)" : "CANDLES DIFFER from the prepared ones (" + %s(zzsc_n) + " checked, expected %d)"' % (TS, TS, TS, n))
     A.append('    string zzsc_l2 = zzsc_bad == 0 ? "ALL %d VALUES IDENTICAL" : %s(zzsc_bad) + " of %d VALUES DIFFERENT"' % (K - 5, TS, K - 5))
@@ -512,9 +512,7 @@ def _probe_defs(bars: dict, name: str) -> tuple:
                     'indicator("self-check %s", overlay = true)' % name.replace("_", " "), ""]
             if no != 4:
                 head += PS.PREAMBLE.split("\n")
-                used = {PS.NEEDS[v] for p in probes for v in PS.NEEDS if v in p["pine"]}
-                for u in sorted(used):
-                    head += PS.PINE_EXTRA[u].split("\n")
+                head += helper_lines([p["pine"] for p in probes])
                 head.append("")
             return keys, head, vkeys, no
     raise ValueError("unknown probe script %r" % name)
@@ -531,6 +529,261 @@ def build_probe(name: str, bars: dict, symbol: str, tf: str) -> dict:
     text = "\n".join(head + blk["lines"] + plots) + "\n"
     return {"name": name, "kind": "probe", "version": 6, "label": label, "text": text, "chk": chk, "blk": blk, "not_exposed": {}, "params": [], "variants": variants,
             "extra_lines": len(head) + len(plots), "n_plots": len(plots)}
+
+
+# ====================================================================================================================================================== compact probe scripts (for the connection)
+COMPACT_MAX_KEYS = 40           # keys per compact script besides the five candle keys
+PACK = 25                        # keys per packed plot (3 ** 25 is far below 2 ** 53)
+COMPACT_PER_LINE = 12
+HANDED_OUT = {"sr_logreg": "9e8d44c0"}          # build ids already given to the owner (listed with the new id in the notes)
+
+
+def compact_sums(values, scale: float) -> tuple:
+    """(e_all, e_rest): sums of h over all checked bars / over the checked bars with index >= 256 (same h as the block sums). Whole numbers below 2**53 or ValueError."""
+    h = bar_terms(values, scale)
+    if float(np.sum(np.abs(h))) >= 2.0 ** 53:
+        raise ValueError("sum of the check terms is not exact below 2**53")
+    hl = h.tolist()
+    a = 0.0
+    for x in hl:
+        a += x
+    r = 0.0
+    for x in hl[L:]:
+        r += x
+    return a, r
+
+
+def compact_table(bars: dict, keys: list) -> dict:
+    """keys: dicts {name, kind, expr, series, base (name of the primary key for a reading key, else None)}. Candles first. A reading key with exactly the same scale and sums as its primary is
+    left out and recorded in same_as. Keys with an infinite value or sums that cannot be held exactly are left out (dropped)."""
+    t = np.asarray(bars["t"], dtype=np.int64)
+    n = len(t)
+    if n == 0 or int(t.max()) * 1000 >= SEALED_START_MS:
+        raise ValueError("candles empty or reaching the sealed period")
+    rows, dropped, same_as, seen = [], [], {}, {}
+    cand = [{"name": CANDLE_NAMES[i], "kind": "candle", "expr": CANDLE_EXPR[i], "series": np.asarray(bars[CANDLE_KEYS[i]], dtype=np.float64), "base": None} for i in range(5)]
+    for kd in cand + list(keys):
+        s = np.asarray(kd["series"], dtype=np.float64)
+        if len(s) != n:
+            dropped.append(_drop_reason(kd["name"], "length %d, expected %d" % (len(s), n)))
+            continue
+        try:
+            sc = choose_scale(s)
+            ea, er = compact_sums(s, sc)
+        except ValueError as e:
+            dropped.append(_drop_reason(kd["name"], str(e)))
+            continue
+        if kd["base"] is not None and kd["base"] in seen and seen[kd["base"]] == (sc, ea, er):
+            same_as[kd["name"]] = kd["base"]
+            continue
+        seen[kd["name"]] = (sc, ea, er)
+        rows.append({"name": kd["name"], "kind": kd["kind"], "expr": kd["expr"], "scale": sc, "e_all": ea, "e_rest": er, "base": kd["base"]})
+    return {"rows": rows, "dropped": dropped, "same_as": same_as, "n": n, "t0_ms": int(t[0]) * 1000}
+
+
+def render_compact(no: str, head: list, rows: list, n: int, t0_ms: int) -> dict:
+    """Compact script text (version 6, no table, no names array, no block arrays). rows: the five candle rows first, then the keys. -> {"text", "build_id", "K", "J", "lines"}"""
+    K = len(rows)
+    if [r["name"] for r in rows[:5]] != CANDLE_NAMES:
+        raise ValueError("candle rows must come first")
+    if K - 5 > COMPACT_MAX_KEYS:
+        raise ValueError("%d keys in one compact script (limit %d)" % (K - 5, COMPACT_MAX_KEYS))
+    J = -(-K // PACK)
+    A = []
+    A += ["//@version=6", 'indicator("self-check probe compact %s", overlay = true)' % no, "// compact self-check (own code): %d bars, %d keys, packed result plots zzsc__pack0.." % (n, K)]
+    A += list(head)
+    A += ["var int zzsc_K = %d" % K, "var float[] zzsc_all = array.new_float(%d, 0.0)" % K, "var float[] zzsc_rest = array.new_float(%d, 0.0)" % K, "var float[] zzsc_ea = array.new_float(0)",
+          "var float[] zzsc_er = array.new_float(0)", "var float[] zzsc_sc = array.new_float(0)", "var float[] zzsc_pack = array.new_float(%d, 0.0)" % J, "var int zzsc_n = 0",
+          "var int zzsc_checked = 0", "var int zzsc_t0 = 0", "var bool zzsc_done = false", "if barstate.isfirst", "    zzsc_t0 := time"]
+    for arr, key in (("zzsc_ea", "e_all"), ("zzsc_er", "e_rest"), ("zzsc_sc", "scale")):
+        A += _chunks("    array.concat(%s, array.from(" % arr, [fmt_num(r[key]) for r in rows], "))", COMPACT_PER_LINE)
+    for k, r in enumerate(rows):
+        A.append("float zzsc_v%d = %s" % (k, r["expr"]))
+    A += ["bool zzsc_in = time < %d" % SEALED_START_MS, "zzsc_add(int zzsc_pk, float zzsc_pv, bool zzsc_pu) =>", "    if zzsc_pu",
+          "        float zzsc_w = (bar_index %% %d) + 1" % WMOD,
+          "        float zzsc_h = na(zzsc_pv) ? %s * zzsc_w : math.floor(zzsc_pv * array.get(zzsc_sc, zzsc_pk) + 0.5) * zzsc_w" % fmt_num(EMPTY_H),
+          "        array.set(zzsc_all, zzsc_pk, array.get(zzsc_all, zzsc_pk) + zzsc_h)", "        if bar_index >= %d" % L,
+          "            array.set(zzsc_rest, zzsc_pk, array.get(zzsc_rest, zzsc_pk) + zzsc_h)", "    true", "if zzsc_in", "    zzsc_n := zzsc_n + 1"]
+    for k in range(K):
+        A.append("zzsc_add(%d, zzsc_v%d, zzsc_in)" % (k, k))
+    A += ["if barstate.islast or barstate.islastconfirmedhistory", "    array.fill(zzsc_pack, 0.0)", "    float zzsc_m = 1.0", "    for zzsc_kk = 0 to zzsc_K - 1",
+          "        float zzsc_da = array.get(zzsc_all, zzsc_kk) - array.get(zzsc_ea, zzsc_kk)", "        float zzsc_dr = array.get(zzsc_rest, zzsc_kk) - array.get(zzsc_er, zzsc_kk)",
+          "        float zzsc_cd = zzsc_dr != 0 ? 2.0 : (zzsc_da != 0 ? 1.0 : 0.0)", "        if zzsc_kk %% %d == 0" % PACK, "            zzsc_m := 1.0", "        int zzsc_pj = int(zzsc_kk / %d)" % PACK,
+          "        array.set(zzsc_pack, zzsc_pj, array.get(zzsc_pack, zzsc_pj) + zzsc_cd * zzsc_m)", "        zzsc_m := zzsc_m * 3.0", "    zzsc_checked := zzsc_n", "    zzsc_done := true",
+          'plot(zzsc_done ? zzsc_checked : na, title = "zzsc__checked", display = display.data_window)',
+          'plot(zzsc_done ? zzsc_t0 / 1000 : na, title = "zzsc__t0", display = display.data_window)',
+          'plot(zzsc_done ? bar_index + 1 : na, title = "zzsc__bars", display = display.data_window)']
+    A += ['plot(zzsc_done ? array.get(zzsc_pack, %d) : na, title = "zzsc__pack%d", display = display.data_window)' % (j, j) for j in range(J)]
+    too = [ln for ln in A if len(ln) > MAX_LINE]
+    if too:
+        raise ValueError("a generated line is %d characters long (limit %d)" % (len(too[0]), MAX_LINE))
+    text = "\n".join(A) + "\n"
+    return {"text": text, "build_id": hashlib.sha256(text.encode("utf-8")).hexdigest()[:8], "K": K, "J": J, "lines": len(A), "bytes": len(text.encode("utf-8"))}
+
+
+def pack_codes(codes: list) -> list:
+    """Per packed plot j: sum(code_i * 3 ** (i - 25 * j)) over keys 25 j .. 25 j + 24 (exact whole numbers)."""
+    out = []
+    for j in range(-(-len(codes) // PACK)):
+        out.append(float(sum(int(c) * 3 ** i for i, c in enumerate(codes[j * PACK:(j + 1) * PACK]))))
+    return out
+
+
+def unpack_codes(packs: list, K: int) -> list:
+    """Inverse of pack_codes (K keys)."""
+    codes = []
+    for j, v in enumerate(packs):
+        x = int(round(float(v)))
+        for i in range(min(PACK, K - j * PACK)):
+            codes.append(x % 3)
+            x //= 3
+    return codes
+
+
+def compact_codes_expected(acc_platform_all, acc_platform_rest, e_all, e_rest) -> list:
+    """What the script computes per key: 2 if the rest sums differ, 1 if only the all-bars sums differ, else 0 (used in tests)."""
+    return [2 if (r - er) != 0 else (1 if (a - ea) != 0 else 0) for a, r, ea, er in zip(acc_platform_all, acc_platform_rest, e_all, e_rest)]
+
+
+def _file_keys(D: dict, no: int) -> list:
+    out = []
+    for p, ks in probe_groups(no):
+        for nm, reading in ks:
+            fn = p["fn"] if reading is None else p["variants"][reading]
+            out.append({"name": nm, "kind": "float" if reading is None else "reading", "expr": p["pine"], "series": np.asarray(fn(D), dtype=np.float64), "base": None if reading is None else p["key"], "probe": p})
+    return out
+
+
+def helper_lines(exprs: list) -> list:
+    """Helper tuple lines of probe_spec that the key expressions reference: any `supt` -> both supertrend tuple lines; any `macd_` -> the macd tuple line."""
+    out = []
+    if any("supt" in e for e in exprs):
+        out += PS.PINE_EXTRA["supt"].split("\n")
+    if any("macd_" in e for e in exprs):
+        out += PS.PINE_EXTRA["macd"].split("\n")
+    return out
+
+
+def _compact_head(exprs: list) -> list:
+    return list(PS.PREAMBLE.split("\n")) + helper_lines(exprs)
+
+
+def build_compact_scripts(bars: dict, symbol: str, tf: str) -> list:
+    """probe_c1 .. (files 1, 2, 3 in probe_spec order, at most 120 keys per script, a key stays with its readings) and probe_cha (the Heikin-Ashi probe on its own)."""
+    D = PS.derived(probe_series(bars))
+    allkeys = []
+    for no in (1, 2, 3):
+        allkeys += _file_keys(D, no)
+    tab = compact_table(bars, allkeys)                                  # candles + every key, duplicates / infinities handled once
+    by = {r["name"]: r for r in tab["rows"][5:]}
+    same_as = tab["same_as"]
+    dropped = tab["dropped"]
+    # groups in spec order: primary key + its kept readings
+    groups = []
+    for no in (1, 2, 3):
+        for p, ks in probe_groups(no):
+            g = [by[nm] for nm, _ in ks if nm in by]
+            if g:
+                groups.append((p, g))
+    parts, cur, cnt = [], [], 0
+    for p, g in groups:
+        if cur and cnt + len(g) > COMPACT_MAX_KEYS:
+            parts.append(cur)
+            cur, cnt = [], 0
+        cur.append((p, g))
+        cnt += len(g)
+    if cur:
+        parts.append(cur)
+    out = []
+
+    def finish(name, head, rows, probes_names):
+        c = render_compact(name.replace("probe_c", ""), head, rows, tab["n"], tab["t0_ms"])
+        c.update({"name": name, "kind": "compact", "version": 6, "rows": rows, "label": "%s %s %s" % (name, symbol.split(":")[-1], tf), "n": tab["n"], "t0_ms": tab["t0_ms"],
+                  "dropped": [d for d in dropped if d["name"] in probes_names], "same_as": {k: v for k, v in same_as.items() if k in probes_names}, "not_exposed": {}, "params": [], "variants": []})
+        return c
+
+    cands = tab["rows"][:5]
+    for i, part in enumerate(parts, 1):
+        probes = [p for p, _ in part]
+        rows = cands + [r for _, g in part for r in g]
+        names = {nm for p, ks in ((p, probe_groups_of(p)) for p in probes) for nm, _ in ks}
+        out.append(finish("probe_c%d" % i, _compact_head([r["expr"] for r in rows]), rows, names))
+    # Heikin-Ashi probe: its own script, request line as in the existing probe
+    keysha = _file_keys(D, 4)
+    tha = compact_table(bars, keysha)
+    names = {k["name"] for k in keysha}
+    c = render_compact("ha", [], tha["rows"], tha["n"], tha["t0_ms"])
+    c.update({"name": "probe_cha", "kind": "compact", "version": 6, "rows": tha["rows"], "label": "probe_cha %s %s" % (symbol.split(":")[-1], tf), "n": tha["n"], "t0_ms": tha["t0_ms"],
+              "dropped": [d for d in tha["dropped"] if d["name"] in names], "same_as": tha["same_as"], "not_exposed": {}, "params": [], "variants": []})
+    out.append(c)
+    return out
+
+
+def probe_groups_of(p: dict) -> list:
+    return [(p["key"], None)] + [(p["key"] + VSEP + v, v) for v in p["variants"]]
+
+
+def expect_json_compact(c: dict, symbol: str, tf: str) -> dict:
+    rows = c["rows"]
+    return {"name": c["name"], "label": c["label"], "symbol": symbol, "tf": tf, "pine_version": 6, "build_id": c["build_id"], "compact": True, "N": c["n"], "T0_ms": c["t0_ms"], "K": c["K"], "J": c["J"],
+            "pack": PACK, "first_rest_bar": L, "sealed_start_ms": SEALED_START_MS, "names": [r["name"] for r in rows], "kinds": [r["kind"] for r in rows], "scales": [r["scale"] for r in rows],
+            "e_all": [r["e_all"] for r in rows], "e_rest": [r["e_rest"] for r in rows], "bases": [r["base"] for r in rows], "same_as": c["same_as"], "dropped": c["dropped"], "vsep": VSEP,
+            "bytes": c["bytes"], "lines_added": c["lines"]}
+
+
+def format_read_compact(expect: dict, values: dict) -> str:
+    """Decodes the packed plots (title -> number) of a compact script: per key identical / differs only in the first 256 bars / differs later too; readings grouped under their key."""
+    names, K = expect["names"], expect["K"]
+    packs = [values.get("zzsc__pack%d" % j) for j in range(expect["J"])]
+    Lz = ["%s  (compact, build id %s, N %d, K %d)" % (expect["label"], expect["build_id"], expect["N"], K)]
+    ck = values.get("zzsc__checked")
+    Lz.append("bars checked (platform): %s (expected %d)%s" % ("no value" if ck is None else "%g" % ck, expect["N"], "" if ck is None or int(ck) == expect["N"] else "   <-- DIFFERENT NUMBER OF BARS"))
+    if ck is None:
+        Lz.append("NO RESULT: no value for zzsc__checked")
+        return "\n".join(Lz)
+    t0 = values.get("zzsc__t0")
+    if int(ck) != expect["N"] or (t0 is not None and int(round(float(t0))) != expect["T0_ms"] // 1000):
+        Lz.append("VOID RUN: the platform calculated on another history (checked %d of %d bars, first bar %s)" % (int(ck), expect["N"], "unknown" if t0 is None else _utc_day(int(round(float(t0))) * 1000)))
+        return "\n".join(Lz)
+    if any(p is None or (isinstance(p, float) and math.isnan(p)) for p in packs):
+        Lz.append("no value returned for: %s" % ", ".join("zzsc__pack%d" % j for j, p in enumerate(packs) if p is None or (isinstance(p, float) and math.isnan(p))))
+        return "\n".join(Lz)
+    codes = dict(zip(names, unpack_codes(packs, K)))
+    text = {0: "identical", 1: "differs only in the first %d bars" % expect["first_rest_bar"], 2: "differs later too"}
+    vsep = expect.get("vsep", VSEP)
+    same = expect.get("same_as", {})
+    n_bad = 0
+    for nm in names:
+        if codes[nm] != 0:
+            n_bad += 1
+    for nm in names:
+        if expect["bases"][names.index(nm)] is not None:
+            continue
+        Lz.append("%-22s %s" % (nm, text[codes[nm]]))
+        reads = [(x, expect["bases"][i]) for i, x in enumerate(names) if expect["bases"][i] == nm]
+        dups = [v for v, b in same.items() if b == nm]
+        if reads or dups:
+            ident = []
+            if codes[nm] == 0:
+                ident.append("primary")
+            for x, _ in reads:
+                Lz.append("    %-26s %s" % (x[len(nm):], text[codes[x]]))
+                if codes[x] == 0:
+                    ident.append(x[len(nm) + len(vsep):])
+            for v in dups:
+                Lz.append("    %-26s same values as the primary (not sent) -> %s" % (v[len(nm):], text[codes[nm]]))
+                if codes[nm] == 0:
+                    ident.append(v[len(nm) + len(vsep):])
+            if len(ident) == 1:
+                Lz.append("    -> platform follows: %s%s" % (ident[0], "" if ident[0] == "primary" else " (the base's present reading is NOT the platform's)"))
+            elif ident:
+                Lz.append("    -> identical for: %s" % ", ".join(ident))
+            else:
+                Lz.append("    -> no listed reading is identical")
+    if expect.get("dropped"):
+        Lz.append("not checked (left out when built): %s" % ", ".join(d["name"] for d in expect["dropped"]))
+    Lz.append("SUMMARY: %d of %d sent keys not identical" % (n_bad, K))
+    return "\n".join(Lz)
 
 
 # ====================================================================================================================================================== risks (own text heuristic)
@@ -585,6 +838,8 @@ def expect_json(c: dict, symbol: str, tf: str) -> dict:
 
 
 def render_notes(done: list, skipped: list, symbol: str, tf: str) -> str:
+    comp = [c for c in done if c["kind"] == "compact"]
+    done = [c for c in done if c["kind"] != "compact"]
     Lz = ["# Notes for the lead: self-check scripts (private; names source details)", "",
           "Generated by `selfcheck.py` for %s %s. Nothing was compiled or run on the platform (no compiler here): every statement about the platform below is unverified." % (symbol, tf), "",
           "Check-sum definition: see the module text of `research/p3_videoset_d/selfcheck.py` (block length %d, weight (i %% %d) + 1, empty value 987654321.0 * w, scale by key)." % (L, WMOD), "",
@@ -592,6 +847,14 @@ def render_notes(done: list, skipped: list, symbol: str, tf: str) -> str:
     for c in done:
         lo = [k for k in c["not_exposed"]] + [d["name"] for d in c["chk"]["dropped"]]
         Lz.append("| `%s.txt` | %d | %d | %d | %s | %s |" % (out_name(c, symbol, tf), c["blk"]["K"], c["blk"]["B"], c["blk"]["n_added"], c["blk"]["build_id"], ", ".join(lo) if lo else "-"))
+    if any(c["name"] in HANDED_OUT for c in done):
+        Lz += ["", "Build ids already handed out: " + "; ".join("%s %s -> now %s (renamed local names, rule F)" % (c["name"], HANDED_OUT[c["name"]], c["blk"]["build_id"]) for c in done if c["name"] in HANDED_OUT)]
+    if comp:
+        Lz += ["", "## Compact probe scripts for the connection (%d)" % len(comp), "",
+               "Two expected numbers per key (sum over all checked bars, sum over bars with index >= %d), result code per key 0 / 1 / 2 packed 25 keys to a plot (`zzsc__pack<j>`), plus `zzsc__checked`. "
+               "Read with `selfcheck read <name> <values.json>`." % L, "", "| script | K (incl. 5 candles) | packed plots | lines | size (bytes) | build id | readings equal to their primary (not sent) | keys left out |", "|---|---|---|---|---|---|---|---|"]
+        for c in comp:
+            Lz.append("| `%s.txt` | %d | %d | %d | %d | %s | %s | %s |" % (out_name(c, symbol, tf), c["K"], c["J"], c["lines"], c["bytes"], c["build_id"], ", ".join(sorted(c["same_as"])) or "-", ", ".join(d["name"] for d in c["dropped"]) or "-"))
     Lz += ["", "## Keys left out and why", ""]
     any_out = False
     for c in done:
@@ -617,6 +880,11 @@ def render_notes(done: list, skipped: list, symbol: str, tf: str) -> str:
     for sc, txt, who in sorted(seen.values(), key=lambda x: -x[0]):
         n += 1
         Lz.append("%d. [%d] %s  (applies to: %s)" % (n, sc, txt, ", ".join(who) if len(who) <= 6 else "%d scripts" % len(who)))
+    if comp:
+        Lz += ["", "## Compact scripts: extra compile risks", "",
+               "- `array.fill(zzsc_pack, 0.0)` and `array.concat(.., array.from(..))` with up to %d numbers per line; the packed plots hold whole numbers up to 3^25 (about 8.5e11) as floats." % COMPACT_PER_LINE,
+               "- code per key is computed with nested conditional expressions on floats (`zzsc_dr != 0 ? 2.0 : (zzsc_da != 0 ? 1.0 : 0.0)`); `zzsc_m` is a local float modified inside a loop with `:=`.",
+               "- `zzsc_done` is a `var bool` set in the last-bar block; the plots are gated by it. No table: the two-sum check cannot say in which block a difference starts."]
     Lz += ["", "## Per file", ""]
     for c in done:
         Lz.append("### %s (version %d, label `%s`)" % (c["name"], c["version"], c["label"]))
@@ -637,10 +905,15 @@ def build_all(out_dir: Path | None = None, only: list | None = None, symbol: str
     pnames = probe_set_names()
     todo = [("ind", s) for s in (only or MC.SHORTS) if not s.startswith("probe")]
     todo += [("probe", s) for s in (pnames if only is None else [x for x in only if x in pnames])]
+    compact = []
+    if only is None or any(x.startswith("probe_c") for x in only):
+        compact = [c for c in build_compact_scripts(bars, symbol, tf) if only is None or c["name"] in only]
+        todo += [("compact", c["name"]) for c in compact]
+    cby = {c["name"]: c for c in compact}
     for kind, what in todo:
         name = what
         try:
-            c = build_indicator(what, bars, symbol, tf, mintick) if kind == "ind" else build_probe(what, bars, symbol, tf)
+            c = build_indicator(what, bars, symbol, tf, mintick) if kind == "ind" else (build_probe(what, bars, symbol, tf) if kind == "probe" else cby[what])
         except Unsupported as e:
             skipped.append((name, str(e)))
             if verbose:
@@ -653,8 +926,13 @@ def build_all(out_dir: Path | None = None, only: list | None = None, symbol: str
             continue
         base = out_name(c, symbol, tf)
         (out_dir / (base + ".txt")).write_bytes(c["text"].encode("utf-8"))
-        (out_dir / (base + ".expect.json")).write_text(json.dumps(expect_json(c, symbol, tf), indent=1), encoding="utf-8")
+        (out_dir / (base + ".expect.json")).write_text(json.dumps(expect_json_compact(c, symbol, tf) if c["kind"] == "compact" else expect_json(c, symbol, tf), indent=1), encoding="utf-8")
         done.append(c)
+        if c["kind"] == "compact":
+            if verbose:
+                print("%-16s version 6  K %3d  packed plots %d  bytes %6d  build id %s  readings equal to their primary (not sent): %d  left out: %s" % (
+                    name, c["K"], c["J"], c["bytes"], c["build_id"], len(c["same_as"]), ",".join(d["name"] for d in c["dropped"]) or "-"))
+            continue
         if verbose:
             print("%-16s version %d  K %2d  B %2d  lines added %3d  build id %s%s" % (name, c["version"], c["blk"]["K"], c["blk"]["B"], c["blk"]["n_added"], c["blk"]["build_id"],
                                                                                     "  left out: " + ",".join(list(c["not_exposed"]) + [d["name"] for d in c["chk"]["dropped"]]) if (c["not_exposed"] or c["chk"]["dropped"]) else ""))
@@ -686,6 +964,8 @@ def _utc_day(ms: int) -> str:
 def format_read(expect: dict, values: dict) -> str:
     """Reads the plot values the connection returned for a probe script (title -> number) against the expectation file: per key identical / differs in blocks fb..lb (with the dates of those
     blocks, UTC); reading keys `<key>~<reading>` are grouped under their base key, with the list of readings that are identical."""
+    if expect.get("compact"):
+        return format_read_compact(expect, values)
     names, bt, B = expect["names"], expect["block_t_ms"], expect["B"]
     vsep = expect.get("vsep", VSEP)
     Lz = ["%s  (build id %s, N %d, B %d, K %d)" % (expect["label"], expect["build_id"], expect["N"], B, expect["K"])]
@@ -717,7 +997,8 @@ def format_read(expect: dict, values: dict) -> str:
                 Lz.append("    %-26s %s" % (x[len(nm):], tx))
                 if okx:
                     same.append(x[len(nm) + len(vsep):])
-            Lz.append("    -> %s" % (("platform follows: %s" % ", ".join(same)) if same else "no listed reading is identical") + ("   (primary reading identical)" if ok else ""))
+            Lz.append("    -> %s" % (("platform follows: %s" % ", ".join(same)) if same else "no listed reading is identical") + ("   (primary reading identical)" if ok else
+                      (" (the base's present reading is NOT the platform's)" if len(same) == 1 else "")))
     dropped = [x["name"] for x in expect.get("dropped", [])]
     if dropped:
         Lz.append("not checked (left out when built): %s" % ", ".join(dropped))

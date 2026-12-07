@@ -249,7 +249,7 @@ def test_v4_wording():
     assert "str.tostring" not in text and "math.floor" not in text and "array.from" not in text and "array.concat" not in text
     assert "tostring(" in text and "floor(" in text and text.count("array.push(zzsc_exp, ") == blk["K"] * blk["B"]
     assert text.count("array.push(zzsc_scale, ") == blk["K"] and text.count("array.push(zzsc_name, ") == blk["K"]
-    assert "zzsc_add(k, v, use) =>" in text and "float[]" not in text
+    assert "zzsc_add(zzsc_pk, zzsc_pv, zzsc_pu) =>" in text and "float[]" not in text
 
 
 def test_v5_v6_use_namespaced_wording():
@@ -378,9 +378,9 @@ def test_probe_plots_and_fb_lines():
     assert plots[-1].endswith('title = "zzsc__fb__atr14", display = display.data_window)')
     assert not [l for l in plots if "barstate.islast" in l]
     assert "var int zzsc_different = -1" in lines and "var int zzsc_checked = 0" in lines and "var int[] zzsc_fb = array.new_int(%d, -1)" % c["blk"]["K"] in lines
-    code = "        array.set(zzsc_fb, k, fb >= 0 ? fb * 100 + lb : -1)"
+    code = "        array.set(zzsc_fb, zzsc_kk, zzsc_fb1 >= 0 ? zzsc_fb1 * 100 + zzsc_lb1 : -1)"
     assert code in lines and "    zzsc_different := zzsc_bad + zzsc_cbad" in lines and "    zzsc_checked := zzsc_n" in lines
-    assert lines.index(code) > lines.index("        for b = 0 to zzsc_B - 1") and lines.index(code) < lines.index("        if fb >= 0")
+    assert lines.index(code) > lines.index("        for zzsc_bb = 0 to zzsc_B - 1") and lines.index(code) < lines.index("        if zzsc_fb1 >= 0")
     assert [l for l in lines if "ta.sma(close, 20)" in l] == ["float zzsc_v5 = ta.sma(close, 20)"]
     assert "ta.atr(14)" in c["text"]
 
@@ -390,19 +390,19 @@ def test_trigger_line_and_loop_wording_in_every_block():
         lines = make(v)[2]["lines"]
         assert "if barstate.islast or barstate.islastconfirmedhistory" in lines
         assert not [l for l in lines if l.strip() == "if barstate.islast"]
-        i = lines.index("        int fb = -1")
-        assert lines[i:i + 14] == ["        int fb = -1", "        int lb = -1", "        int nb = 0", "        float fd = 0.0", "        for b = 0 to zzsc_B - 1",
-                                   "            float dd = array.get(zzsc_acc, k * zzsc_B + b) - array.get(zzsc_exp, k * zzsc_B + b)", "            if dd != 0",
-                                   "                if fb < 0", "                    fb := b", "                    fd := dd", "                lb := b", "                nb := nb + 1",
-                                   "        if fb >= 0", "            if k < 5"]
-        assert "            if zzsc_bad + zzsc_cbad <= 24" in lines and "                int bl = array.get(zzsc_blk_t, lb)" in lines
+        i = lines.index("        int zzsc_fb1 = -1")
+        assert lines[i:i + 14] == ["        int zzsc_fb1 = -1", "        int zzsc_lb1 = -1", "        int zzsc_nb1 = 0", "        float zzsc_fd1 = 0.0", "        for zzsc_bb = 0 to zzsc_B - 1",
+                                   "            float zzsc_dd = array.get(zzsc_acc, zzsc_kk * zzsc_B + zzsc_bb) - array.get(zzsc_exp, zzsc_kk * zzsc_B + zzsc_bb)", "            if zzsc_dd != 0",
+                                   "                if zzsc_fb1 < 0", "                    zzsc_fb1 := zzsc_bb", "                    zzsc_fd1 := zzsc_dd", "                zzsc_lb1 := zzsc_bb",
+                                   "                zzsc_nb1 := zzsc_nb1 + 1", "        if zzsc_fb1 >= 0", "            if zzsc_kk < 5"]
+        assert "            if zzsc_bad + zzsc_cbad <= 24" in lines and "                int zzsc_bl = array.get(zzsc_blk_t, zzsc_lb1)" in lines
         lst = [l for l in lines if l.lstrip().startswith("zzsc_list := ")][0]
-        assert '" .. "' in lst and 'of 3 blocks  |  "' in lst and lst.count("(year(") == 2 and lst.count("(month(") == 2 and "(nb)" in lst and lst.endswith('"\\n"')
+        assert '" .. "' in lst and 'of 3 blocks  |  "' in lst and lst.count("(year(") == 2 and lst.count("(month(") == 2 and "(zzsc_nb1)" in lst and lst.endswith('"\\n"')
 
 
 def test_non_probe_script_has_no_probe_array_but_new_loop():
     text = "\n".join(make(5)[2]["lines"])
-    assert "zzsc_fb" not in text and "fb * 100" not in text
+    assert not re.search(r"zzsc_fb\b", text) and "fb1 * 100" not in text
 
 
 def test_probe_variant_keys_added_with_same_expression():
@@ -519,7 +519,7 @@ def test_probe_with_more_than_100_blocks_refused():
 
 def test_non_probe_block_has_no_probe_lines():
     text = "\n".join(make(5)[2]["lines"])
-    assert "zzsc_fb" not in text and "zzsc_different" not in text
+    assert not re.search(r"zzsc_fb\b", text) and "zzsc_different" not in text
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------- smoke on the held candles
@@ -531,3 +531,177 @@ def test_smoke_on_held_candles():
     assert np.array_equal(chk["acc"], slow_acc([bars[c] for c in "ohlcv"], chk["scales"]))
     c = SC.build_probe("probe_mini", bars, "PEPPERSTONE:EURUSD", "1D")
     assert c["blk"]["K"] == 9 and c["blk"]["B"] == 27
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------- F: local names
+ASSIGN_RE = re.compile(r"^\s*(?:(?:var|varip)\s+)?(?:(?:int|float|bool|string|table|color)(?:\[\])?\s+)?([A-Za-z_]\w*)\s*(?::=|=)(?!=)")
+FOR_RE = re.compile(r"^\s*for\s+(\w+)\s*=")
+FUNC_RE = re.compile(r"^(\w+)\(([^)]*)\)\s*=>")
+
+
+def declared_names(lines):
+    out = []
+    for ln in lines:
+        m = ASSIGN_RE.match(ln)
+        if m:
+            out.append(m.group(1))
+        m = FOR_RE.match(ln)
+        if m:
+            out.append(m.group(1))
+        m = FUNC_RE.match(ln)
+        if m:
+            out.append(m.group(1))
+            out += [a.strip().split()[-1] for a in m.group(2).split(",") if a.strip()]
+    return out
+
+
+def test_every_name_in_the_added_lines_has_the_prefix():
+    blocks = [make(v)[2]["lines"] for v in (4, 5, 6)]
+    blocks.append(SC.build_probe("probe_mini", fake_bars(), "PEPPERSTONE:EURUSD", "1D")["blk"]["lines"])
+    for lines in blocks:
+        names = declared_names(lines)
+        assert len(names) > 30
+        assert [n for n in names if not n.startswith("zzsc_")] == []
+        for must in ("zzsc_pk", "zzsc_pv", "zzsc_pu", "zzsc_h", "zzsc_w", "zzsc_i", "zzsc_blk", "zzsc_kk", "zzsc_bb", "zzsc_dd", "zzsc_bt", "zzsc_bl", "zzsc_fb1", "zzsc_lb1", "zzsc_nb1", "zzsc_fd1"):
+            assert must in names
+    probe = blocks[-1]
+    assert "zzsc_fb" in declared_names(probe) and "zzsc_fb1" in declared_names(probe)
+    # the old bare names never appear as a word in a generated line
+    for lines in blocks:
+        for ln in lines:
+            code = re.sub(r'"[^"]*"', '""', ln)
+            for bare in ("h", "w", "i", "b", "k", "v", "fb", "lb", "nb", "fd", "dd", "bt", "bl", "use"):
+                assert not re.search(r"(?<![\w.])%s(?![\w(])\s*(:=|=(?!=)| [-+*<>])" % bare, code) or ln.lstrip().startswith("//")
+
+
+def test_compact_script_names_have_the_prefix():
+    c = SC.build_compact_scripts(fake_bars(700), "PEPPERSTONE:EURUSD", "1D")[0]
+    ls = c["text"].split("\n")
+    names = declared_names(ls[ls.index("var int zzsc_K = %d" % c["K"]):])                  # the probe's own preamble lines above are not added lines
+    assert [n for n in names if not n.startswith("zzsc_")] == [] and len(names) > 20
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------- G: compact scripts
+def test_compact_sums_equal_block_sums():
+    bars = fake_bars(900)
+    ks = keys_of(900)
+    series = [bars[c] for c in "ohlcv"] + [k["series"] for k in ks]
+    scales = [SC.choose_scale(x) for x in series]
+    acc = SC.check_sums(series, scales)
+    for k, x in enumerate(series):
+        ea, er = SC.compact_sums(x, scales[k])
+        assert ea == float(sum(int(v) for v in acc[k])) and er == float(sum(int(v) for v in acc[k, 1:]))
+        assert ea == math.fsum(acc[k]) and er == math.fsum(acc[k, 1:])
+        assert float(ea).is_integer() and ea < 2.0 ** 53
+
+
+def test_compact_sum_refused_when_not_exact():
+    with pytest.raises(ValueError):
+        SC.compact_sums(np.full(5000, 1e11), 1.0)
+
+
+def test_pack_unpack_round_trip():
+    rng = np.random.default_rng(3)
+    for K in (1, 5, 25, 26, 50, 124, 125):
+        codes = [int(x) for x in rng.integers(0, 3, K)]
+        packs = SC.pack_codes(codes)
+        assert len(packs) == -(-K // 25) and all(float(p).is_integer() and p < 3.0 ** 25 for p in packs)
+        assert SC.unpack_codes(packs, K) == codes
+    assert SC.pack_codes([2] * 25)[0] == float(3 ** 25 - 1)
+    assert SC.pack_codes([1, 2, 0, 1]) == [float(1 + 2 * 3 + 0 + 1 * 27)]
+
+
+def test_code_rule_matches_two_sums():
+    ea = [10.0, 10.0, 10.0, 10.0]
+    er = [4.0, 4.0, 4.0, 4.0]
+    a = [10.0, 11.0, 10.0, 11.0]
+    r = [4.0, 4.0, 5.0, 5.0]
+    assert SC.compact_codes_expected(a, r, ea, er) == [0, 1, 2, 2]
+
+
+def test_compact_table_drops_duplicate_variants_and_infinite_keys():
+    bars = fake_bars(400)
+    base = bars["c"].copy()
+    keys = [{"name": "a", "kind": "float", "expr": "e", "series": base, "base": None},
+            {"name": "a~same", "kind": "reading", "expr": "e", "series": base.copy(), "base": "a"},
+            {"name": "a~other", "kind": "reading", "expr": "e", "series": base + 1e-3, "base": "a"},
+            {"name": "b", "kind": "float", "expr": "e", "series": np.where(np.arange(400) == 3, -np.inf, 1.0), "base": None},
+            {"name": "b~ok", "kind": "reading", "expr": "e", "series": np.full(400, 1.5), "base": "b"}]
+    t = SC.compact_table(bars, keys)
+    assert [r["name"] for r in t["rows"]] == SC.CANDLE_NAMES + ["a", "a~other", "b~ok"]
+    assert t["same_as"] == {"a~same": "a"} and [d["name"] for d in t["dropped"]] == ["b"]
+
+
+def test_compact_script_text_structure():
+    bars = fake_bars(700)
+    t = SC.compact_table(bars, [{"name": "x", "kind": "float", "expr": "ta.sma(close, 3)", "series": bars["c"] * 2, "base": None}])
+    c = SC.render_compact("7", [], t["rows"], t["n"], t["t0_ms"])
+    lines = c["text"].split("\n")
+    assert lines[0] == "//@version=6" and lines[1] == 'indicator("self-check probe compact 7", overlay = true)' and sum(l.startswith("//") for l in lines) == 2
+    assert "table" not in c["text"] and "zzsc_name" not in c["text"] and "zzsc_blk_t" not in c["text"] and "zzsc_exp" not in c["text"]
+    assert "float zzsc_v5 = ta.sma(close, 3)" in lines and "zzsc_add(5, zzsc_v5, zzsc_in)" in lines
+    assert "if barstate.islast or barstate.islastconfirmedhistory" in lines
+    assert 'plot(zzsc_done ? zzsc_checked : na, title = "zzsc__checked", display = display.data_window)' in lines
+    assert 'plot(zzsc_done ? array.get(zzsc_pack, 0) : na, title = "zzsc__pack0", display = display.data_window)' in lines and c["J"] == 1
+    for arr, key in (("zzsc_ea", "e_all"), ("zzsc_er", "e_rest"), ("zzsc_sc", "scale")):
+        got = []
+        for l in lines:
+            m = re.match(r"    array\.concat\(%s, array\.from\((.*)\)\)$" % arr, l)
+            if m:
+                assert len(m.group(1).split(", ")) <= 12
+                got += [float(x) for x in m.group(1).split(", ")]
+        assert got == [r[key] for r in t["rows"]]
+    assert max(len(l) for l in lines) <= SC.MAX_LINE and c["bytes"] == len(c["text"].encode())
+
+
+def test_compact_script_limits():
+    bars = fake_bars(300)
+    rows = SC.compact_table(bars, [])["rows"]
+    many = [dict(rows[0], name="k%d" % i) for i in range(121)]
+    with pytest.raises(ValueError):
+        SC.render_compact("1", [], rows + many, 300, 0)
+
+
+def test_compact_scripts_on_fake_bars_and_expect_json():
+    bars = fake_bars(700)
+    cs = SC.build_compact_scripts(bars, "PEPPERSTONE:EURUSD", "1D")
+    assert [c["name"] for c in cs][-1] == "probe_cha" and cs[0]["name"] == "probe_c1"
+    for c in cs:
+        assert c["K"] - 5 <= 120 and c["J"] == -(-c["K"] // 25)
+        j = SC.expect_json_compact(c, "PEPPERSTONE:EURUSD", "1D")
+        assert j["compact"] and len(j["names"]) == len(j["e_all"]) == len(j["e_rest"]) == len(j["scales"]) == j["K"]
+    allsame = {}
+    for c in cs:
+        allsame.update(c["same_as"])
+    assert allsame and all("~" in k for k in allsame)
+    ha = cs[-1]
+    assert "request.security(ticker.heikinashi(syminfo.tickerid), timeframe.period, open)" in ha["text"] and "ta.ema" not in ha["text"]
+
+
+def test_read_compact_decodes_groups_and_follows():
+    j = {"compact": True, "label": "x", "build_id": "abcd1234", "N": 600, "K": 9, "J": 1, "pack": 25, "first_rest_bar": 256, "vsep": "~",
+         "names": ["__o", "__h", "__l", "__c", "__v", "hma", "hma~half=round", "rsi", "stuff"], "bases": [None] * 5 + [None, "hma", None, None],
+         "same_as": {"hma~half=floor": "hma"}, "dropped": [{"name": "m_log0~-inf", "reason": "x"}]}
+    codes = [0, 0, 0, 0, 0, 2, 0, 1, 2]
+    vals = {"zzsc__checked": 600, "zzsc__pack0": SC.pack_codes(codes)[0]}
+    out = SC.format_read(j, vals)
+    assert "rsi" in out and "differs only in the first 256 bars" in out and "differs later too" in out
+    assert "platform follows: half=round" in out and "same values as the primary" in out and "m_log0~-inf" in out
+    codes[5] = 0
+    out = SC.format_read(j, dict(vals, zzsc__pack0=SC.pack_codes(codes)[0]))
+    assert "identical for: primary, half=round, half=floor" in out
+    assert "no value returned" in SC.format_read(j, {"zzsc__checked": 600})
+
+
+def test_compact_smoke_on_held_candles_if_present():
+    if ("PEPPERSTONE:EURUSD", "1D") not in tv_candles.available():
+        pytest.skip("candle file absent")
+    bars = tv_candles.load("PEPPERSTONE:EURUSD", "1D")
+    cs = SC.build_compact_scripts(bars, "PEPPERSTONE:EURUSD", "1D")
+    assert len(cs) >= 2 and all(c["n"] == 6715 for c in cs)
+    full = SC.build_probe("probe_mini", bars, "PEPPERSTONE:EURUSD", "1D")
+    k = 0
+    # the candle rows of a compact script equal the block sums of the candle keys
+    ck = SC.compact_table(bars, [])["rows"]
+    for i in range(5):
+        assert ck[i]["e_all"] == float(sum(int(v) for v in full["chk"]["acc"][i])) and ck[i]["e_rest"] == float(sum(int(v) for v in full["chk"]["acc"][i, 1:]))

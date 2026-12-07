@@ -55,3 +55,20 @@ WHOSE VALUE (D-089). "HIS" = the owner's words, used as given. "MINE" = the lead
     is spent by that run. Tests and rehearsals use fixtures and the bars before 2022-01-01 only.
 17. Independent second build: all session logic, window, P, RV, exits written again from this file; compared with the engine on every trade of the 16 definitions and 16 mirrors, net and zero-cost,
     all fields, tolerance 1e-9 relative to 1 + |value|.
+18. BUILDER: P is chosen once (the first window bar with RV >= g). If its close equals its open there is no colour and no trade for that session; no later bar is tried.
+19. BUILDER: the window of the NEXT session is set by the minute of its own first bar (12:30-13:29 late window from 19:44, else early from 18:44). T = the last bar of the next session whose open
+    time is before that calendar day's window start. A next session of any size is allowed; a session of fewer than 300 bars cannot itself trade (it can still be a next session). No bar before the
+    window start, or no next session in the data: no trade, counted with its reason.
+20. BUILDER: fill = close(P) + spread(P) for a buy, close(P) for a sell. Stop level = fill x (1 -/+ 0.022). Target level = fill +/- k x 0.022 x fill. Trailing distance d = k x 0.022 x fill. 1 R = 0.022 x fill.
+21. BUILDER: trailing 'best' starts at the fill (before the first bar after P) and is updated at the end of each bar with the bar's high (buy) or ask low (sell), so later it can be below the fill.
+    The trail is active once best -/+ d is on the right side of the fill (tested at the start of each bar, from the second bar after P at the earliest); active stays active; the level never moves back.
+    Before it is active the 2.2% stop applies. The protective level is tested before the target in the same bar.
+22. BUILDER: gap labels use <= / >=: a bar that opens exactly at a level is *_gap (filled at the open: bid open for buys, ask open = open + spread for sells).
+23. BUILDER: structure exit: swing of L bars on lows (buy) or highs (sell), usable from bar i+L+1; the last confirmed swing counts (earlier sessions included); exit at the bar's close if close < swing low
+    (buy) or close > swing high (sell), sell fill on the ask side. A swing on the other side is no exit. If structure and the time exit fall on the same bar, the label is structure.
+24. BUILDER: period by the date of P: 1 before 2022-01-01, 2 from 2022-01-01 to before 2022-12-01, 3 from 2022-12-01 (UTC). Weekly t with the weekly_t_mean routine of the earlier sections (>= 10 weeks).
+25. BUILDER: random sets: seed from sha256 of the variant id; same sessions, sides drawn at random per session (alt-columns method), 1000 sets; luck share (passes + 1) / (sets + 2), 0 if the
+    period has fewer than 60 trades; product over the periods that must pass.
+26. BUILDER: hold_h = (open time of the exit bar - entry time) / 3600, entry time = time of P + 60 s.
+27. BUILDER: list file schema p3_settle_bb_defs/1 (32 units, 16 counted first). The marker is checked through gate.exact_open_marker (addendum_sha256 and list_sha256 fields); gate.open_exact itself
+    reads the p3_exact list schema and cannot open a marker for this list as it stands. No registry row; --run-id not implemented.

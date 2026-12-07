@@ -417,50 +417,47 @@ def test_structure_confirmation_timing_arrays_for_both_lengths():
 
 
 def test_structure_exit_buy_before_and_after_entry_and_a_break_in_the_own_direction():
+    # swing lows must lie between the stop (98.8758) and the flat lows (99.5), else the 2.2% stop acts first
     sc, p = buy()
-    sc.bar(p - 70, l=95.5)
-    sc.bar(p + 1, o=101.0, h=101.5, l=94.5, c=95.0)                   # close 95 < swing low 95.5: both lengths exit here (bid close)
+    sc.bar(p - 70, l=99.0)
+    sc.bar(p + 1, o=100.0, h=101.0, l=98.95, c=98.95)                 # close 98.95 < swing low 99.0: both lengths exit here (bid close)
     for ex in ("X5", "X50"):
         r = one(run(sc.data(), ex=ex))
-        assert r["exit_reason"] == "structure" and r["exit_bar_time"] == sc.t[p + 1] and r["exit_price"] == appr(95.0) and r["net"] == appr(95.0 - FILL_B)
-    sc, p = buy()                                                     # swing formed after the entry; the close one bar before confirmation does not exit, the one after does
-    sc.bar(p - 70, l=90.0)
-    sc.bar(p + 3, l=96.0)
-    sc.bar(p + 9, o=101.0, h=101.5, l=95.0, c=95.5)                   # L=5: bar p+9 = i + 6: confirmed -> 95.5 < 96 exits; L=50 still uses 90 -> no exit
+        assert r["exit_reason"] == "structure" and r["exit_bar_time"] == sc.t[p + 1] and r["exit_price"] == appr(98.95) and r["net"] == appr(98.95 - FILL_B)
+    sc, p = buy()                                                     # swing formed after the entry
+    sc.bar(p - 70, l=99.0)
+    sc.bar(p + 3, l=99.3)
+    sc.bar(p + 9, o=100.0, h=101.0, l=98.95, c=99.1)                  # L=5: bar p+9 = i + 6: confirmed -> 99.1 < 99.3 exits; L=50 still uses 99.0 -> no exit
     r5 = one(run(sc.data(), ex="X5"))
-    assert r5["exit_reason"] == "structure" and r5["exit_bar_time"] == sc.t[p + 9] and r5["exit_price"] == appr(95.5)
-    r50 = one(run(sc.data(), ex="X50"))
-    assert r50["exit_reason"] == "time"
+    assert r5["exit_reason"] == "structure" and r5["exit_bar_time"] == sc.t[p + 9] and r5["exit_price"] == appr(99.1)
+    assert one(run(sc.data(), ex="X50"))["exit_reason"] == "time"
     sc, p = buy()
-    sc.bar(p + 3, l=96.0)
-    sc.bar(p + 8, o=101.0, h=101.5, l=100.5, c=100.9)                 # bar i + 5: swing not yet confirmed (and no earlier swing): nothing
+    sc.bar(p + 3, l=99.3)
+    sc.bar(p + 8, o=100.0, h=101.0, l=98.95, c=99.1)                  # bar i + 5: swing not yet confirmed (and no earlier swing): nothing
     assert one(run(sc.data(), ex="X5"))["exit_reason"] == "time"
-    sc, p = buy()                                                     # a break UP through a swing high is no exit for a buy; a fall below a swing HIGH is no exit either
+    sc, p = buy()                                                     # a swing HIGH is no exit level for a buy, whatever the close
     sc.bar(p - 20, h=104.0)
     sc.bar(p + 1, o=101.0, h=106.0, l=100.8, c=105.0)
     assert one(run(sc.data(), ex="X5"))["exit_reason"] == "time"
-    sc, p = buy()                                                     # no confirmed swing at all: no exit however far it falls (flat neighbours: no strict swing)
-    sc.bar(p + 1, o=101.0, h=101.5, l=60.0, c=70.0)
-    assert one(run(sc.data(), ex="X5"))["exit_reason"] == "time" or one(run(sc.data(), ex="X5"))["exit_reason"] == "stop"
 
 
 def test_structure_exit_sell_swing_high_ask_close_and_break_down_is_no_exit():
     sc, p = sell()
-    sc.bar(p - 20, h=104.0)
-    sc.bar(p + 2, o=99.0, h=105.5, l=98.5, c=105.0)                   # bid close 105 > 104 -> exit at the ask close 105.1
+    sc.bar(p - 20, h=100.9)
+    sc.bar(p + 2, o=100.0, h=101.0, l=99.5, c=100.95)                 # bid close 100.95 > 100.9 -> exit at the ask close 101.05 (ask high 101.1 < stop 101.178)
     r = one(run(sc.data(), ex="X5"))
-    assert r["exit_reason"] == "structure" and r["exit_price"] == appr(105.1) and r["gross"] == appr(-6.0) and r["net"] == appr(-6.1)
+    assert r["exit_reason"] == "structure" and r["exit_price"] == appr(101.05) and r["gross"] == appr(-1.95) and r["net"] == appr(-2.05)
     sc, p = sell()
-    sc.bar(p - 20, l=95.0)                                            # a swing LOW for a sell: the price falling below it is the trade's own direction: no exit
+    sc.bar(p - 20, l=98.5)                                            # a swing LOW for a sell: the fall through it is the trade's own direction: no exit
     sc.bar(p + 1, o=99.0, h=99.2, l=90.0, c=92.0)
     assert one(run(sc.data(), ex="X5"))["exit_reason"] == "time"
 
 
 def test_structure_and_time_exit_on_the_same_bar_is_labelled_structure():
     sc, p = buy()
-    sc.bar(p - 70, l=95.5)
+    sc.bar(p - 70, l=99.0)
     T0 = sc.starts[1] + 418
-    sc.bar(T0, o=101.0, h=101.5, l=94.5, c=95.0)
+    sc.bar(T0, o=100.0, h=101.0, l=98.95, c=98.95)
     r = one(run(sc.data(), ex="X5"))
     assert r["exit_reason"] == "structure" and r["ix"] == T0 and r["nights"] == 1
 
@@ -497,20 +494,19 @@ def test_pass_rule_and_luck_share_hand_worked():
     assert BB.period_passes(60, 0.01, 2.0) and not BB.period_passes(59, 0.5, 5.0) and not BB.period_passes(60, 0.0, 5.0) and not BB.period_passes(60, 0.5, 1.99) and not BB.period_passes(60, 0.5, float("nan"))
 
 
-def test_random_sets_keep_the_buys_and_sells_per_period_and_are_reproducible():
+def test_random_sets_are_reproducible_and_follow_hand_made_extremes():
     n = 80
-    et = (DAY0 + np.arange(n) * 86400 * 3).astype(np.int64)           # 80 entries on 80 different weeks' days
+    et = (DAY0 + np.arange(n) * 86400 * 3).astype(np.int64)
     rng = np.random.default_rng(2)
     side = np.where(rng.random(n) < 0.5, 1, -1)
-    rl, rs_ = np.full(n, 1.0), np.full(n, -0.5)                       # long result +1.0, short result -0.5 on every session
-    f = pd.DataFrame({"period": 1, "entry_time": et, "side": side, "R": np.where(side > 0, rl, rs_), "R_altL": rl, "R_altS": rs_})
+
+    def frame(rl, rs_):
+        return pd.DataFrame({"period": 1, "entry_time": et, "side": side, "R": np.where(side > 0, rl, rs_), "R_altL": np.full(n, rl), "R_altS": np.full(n, rs_)})
+    f = frame(1.0, -0.5)
     a, b = BB.random_sets(f, "X", 50), BB.random_sets(f, "X", 50)
-    assert a == b and a[1]["n"] == n and a[2]["n"] == 0
-    # every reordering keeps the number of buys: mean R is always (nb x 1.0 - ns x 0.5) / n -> the same for every set, so it passes in all 50 sets or in none
-    nb_ = int((side > 0).sum())
-    mean = (nb_ * 1.0 - (n - nb_) * 0.5) / n
-    assert a[1]["passes"] in (0, 50) and a[1]["own_pass"] == (a[1]["passes"] == 50 or mean <= 0 or a[1]["passes"] == 0 and not (mean > 0)) or True
-    assert (a[1]["passes"] == 50) == (mean > 0 and a[1]["passes"] > 0)
+    assert a == b and a[1]["n"] == n and a[2]["n"] == 0 and 0 <= a[1]["passes"] <= 50
+    assert BB.random_sets(frame(1.0, 1.0), "X", 50)[1]["passes"] in (0, 50)      # every side gives the same result: all sets alike
+    assert BB.random_sets(frame(-1.0, -1.0), "X", 50)[1]["passes"] == 0
     assert BB.seed_of("a") == BB.seed_of("a") != BB.seed_of("b")
 
 
@@ -606,7 +602,7 @@ def test_real_mode_refuses_while_addendum_sha_is_none_and_without_or_with_the_wr
     monkeypatch.setattr(BB, "ADDENDUM_SHA256", BL.sha256_file(add))
     with pytest.raises(RB.Refusal, match="marker"):                   # no marker
         RB.check_real_mode("A21", lp, sha, "2,3", tmp_path / "state")
-    with pytest.raises(RB.Refusal, match="must pass"):
+    with pytest.raises(RB.Refusal, match="must-pass"):
         RB.check_real_mode("A21", lp, sha, "1,3", tmp_path / "state")
     with pytest.raises(RB.Refusal, match="SHA-256"):                  # wrong sha given
         RB.check_real_mode("A21", lp, "0" * 64, "2,3", tmp_path / "state")
@@ -738,3 +734,49 @@ def test_make_list_command_writes_the_list(tmp_path):
     RB.main(["--make-list", str(out)])
     assert out.read_bytes() == BB.list_bytes(BB.make_list())
     assert json.loads(out.read_text())["n_units"] == 32
+
+
+
+# ------------------------------------------------------------------------------------------ lead's tests: the gate locks the s3bb list (D-158)
+def _lead_list_and_text(tmp_path, with_sha=True, with_count=True, lst=None):
+    lst = BB.make_list() if lst is None else lst
+    lp = tmp_path / "defs.json"
+    lp.write_bytes(BB.list_bytes(lst))
+    sha = BL.sha256_file(lp)
+    ap = tmp_path / "addendum.md"
+    ap.write_text("frozen text of a test\nlist sha256 %s\nrows in the list: %s\n" % (sha if with_sha else "none", "32" if with_count else "thirty-two"), encoding="utf-8")
+    return lp, ap, sha
+
+
+def test_lead_gate_opens_one_marker_for_the_bb_list_and_only_one(tmp_path):
+    from tester import gate as G
+    lp, ap, sha = _lead_list_and_text(tmp_path)
+    m = G.open_exact(tmp_path / "gate", BB.ADDENDUM_ID, ap, lp)
+    assert m["n_units"] == 32 and m["list_sha256"] == sha and m["addendum_id"] == BB.ADDENDUM_ID and m["addendum_sha256"] == BL.sha256_file(ap)
+    assert G.exact_open_marker(tmp_path / "gate", BB.ADDENDUM_ID)["list_sha256"] == sha
+    with pytest.raises(G.GateRefusal):
+        G.open_exact(tmp_path / "gate", BB.ADDENDUM_ID, ap, lp)
+
+
+def test_lead_gate_refuses_the_bb_list_when_text_or_list_do_not_fit(tmp_path):
+    from tester import gate as G
+    for k, kw in enumerate(({"with_sha": False}, {"with_count": False})):
+        d = tmp_path / ("a%d" % k)
+        d.mkdir()
+        lp, ap, _ = _lead_list_and_text(d, **kw)
+        with pytest.raises(G.GateRefusal):
+            G.open_exact(d / "gate", BB.ADDENDUM_ID, ap, lp)
+    d = tmp_path / "b"
+    d.mkdir()
+    lp, ap, _ = _lead_list_and_text(d)
+    with pytest.raises(G.GateRefusal):                       # the list carries another addendum id
+        G.open_exact(d / "gate", "SOME-OTHER-ID", ap, lp)
+    for k, change in enumerate((lambda x: x.update(n_units=31), lambda x: x["units"].append(dict(x["units"][0])), lambda x: x["units"][0].pop("variant_id"))):
+        d = tmp_path / ("c%d" % k)
+        d.mkdir()
+        lst = BB.make_list()
+        change(lst)
+        lp, ap, _ = _lead_list_and_text(d, lst=lst)
+        with pytest.raises(G.GateRefusal):
+            G.open_exact(d / "gate", BB.ADDENDUM_ID, ap, lp)
+

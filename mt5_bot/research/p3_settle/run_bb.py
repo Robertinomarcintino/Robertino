@@ -167,6 +167,24 @@ def luck_summary(pl: pd.DataFrame) -> pd.DataFrame:
                           "periods_that_must_pass": pl["periods_that_must_pass"].iloc[0] if len(pl) else ""}])
 
 
+def second_build_table(d, allv: dict) -> pd.DataFrame:
+    """[17] every trade of the 16 definitions and 16 mirrors, net and zero-cost, computed again by verify_independent_bb on the same bars and compared field by field (tolerance 1e-9).
+    Lead's addition: made INSIDE the one real run, because the bars from 2022-01-01 on may not be read again once the marker is spent."""
+    plain = VI.Plain(d)
+    sx = BB.build_structure_bb(d)
+    rows = []
+    for g in BB.GS:
+        st = next(x[3] for x in allv.values() if x[0].g == g)
+        for e in BB.EXITS:
+            for mir in (False, True):
+                for cost in ("net", "zero"):
+                    f = BB.simulate(d, st, sx, BB.Defn(g, e), -1 if mir else 1, None, cost)
+                    r = VI.compare_trades(f, VI.trades(d, (g, e), -1 if mir else 1, None, cost, plain))
+                    rows.append({"variant_id": BB.vid(BB.Defn(g, e), mir), "cost_pass": cost, "trades_compared": int(r["compared"]), "rows_that_differ": int(r["differ"]),
+                                 "only_in_engine": int(r["only_in_engine"]), "only_in_second_build": int(r["only_in_independent"])})
+    return pd.DataFrame(rows)
+
+
 def trades_all(allv: dict) -> pd.DataFrame:
     fr = []
     for v, (df, mir, f, _st) in allv.items():
@@ -237,6 +255,9 @@ def run_exact(a) -> str:
         table(by_year_table(allv), "by_year.csv.gz")
         table(pl, "pass_and_random_comparison.csv")
         table(luck_summary(pl), "passed_vs_expected_by_luck.csv")
+        sb = second_build_table(d, allv)
+        print("second build compared", round(time.time() - t0, 1), flush=True)
+        table(sb, "second_build_comparison.csv")
         table(no_trade_table(allv), "sessions_without_trade_by_reason.csv")
         sm = summary_text(run.run_id, must, pl, bp, footer)
         p = TABLES / ("bb_%s_summary.txt" % run.run_id)
@@ -244,7 +265,9 @@ def run_exact(a) -> str:
         outputs.append(str(p))
         gate.spend_exact(STATE_DIR, a.addendum_id, run.run_id)
         runlog.finish_run(run, outputs, "ok", notes={"wall_seconds": round(time.time() - t0, 1), "n_definitions_counted": 16, "passed": int(pl["passes_required_periods"].sum()),
-                                                    "expected_by_luck": float(pl["luck_of_definition"].sum()), "periods_that_must_pass": list(must), **frozen})
+                                                    "expected_by_luck": float(pl["luck_of_definition"].sum()), "periods_that_must_pass": list(must),
+                                                    "second_build_trades_compared": int(sb["trades_compared"].sum()), "second_build_rows_that_differ": int(sb["rows_that_differ"].sum()),
+                                                    "second_build_sessions_in_one_build_only": int(sb["only_in_engine"].sum() + sb["only_in_second_build"].sum()), **frozen})
     except BaseException:
         runlog.finish_run(run, outputs, "crashed", notes={"wall_seconds": round(time.time() - t0, 1)})
         raise

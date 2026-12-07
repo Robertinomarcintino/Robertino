@@ -32,6 +32,7 @@ FAMILY = "s3bb_spike_causal_overnight"
 ADDENDUM_FILE = MT5 / "library" / "00_phase3_programme_addendum21.md"
 ADDENDUM_SHA256 = None            # the lead sets this when the addendum is frozen; the real run refuses while it is None
 LIST_SCHEMA = "p3_settle_bb_defs/1"
+ADDENDUM_ID = "S3BB-COCOA-M1"     # id of the frozen addendum 21; the list carries it so that the gate can tie list and addendum together (lead)
 
 MIN_BARS = 300
 NPREV_RV = 60
@@ -68,7 +69,7 @@ def make_list() -> dict:
     for mirror in (False, True):
         for d in counted_definitions():
             units.append({"variant_id": vid(d, mirror), "g": d.g, "exit": d.exit, "mirror": mirror, "counted": not mirror})
-    return {"schema": LIST_SCHEMA, "list_id": "s3bb-cocoa-1", "n_units": len(units), "n_counted": 16, "units": units}
+    return {"schema": LIST_SCHEMA, "list_id": "s3bb-cocoa-1", "addendum": ADDENDUM_ID, "n_units": len(units), "n_counted": 16, "units": units}
 
 
 def list_bytes(lst: dict) -> bytes:

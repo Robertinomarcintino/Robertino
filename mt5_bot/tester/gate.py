@@ -612,6 +612,33 @@ def _count_in_text(text: str, n: int) -> bool:
     return any(re.search(r"(?<![0-9A-Za-z.,])" + re.escape(f) + r"(?![0-9A-Za-z]|[.,][0-9])", text) for f in forms)
 
 
+OTHER_LIST_SCHEMAS = ("p3_settle_bb_defs/1",)        # frozen lists of other sections that this gate may lock (run log D-158): a JSON object with schema, addendum, n_units, units
+
+
+def _read_frozen_list(lp: Path, list_sha: str) -> tuple[int, dict[str, Any]]:
+    """(number of units, header) of a frozen list. A list whose ``schema`` is one of OTHER_LIST_SCHEMAS is read here: every unit must be an object with a ``variant_id`` of its own.
+    Every other list must parse with the exact-indicator engine's schema (research/p3_exact/units.py), as before."""
+    raw = None
+    try:
+        raw = json.loads(lp.read_text(encoding="utf-8"))
+    except Exception:                                          # noqa: BLE001 - not plain JSON: left to the engine's reader below
+        raw = None
+    if isinstance(raw, dict) and raw.get("schema") in OTHER_LIST_SCHEMAS:
+        units = raw.get("units")
+        if not isinstance(units, list) or not units or not all(isinstance(u, dict) and isinstance(u.get("variant_id"), str) and u["variant_id"] for u in units):
+            raise GateRefusal(f"the list of schema {raw.get('schema')!r} does not hold units with a variant_id each")
+        ids = [u["variant_id"] for u in units]
+        if len(set(ids)) != len(ids):
+            raise GateRefusal("the list names a variant_id more than once")
+        return len(units), raw
+    from research.p3_exact import units as U
+    try:
+        units, header, _ = U.load_unit_list(lp, list_sha)
+    except Exception as exc:                                  # noqa: BLE001 - any parse failure is a refusal
+        raise GateRefusal(f"the unit list does not parse with the engine schema: {type(exc).__name__}: {exc}")
+    return len(units), header
+
+
 def open_exact(state_dir: str | Path | None, addendum_id: str, addendum_file: str | Path, list_file: str | Path) -> dict[str, Any]:
     """Opens the locked period ``exact`` (all bars before the sealed period) for ONE frozen unit list: writes markers/exact_open_<addendum_id>.json. Refuses unless
     (1) the addendum file exists and is readable text; (2) it contains the unit list's SHA-256 (hex, as text, any case) and the number of units; (3) the list parses with the engine's schema
@@ -631,12 +658,7 @@ def open_exact(state_dir: str | Path | None, addendum_id: str, addendum_file: st
     text = ap.read_text(encoding="utf-8", errors="replace")
     if list_sha not in text.lower():
         raise GateRefusal(f"the addendum does not contain the unit list's SHA-256 {list_sha}")
-    from research.p3_exact import units as U
-    try:
-        units, header, _ = U.load_unit_list(lp, list_sha)
-    except Exception as exc:                                  # noqa: BLE001 - any parse failure is a refusal
-        raise GateRefusal(f"the unit list does not parse with the engine schema: {type(exc).__name__}: {exc}")
-    n = len(units)
+    n, header = _read_frozen_list(lp, list_sha)
     if header.get("n_units") is None or int(header["n_units"]) != n:
         raise GateRefusal(f"the list's n_units is {header.get('n_units')!r}, it holds {n} units")
     if header.get("addendum") != addendum_id:

@@ -315,3 +315,26 @@ def test_probe_copies_prefixed(no):
     f = MC.MANUAL_DIR / MC.PROBE_FILE[no]
     if f.exists():
         assert f.read_text(encoding="utf-8") == txt
+
+
+def test_seal_cut_removes_sealed_rows_and_compare_refuses(tmp_path):
+    """Lead 2026-12-07 (I-054): rows from 2025-12-01 are cut before anything reads the file; the comparison refuses an uncut file."""
+    import pytest
+    from research.p3_videoset_d import seal_cut as S, export_csv as X, compare_export as C
+    rows = ["time,open,high,low,close,x__a"]
+    t0 = S.SEALED_START - 3 * 86400
+    for i in range(6):
+        rows.append("%d,1,2,0.5,1.5,%d" % (t0 + i * 86400, i))
+    f = tmp_path / "e.csv"
+    f.write_text("\n".join(rows) + "\n", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        S.assert_unsealed(X.load_export(f).t)
+    out = S.cut_file(f)
+    assert not f.exists() and out.exists()
+    d = X.load_export(out)
+    assert len(d.t) == 3 and int(d.t.max()) < S.SEALED_START
+    S.assert_unsealed(d.t)
+    iso = tmp_path / "i.csv"
+    iso.write_text("time,open,high,low,close\n2025-11-28T00:00:00Z,1,2,0.5,1.5\n2025-12-01T00:00:00Z,1,2,0.5,1.5\n2026-03-02T00:00:00+00:00,1,2,0.5,1.5\n", encoding="utf-8")
+    d2 = X.load_export(S.cut_file(iso))
+    assert len(d2.t) == 1

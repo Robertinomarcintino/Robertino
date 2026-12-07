@@ -254,6 +254,8 @@ def compare_probe(prefix: str, keys: dict, decimals: dict, t, rtol: float, atol)
 # ------------------------------------------------------------------------------------------------------------------------------------------------------ whole file
 def run(path, only=None, tf_minutes=None, mintick=None, rtol: float = 1e-9, atol=None, skip_first: int = 0, overrides=None) -> dict:
     data = X.load_export(path)
+    from .seal_cut import assert_unsealed                      # lead 2026-12-07 (I-054): no row of the sealed period is compared, shown or kept
+    assert_unsealed(data.t)
     groups, rest = X.group_columns(data.columns)
     gdec = X.group_decimals(data)
     overrides = overrides or {}

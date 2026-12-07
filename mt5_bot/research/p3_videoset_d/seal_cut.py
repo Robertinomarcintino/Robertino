@@ -1,0 +1,85 @@
+# -*- coding: utf-8 -*-
+"""Cuts a chart-platform export file at the start of the sealed period BEFORE anything else reads it (lead, 2026-12-07, issue I-054).
+
+    python -m research.p3_videoset_d.seal_cut <file.csv> [<file2.csv> ...]
+
+For each file: writes `<name>.cut.csv` next to it with the header and every row whose bar time is before SEALED_START (PLAN section 4: the sealed
+period starts 2025-12-01), then DELETES the original. Prints counts and the first / last kept time only; never a value of a removed row.
+Rows are copied as text, unchanged. A file whose time column cannot be read is left untouched and reported.
+"""
+from __future__ import annotations
+
+import csv
+import io
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+from . import export_csv as X
+
+SEALED_START = int(datetime(2025, 12, 1, tzinfo=timezone.utc).timestamp())
+
+
+def cut_text(text: str) -> tuple:
+    """-> (kept_text, n_kept, n_removed, first_kept_t, last_kept_t). Header line kept as it is."""
+    lines = text.splitlines()
+    if not lines:
+        raise X.ExportFormatError("empty file")
+    delim = X._delimiter(lines[0])
+    rows = list(csv.reader(io.StringIO(text), delimiter=delim))
+    head = [h.strip().lower() for h in rows[0]]
+    names = list(X.TIME_NAMES) + list(X.TIME_ALIASES)
+    idx = next((head.index(n) for n in names if n in head), None)
+    if idx is None:
+        raise X.ExportFormatError("no time column in the header")
+    body = [r for r in rows[1:] if any(c.strip() for c in r)]
+    t = X.parse_time([r[idx] for r in body])[0]
+    keep = [i for i in range(len(body)) if int(t[i]) < SEALED_START]
+    out = io.StringIO()
+    w = csv.writer(out, delimiter=delim, lineterminator="\n")
+    w.writerow(rows[0])
+    for i in keep:
+        w.writerow(body[i])
+    first = int(t[keep[0]]) if keep else None
+    last = int(t[keep[-1]]) if keep else None
+    return out.getvalue(), len(keep), len(body) - len(keep), first, last
+
+
+def cut_file(path) -> Path:
+    p = Path(path)
+    text = X._read_text(p)
+    kept, n_keep, n_drop, first, last = cut_text(text)
+    dst = p.with_name(p.stem + ".cut.csv")
+    dst.write_text(kept, encoding="utf-8")
+    p.unlink()
+    f = lambda s: "-" if s is None else datetime.fromtimestamp(s, timezone.utc).strftime("%Y-%m-%d %H:%M")
+    print("%s: kept %d rows (%s to %s UTC), removed %d rows of the sealed period, original deleted -> %s" % (p.name, n_keep, f(first), f(last), n_drop, dst.name))
+    return dst
+
+
+def assert_unsealed(t) -> None:
+    """Raises if any bar time lies in the sealed period: such a file must go through seal_cut first."""
+    import numpy as np
+    t = np.asarray(t)
+    if len(t) and int(t.max()) >= SEALED_START:
+        raise SystemExit("REFUSED: the file contains %d rows of the sealed period (from 2025-12-01). Run `python -m research.p3_videoset_d.seal_cut <file>` first."
+                         % int((t >= SEALED_START).sum()))
+
+
+def main(argv=None) -> int:
+    a = sys.argv[1:] if argv is None else argv
+    if not a:
+        print(__doc__)
+        return 2
+    rc = 0
+    for f in a:
+        try:
+            cut_file(f)
+        except X.ExportFormatError as e:
+            print("%s: NOT CUT, left untouched: %s" % (Path(f).name, e))
+            rc = 1
+    return rc
+
+
+if __name__ == "__main__":
+    sys.exit(main())

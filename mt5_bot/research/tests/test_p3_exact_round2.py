@@ -340,10 +340,17 @@ def test_the_real_marker_folder_holds_only_markers_of_frozen_addenda():
     import json
     real = dl.DEFAULT_MARKER_DIR
     assert real == MT5 / "reports" / "gate" / "markers"
+    # lead, after the cocoa run of addendum 21: a marker of another section has its frozen text among the programme addenda (library/00_phase3_programme_addendum*.md), found by the SHA-256
+    # its open marker names; a marker of the exact-indicator track has it in library/exact/<id>.md as before
+    addenda = {hashlib.sha256(a.read_bytes()).hexdigest(): a for a in (MT5 / "library").glob("00_phase3_programme_addendum*.md")}
     for f in list(real.glob("exact_open_*")) + list(real.glob("exact_spent_*")) + list(real.glob("exact_starts_*")):
         aid = f.name.split("_", 2)[2].rsplit(".", 1)[0]
         text = MT5 / "library" / "exact" / (aid + ".md")
-        assert text.exists(), "marker %s has no frozen text" % f.name
+        if not text.exists():
+            om = real / ("exact_open_%s.json" % aid)
+            assert om.exists(), "marker %s has no frozen text and no open marker" % f.name
+            text = addenda.get(json.loads(om.read_text(encoding="utf-8"))["addendum_sha256"])
+            assert text is not None, "marker %s has no frozen text" % f.name
         if f.name.startswith("exact_open_"):
             assert json.loads(f.read_text(encoding="utf-8"))["addendum_sha256"] == hashlib.sha256(text.read_bytes()).hexdigest(), f.name
 

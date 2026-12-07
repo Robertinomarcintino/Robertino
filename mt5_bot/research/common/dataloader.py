@@ -11,6 +11,9 @@ Periods (raw server-time axis, epoch of the naive datetime as UTC):
   validation   1669852800 <= time < 1764547200; needs the marker file
                mt5_bot/reports/gate/markers/validation_open_<candidate_id>.json written by gate.py
   structure    all rows, but ONLY the `time` column is returned (structural checks, counts)
+  exact        time < 1764547200 (every bar before the sealed period, all three zones of the exact-indicator track, PLAN section 11.2); needs the marker file
+               mt5_bot/reports/gate/markers/exact_open_<addendum_id>.json written by gate.py (subcommand open-exact; the id is the addendum's id, same character rule as a
+               candidate_id) and no exact_spent_<addendum_id>.json (written by gate.py spend-exact after the one run of that list). Used only by research/p3_exact.
 PLAN v1.2: discovery and confirmation are per TRACK of the unit (reports/universe_tracks.csv, looked up by
 file_name, then symbol; a unit not in the table is track "none" and raises):
   long    discovery time < 1546300800 (2019-01-01)   confirmation 1546300800 <= time < 1669852800
@@ -42,7 +45,8 @@ COST_MODEL = "cm-mt5-0.1"
 DEFAULT_REPO = "/home/user/robertino-mt5-data"
 DEFAULT_MARKER_DIR = MT5_ROOT / "reports" / "gate" / "markers"
 PERIODS = ("discovery", "confirmation", "development", "validation", "structure")
-_LOCKED = ("confirmation", "validation")
+EXACT_PERIOD = "exact"            # the exact-indicator track's locked period (module text); not in PERIODS so that m1loader (which imports PERIODS) is unchanged
+_LOCKED = ("confirmation", "validation", EXACT_PERIOD)
 TF_SECONDS = {"M1": 60, "M5": 300, "M15": 900, "M30": 1800, "H1": 3600, "H4": 14400, "D1": 86400}
 TRACKS = ("long", "recent", "none")
 DEFAULT_TRACKS_CSV = MT5_ROOT / "reports" / "universe_tracks.csv"
@@ -80,7 +84,7 @@ def find_bars_file(repo, export_name, tf, file_name):
 
 
 def _check_marker(candidate_id, marker_dir, kind="validation"):
-    """Locked bars (`kind` = 'validation' or 'confirmation') are released only while gate.py's marker
+    """Locked bars (`kind` = 'validation', 'confirmation' or 'exact'; for 'exact' the id is the addendum id) are released only while gate.py's marker
     for this candidate is open: `<kind>_open_<id>.json` exists and `<kind>_spent_<id>.json` does not
     (the judge writes the spent file; after that the period is closed again for this candidate)."""
     if kind not in _LOCKED:
@@ -151,7 +155,7 @@ def load_bars(repo, export_name, tf, file_name, period="discovery", candidate_id
               marker_dir=None, tracks_csv=None):
     """Bars of one unit restricted to `period` (see module doc). `marker_dir` and `tracks_csv` are
     injectable for tests. discovery / confirmation use the bounds of the unit's track."""
-    if period not in PERIODS:
+    if period not in PERIODS and period != EXACT_PERIOD:
         raise ValueError("period must be one of %s" % (PERIODS,))
     if period in _LOCKED:
         _check_marker(candidate_id, marker_dir, period)
@@ -172,6 +176,8 @@ def load_bars(repo, export_name, tf, file_name, period="discovery", candidate_id
         m = (t < hi) if lo is None else ((t >= lo) & (t < hi))
     elif period == "development":
         m = t < VALIDATION_FROM
+    elif period == "exact":
+        m = t < SEALED_FROM
     else:
         m = (t >= VALIDATION_FROM) & (t < SEALED_FROM)
     df = pd.DataFrame({"time": t[m]})

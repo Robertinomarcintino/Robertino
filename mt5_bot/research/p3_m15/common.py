@@ -76,9 +76,9 @@ def d035_spread_m15(st, sym: str, t: np.ndarray) -> tuple:
     return V.effective_spread_d035(hourly, ov, t, "H1")
 
 
-def prep_unit_m15(row: dict, st) -> V.Unit:
+def prep_unit_m15(row: dict, st, period: str = "discovery", lock: dict = None) -> V.Unit:
     sym = row["symbol"]
-    u = H.load_unit(row["file_name"], "M15")
+    u = H.load_unit(row["file_name"], "M15", **H._period_kw(period, lock))
     if len(u) < 200:
         raise ValueError("fewer than 200 bars")
     if sym not in st.tables or not np.isfinite(st.overall.get(sym, np.nan)):

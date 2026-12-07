@@ -9,7 +9,7 @@ An EVENT array is boolean, True on the bar at whose close the event is known (th
   agree_within(a, b, k)         event of one at bar i counts when the other had an event in the same direction at bars i - k .. i; the entry bar is the later one (the bar i of the later event)
   gate_by_state(events, state)  long events kept only while the state (on the event bar) is +1, short events only while it is -1
   zone_events(...)              the event keys that research/p3_videoset_d/roles.py lists for a zone, picked by the labels the unit names (no new interpretation)
-  align_htf_values / align_htf_events / chart_index_of_htf_warmup   higher-timeframe layer, only closed bars (M11) and the warm-up end in chart bars (M9)
+  align_htf_values / align_htf_events / chart_index_of_htf_warmup   higher-timeframe layer, only closed bars (M11, setting htf_align close | next_open) and the warm-up end in chart bars (M9, A2)
   eval_node(node, ctx)          the rule tree of a unit description (units.py) -> event pair
 """
 from __future__ import annotations
@@ -139,44 +139,68 @@ def zone_event_keys(short: str, zone, long_label, short_label) -> tuple:
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------- higher timeframe layer (M9, M11)
-def htf_usable_index(t_chart, t_htf, step_htf: int) -> np.ndarray:
-    """Per chart bar: index of the last higher bar that is CLOSED when the chart bar opens (close time = open time + step), -1 where none. A higher bar's value is usable on the first chart bar that opens at
-    or after its close."""
-    t_chart = np.asarray(t_chart, np.int64)
+HTF_ALIGN = ("close", "next_open")
+
+
+def _align_mode(mode) -> str:
+    if mode not in HTF_ALIGN:
+        raise ValueError("htf_align must be one of %s, not %r" % (HTF_ALIGN, mode))
+    return mode
+
+
+def _chart_stamp(t_chart, step_chart, mode) -> np.ndarray:
+    """The chart-bar time that is compared with a higher bar's close time: the bar's CLOSE (open + chart step) for mode close, its OPEN for mode next_open."""
+    t = np.asarray(t_chart, np.int64)
+    if _align_mode(mode) == "close":
+        if step_chart is None:
+            raise ValueError("htf_align=close needs the chart step in seconds")
+        return t + int(step_chart)
+    return t
+
+
+def htf_usable_index(t_chart, t_htf, step_htf: int, step_chart: int = None, mode: str = "close") -> np.ndarray:
+    """Per chart bar: index of the last higher bar whose value the chart bar carries, -1 where none.
+    close (default, A1): the chart bar carries a higher bar when the chart bar's CLOSE (open + chart step) is at or after the higher bar's close (open + higher step).
+    next_open (the first build): the chart bar must OPEN at or after the higher bar's close."""
+    stamp = _chart_stamp(t_chart, step_chart, mode)
     close = np.asarray(t_htf, np.int64) + int(step_htf)
-    return np.searchsorted(close, t_chart, side="right") - 1
+    return np.searchsorted(close, stamp, side="right") - 1
 
 
-def align_htf_values(t_chart, t_htf, step_htf: int, values) -> np.ndarray:
-    """Higher-timeframe series (line / state / value) on the chart bars: each chart bar sees the value of the last CLOSED higher bar (NaN before the first). The value at chart bar i depends only on
-    higher bars closed at or before the open of chart bar i, so on bars 0..i of the chart too."""
+def align_htf_values(t_chart, t_htf, step_htf: int, values, step_chart: int = None, mode: str = "close") -> np.ndarray:
+    """Higher-timeframe series (line / state / value) on the chart bars: each chart bar sees the value of the last higher bar it carries (NaN before the first), see htf_usable_index. The value at chart
+    bar i depends only on higher bars that are closed when chart bar i closes (close) or opens (next_open)."""
     v = np.asarray(values, np.float64)
-    idx = htf_usable_index(t_chart, t_htf, step_htf)
+    idx = htf_usable_index(t_chart, t_htf, step_htf, step_chart, mode)
     out = np.full(len(idx), np.nan)
     ok = idx >= 0
     out[ok] = v[idx[ok]]
     return out
 
 
-def align_htf_events(t_chart, t_htf, step_htf: int, events) -> np.ndarray:
-    """Higher-timeframe events on the chart bars: the event of higher bar m is placed on the FIRST chart bar that opens at or after the close of m (and only there; it is not repeated)."""
-    t_chart = np.asarray(t_chart, np.int64)
+def align_htf_events(t_chart, t_htf, step_htf: int, events, step_chart: int = None, mode: str = "close") -> np.ndarray:
+    """Higher-timeframe events on the chart bars: the event of higher bar m is placed once, on the FIRST chart bar that carries bar m (close: chart close >= higher close; next_open: chart open >= higher
+    close), and is not repeated."""
+    stamp = _chart_stamp(t_chart, step_chart, mode)
     ev = np.asarray(events, bool)
     close = np.asarray(t_htf, np.int64)[ev] + int(step_htf)
-    p = np.searchsorted(t_chart, close, side="left")
-    out = np.zeros(len(t_chart), bool)
-    out[p[p < len(t_chart)]] = True
+    p = np.searchsorted(stamp, close, side="left")
+    out = np.zeros(len(stamp), bool)
+    out[p[p < len(stamp)]] = True
     return out
 
 
-def chart_index_of_htf_warmup(t_chart, t_htf, warmup_bars_htf: int) -> int:
-    """Warm-up end of a higher-timeframe component in chart bars (M9): the chart index of the first chart bar that opens at or after the open time of the higher bar with index ``warmup_bars_htf``
-    (the same reading as for a chart-timeframe component, where the warm-up end index equals the warm-up bar count). If the higher series is shorter than that, every chart bar is warm-up (n)."""
+def chart_index_of_htf_warmup(t_chart, t_htf, warmup_bars_htf: int, step_htf: int = None, step_chart: int = None, mode: str = "close") -> int:
+    """Warm-up end of a higher-timeframe component in chart bars (M9, A2): the chart index of the FIRST chart bar that carries the value of the higher bar with index ``warmup_bars_htf`` (same alignment as
+    the values). Signals at or before it are discarded. If the higher series is shorter than that, or no chart bar carries it, every chart bar is warm-up (n)."""
     t_htf = np.asarray(t_htf, np.int64)
     w = int(warmup_bars_htf)
     if w >= len(t_htf):
         return len(t_chart)
-    return int(np.searchsorted(np.asarray(t_chart, np.int64), t_htf[w], side="left"))
+    if step_htf is None:
+        raise ValueError("step_htf is needed")
+    stamp = _chart_stamp(t_chart, step_chart, mode)
+    return int(np.searchsorted(stamp, t_htf[w] + int(step_htf), side="left"))
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------- rule tree

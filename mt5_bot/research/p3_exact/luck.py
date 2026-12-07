@@ -10,7 +10,7 @@ sub-sampled to the target count (a set can be slightly smaller; the share of set
 Each benchmark set is passed through the SAME three-zone rule (stats.classify rules: mean R > 0, trades >= 60 (30 on D1), weekly t >= 2 in each zone). Per unit: the share of sets that classify. Expected
 number for a list = the sum of the shares. A unit with no trades has no benchmark and contributes 0. Seeds: derived from the unit id (stats.seed_from_text), logged in the result.
 
-Setting: n_sets, default 500 = research/p3_videoset/defs.BENCH_SETS (= p3_setups/sim/randbench.N_SETS). PLAN section 5 says 1,000 resamples; the lead decides.
+Setting: n_sets, default 1,000 (PLAN section 5; the earlier tracks' code default research/p3_videoset/defs.BENCH_SETS = 500 is not used for the default; round one used 500 until the lead's review).
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ from research.p3_videoset import defs as D0
 from . import stats as ST
 from . import zones as Z
 
-N_SETS = D0.BENCH_SETS
+N_SETS = 1000                           # PLAN section 5 (A4); earlier tracks: D0.BENCH_SETS = 500
 LUCK_SEED = D0.BENCH_SEED
 OVERSAMPLE = CT.OVERSAMPLE
 

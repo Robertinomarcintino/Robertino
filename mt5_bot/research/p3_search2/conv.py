@@ -68,10 +68,10 @@ class Unit:
     frame: pd.DataFrame = None
 
 
-def prep_unit(row: dict, tf: str, st) -> Unit:
-    """Load one instrument (D-034 history start), attach the D-035 spread and the commission."""
+def prep_unit(row: dict, tf: str, st, period: str = "discovery", lock: dict = None) -> Unit:
+    """Load one instrument (D-034 history start), attach the D-035 spread and the commission. ``period`` / ``lock``: only research/p3_exact passes them (period "exact"); the defaults are the earlier call."""
     sym = row["symbol"]
-    u = H.load_unit(row["file_name"], tf)
+    u = H.load_unit(row["file_name"], tf, **H._period_kw(period, lock))
     assert u.attrs.get("broken_bar_rule") == "D-046", "D-046 not applied to %s %s" % (sym, tf)
     if len(u) < 50:
         raise ValueError("fewer than 50 bars")

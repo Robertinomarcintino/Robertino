@@ -16,7 +16,7 @@ FROZEN UNIT LIST (JSON file written by the lead's addendum tooling; its SHA-256 
       "schema": "p3_exact_units/1",
       "list_id": "<text>", "level": "<text>", "addendum": "<text>",
       "n_units": 1,
-      "units": [ { "setup_id": "<optional>", "instrument": "EURUSD", "tf": "H1", "htf": null | "H4" | "D1",
+      "units": [ { "setup_id": "<optional>", "instrument": "EURUSD", "tf": "H1", "htf": null | "H4" | "D1", "htf_align": "close" (default) | "next_open",
                    "components": [ {"name": "a", "indicator": "supertrend", "role": "signal", "keys": ["buy", "sell"], "params": {}, "tf": null, "warmup": 9} ],
                    "entry": <rule node>,
                    "exit": { ... optional, defaults below ... },
@@ -146,6 +146,7 @@ class Unit:
     components: tuple
     entry_json: str
     exit_json: str
+    htf_align: str = "close"       # A1: close (default) | next_open (the first build); part of rules_hash
 
     # ---------------------------------------------------------------- construction
     @classmethod
@@ -153,9 +154,9 @@ class Unit:
         comps = tuple(Component.from_dict(c) for c in d["components"])
         entry = json.loads(canonical(d["entry"]))
         ex = normalize_exit(d.get("exit"))
-        u = cls(str(d.get("setup_id") or ""), str(d["instrument"]), str(d["tf"]), d.get("htf"), comps, canonical(entry), canonical(ex))
+        u = cls(str(d.get("setup_id") or ""), str(d["instrument"]), str(d["tf"]), d.get("htf"), comps, canonical(entry), canonical(ex), str(d.get("htf_align", "close")))
         if not u.setup_id:
-            u = cls(u.rules_setup_id(), u.instrument, u.tf, u.htf, u.components, u.entry_json, u.exit_json)
+            u = cls(u.rules_setup_id(), u.instrument, u.tf, u.htf, u.components, u.entry_json, u.exit_json, u.htf_align)
         u.validate()
         for k, want in (("unit_id", u.unit_id), ("rules_hash", u.rules_hash)):
             if d.get(k) is not None and d[k] != want:
@@ -178,7 +179,7 @@ class Unit:
         raise KeyError("unit %s has no component %r" % (self.unit_id, name))
 
     def rules_setup_id(self) -> str:
-        r = {"schema": SCHEMA, "htf": self.htf, "components": [c.to_dict(with_warmup=False) for c in self.components], "entry": self.entry, "exit": self.exit}
+        r = {"schema": SCHEMA, "htf": self.htf, "htf_align": self.htf_align, "components": [c.to_dict(with_warmup=False) for c in self.components], "entry": self.entry, "exit": self.exit}
         return "S" + sha256_text(canonical(r))[:12]
 
     @property
@@ -186,7 +187,7 @@ class Unit:
         return "%s|%s|%s" % (self.setup_id, self.instrument, self.tf)
 
     def to_dict(self, with_hash: bool = False) -> dict:
-        d = {"schema": SCHEMA, "setup_id": self.setup_id, "instrument": self.instrument, "tf": self.tf, "htf": self.htf, "components": [c.to_dict() for c in self.components],
+        d = {"schema": SCHEMA, "setup_id": self.setup_id, "instrument": self.instrument, "tf": self.tf, "htf": self.htf, "htf_align": self.htf_align, "components": [c.to_dict() for c in self.components],
              "entry": self.entry, "exit": self.exit}
         if with_hash:
             d["unit_id"] = self.unit_id
@@ -201,6 +202,8 @@ class Unit:
     def validate(self, check_indicators: bool = False) -> None:
         """Structure checks (no data). With check_indicators the indicator modules are imported and every key is checked against META['outputs']."""
         from . import signals as S
+        if self.htf_align not in S.HTF_ALIGN:
+            raise ValueError("unit %s: htf_align %r not in %s" % (self.unit_id, self.htf_align, S.HTF_ALIGN))
         if self.tf not in TIMEFRAMES:
             raise ValueError("unit %s: chart timeframe %r not in %s" % (self.unit_id, self.tf, TIMEFRAMES))
         if self.htf is not None:

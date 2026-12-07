@@ -63,20 +63,25 @@ def universe_row(symbol: str) -> dict:
     return _UNIV["u"][symbol]
 
 
-def prep(symbol: str, tf: str):
-    """Unit (arrays t, o, h, l, c, A, sp, ok, comm) of one instrument by the programme's own preparation. Raises on a unit the loader rules refuse (NoHistory etc.)."""
+def prep(symbol: str, tf: str, period: str = "discovery", lock: dict = None):
+    """Unit (arrays t, o, h, l, c, A, sp, ok, comm) of one instrument by the programme's own preparation. Raises on a unit the loader rules refuse (NoHistory etc.).
+    ``period`` / ``lock``: only research/p3_exact passes them (period "exact": every bar before the sealed period, marker in ``lock``); the defaults are the earlier call, byte for byte."""
     row = universe_row(symbol)
     st, _ = C.cost_tables()
+    kw = {} if period == "discovery" else {"period": period, "lock": lock}
     if tf == "M15":
         from research.p3_m15 import common as M15
-        u = M15.prep_unit_m15(row, st)
+        u = M15.prep_unit_m15(row, st, **kw)
     else:
-        u = V.prep_unit(row, tf, st)
+        u = V.prep_unit(row, tf, st, **kw)
     assert u.frame.attrs.get("broken_bar_rule") == "D-046", "D-046 not applied to %s %s" % (symbol, tf)
     pr = u.frame.attrs.get("price_rule") or {}
     assert pr.get("rules_version") == D.LOADER_RULES, "%s %s: price rules %r" % (symbol, tf, pr.get("rules_version"))
     hi = dl.period_bounds(dl.track_of(row["file_name"]), "discovery", name=symbol)[1]
-    assert int(u.t.max()) < hi <= dl.RECENT_DISCOVERY_END < dl.SEALED_FROM, "%s %s: bars beyond the discovery period of the unit's track" % (symbol, tf)
+    if period == "discovery":
+        assert int(u.t.max()) < hi <= dl.RECENT_DISCOVERY_END < dl.SEALED_FROM, "%s %s: bars beyond the discovery period of the unit's track" % (symbol, tf)
+    else:
+        assert int(u.t.max()) < dl.SEALED_FROM, "%s %s: bars at or after the sealed period" % (symbol, tf)
     return u
 
 

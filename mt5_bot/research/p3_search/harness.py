@@ -189,7 +189,15 @@ def price_rule_of(file_name: str, d057=None):
 _IDX_CACHE = {}
 
 
-def index_corroboration(repo, export) -> list:
+def _period_kw(period: str = "discovery", lock: dict = None) -> dict:
+    """Keyword arguments that carry a non-discovery period (research/p3_exact, period 'exact') through the preparation chain; empty for discovery, so every earlier call is unchanged.
+    ``lock`` = {"candidate_id": ..., "marker_dir": ...} for dataloader.load_bars."""
+    if period == "discovery":
+        return {}
+    return {"period": period, "lock": lock}
+
+
+def index_corroboration(repo, export, period: str = "discovery", lock: dict = None) -> list:
     """[(symbol, days, returns)] of every index instrument (group index, track long or recent, VIX excluded) from its own raw D1 closes
     (discovery, D-034 and D-046 applied; no D-056/D-057/D-061 cut) so the result does not depend on evaluation order."""
     g = C.universe_table()
@@ -200,13 +208,13 @@ def index_corroboration(repo, export) -> list:
         if p is not None:
             st = p.stat()
             sig.append((fn, st.st_mtime_ns, st.st_size))
-    key = (str(repo), export, tuple(sig))
+    key = (str(repo), export, tuple(sig)) + (() if period == "discovery" else (period, str(sorted((lock or {}).items()))))
     if key in _IDX_CACHE:
         return _IDX_CACHE[key]
     out = []
     for fn, _, _ in sig:
         try:
-            b = apply_broken_bar_rule(_load_unit_core(fn, "D1", repo, export), fn, "D1")
+            b = apply_broken_bar_rule(_load_unit_core(fn, "D1", repo, export, **_period_kw(period, lock)), fn, "D1")
         except Exception:                                # noqa: BLE001 - no usable discovery history: gives no corroboration
             continue
         c = b["close"].to_numpy(np.float64)
@@ -220,7 +228,7 @@ def index_corroboration(repo, export) -> list:
     return out
 
 
-def price_step_info(file_name: str, repo=None, export=None, d057=None) -> dict:
+def price_step_info(file_name: str, repo=None, export=None, d057=None, period: str = "discovery", lock: dict = None) -> dict:
     """What the price-step rules find on the instrument's own D1 file (discovery, D-034 and D-046 applied): rule ('D-056', 'D-057',
     'D-057+D-061'), flagged_bars, last_flagged_time (epoch of the D1 bar), last_flagged_day, flagged_days, by_rule
     {rule: {flagged_bars, last_flagged_day, days}}, d1_missing, d1_no_history."""
@@ -238,11 +246,11 @@ def price_step_info(file_name: str, repo=None, export=None, d057=None) -> dict:
         return info
     st = p.stat()
     key = (str(repo), export, file_name, info["rule"], st.st_mtime_ns, st.st_size,
-           tuple((x[0], len(x[1])) for x in index_corroboration(repo, export)) if "D-061" in rules else ())
+           tuple((x[0], len(x[1])) for x in index_corroboration(repo, export, period, lock)) if "D-061" in rules else ()) + (() if period == "discovery" else (period,))
     if key in _STEP_CACHE:
         return dict(_STEP_CACHE[key])
     try:
-        b = apply_broken_bar_rule(_load_unit_core(file_name, "D1", repo, export), file_name, "D1")
+        b = apply_broken_bar_rule(_load_unit_core(file_name, "D1", repo, export, **_period_kw(period, lock)), file_name, "D1")
     except NoHistory:
         info["d1_no_history"] = True
         _STEP_CACHE[key] = dict(info)
@@ -256,7 +264,7 @@ def price_step_info(file_name: str, repo=None, export=None, d057=None) -> dict:
         elif rl == "D-057":
             idx = PR.d057_bars(o, c)
         else:
-            others = [x for x in index_corroboration(repo, export) if x[0] != file_name]
+            others = [x for x in index_corroboration(repo, export, period, lock) if x[0] != file_name]
             idx = PR.d061_bars(c, tm // 86400, others)
         flagged[rl] = idx
         if len(idx):
@@ -271,11 +279,11 @@ def price_step_info(file_name: str, repo=None, export=None, d057=None) -> dict:
     return info
 
 
-def apply_price_step_rules(b: pd.DataFrame, file_name: str, tf: str, repo=None, export=None, d057=None) -> pd.DataFrame:
+def apply_price_step_rules(b: pd.DataFrame, file_name: str, tf: str, repo=None, export=None, d057=None, period: str = "discovery", lock: dict = None) -> pd.DataFrame:
     """History starts after the last flagged D1 bar, on every timeframe: bars with time < (flagged D1 bar time + 86,400 s) are dropped
     (the D1 bar is the whole day; H4 buckets divide 86,400, so no bucket is split). Row slice only; nothing adjusted.
     attrs['price_rule'] = dict(rule, flagged_bars, last_flagged_day, bars_dropped, tf, d1_missing, d1_no_history, rules_version)."""
-    info = price_step_info(file_name, repo, export, d057)
+    info = price_step_info(file_name, repo, export, d057, period, lock)
     attrs = dict(b.attrs)
     res = {"rule": info["rule"], "flagged_bars": info["flagged_bars"], "last_flagged_day": info["last_flagged_day"],
            "by_rule": info["by_rule"], "bars_dropped": 0, "tf": tf, "d1_missing": info["d1_missing"], "d1_no_history": info["d1_no_history"],
@@ -294,7 +302,7 @@ def apply_price_step_rules(b: pd.DataFrame, file_name: str, tf: str, repo=None, 
 
 
 def load_unit(file_name: str, tf: str, repo=None, export=None, m15_history_rule: bool = True,
-              broken_bar_rule: bool = True, price_step_rules: bool = True, d057=None) -> pd.DataFrame:
+              broken_bar_rule: bool = True, price_step_rules: bool = True, d057=None, period: str = "discovery", lock: dict = None) -> pd.DataFrame:
     """Discovery bars of one unit on ``tf`` after the history-start rules (``_load_unit_core``), then the D-046
     broken-bar rule unless ``broken_bar_rule=False`` (then the frame is exactly the earlier one).
 
@@ -310,7 +318,7 @@ def load_unit(file_name: str, tf: str, repo=None, export=None, m15_history_rule:
     timeframe starts after the flagged D1 day. ``df.attrs['price_rule']`` records what was done. ``price_step_rules=False`` gives the
     frame of the earlier loader.
     """
-    b = _load_unit_core(file_name, tf, repo, export, m15_history_rule)
+    b = _load_unit_core(file_name, tf, repo, export, m15_history_rule, **_period_kw(period, lock))
     if not broken_bar_rule:
         b.attrs.update(broken_bar_rule="off")
     else:
@@ -318,12 +326,13 @@ def load_unit(file_name: str, tf: str, repo=None, export=None, m15_history_rule:
     if not price_step_rules:
         b.attrs["price_rule"] = {"rule": "off", "rules_version": None}
         return b
-    return apply_price_step_rules(b, resolve_file_name(file_name), tf, repo, export, d057)
+    return apply_price_step_rules(b, resolve_file_name(file_name), tf, repo, export, d057, period, lock)
 
 
-def _load_unit_core(file_name: str, tf: str, repo=None, export=None, m15_history_rule: bool = True) -> pd.DataFrame:
+def _load_unit_core(file_name: str, tf: str, repo=None, export=None, m15_history_rule: bool = True, period: str = "discovery", lock: dict = None) -> pd.DataFrame:
     """Discovery bars of one unit on ``tf`` with the D-034 history start (H1/H4: hourly-year rule on the H1
     series; D1: rule on the D1 series). Raises NoHistory when no year qualifies.
+    ``period`` (default "discovery") and ``lock`` ({"candidate_id", "marker_dir"} for dataloader.load_bars) are for research/p3_exact only (period "exact"); with the defaults the call is the earlier one.
 
     tf == "M15": native M15 bars from ``local/bars/M15`` (file name or symbol), the unit's track discovery cut
     (nothing after it leaves the loader, as for H1), and the M15 history start (``first_good_year_m15``, proposal
@@ -333,7 +342,7 @@ def _load_unit_core(file_name: str, tf: str, repo=None, export=None, m15_history
     export = export or C.EXPORT
     if tf == "M15":
         fn = resolve_file_name(file_name)
-        b = dl.load_bars(repo, export, "M15", fn, period="discovery")[PRICE_COLS]
+        b = dl.load_bars(repo, export, "M15", fn, period=period, **(lock or {}))[PRICE_COLS]
         if not m15_history_rule:
             b = b.reset_index(drop=True)
             b.attrs.update(history_start_year=None, history_rule="none")
@@ -345,10 +354,10 @@ def _load_unit_core(file_name: str, tf: str, repo=None, export=None, m15_history
         b.attrs.update(history_start_year=y0, history_rule=M15_RULE_NAME)
         return b
     if tf == "D1":
-        b = dl.load_bars(repo, export, "D1", file_name, period="discovery")[PRICE_COLS]
+        b = dl.load_bars(repo, export, "D1", file_name, period=period, **(lock or {}))[PRICE_COLS]
         y0 = first_good_year_d1(b)
     else:
-        b = dl.load_bars(repo, export, "H1", file_name, period="discovery")[PRICE_COLS]
+        b = dl.load_bars(repo, export, "H1", file_name, period=period, **(lock or {}))[PRICE_COLS]
         y0 = first_good_year_h1(b["time"].to_numpy())
     if y0 is None:
         raise NoHistory("no qualifying year for %s on %s" % (file_name, tf))

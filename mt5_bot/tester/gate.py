@@ -17,7 +17,9 @@ State directory (default ``mt5_bot/reports/gate``, injectable with ``--state-dir
     markers/<kind>_spent_<id>.json             written by judge-<kind>  (= "marker is spent")
     <kind>_result_<id>.json                    written once by judge-<kind> (exclusive create)
     leaderboard.json                           written by ``leaderboard`` (a report, overwritten)
-    where <kind> is confirmation | validation | sealed. A marker is never edited: "spent" is a second,
+    where <kind> is confirmation | validation | sealed. The exact-indicator track (D-138) has its own list-level markers
+    markers/exact_open_<addendum_id>.json (open-exact), markers/exact_spent_<addendum_id>.json (spend-exact) and the
+    append-only markers/exact_starts_<addendum_id>.jsonl (written by the runner). A marker is never edited: "spent" is a second,
     new file. Nothing here deletes or overwrites a marker or a result.
 
 Input files (CSV with header): episodes (episode_id,symbol,entry_time,exit_time,net_pnl[,direction,
@@ -599,6 +601,85 @@ def format_leaderboard(lb: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+# ---------------------------------------------------------------------------------- exact-indicator track (PLAN 11.2, D-138)
+EXACT_KIND = "exact"
+
+
+def _count_in_text(text: str, n: int) -> bool:
+    """True when the whole number ``n`` stands in ``text`` as a word of its own (plain digits, or digits with comma thousands separators)."""
+    forms = {str(n), f"{n:,}"}
+    import re
+    return any(re.search(r"(?<![0-9.,])" + re.escape(f) + r"(?![0-9]|[.,][0-9])", text) for f in forms)
+
+
+def open_exact(state_dir: str | Path | None, addendum_id: str, addendum_file: str | Path, list_file: str | Path) -> dict[str, Any]:
+    """Opens the locked period ``exact`` (all bars before the sealed period) for ONE frozen unit list: writes markers/exact_open_<addendum_id>.json. Refuses unless
+    (1) the addendum file exists and is readable text; (2) it contains the unit list's SHA-256 (hex, as text, any case) and the number of units; (3) the list parses with the engine's schema
+    (research/p3_exact/units.py) and its ``n_units`` and ``addendum`` fields agree (n_units = the units in the list = the count in the addendum text; addendum = ``addendum_id``);
+    (4) no exact open or spent marker exists for the id. The marker stores addendum id, SHA-256 of the addendum file, SHA-256 of the list, number of units and the time written."""
+    if not addendum_id or not dl._CAND_RE.match(str(addendum_id)):
+        raise GateRefusal(f"addendum id {addendum_id!r} is not allowed (letters, digits, '_', '.', '-')")
+    st = State(state_dir)
+    if st.marker(EXACT_KIND, "open", addendum_id).exists() or st.marker(EXACT_KIND, "spent", addendum_id).exists():
+        raise GateRefusal(f"an exact marker (open or spent) already exists for {addendum_id!r}: one list, one run")
+    ap, lp = Path(addendum_file), Path(list_file)
+    if not ap.is_file():
+        raise GateRefusal(f"addendum file {ap} does not exist")
+    if not lp.is_file():
+        raise GateRefusal(f"unit list {lp} does not exist")
+    list_sha = _sha256(lp)
+    text = ap.read_text(encoding="utf-8", errors="replace")
+    if list_sha not in text.lower():
+        raise GateRefusal(f"the addendum does not contain the unit list's SHA-256 {list_sha}")
+    from research.p3_exact import units as U
+    try:
+        units, header, _ = U.load_unit_list(lp, list_sha)
+    except Exception as exc:                                  # noqa: BLE001 - any parse failure is a refusal
+        raise GateRefusal(f"the unit list does not parse with the engine schema: {type(exc).__name__}: {exc}")
+    n = len(units)
+    if header.get("n_units") is None or int(header["n_units"]) != n:
+        raise GateRefusal(f"the list's n_units is {header.get('n_units')!r}, it holds {n} units")
+    if header.get("addendum") != addendum_id:
+        raise GateRefusal(f"the list's addendum field is {header.get('addendum')!r}, not {addendum_id!r}")
+    if not _count_in_text(text, n):
+        raise GateRefusal(f"the addendum does not contain the number of units ({n})")
+    m = {"kind": EXACT_KIND, "addendum_id": addendum_id, "addendum_sha256": _sha256(ap), "list_sha256": list_sha, "n_units": n, "written_at": _now()}
+    _write_new(st.marker(EXACT_KIND, "open", addendum_id), m)
+    return m
+
+
+def exact_open_marker(state_dir: str | Path | None, addendum_id: str) -> dict[str, Any]:
+    """The open marker's content; GateRefusal when it does not exist or is spent."""
+    st = State(state_dir)
+    if st.marker(EXACT_KIND, "spent", addendum_id).exists():
+        raise GateRefusal(f"the exact marker for {addendum_id!r} is spent: one list, one run")
+    mp = st.marker(EXACT_KIND, "open", addendum_id)
+    if not mp.is_file():
+        raise GateRefusal(f"no exact marker for {addendum_id!r} (gate.py open-exact writes it)")
+    return _read_json(mp)
+
+
+def record_exact_start(state_dir: str | Path | None, addendum_id: str, list_sha256: str, run_id: str) -> Path:
+    """Appends one line (time, list hash, run id) to markers/exact_starts_<id>.jsonl before the first unit runs. Never rewritten."""
+    st = State(state_dir)
+    st.markers.mkdir(parents=True, exist_ok=True)
+    p = st.markers / f"exact_starts_{addendum_id}.jsonl"
+    with open(p, "a", encoding="utf-8") as f:
+        f.write(json.dumps({"time": _now(), "list_sha256": list_sha256, "run_id": run_id, "addendum_id": addendum_id}, sort_keys=True) + "\n")
+    return p
+
+
+def spend_exact(state_dir: str | Path | None, addendum_id: str, run_id: str) -> dict[str, Any]:
+    """Writes markers/exact_spent_<id>.json (exclusive create) with the run id. Needs the open marker; after this the loader's period ``exact`` is closed for the id."""
+    if not run_id:
+        raise GateRefusal("spend-exact needs the run id")
+    om = exact_open_marker(state_dir, addendum_id)
+    st = State(state_dir)
+    m = {"kind": EXACT_KIND, "addendum_id": addendum_id, "list_sha256": om["list_sha256"], "run_id": run_id, "spent_at": _now()}
+    _write_new(st.marker(EXACT_KIND, "spent", addendum_id), m)
+    return m
+
+
 # ---------------------------------------------------------------------------------- CLI
 def _build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="gate.py", description=__doc__.split("\n")[0])
@@ -636,6 +717,13 @@ def _build_parser() -> argparse.ArgumentParser:
         j.add_argument("--seed", type=int, default=DEFAULT_SEED)
         if name == "judge-sealed":
             j.add_argument("--end-date", default=None, help="export date (inclusive); optional")
+    oe = sub.add_parser("open-exact", help="opens the period 'exact' for ONE frozen unit list (D-138)")
+    oe.add_argument("--addendum-id", required=True)
+    oe.add_argument("--addendum-file", required=True)
+    oe.add_argument("--units", required=True, help="the frozen unit list (JSON)")
+    se = sub.add_parser("spend-exact", help="closes the period 'exact' for the id after its one run (the runner does this itself)")
+    se.add_argument("--addendum-id", required=True)
+    se.add_argument("--run-id", required=True)
     sub.add_parser("status")
     lb = sub.add_parser("leaderboard")
     lb.add_argument("--registry-csv", default=None, help="variant registry for N (default reports/registry.csv)")
@@ -660,6 +748,12 @@ def main(argv: list[str] | None = None) -> int:
         elif a.cmd == "open-sealed":
             open_sealed(sd, a.id)
             print(f"sealed marker written for {a.id}")
+        elif a.cmd == "open-exact":
+            m = open_exact(sd, a.addendum_id, a.addendum_file, a.units)
+            print(f"exact marker written for {a.addendum_id} (list sha256 {m['list_sha256']}, {m['n_units']} units)")
+        elif a.cmd == "spend-exact":
+            spend_exact(sd, a.addendum_id, a.run_id)
+            print(f"exact marker spent for {a.addendum_id} (run {a.run_id})")
         elif a.cmd in ("judge-confirmation", "judge-validation", "judge-sealed"):
             kind = a.cmd.split("-")[1]
             res = judge(sd, kind, a.id, a.episodes, a.equity, a.stress_episodes, a.stress_equity,

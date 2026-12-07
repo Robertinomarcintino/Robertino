@@ -101,6 +101,7 @@ def test_expected_number_is_the_sum_of_the_shares():
     assert LK.expected_by_luck([{"p_luck": 0.25}, {"p_luck": 0.5}, {"p_luck": 0.0}]) == pytest.approx(0.75)
 
 
-def test_default_number_of_sets_is_the_earlier_benchmarks():
-    from research.p3_setups.sim import randbench as RB
-    assert LK.N_SETS == RB.N_SETS == 500
+def test_default_number_of_sets_is_plan_section_5_not_the_earlier_code_default():
+    import inspect
+    assert LK.N_SETS == 1000                                       # PLAN section 5 (A4); the earlier benchmark code defaults to 500 and is not changed
+    assert inspect.signature(LK.benchmark_unit).parameters["n_sets"].default == 1000

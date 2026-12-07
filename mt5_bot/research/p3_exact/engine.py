@@ -30,7 +30,7 @@ class ChartData:
     sp: np.ndarray                 # effective spread per bar, price units (long entry pays it, short exit pays it)
     ok: np.ndarray                 # entry-hour spread test (D-035) per bar
     comm: float                    # round-trip commission, price units
-    v: np.ndarray = None           # tick volume (indicators that use volume)
+    v: np.ndarray = None           # tick volume (indicators that use volume); None = no volume column (hand-made test data only; real data without it is an error, A3)
     track: str = "long"
     slip: np.ndarray = None        # stress slippage per bar in price units (None = not available)
     key: str = ""                  # cache key of the data (instrument / bar size / period)
@@ -40,14 +40,33 @@ class ChartData:
         for nm in ("o", "h", "l", "c", "sp", "ok"):
             if len(getattr(self, nm)) != n:
                 raise ValueError("%s has %d values, t has %d" % (nm, len(getattr(self, nm)), n))
-        if self.v is None:
-            self.v = np.zeros(n)
+        if self.v is not None and len(self.v) != n:
+            raise ValueError("v has %d values, t has %d" % (len(self.v), n))
         if not self.key:
             self.key = "%s|%s|%d|%d" % (self.symbol, self.tf, n, int(self.t[0]) if n else 0)
 
     def bars(self) -> dict:
         return {"t": np.asarray(self.t, np.int64), "o": np.asarray(self.o, np.float64), "h": np.asarray(self.h, np.float64), "l": np.asarray(self.l, np.float64),
-                "c": np.asarray(self.c, np.float64), "v": np.asarray(self.v, np.float64)}
+                "c": np.asarray(self.c, np.float64), "v": None if self.v is None else np.asarray(self.v, np.float64)}
+
+
+class VolumeMissing(ValueError):
+    """A component's indicator uses volume but the chart data has none (A3: no silent zeros)."""
+
+
+def indicator_uses_volume(short: str, params: dict) -> bool:
+    """Whether an indicator's output depends on volume for these parameters, from research/p3_videoset_d/roles.py (its ``uses_volume`` entry): the default flag, switched off by the script's own
+    ``no_volume`` parameter (alphatrend), and on for the volume-weighted average type 5 of cm_ultima (ma_type / ma_type2), which roles.py names in its note. Fixture indicators say it in a module
+    attribute USES_VOLUME."""
+    if short.startswith("fixture_"):
+        return bool(getattr(_indicator_module(short), "USES_VOLUME", False))
+    from research.p3_videoset_d import roles
+    if short not in roles.ROLES:                    # not one of the 21 rebuilds (engine tests with their own compute function): the module import fails later if it does not exist
+        return False
+    entry = roles.ROLES[short]["uses_volume"]
+    if short == "cm_ultima":
+        return 5 in (int(params.get("ma_type", 1)), int(params.get("ma_type2", 1)))
+    return bool(entry["default"]) and not bool(params.get("no_volume", False))
 
 
 def _indicator_module(short: str):
@@ -69,6 +88,8 @@ class IndicatorContext:
     def _raw(self, comp: U.Component, data: ChartData) -> dict:
         ck = (data.key, comp.indicator, comp.params_json)
         if ck not in self.cache:
+            if data.v is None and indicator_uses_volume(comp.indicator, comp.params):
+                raise VolumeMissing("component %r (%s) uses volume (roles.py) but the %s %s data has no tick volume" % (comp.name, comp.indicator, data.symbol, data.tf))
             bars = data.bars()
             if self._compute is not None:
                 out = self._compute(comp.indicator, bars, comp.params)
@@ -92,21 +113,21 @@ class IndicatorContext:
         raw = self._raw(comp, self.htf)
         if key not in raw:
             raise KeyError("indicator %s has no output %r" % (comp.indicator, key))
-        step = U.TF_SECONDS[comp.tf]
+        step, cstep, mode = U.TF_SECONDS[comp.tf], U.TF_SECONDS[self.chart.tf], self.unit.htf_align
         if self.kind_of(comp, key) == "event":
-            return S.align_htf_events(self.chart.t, self.htf.t, step, raw[key])
-        return S.align_htf_values(self.chart.t, self.htf.t, step, raw[key])
+            return S.align_htf_events(self.chart.t, self.htf.t, step, raw[key], cstep, mode)
+        return S.align_htf_values(self.chart.t, self.htf.t, step, raw[key], cstep, mode)
 
 
 def warmup_end(unit: U.Unit, chart: ChartData, htf: ChartData = None) -> int:
     """M9: the largest warm-up of the unit's components in chart bars (index of the last bar whose signals are discarded). A chart-timeframe component with W warm-up bars gives W; a higher-timeframe component
-    gives the chart index of the first chart bar that opens at or after the open time of its bar number W (signals.chart_index_of_htf_warmup). No component: 0 (nothing to discard)."""
+    gives the chart index of the first chart bar that carries the value of its bar number W, in the unit's htf_align setting (A2, signals.chart_index_of_htf_warmup). No component: 0 (nothing to discard)."""
     w = 0
     for c in unit.components:
         if c.tf is None:
             w = max(w, int(c.warmup))
         else:
-            w = max(w, S.chart_index_of_htf_warmup(chart.t, htf.t, int(c.warmup)))
+            w = max(w, S.chart_index_of_htf_warmup(chart.t, htf.t, int(c.warmup), U.TF_SECONDS[c.tf], U.TF_SECONDS[chart.tf], unit.htf_align))
     return int(w)
 
 

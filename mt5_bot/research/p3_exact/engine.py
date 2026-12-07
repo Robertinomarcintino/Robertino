@@ -184,8 +184,8 @@ def atr_of(chart: ChartData, n: int) -> np.ndarray:
     return pine_ta.atr(np.asarray(chart.h, np.float64), np.asarray(chart.l, np.float64), np.asarray(chart.c, np.float64), int(n))
 
 
-def run_unit(unit: U.Unit, chart: ChartData, htf: ChartData = None, *, stress: bool = False, cache: dict = None, compute=None) -> UnitRun:
-    """The whole unit: components -> entry / exit events -> engine. ``cache`` (a dict) may be shared by units of the same instrument and bar size so that an indicator is computed once."""
+def unit_events(unit: U.Unit, chart: ChartData, htf: ChartData = None, *, cache: dict = None, compute=None) -> dict:
+    """Indicators -> entry events, own / state exit events, own stop and target levels, ATR and the warm-up end of one unit (everything before the kernel)."""
     if chart.symbol != unit.instrument or chart.tf != unit.tf:
         raise ValueError("chart data %s %s is not the unit's %s %s" % (chart.symbol, chart.tf, unit.instrument, unit.tf))
     ctx = IndicatorContext(unit, chart, htf, cache, compute)
@@ -199,6 +199,11 @@ def run_unit(unit: U.Unit, chart: ChartData, htf: ChartData = None, *, stress: b
             xl |= arr
         if e["closes"] in ("short", "both"):
             xs |= arr
+    for e in ex["state_exits"]:                                   # C8: not +1 (NaN included) closes a long, not -1 closes a short, at the next open
+        s_ = np.asarray(ctx.get(e["comp"], e["key"]), np.float64)
+        with np.errstate(invalid="ignore"):
+            xl |= ~(s_ == 1.0)
+            xs |= ~(s_ == -1.0)
     st, tg = ex["stop"], ex["target"]
     stop_l = stop_s = tgt_l = tgt_s = None
     if st["mode"] != "atr":
@@ -206,6 +211,12 @@ def run_unit(unit: U.Unit, chart: ChartData, htf: ChartData = None, *, stress: b
     if tg["mode"] != "none":
         tgt_l, tgt_s = ctx.get(tg["comp"], tg["long_key"]), ctx.get(tg["comp"], tg["short_key"])
     atr = atr_of(chart, int(st.get("atr_len", 14)))
-    w = warmup_end(unit, chart, htf)
-    tr, counts = simulate(chart, lo, sh, xl, xs, exit_rule=ex, atr=atr, stop_long=stop_l, stop_short=stop_s, target_long=tgt_l, target_short=tgt_s, warmup=w, stress=stress)
-    return UnitRun(unit.unit_id, n, w, tr, counts, stress)
+    return {"lo": lo, "sh": sh, "xl": xl, "xs": xs, "stop_l": stop_l, "stop_s": stop_s, "tgt_l": tgt_l, "tgt_s": tgt_s, "atr": atr, "warmup": warmup_end(unit, chart, htf)}
+
+
+def run_unit(unit: U.Unit, chart: ChartData, htf: ChartData = None, *, stress: bool = False, cache: dict = None, compute=None) -> UnitRun:
+    """The whole unit: components -> entry / exit events -> engine. ``cache`` (a dict) may be shared by units of the same instrument and bar size so that an indicator is computed once."""
+    ev = unit_events(unit, chart, htf, cache=cache, compute=compute)
+    tr, counts = simulate(chart, ev["lo"], ev["sh"], ev["xl"], ev["xs"], exit_rule=unit.exit, atr=ev["atr"], stop_long=ev["stop_l"], stop_short=ev["stop_s"], target_long=ev["tgt_l"],
+                          target_short=ev["tgt_s"], warmup=ev["warmup"], stress=stress)
+    return UnitRun(unit.unit_id, len(chart.t), ev["warmup"], tr, counts, stress)

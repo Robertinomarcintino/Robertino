@@ -29,12 +29,14 @@ FROZEN UNIT LIST (JSON file written by the lead's addendum tooling; its SHA-256 
       {"op": "flip",  "comp": "a", "key": "<state key>"}                                        long where the state becomes +1, short where it becomes -1
       {"op": "marks", "comp": "a", "long_key": "<event key>"|null, "short_key": "<event key>"|null}
       {"op": "zone",  "comp": "a", "indicator": "<short>", "zone": <index or name in roles.py>, "long_label": "<label>"|null, "short_label": "<label>"|null}
+      {"op": "any",   "nodes": [<node>, ...]}                                                       union of the events of several nodes (long with long, short with short)
       {"op": "agree", "a": <node>, "b": <node>, "k": 1|2|3}
       {"op": "gate",  "events": <node>, "state": {"comp": "b", "key": "<state key>"}}
   exit rule (every field optional; these are the defaults):
       {"sides": "both" | "long" | "short",                    # sides the unit enters (an opposite event still closes a position when opposite_exits is true)
        "opposite_exits": true,                                # M2: an opposite entry event closes the position at the next open (and opens the opposite side at that open if the side is traded)
        "own_exits": [ {"comp": "a", "key": "<event key>", "closes": "long" | "short" | "both"} ],   # M5
+       "state_exits": [ {"comp": "a", "key": "<state key>"} ],         # C8: a long is closed at the next open when the state is not +1 at a bar's close, a short when it is not -1
        "stop":   {"mode": "atr", "atr_len": 14, "mult": 1.5}                                       # M3
               | {"mode": "own_fixed" | "own_trailing", "comp": "a", "long_key": "<level key>", "short_key": "<level key>", "follow_as_is": false},   # M4 (follow_as_is: trailing level followed as it is)
        "target": {"mode": "none"} | {"mode": "own_fixed", "comp": "a", "long_key": "<level key>", "short_key": "<level key>"},
@@ -51,7 +53,7 @@ SCHEMA = "p3_exact_units/1"
 ROLES = ("direction", "signal", "zone", "own_exit", "own_stop", "own_target")
 TIMEFRAMES = ("M15", "H1", "H4", "D1")
 TF_SECONDS = {"M15": 900, "H1": 3600, "H4": 14400, "D1": 86400}
-DEFAULT_EXIT = {"sides": "both", "opposite_exits": True, "own_exits": [], "stop": {"mode": "atr", "atr_len": 14, "mult": 1.5}, "target": {"mode": "none"}, "max_bars": 0}
+DEFAULT_EXIT = {"sides": "both", "opposite_exits": True, "own_exits": [], "state_exits": [], "stop": {"mode": "atr", "atr_len": 14, "mult": 1.5}, "target": {"mode": "none"}, "max_bars": 0}
 
 
 def canonical(obj) -> str:
@@ -130,6 +132,9 @@ def normalize_exit(ex: dict | None) -> dict:
     for e in out["own_exits"]:
         if e.get("closes") not in ("long", "short", "both") or not e.get("comp") or not e.get("key"):
             raise ValueError("own_exits entries need comp, key and closes (long / short / both)")
+    for e in out["state_exits"]:
+        if set(e) != {"comp", "key"} or not e.get("comp") or not e.get("key"):
+            raise ValueError("state_exits entries need exactly comp and key")
     out["max_bars"] = int(out["max_bars"])
     if out["max_bars"] < 0:
         raise ValueError("max_bars must be >= 0")
@@ -217,7 +222,7 @@ class Unit:
                 raise ValueError("unit %s: component %r has tf %r, the unit's higher timeframe is %r" % (self.unit_id, c.name, c.tf, self.htf))
         used = S.node_components(self.entry)
         ex = self.exit
-        used |= {e["comp"] for e in ex["own_exits"]}
+        used |= {e["comp"] for e in ex["own_exits"]} | {e["comp"] for e in ex["state_exits"]}
         if ex["stop"]["mode"] != "atr":
             used.add(ex["stop"]["comp"])
         if ex["target"]["mode"] != "none":

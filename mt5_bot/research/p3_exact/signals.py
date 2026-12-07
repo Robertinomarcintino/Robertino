@@ -219,6 +219,7 @@ def eval_node(node: dict, ctx) -> tuple:
       {"op": "flip",  "comp": c, "key": state_key}
       {"op": "marks", "comp": c, "long_key": k or None, "short_key": k or None}
       {"op": "zone",  "comp": c, "zone": index or name, "long_label": l or None, "short_label": l or None, "indicator": short name}
+      {"op": "any",   "nodes": [node, node, ...]}      union of the event pairs (a long event of any, a short event of any)
       {"op": "agree", "a": node, "b": node, "k": int}
       {"op": "gate",  "events": node, "state": {"comp": c, "key": state_key}}"""
     op = node["op"]
@@ -230,6 +231,8 @@ def eval_node(node: dict, ctx) -> tuple:
     if op == "zone":
         lk, sk = zone_event_keys(node["indicator"], node["zone"], node.get("long_label"), node.get("short_label"))
         return mark_events(ctx.get(node["comp"], lk) if lk else None, ctx.get(node["comp"], sk) if sk else None) if (lk or sk) else _raise("zone node without a label")
+    if op == "any":
+        return combine_any(*[eval_node(n, ctx) for n in node["nodes"]])
     if op == "agree":
         return agree_within(eval_node(node["a"], ctx), eval_node(node["b"], ctx), int(node["k"]))
     if op == "gate":
@@ -247,6 +250,8 @@ def node_components(node: dict) -> set:
     op = node["op"]
     if op in ("flip", "marks", "zone"):
         return {node["comp"]}
+    if op == "any":
+        return set().union(*[node_components(n) for n in node["nodes"]])
     if op == "agree":
         return node_components(node["a"]) | node_components(node["b"])
     if op == "gate":

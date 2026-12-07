@@ -220,7 +220,7 @@ def benchmark_unit(chart, atr, warmup_end: int, trades: dict, unit_id: str, tf: 
     t0 = time.time()
     n = len(chart.t)
     res = {"unit_id": unit_id, "n_sets": 0, "p_luck": 0.0, "per_zone": {}, "classified": np.zeros(0, bool), "seeds": [], "shortfall_share": np.nan, "seconds": 0.0, "reason": "",
-           "p_zone_product": 0.0, "p_emp_product": 0.0, "hold_pool": ""}
+           "p_zone_product": 0.0, "p_emp_product": 0.0, "p_count_product": 0.0, "hold_pool": ""}
     if len(trades["r"]) == 0:
         res["reason"] = "no trades: no benchmark, share 0"
         return res
@@ -289,10 +289,12 @@ def benchmark_unit(chart, atr, warmup_end: int, trades: dict, unit_id: str, tf: 
             ok_z = (mean > 0) & (tot >= need) & (tt >= ST.T_MIN)
         cls &= ok_z
         short |= tot < target
-        per[z] = {"n": tot, "mean": mean, "t": tt, "target": target, "emp": float(ok_z.mean())}
+        per[z] = {"n": tot, "mean": mean, "t": tt, "target": target, "emp": float(ok_z.mean()), "k_pass": int(ok_z.sum()),
+                  "p_count": zone_chance_counted(int(ok_z.sum()), int(n_sets), target, need)}
         per[z].update(zone_chance(tt, target, need))
     res.update(n_sets=int(n_sets), p_luck=float(cls.mean()), per_zone=per, classified=cls, seeds=seeds, shortfall_share=float(short.mean()), seconds=time.time() - t0,
                p_zone_product=float(np.prod([per[z]["p_norm"] for z in Z.ZONES])), p_emp_product=float(np.prod([per[z]["emp"] for z in Z.ZONES])),
+               p_count_product=float(np.prod([per[z]["p_count"] for z in Z.ZONES])),
                hold_pool="signal-path exits (%d of %d trades)" % (int(by_signal.sum()), len(by_signal)) if by_signal.any() else "all holding times (no signal-path exit)")
     return res
 
@@ -311,6 +313,19 @@ def zone_chance(tt, own_n: int, need: int) -> dict:
         if int(own_n) >= int(need):
             out["p_norm"] = 0.5 * math.erfc((ST.T_MIN - m) / (s * math.sqrt(2.0)))
     return out
+
+
+def zone_chance_counted(k_pass: int, n_sets: int, own_n: int, need: int) -> float:
+    """D-153: the chance that a unit of random entries passes ONE zone, by counting: (sets that pass the zone's rule + 1) / (sets + 2). No assumption on the shape of the scores; a unit whose sets never
+    passed is not counted as exactly zero. 0 when the unit's own number of trades in the zone is below the minimum (it cannot classify there) or when there are no sets."""
+    if int(n_sets) <= 0 or int(own_n) < int(need):
+        return 0.0
+    return (int(k_pass) + 1.0) / (int(n_sets) + 2.0)
+
+
+def expected_by_luck_counted(results) -> float:
+    """D-153: sum over units of the product over the three zones of the counted per-zone chance (zone_chance_counted). The random entries of the three zones are drawn separately, so the product holds."""
+    return float(sum(r.get("p_count_product", 0.0) for r in results))
 
 
 def expected_by_luck_zone_product(results) -> float:

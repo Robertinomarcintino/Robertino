@@ -19,6 +19,26 @@ def phi(x):
     return 0.5 * (1.0 + math.erf(x / math.sqrt(2.0)))
 
 
+def test_zone_chance_counted_hand_worked():
+    # D-153: (sets that pass + 1) / (sets + 2). 0 of 1,000 sets pass -> 1 / 1002; 50 of 1,000 -> 51 / 1002; all 4 of 4 -> 5 / 6
+    assert LK.zone_chance_counted(0, 1000, own_n=30, need=30) == pytest.approx(1.0 / 1002.0)
+    assert LK.zone_chance_counted(50, 1000, own_n=31, need=30) == pytest.approx(51.0 / 1002.0)
+    assert LK.zone_chance_counted(4, 4, own_n=60, need=60) == pytest.approx(5.0 / 6.0)
+    # the unit itself has too few trades in the zone, or there are no sets: 0
+    assert LK.zone_chance_counted(50, 1000, own_n=29, need=30) == 0.0
+    assert LK.zone_chance_counted(0, 0, own_n=60, need=60) == 0.0
+    # the list's number: sum over units of the product over the zones
+    assert LK.expected_by_luck_counted([{"p_count_product": 0.25}, {"p_count_product": 0.5}, {}]) == pytest.approx(0.75)
+
+
+def test_counted_chance_does_not_follow_a_few_extreme_scores():
+    # I-059: 997 sets with a weekly t of -1 and 3 sets with scores in the hundreds. None of the 1,000 sets passes a zone that needs t >= 2 with mean R > 0 when the extreme scores are negative.
+    tt = [-1.0] * 997 + [-300.0, -500.0, -900.0]
+    bell = LK.zone_chance(tt, own_n=60, need=60)["p_norm"]
+    counted = LK.zone_chance_counted(0, 1000, own_n=60, need=60)
+    assert bell > 0.4 and counted == pytest.approx(1.0 / 1002.0)
+
+
 def test_zone_chance_hand_worked():
     # weekly t of four sets: 0, 1, 2, 3 -> mean 1.5, standard deviation (n - 1) = sqrt(5 / 3) = 1.29099; chance of t >= 2 = 1 - Phi(0.5 / 1.29099) = 1 - Phi(0.38730) = 0.34927
     r = LK.zone_chance([0.0, 1.0, 2.0, 3.0], own_n=80, need=60)
@@ -96,3 +116,9 @@ def test_runner_luck_table_and_summary_carry_the_zone_numbers(tmp_path):
     assert "luck_p_zone_product" in sm.columns
     text = (Path(out["run_dir"]) / "summary.txt").read_text()
     assert "D-146" in text and "the same by counting" in text and "old measure" in text
+    # D-153: the counted estimate is in the tables, in the result and first in the summary
+    assert {"p_count_product", "z1_p_count", "z2_p_count", "z3_p_count"} <= set(lk.columns) and "luck_p_count_product" in sm.columns
+    assert out["expected_by_luck_counted"] == pytest.approx(lk["p_count_product"].sum())
+    assert lk["p_count_product"].iloc[0] == pytest.approx(lk["z1_p_count"].iloc[0] * lk["z2_p_count"].iloc[0] * lk["z3_p_count"].iloc[0])
+    assert out["classified_minus_expected_counted"] == pytest.approx(out["n_classified"] - out["expected_by_luck_counted"])
+    assert "D-153" in text and text.index("D-153") < text.index("D-146")

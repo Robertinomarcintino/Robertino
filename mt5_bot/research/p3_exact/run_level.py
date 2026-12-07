@@ -149,9 +149,10 @@ def summary_text(notes: dict, run_id: str, period: str, list_sha: str, trades_sh
              "units listed      %d   (charts: %d)" % (n["n_units_listed"], n["n_groups"]), "units run         %d" % n["n_units_run"], "units with error  %d (tables/unit_errors.csv)" % n["n_units_error"],
              "",
              "units classified  %d" % n["n_classified"],
-             "expected by luck  %.3f   (D-146: per unit the product over the three zones of the chance that random entries pass the zone, from %d benchmark sets; sum over units)" % (
-                 n["expected_by_luck"], n["n_sets"]),
-             "classified minus expected  %+.3f" % (n["n_classified"] - n["expected_by_luck"]),
+             "expected by luck  %.3f   (D-153, by counting: per unit the product over the three zones of (sets that pass the zone + 1) / (sets + 2), %d benchmark sets; sum over units)" % (
+                 n["expected_by_luck_counted"], n["n_sets"]),
+             "classified minus expected  %+.3f" % (n["n_classified"] - n["expected_by_luck_counted"]),
+             "  bell-shape estimate of D-146 (from the mean and spread of the sets' weekly t; overstates where the scores are not bell-shaped, I-059): %.3f" % n["expected_by_luck"],
              "  the same by counting (product of the shares of sets that pass each zone): %.3f; old measure (share of sets that pass all three zones at once): %.3f" % (
                  n["expected_by_luck_emp_product"], n["expected_by_luck_joint_share"]),
              "  assumes: weekly t of random entries bell-shaped, the three zones independent; with few sets the estimate leans to the high side; a zone counts 0 where the unit has too few trades",
@@ -251,7 +252,7 @@ def _summary_row(unit: U.Unit, run: E.UnitRun, cl: dict, luckres: dict, hist: di
            "warmup_end_index": run.warmup_end, "classified": cl["classified"], "trades_total": int(len(run.trades["r"])), "fill_at": unit.fill_at}
     row.update(_next_open_columns(run.trades, np.ones(len(run.trades["r"]), bool)))
     row.update(c)
-    row.update({"luck_p": luckres["p_luck"], "luck_p_zone_product": luckres["p_zone_product"], "luck_n_sets": luckres["n_sets"], "luck_shortfall_share": luckres["shortfall_share"],
+    row.update({"luck_p": luckres["p_luck"], "luck_p_zone_product": luckres["p_zone_product"], "luck_p_count_product": luckres["p_count_product"], "luck_n_sets": luckres["n_sets"], "luck_shortfall_share": luckres["shortfall_share"],
                 "luck_note": luckres["reason"]})
     row.update(hist)
     return row
@@ -343,7 +344,7 @@ def compute_group(S: dict, gi: int, key: tuple, units, loader, say=None) -> dict
             r = ST.net_r(tr, fin, include_financing)
             cl = ST.classify_zones(r, tr["t_entry"], tr["zone"], unit.tf, tr["side"])
             lk = LK.benchmark_unit(chart, E.atr_of(chart, int(unit.exit["stop"].get("atr_len", 14))), base.warmup_end, tr, unit.unit_id, unit.tf, n_sets, fill_at=unit.fill_at)
-            luck_exact.append([unit.unit_id, lk["p_luck"], lk["n_sets"], lk["shortfall_share"], lk["p_zone_product"], lk["p_emp_product"]])
+            luck_exact.append([unit.unit_id, lk["p_luck"], lk["n_sets"], lk["shortfall_share"], lk["p_zone_product"], lk["p_emp_product"], lk["p_count_product"]])
             fin_info = {"financing_in_net_r": bool(include_financing)}
             trade_frames.append(_trade_frame(unit, base, chart))
             r_by_unit[unit.unit_id] = np.asarray(r, np.float64)
@@ -354,9 +355,9 @@ def compute_group(S: dict, gi: int, key: tuple, units, loader, say=None) -> dict
             _lz = {}
             for _z in Z.ZONES:
                 _pz = lk["per_zone"].get(_z, {})
-                _lz.update({"z%d_m_t" % _z: _pz.get("m_t", ""), "z%d_s_t" % _z: _pz.get("s_t", ""), "z%d_p_norm" % _z: _pz.get("p_norm", ""), "z%d_share_pass" % _z: _pz.get("emp", ""),
+                _lz.update({"z%d_m_t" % _z: _pz.get("m_t", ""), "z%d_s_t" % _z: _pz.get("s_t", ""), "z%d_p_norm" % _z: _pz.get("p_norm", ""), "z%d_share_pass" % _z: _pz.get("emp", ""), "z%d_p_count" % _z: _pz.get("p_count", ""),
                             "z%d_sets_with_t" % _z: _pz.get("n_t", "")})
-            luck_rows.append({"unit_id": unit.unit_id, "p_zone_product": lk["p_zone_product"], "p_emp_product": lk["p_emp_product"], **_lz, "hold_pool": lk["hold_pool"], "p_luck": lk["p_luck"], "n_sets": lk["n_sets"], "seeds": ";".join(str(s) for s in lk["seeds"]), "shortfall_share": lk["shortfall_share"],
+            luck_rows.append({"unit_id": unit.unit_id, "p_count_product": lk["p_count_product"], "p_zone_product": lk["p_zone_product"], "p_emp_product": lk["p_emp_product"], **_lz, "hold_pool": lk["hold_pool"], "p_luck": lk["p_luck"], "n_sets": lk["n_sets"], "seeds": ";".join(str(s) for s in lk["seeds"]), "shortfall_share": lk["shortfall_share"],
                               "note": lk["reason"]})
             if cl["classified"]:
                 stress = E.run_unit(unit, chart, htf, stress=True, cache=cache)
@@ -666,10 +667,11 @@ def run_level(list_path, sha256: str, out_root=None, *, period: str = "discovery
     exp = float(sum(x[4] for x in luck))                                           # D-146: the zone-product estimate is THE number expected by luck
     exp_joint = float(sum(x[1] for x in luck))
     exp_emp = float(sum(x[5] for x in luck))
+    exp_cnt = float(sum(x[6] for x in luck))                                       # D-153: the counted estimate is the number shown first
     sf = [x[3] for x in luck if x[2] and x[3] == x[3]]
     n_class = int(sum(m["n_classified"] for m in metas))
     notes = {"n_units_listed": len(units), "n_groups": len(groups), "n_units_run": int(sum(m["n_run"] for m in metas)), "n_units_error": int(sum(m["n_error"] for m in metas)), "n_classified": n_class,
-             "expected_by_luck": exp, "expected_by_luck_joint_share": exp_joint, "expected_by_luck_emp_product": exp_emp, "classified_minus_expected": n_class - exp, "luck_shortfall_share_mean": float(np.mean(sf)) if sf else float("nan"),
+             "expected_by_luck": exp, "expected_by_luck_counted": exp_cnt, "classified_minus_expected_counted": n_class - exp_cnt, "expected_by_luck_joint_share": exp_joint, "expected_by_luck_emp_product": exp_emp, "classified_minus_expected": n_class - exp, "luck_shortfall_share_mean": float(np.mean(sf)) if sf else float("nan"),
              "luck_shortfall_share_max": float(np.max(sf)) if sf else float("nan"), "n_units_with_benchmark": len(sf), "n_sets": int(n_sets), "date_range": date_range,
              "wall_seconds": round(time.time() - t_start, 1), "smoke": bool(smoke), "data_hash_full": dh, "cost_model": dl.COST_MODEL, "unit_list_sha256": list_sha,
              "trades_file": "tables/trades_all_units.csv.gz", "trades_file_sha256": trades_sha, "registry_file": reg_path, "registry_rows": len(units), "workers": int(workers),
@@ -682,7 +684,7 @@ def run_level(list_path, sha256: str, out_root=None, *, period: str = "discovery
     runlog.finish_run(run, outputs, "ok" if not notes["n_units_error"] else "ok_with_unit_errors", notes=notes)
     if exact:
         G.spend_exact(gate_state_dir, addendum_id, run.run_id)                      # only now: all units have run and the tables are written
-    say("done: %d units run, %d classified, expected by luck %.3f, %d errors (%.0fs)" % (notes["n_units_run"], n_class, exp, notes["n_units_error"], time.time() - t_start))
+    say("done: %d units run, %d classified, expected by luck %.3f (counted; bell-shape %.3f), %d errors (%.0fs)" % (notes["n_units_run"], n_class, exp_cnt, exp, notes["n_units_error"], time.time() - t_start))
     return {"run_id": run.run_id, "run_dir": str(run.dir), **notes}
 
 
@@ -773,7 +775,7 @@ def main(argv=None):
     out_root = (Path(a.smoke) / "runs") if smoke else None
     res = run_level(a.units, a.sha256, out_root, period=a.period, run_id=a.run_id, run_prefix=a.run_prefix, n_sets=a.n_sets, include_financing=a.include_financing, smoke=smoke, argv=argv,
                     addendum_id=a.addendum_id, workers=a.workers)
-    print("RESULT %s units=%d classified=%d expected_by_luck=%.3f" % (res["run_id"], res["n_units_run"], res["n_classified"], res["expected_by_luck"]))
+    print("RESULT %s units=%d classified=%d expected_by_luck_counted=%.3f expected_by_luck_bell=%.3f" % (res["run_id"], res["n_units_run"], res["n_classified"], res["expected_by_luck_counted"], res["expected_by_luck"]))
     return res
 
 

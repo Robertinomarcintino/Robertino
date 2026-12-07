@@ -14,6 +14,11 @@ from research.p3_exact import run_level as RL  # noqa: E402
 from research.p3_exact import units as U  # noqa: E402
 
 
+def assert_real_registry_files_belong_to_real_runs():
+    from test_p3_exact_round2 import assert_real_registry_files_belong_to_real_runs as check
+    check()
+
+
 def fixture_unit(instrument, tf, htf=None, every=40, start=40, warmup=50):
     comps = [{"name": "f", "indicator": "fixture_every", "role": "signal", "keys": ["long", "short"], "params": {"every": every, "start": start}, "tf": None, "warmup": warmup}]
     entry = {"op": "marks", "comp": "f", "long_key": "long", "short_key": "short"}
@@ -91,7 +96,7 @@ def test_smoke_writes_its_registry_rows_only_under_its_root(smoke, tmp_path):
     out, tmp, _, _ = smoke
     assert [p.name for p in tmp.glob("**/registry*")] == ["registry_p3_exact_%s.csv.gz" % out["run_id"]]       # A7: smoke rows go into the temporary root
     assert Path(out["run_dir"]).is_relative_to(tmp)
-    assert not list((MT5 / "reports").glob("registry_p3_exact_*"))                                             # and no real registry row exists
+    assert_real_registry_files_belong_to_real_runs()                                                           # and nothing was written into the real reports folder
 
 
 def test_wrong_sha_refuses_before_any_run(tmp_path):
@@ -149,6 +154,6 @@ def test_fixed_run_id_mode_writes_the_named_folder_once(tmp_path):
     out = RL.run_level(p, sha, tmp_path / "runs", run_id="X-0001", n_sets=5, log=lambda *_: None)
     assert out["run_id"] == "X-0001" and (tmp_path / "runs" / "X-0001" / "run.json").exists()
     assert [p.parent for p in tmp_path.glob("**/registry*")] == [tmp_path]       # the rows go beside the (temporary) runs root, never into the real reports folder
-    assert not list((MT5 / "reports").glob("registry_p3_exact_*"))
+    assert_real_registry_files_belong_to_real_runs()
     with pytest.raises(FileExistsError):
         RL.run_level(p, sha, tmp_path / "runs", run_id="X-0001", n_sets=5, log=lambda *_: None)

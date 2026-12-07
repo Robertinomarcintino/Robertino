@@ -182,7 +182,7 @@ def test_registry_rows_one_per_unit_in_the_earlier_tracks_columns(flat_run):
         else:
             sr = s[s["unit_id"] == u.unit_id].iloc[0]
             assert int(row["n_trades"]) == sr["trades_total"] and row["passes_gates"] == str(bool(sr["classified"]))
-    assert not list((MT5 / "reports").glob("registry_p3_exact_*"))
+    assert_real_registry_files_belong_to_real_runs()
 
 
 def test_summary_states_classified_expected_by_luck_and_shortfall(flat_run):
@@ -321,10 +321,31 @@ def test_the_command_line_has_no_option_for_a_marker_folder(tmp_path):
         RL.main(["--units", str(p), "--sha256", sha, "--period", "exact", "--addendum-id", "TEST-NO-SUCH-ADDENDUM"])
 
 
-def test_the_real_marker_folder_holds_no_exact_marker():
+def assert_real_registry_files_belong_to_real_runs():
+    """No test writes into the real reports folder: every exact-track registry file there is named after a run whose finished record lies in the real runs folder and names that file (a test's run
+    folder lies under its temporary root, so a file a test wrote here would have no such record)."""
+    import json
+    for f in (MT5 / "reports").glob("registry_p3_exact_*"):
+        rid = f.name[len("registry_p3_exact_"):-len(".csv.gz")]
+        rec = MT5 / "runs" / rid / "run.json"
+        assert rec.exists(), "registry file %s has no run record in the real runs folder" % f.name
+        d = json.loads(rec.read_text(encoding="utf-8"))
+        assert d.get("period") == "exact" and d.get("smoke") is False and any(str(o).endswith(f.name) for o in d.get("outputs", [])), f.name
+
+
+def test_the_real_marker_folder_holds_only_markers_of_frozen_addenda():
+    """Before the first real run the real marker folder was empty. Since then: every exact marker there belongs to an addendum whose frozen text lies in library/exact/ with the SHA-256 the marker names
+    (a marker written by a test would have no frozen text)."""
+    import hashlib
+    import json
     real = dl.DEFAULT_MARKER_DIR
     assert real == MT5 / "reports" / "gate" / "markers"
-    assert not list(real.glob("exact_open_*")) and not list(real.glob("exact_spent_*")) and not list(real.glob("exact_starts_*"))
+    for f in list(real.glob("exact_open_*")) + list(real.glob("exact_spent_*")) + list(real.glob("exact_starts_*")):
+        aid = f.name.split("_", 2)[2].rsplit(".", 1)[0]
+        text = MT5 / "library" / "exact" / (aid + ".md")
+        assert text.exists(), "marker %s has no frozen text" % f.name
+        if f.name.startswith("exact_open_"):
+            assert json.loads(f.read_text(encoding="utf-8"))["addendum_sha256"] == hashlib.sha256(text.read_bytes()).hexdigest(), f.name
 
 
 def test_run_level_default_gate_folder_is_the_real_one_and_tests_never_use_it():

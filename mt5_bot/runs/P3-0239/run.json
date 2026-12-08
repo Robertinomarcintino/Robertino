@@ -1,0 +1,38 @@
+{
+  "run_id": "P3-0239",
+  "started_utc": "2026-12-08T19:51:49Z",
+  "script": "research/p3_exact_audit/describe_against_luck.py",
+  "arguments": [
+    "runs/P3-0237",
+    "/home/user/exact_lists/PX02a/units_PX02-AA-H4-LONG.json",
+    "3473ea8d30a9e29fe4e09d87a24c144cd22ced7be57ded2f54724e51e2c9bac1"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "60dc4b7adc1763f9d3984d4a3a14e980104ced15",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/describe_P3-0239_of_P3-0237_A_units_against_random.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/describe_P3-0239_of_P3-0237_B_by_side.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/describe_P3-0239_of_P3-0237_B_by_exit_reason.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/describe_P3-0239_of_P3-0237_B_by_side_and_exit_reason.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/describe_P3-0239_of_P3-0237_C_time_to_stop.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/describe_P3-0239_of_P3-0237_D_by_frame.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/describe_P3-0239_of_P3-0237_E_large_results_by_side.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/describe_P3-0239_of_P3-0237_E_large_results_by_instrument.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/describe_P3-0239_of_P3-0237_F_by_instrument_and_side.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/describe_P3-0239_of_P3-0237_summary.txt"
+  ],
+  "finished_utc": "2026-12-08T19:53:08Z",
+  "notes": {
+    "described_run": "P3-0237",
+    "counted": false,
+    "candles_read": false,
+    "unit_list_sha256": "3473ea8d30a9e29fe4e09d87a24c144cd22ced7be57ded2f54724e51e2c9bac1",
+    "trades_file_sha256": "512f34b68c1efcd31d65c4ef76dec8e2eb2349fbbbf6d6b9a33e5e980f085cb2",
+    "wall_seconds": 79.5,
+    "trades_read": 27796209,
+    "large_r_threshold": 20.0
+  }
+}

@@ -29,3 +29,17 @@
 18:41:01 group 28/43 NAS100 H4 - done: 1430 units (0 classified, 0 errors, 310s); units done 40040/61490, about 4627 s left
 18:41:37 group 29/43 GBPUSD H4 - done: 1430 units (0 classified, 0 errors, 921s); units done 41470/61490, about 4186 s left
 18:47:18 group 30/43 NZDCAD H4 - done: 1430 units (0 classified, 0 errors, 620s); units done 42900/61490, about 3905 s left
+18:52:40 group 31/43 NZDCHF H4 - done: 1430 units (0 classified, 0 errors, 683s); units done 44330/61490, about 3614 s left
+18:54:18 group 32/43 NZDJPY H4 - done: 1430 units (0 classified, 0 errors, 748s); units done 45760/61490, about 3243 s left
+19:01:07 group 33/43 SpotCrude H4 - done: 1430 units (0 classified, 0 errors, 501s); units done 47190/61490, about 2983 s left
+19:02:28 group 34/43 UK100 H4 - done: 1430 units (0 classified, 0 errors, 483s); units done 48620/61490, about 2627 s left
+19:08:14 group 35/43 NZDUSD H4 - done: 1430 units (0 classified, 0 errors, 1233s); units done 50050/61490, about 2347 s left
+19:09:46 group 36/43 US2000 H4 - done: 1430 units (0 classified, 0 errors, 511s); units done 51480/61490, about 2015 s left
+19:10:20 group 37/43 US30 H4 - done: 1430 units (0 classified, 0 errors, 467s); units done 52910/61490, about 1686 s left
+19:31:47 group 38/43 USDCAD H4 - done: 1430 units (0 classified, 0 errors, 1385s); units done 54340/61490, about 1537 s left
+19:33:14 group 39/43 USDCHF H4 - done: 1430 units (0 classified, 0 errors, 1382s); units done 55770/61490, about 1207 s left
+19:33:25 group 40/43 USDJPY H4 - done: 1430 units (0 classified, 0 errors, 1364s); units done 57200/61490, about 884 s left
+19:39:25 group 41/43 XAUAUD H4 - done: 1430 units (0 classified, 0 errors, 453s); units done 58630/61490, about 592 s left
+19:40:08 group 42/43 XAUEUR H4 - done: 1430 units (0 classified, 0 errors, 410s); units done 60060/61490, about 290 s left
+19:40:16 group 43/43 XAUUSD H4 - done: 1430 units (0 classified, 0 errors, 407s); units done 61490/61490, about 0 s left
+19:46:29 done: 61490 units run, 0 classified, expected by luck 0.018 (counted; bell-shape 0.084), 0 errors (12577s)

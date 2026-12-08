@@ -115,10 +115,13 @@ if ONE == "both":
     bs = tr.pivot_table(index="zone", columns="side", values="r_after_commission", aggfunc="mean")
     for k in (1, 2, 3):
         w("| %d | %+.3f | %+.3f |" % (k, bs.loc[k, 1], bs.loc[k, -1]))
-    w("\nInstruments where the BUY trades of all setups together earned in all three periods:\n")
-    w("| Instrument | Buys, periods 1 / 2 / 3 | Sells, periods 1 / 2 / 3 |\n|---|---|---|")
     bi = tr.pivot_table(index="instrument", columns=["side", "zone"], values="r_after_commission", aggfunc="mean")
     good = bi[(bi[1] > 0).all(axis=1)]
+    if len(good):
+        w("\nInstruments where the BUY trades of all setups together earned in all three periods:\n")
+        w("| Instrument | Buys, periods 1 / 2 / 3 | Sells, periods 1 / 2 / 3 |\n|---|---|---|")
+    else:
+        w("\nInstruments where the BUY trades of all setups together earned in all three periods: none.")
     for sym, r in good.sort_values((1, 3), ascending=False).iterrows():
         w("| %s | %s | %s |" % (sym, " / ".join("%+.2f" % r[(1, k)] for k in (1, 2, 3)), " / ".join("%+.2f" % r[(-1, k)] for k in (1, 2, 3))))
     ns = bi[(bi[-1] > 0).all(axis=1)]

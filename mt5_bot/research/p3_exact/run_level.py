@@ -212,9 +212,12 @@ def summary_text(notes: dict, run_id: str, period: str, list_sha: str, trades_sh
              "classified minus expected  %+.3f" % (n["n_classified"] - n["expected_by_luck_counted"]),
              "  bell-shape estimate of D-146, beside it, not the first number (normal shape of the sets' weekly t, I-059): %.3f; counted product of shares %.3f; old joint share %.3f" % (
                  n["expected_by_luck"], n["expected_by_luck_emp_product"], n["expected_by_luck_joint_share"]),
-             "  the random entries run through each unit's OWN exit frame with the same kernel; a signal-path exit (opposite signal, state exit, own exit mark) is replaced by a bar limit drawn from the unit's own holding",
-             "  times of such exits (all its holding times if it has none; no limit where the frame has no such exit); a zone counts 0 where the unit has too few trades; the zones are taken as independent;",
-             "  the bell-shape number also assumes normal weekly t and leans to the high side with few sets"]
+             "  random entries by unit: %d units of the earlier exit frames (standard stop, own levels, direction and zone exits, entry at the close) keep the earlier benchmark (random candles, the unit's own"
+             % (n["n_units_run"] - n.get("n_units_frame_benchmark", 0)),
+             "  stop distances in ATR and holding times); %d units of a new exit frame or a pullback entry run their random entries through their OWN exit frame with the same kernel, a signal-path exit"
+             % n.get("n_units_frame_benchmark", 0),
+             "  (opposite signal, state exit, own exit mark) replaced by a bar limit drawn from the unit's own holding times of such exits (all its holding times if it has none; no limit where the frame",
+             "  has no such exit); a zone counts 0 where the unit has too few trades; the zones are taken as independent; the bell-shape number also assumes normal weekly t and leans to the high side with few sets"]
     if q < 1.0:
         lines += ["luck sample: share Q = %g, %d units sampled (lowest SHA-256 of the unit id) plus %d classified units outside it (rows only); expected = sum over the sample / Q; 90%% range %.3f .. %.3f"
                   " (simple random sample of the %d units that ran: N x mean p +/- 1.645 x N x sqrt((1 - n/N) s2 / n), cut at 0)" % (q, n["luck_n_sampled"], n["luck_n_classified_outside_sample"], n["luck_lo90"], n["luck_hi90"], n["n_units_run"])]
@@ -227,7 +230,7 @@ def summary_text(notes: dict, run_id: str, period: str, list_sha: str, trades_sh
     lines += ["fill at the signal close: pooled over all taken trades (%d), mean of (next open minus fill close) in R, positive = worse for the trade: %.4f; share of entries whose next bar does not open at the close time: %.4f" % (
         n["next_open_trades"], n["next_open_worse_r_mean"], n["next_bar_not_at_close_share"])]
     lines += ["",
-              "per-trade file%s  %s  sha256 %s" % (" (classified units only)" if n.get("classified_trades_only") else "", n.get("trades_file", "tables/trades_all_units.csv.gz"), trades_sha), "registry rows (compact)  %s" % (registry_path or "none")]
+              "per-trade file%s  %s  sha256 %s" % (" (classified units only)" if n.get("classified_trades_only") else "", n.get("trades_file", "tables/trades_all_units.csv.gz"), trades_sha), "registry rows%s  %s" % (" (compact)" if n.get("compact_registry") else "", registry_path or "none")]
     if n.get("big_root"):
         lines += ["big root %s   %d files, %d bytes (SHA-256 of each in big_files.json)" % (n["big_root"], n.get("big_files", 0), n.get("big_bytes", 0))]
     lines += ["wall time %.0f s" % n["wall_seconds"]]
@@ -863,7 +866,8 @@ def run_level(list_path, sha256: str, out_root=None, *, period: str = "discovery
     n_class = int(sum(m["n_classified"] for m in metas))
     notes = {"n_units_listed": len(units), "n_groups": len(groups), "n_units_run": int(sum(m["n_run"] for m in metas)), "n_units_error": int(sum(m["n_error"] for m in metas)), "n_classified": n_class,
              "expected_by_luck": exp, "expected_by_luck_counted": exp_cnt, "classified_minus_expected_counted": n_class - exp_cnt, "expected_by_luck_joint_share": exp_joint, "expected_by_luck_emp_product": exp_emp, "classified_minus_expected": n_class - exp, "luck_shortfall_share_mean": float(np.mean(sf)) if sf else float("nan"),
-             "luck_shortfall_share_max": float(np.max(sf)) if sf else float("nan"), "n_units_with_benchmark": len(sf), "n_sets": int(n_sets), "date_range": date_range,
+             "luck_shortfall_share_max": float(np.max(sf)) if sf else float("nan"), "n_units_with_benchmark": len(sf), "compact_registry": bool(compact_registry),
+             "n_units_frame_benchmark": int(sum(1 for u in units if u.fill_at == "signal_close" and LK.needs_frame_benchmark(u))), "n_sets": int(n_sets), "date_range": date_range,
              "luck_share": float(luck_share), "luck_n_sampled": est["n_sampled"], "luck_n_classified_outside_sample": int(sum(1 for x in luck_all if not x[7])), "luck_se": est["se"], "luck_lo90": est["lo90"], "luck_hi90": est["hi90"],
              "big_root": str(big_dir) if big_dir is not None else "", "merged_max_bytes": int(merged_max_bytes), "header_sides": raw_header.get("sides", ""), "header_frames": raw_header.get("frames", ""),
              "header_entry": ("pullback level %g wait %d trigger %s" % (raw_header["entry_mode"]["level"], raw_header["entry_mode"]["wait"], raw_header["entry_mode"]["trigger"])) if raw_header.get("entry_mode") else "",

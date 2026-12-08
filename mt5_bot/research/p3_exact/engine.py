@@ -14,6 +14,7 @@ import numpy as np
 
 from . import kernel as K
 from . import signals as S
+from . import structure as STR
 from . import units as U
 from . import zones as Z
 
@@ -159,10 +160,12 @@ class UnitRun:
 
 
 def simulate(chart: ChartData, long_ev, short_ev, exit_long, exit_short, *, exit_rule: dict, atr, stop_long=None, stop_short=None, target_long=None, target_short=None, warmup: int = -1,
-             stress: bool = False, fill_at: str = "next_open") -> tuple:
+             stress: bool = False, fill_at: str = "next_open", entry_mode: dict = None, xq_long=None, xq_short=None) -> tuple:
     """Pure core (no indicators): events -> warm-up discard -> kernel. Returns (trades dict, counts dict). ``warmup`` = warm-up end index: every event on a bar at or before it is discarded BEFORE the
     simulation (M9) and counted. exit_rule is the normalised exit rule of units.py."""
     n = len(chart.t)
+    em = entry_mode or {"mode": "signal_close"}
+    pbm = em["trigger"] if em.get("mode") == "pullback" else "none"            # Part P: close_back | touch | none
     lo, sh = np.asarray(long_ev, bool).copy(), np.asarray(short_ev, bool).copy()
     xl, xs = np.asarray(exit_long, bool).copy(), np.asarray(exit_short, bool).copy()
     w = min(int(warmup), n - 1) if n else 0
@@ -182,7 +185,8 @@ def simulate(chart: ChartData, long_ev, short_ev, exit_long, exit_short, *, exit
     spc, okc, slc = chart.close_costs(stress)
     tr = K.run(chart.o, chart.h, chart.l, chart.c, chart.sp, chart.ok, atr, lo, sh, xl, xs, slip=slip, fill_at=fill_at, sp_close=spc, ok_close=okc, slip_close=slc, comm=chart.comm, allow_long=exit_rule["sides"] in ("both", "long"),
                allow_short=exit_rule["sides"] in ("both", "short"), opposite_exits=exit_rule["opposite_exits"], stop_mode=st["mode"], stop_mult=first_stop_mult(st), trigger_r=float(st.get("trigger_r", 1.0)), target_r=float(tg.get("r", 0.0)), stop_long=stop_long,
-               stop_short=stop_short, trail_as_is=bool(st.get("follow_as_is", False)), target_mode=tg["mode"], target_long=target_long, target_short=target_short, max_bars=exit_rule["max_bars"])
+               stop_short=stop_short, trail_as_is=bool(st.get("follow_as_is", False)), target_mode=tg["mode"], target_long=target_long, target_short=target_short, max_bars=exit_rule["max_bars"],
+               xq_long=xq_long, xq_short=xq_short, pb_mode=pbm, pb_level=float(em.get("level", 0.5)), pb_wait=int(em.get("wait", 5)))
     counts.update(tr.pop("skips"))
     counts["trades_taken"] = int(len(tr["r"]))
     atr = np.asarray(atr, np.float64)
@@ -190,13 +194,18 @@ def simulate(chart: ChartData, long_ev, short_ev, exit_long, exit_short, *, exit
     step = U.TF_SECONDS[chart.tf]
     fc = fill_at == "signal_close"
     # time of the fill: the close time of the signal bar in signal_close mode (its trade index ``ie`` is the signal bar), the open of the entry bar otherwise
-    tr["t_entry"] = t_all[tr["ie"]] + (step if fc else 0)
-    close_exit = np.isin(tr["reason"], (K.R_XCC, K.R_OWNC, K.R_TIME)) if fc else np.zeros(len(tr["ix"]), bool)
+    touch = pbm == "touch"                          # a limit fill inside the candle: the fill time is taken as the OPEN time of that candle (the time of the touch inside it is unknown)
+    tr["t_entry"] = t_all[tr["ie"]] + (step if fc and not touch else 0)
+    close_exit = np.isin(tr["reason"], (K.R_XCC, K.R_OWNC, K.R_TIME, K.R_STRUCT)) if fc else np.zeros(len(tr["ix"]), bool)
     tr["t_exit"] = t_all[tr["ix"]] + np.where(close_exit, step, 0)
     tr["zone"] = Z.zone_of_times(tr["t_entry"], chart.track)
     with np.errstate(invalid="ignore", divide="ignore"):
-        tr["stop_a"] = tr["dist"] / atr[tr["sig_i"]]
-    if fc:
+        tr["stop_a"] = tr["dist"] / atr[tr["ie"] if fc else tr["sig_i"]]       # signal_close: the ATR of the entry candle (it is the signal candle unless the entry mode is a pullback)
+    if fc and touch:                                 # limit fill at the open or the level of the entry candle: the spread of that candle, no "next open" comparison
+        tr["sp_cost"] = np.where(tr["side"] > 0, np.asarray(chart.sp)[tr["ie"]], np.where(close_exit, np.asarray(spc)[tr["ix"]], np.asarray(chart.sp)[tr["ix"]]))
+        tr["next_open_worse_r"] = np.full(len(tr["ie"]), np.nan)
+        tr["next_bar_not_at_close"] = np.full(len(tr["ie"]), np.nan)
+    elif fc:
         sp_in = np.asarray(spc)[tr["ie"]]
         sp_out = np.where(close_exit, np.asarray(spc)[tr["ix"]], np.asarray(chart.sp)[tr["ix"]])
         tr["sp_cost"] = np.where(tr["side"] > 0, sp_in, sp_out)
@@ -288,12 +297,22 @@ def unit_events(unit: U.Unit, chart: ChartData, htf: ChartData = None, *, cache:
         atr = atr_of(chart, an)
         if ak is not None:
             cache[ak] = atr
-    return {"lo": lo, "sh": sh, "xl": xl, "xs": xs, "stop_l": stop_l, "stop_s": stop_s, "tgt_l": tgt_l, "tgt_s": tgt_s, "atr": atr, "warmup": warmup_end(unit, chart, htf), "both_marks": both}
+    xq_l = xq_s = None
+    if "structure" in ex:                                             # Part S: chart-only, cached per chart and L
+        qk = None if cache is None else (chart.key, "xq", int(ex["structure"]["L"]))
+        if qk is not None and qk in cache:
+            xq_l, xq_s = cache[qk]
+        else:
+            xq_l, xq_s = STR.exit_arrays(chart.l, chart.h, chart.c, int(ex["structure"]["L"]))
+            if qk is not None:
+                cache[qk] = (xq_l, xq_s)
+    return {"lo": lo, "sh": sh, "xl": xl, "xs": xs, "stop_l": stop_l, "stop_s": stop_s, "tgt_l": tgt_l, "tgt_s": tgt_s, "atr": atr, "warmup": warmup_end(unit, chart, htf), "both_marks": both,
+            "xq_l": xq_l, "xq_s": xq_s}
 
 
 def run_unit(unit: U.Unit, chart: ChartData, htf: ChartData = None, *, stress: bool = False, cache: dict = None, compute=None) -> UnitRun:
     """The whole unit: components -> entry / exit events -> engine. ``cache`` (a dict) may be shared by units of the same instrument and bar size so that an indicator is computed once."""
     ev = unit_events(unit, chart, htf, cache=cache, compute=compute)
     tr, counts = simulate(chart, ev["lo"], ev["sh"], ev["xl"], ev["xs"], exit_rule=unit.exit, atr=ev["atr"], stop_long=ev["stop_l"], stop_short=ev["stop_s"], target_long=ev["tgt_l"],
-                          target_short=ev["tgt_s"], warmup=ev["warmup"], stress=stress, fill_at=unit.fill_at)
+                          target_short=ev["tgt_s"], warmup=ev["warmup"], stress=stress, fill_at=unit.fill_at, entry_mode=unit.entry_mode, xq_long=ev["xq_l"], xq_short=ev["xq_s"])
     return UnitRun(unit.unit_id, len(chart.t), ev["warmup"], tr, counts, stress, extra={"ev": ev})

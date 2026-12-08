@@ -180,6 +180,8 @@ def summary_text(notes: dict, run_id: str, period: str, list_sha: str, trades_sh
         head += "   sides %s only" % n["header_sides"]
     if n.get("header_frames"):
         head += "   frames %s" % n["header_frames"]
+    if n.get("header_entry"):
+        head += "   entry %s" % n["header_entry"]
     q = n.get("luck_share", 1.0)
     lines = [head,
              "unit list sha256 %s" % list_sha, "data hash %s | cost model %s" % ((n["data_hash_full"] or "no-manifest")[:16], n["cost_model"]), "data %s" % n["date_range"],
@@ -664,7 +666,7 @@ def run_level(list_path, sha256: str, out_root=None, *, period: str = "discovery
         raw_header = json.loads(Path(list_path).read_text(encoding="utf-8"))
     except Exception:                                                              # noqa: BLE001
         raw_header = {}
-    raw_header = {k: raw_header[k] for k in ("sides", "frames") if k in raw_header}      # only the small fields are kept
+    raw_header = {k: raw_header[k] for k in ("sides", "frames", "entry_mode") if k in raw_header}      # only the small fields are kept
     check_affordable(units, afford)                                                # refuses the whole list before any unit runs
     marker_dir = G.State(gate_state_dir).markers
     dh = DATA.data_hash()
@@ -834,6 +836,7 @@ def run_level(list_path, sha256: str, out_root=None, *, period: str = "discovery
              "luck_shortfall_share_max": float(np.max(sf)) if sf else float("nan"), "n_units_with_benchmark": len(sf), "n_sets": int(n_sets), "date_range": date_range,
              "luck_share": float(luck_share), "luck_n_sampled": est["n_sampled"], "luck_n_classified_outside_sample": int(sum(1 for x in luck_all if not x[7])), "luck_se": est["se"], "luck_lo90": est["lo90"], "luck_hi90": est["hi90"],
              "big_root": str(big_dir) if big_dir is not None else "", "merged_max_bytes": int(merged_max_bytes), "header_sides": raw_header.get("sides", ""), "header_frames": raw_header.get("frames", ""),
+             "header_entry": ("pullback level %g wait %d trigger %s" % (raw_header["entry_mode"]["level"], raw_header["entry_mode"]["wait"], raw_header["entry_mode"]["trigger"])) if raw_header.get("entry_mode") else "",
              "wall_seconds": round(time.time() - t_start, 1), "smoke": bool(smoke), "data_hash_full": dh, "cost_model": dl.COST_MODEL, "unit_list_sha256": list_sha,
              "trades_file": "tables/trades_classified_units.csv.gz", "trades_file_sha256": trades_sha, "registry_file": reg_path, "registry_rows": len(units), "workers": int(workers),
              "n_charts_history_start_differs": int(sum(1 for m in metas if m["history_start_differs"])), "n_units_zone1_empty_after_warmup": int(sum(m["n_zone1_empty"] for m in metas)),

@@ -6,6 +6,8 @@
   ways out     OPP (opposite signal), T2 (opposite signal or target 2 R), T3 (opposite signal or target 3 R)        -> 9 frames  <S>_<WAY>
   trailing     TR_<indicator> for the nine indicators whose roles.py zone type is ``trailing_band``, x {OPP, T2, T3, ONLY}   -> 36 frames  TR_<indicator>_<WAY>
                (first stop 1.5 x ATR(14); then the indicator's line trails it, E3; ONLY = the trade ends by that stop alone)
+plus four structure frames (Part S, round five; NOT among the 45, their own set ``struct``): XS5_OPP, XS5_ONLY, XS50_OPP, XS50_ONLY = fixed stop 1.5 x ATR(14) plus the structure exit of
+structure.py with L = 5 / 50 candles, with (OPP) or without (ONLY) the opposite signal; ONLY drops opposite signals, own exit marks and state exits as the ONLY frames above.
 plus frame OWN (not one of the 45): signal units of an indicator with its own stop / target levels (the list maker writes it as before, round three D3).
 F15_OPP is the standard frame of every list so far: applying it changes nothing in a unit.
 
@@ -40,6 +42,7 @@ class Frame:
     stop: str                  # F15 | F30 | BE | TR
     way: str                   # OPP | T2 | T3 | ONLY
     band: str = ""             # the indicator whose line trails the stop (TR_ frames)
+    swing: int = 0             # XS frames: the structure exit's swing length L (candles each side)
 
     @property
     def target(self) -> dict:
@@ -82,15 +85,23 @@ def _build() -> dict:
 
 FRAMES = _build()
 assert len(FRAMES) == 45
+STRUCT_IDS = ("XS5_OPP", "XS5_ONLY", "XS50_OPP", "XS50_ONLY")
+STRUCT_WAY_TEXT = {"OPP": "the opposite signal also closes (and reverses) the trade", "ONLY": "opposite signals are ignored: the trade ends by the stop or the structure exit"}
+STRUCT_FRAMES = {"XS%d_%s" % (L, w): Frame("XS%d_%s" % (L, w), "fixed stop 1.5 x ATR(14); structure exit (the close breaks the last confirmed swing of %d candles each side); %s" % (L, STRUCT_WAY_TEXT[w]), "F15", w, "", L)
+                 for L in (5, 50) for w in ("OPP", "ONLY")}
+assert tuple(STRUCT_FRAMES) == STRUCT_IDS
+ALL_FRAMES = {**FRAMES, **STRUCT_FRAMES}
 FRAME_IDS = tuple(FRAMES)
 REST_IDS = tuple(f for f in FRAME_IDS if f != BASE_ID)
-SETS = ("base", "rest", "all")
+SETS = ("base", "rest", "all", "struct")      # struct = the four structure frames (Part S) only; base / rest / all are the 45 of D-145 as before
 
 
 def frame_ids_for(frames: str, is_own_frame_spec: bool) -> list:
     """Frame ids of one spec for ``--frames``: base = F15_OPP (OWN for an OWN-frame spec), rest = the other 44 (nothing for an OWN-frame spec), all = both."""
     if frames not in SETS:
         raise ValueError("frames %r unknown (known: %s)" % (frames, ", ".join(SETS)))
+    if frames == "struct":
+        return [] if is_own_frame_spec else list(STRUCT_IDS)
     if is_own_frame_spec:
         return [OWN_ID] if frames in ("base", "all") else []
     return {"base": [BASE_ID], "rest": list(REST_IDS), "all": [BASE_ID] + list(REST_IDS)}[frames]
@@ -101,7 +112,7 @@ def apply_frame(d: dict, frame_id: str, *, band_warmup=None, lines: dict = None)
     component (TR frames); lines = line_keys()."""
     if frame_id in (BASE_ID, OWN_ID):
         return d
-    f = FRAMES[frame_id]
+    f = ALL_FRAMES[frame_id]
     d = json.loads(json.dumps(d))
     ex = d.setdefault("exit", {})
     if f.stop == "TR":
@@ -116,6 +127,8 @@ def apply_frame(d: dict, frame_id: str, *, band_warmup=None, lines: dict = None)
     else:
         ex["stop"] = dict(STOPS[f.stop])
     ex["target"] = f.target
+    if f.swing:
+        ex["structure"] = {"L": int(f.swing)}
     if f.only:
         ex["opposite_exits"] = False
         ex["own_exits"] = []

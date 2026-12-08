@@ -18,6 +18,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from pandas.api.types import union_categoricals
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
@@ -31,6 +32,38 @@ LARGE_R = 20.0          # a description threshold only; no rule of any list uses
 
 def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+TRADE_USECOLS = ["unit_id", "t_entry", "t_exit", "side", "r_after_commission", "exit_reason", "zone"]
+
+
+def read_trades(path, chunk: int = 2_000_000) -> pd.DataFrame:
+    """The per-trade file of a run, zones 1 to 3 only, read in chunks: only the columns this description uses, unit ids and exit reasons held as categories
+    (categories sorted, so a group-by gives the same order as on the strings). The same rows and values as reading the whole file and keeping zones 1 to 3
+    (I-067: a list of 27.8 million trades does not fit in memory as strings)."""
+    frames, uid, why = [], [], []
+    for ch in pd.read_csv(path, comment="#", usecols=TRADE_USECOLS, chunksize=chunk):
+        ch = ch[ch["zone"].isin([1, 2, 3])]
+        uid.append(pd.Categorical(ch["unit_id"].astype(object)))
+        why.append(pd.Categorical(ch["exit_reason"].astype(object)))
+        frames.append(ch.drop(columns=["unit_id", "exit_reason"]))
+    if not frames:
+        return pd.DataFrame(columns=TRADE_USECOLS)
+    tr = pd.concat(frames, ignore_index=True)
+    tr["unit_id"] = union_categoricals(uid, sort_categories=True)
+    tr["exit_reason"] = union_categoricals(why, sort_categories=True)
+    return tr
+
+
+def by_unit_category(tr: pd.DataFrame, of_unit) -> pd.Categorical:
+    """A per-trade category from a function of the unit id, computed once per distinct unit (sorted categories; a unit without a value gives a missing value)."""
+    cats = tr["unit_id"].cat.categories
+    vals = [of_unit(u) for u in cats]
+    names = sorted({v for v in vals if v is not None})
+    pos = {v: i for i, v in enumerate(names)}
+    code_of_cat = np.array([pos[v] if v is not None else -1 for v in vals] + [-1], dtype=np.int64)
+    codes = tr["unit_id"].cat.codes.to_numpy()
+    return pd.Categorical.from_codes(code_of_cat[np.where(codes < 0, len(cats), codes)], categories=names)
 
 
 def part_a(z: pd.DataFrame, lk: pd.DataFrame) -> pd.DataFrame:
@@ -79,11 +112,10 @@ def main():
         a = part_a(z, lk)
         a.to_csv(tabs / (tag + "_A_units_against_random.csv"), index=False)
         outputs.append(str(tabs / (tag + "_A_units_against_random.csv")))
-        tr = pd.read_csv(T / "trades_all_units.csv.gz", comment="#")
-        tr = tr[tr["zone"].isin([1, 2, 3])].copy()
+        tr = read_trades(T / "trades_all_units.csv.gz")
         r = tr["r_after_commission"].astype(float)
         tr["win"] = r > 0
-        tr["frame"] = tr["unit_id"].map(frame_of)
+        tr["frame"] = by_unit_category(tr, frame_of.get)
         tr["side_name"] = np.where(tr["side"] > 0, "buy", "sell")
         b1 = tr.groupby(["zone", "side_name"]).agg(trades=("win", "size"), winners_share=("win", "mean"), mean_r=("r_after_commission", "mean")).reset_index()
         tot = tr.groupby("zone")["win"].size()
@@ -106,7 +138,7 @@ def main():
         d = tr.groupby(["zone", "frame"]).agg(trades=("win", "size"), winners_share=("win", "mean"), mean_r=("r_after_commission", "mean"), stopped_share=("stopped", "mean")).reset_index()
         d.to_csv(tabs / (tag + "_D_by_frame.csv"), index=False)
         outputs.append(str(tabs / (tag + "_D_by_frame.csv")))
-        tr["inst"] = tr["unit_id"].str.split("|").str[1]
+        tr["inst"] = by_unit_category(tr, lambda u: u.split("|")[1])
         tr["large"] = r.abs() >= LARGE_R
         e1 = tr.groupby(["zone", "side_name"]).agg(trades=("win", "size"), mean_r=("r_after_commission", "mean"), median_r=("r_after_commission", "median"),
                                                  large_trades=("large", "sum")).reset_index()

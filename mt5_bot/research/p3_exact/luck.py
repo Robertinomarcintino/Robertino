@@ -391,12 +391,30 @@ def benchmark_unit(chart, atr, warmup_end: int, trades: dict, unit_id: str, tf: 
     return res
 
 
+def needs_frame_benchmark(unit) -> bool:
+    """R1 (round six, the lead's rule): the frame-exact benchmark (``benchmark_frame``) is for units with a NEW exit frame (the 44 of D-145 other than F15_OPP, the structure frames XS) or a pullback entry. Every other
+    unit, i.e. the standard frame F15_OPP, the OWN own-level frame, direction / zone units with their state exits, one-sided and same-size pair units with the default entry, keeps the benchmark of the main copy
+    (``benchmark_unit``: two seeds, stop_a pool, bar limit, independent candidates), so that the luck numbers of old lists stay reproducible. A unit is of an old frame when its exit block uses only what existed before
+    round four: the stop atr (ATR 14, 1.5), own_fixed or own_trailing; no target or an own_fixed target; the opposite signal closes; no structure exit."""
+    if unit.entry_mode_json:
+        return True
+    ex = unit.exit
+    st, tg = ex["stop"], ex["target"]
+    if "structure" in ex or not ex["opposite_exits"] or tg["mode"] not in ("none", "own_fixed"):
+        return True
+    if st["mode"] == "atr":
+        return not (int(st.get("atr_len", 14)) == 14 and float(st.get("mult", 1.5)) == 1.5)
+    return st["mode"] not in ("own_fixed", "own_trailing")
+
+
 def benchmark_frame(chart, ev: dict, exit_rule: dict, warmup_end: int, trades: dict, unit_id: str, tf: str, n_sets: int = N_SETS, base_seed: int = LUCK_SEED) -> dict:
     """F1: the benchmark sets of one unit through the unit's OWN exit frame (``_bench_frame``, the same kernel as the unit). ``ev`` = engine.unit_events of the unit (ATR of the first stop, own / band
     levels), ``exit_rule`` = the unit's normalised exit rule. Only fill_at signal_close (the owner's definition); the earlier benchmark_unit remains for next_open. Same result dict as benchmark_unit
     (p_luck, per-zone counted chance first: p_count_product, then the bell-shape and the old joint share)."""
     t0 = time.time()
     from .units import TF_SECONDS
+    if int(exit_rule.get("max_bars", 0)) > 0:                       # R7: refused, not silently ignored (the list maker never writes a bar limit; the earlier benchmark did not honour one either)
+        raise ValueError("benchmark_frame: unit %s has max_bars %d; the frame-exact benchmark does not honour a bar limit of the unit and refuses it" % (unit_id, int(exit_rule["max_bars"])))
     n = len(chart.t)
     res = {"unit_id": unit_id, "n_sets": 0, "p_luck": 0.0, "per_zone": {}, "classified": np.zeros(0, bool), "seeds": [], "shortfall_share": np.nan, "seconds": 0.0, "reason": "",
            "p_zone_product": 0.0, "p_emp_product": 0.0, "p_count_product": 0.0, "hold_pool": ""}

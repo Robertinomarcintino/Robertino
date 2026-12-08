@@ -57,7 +57,7 @@ def test_close_back_touch_and_close_back_in_the_same_candle():
     assert len(r["r"]) == 1 and r["sig_i"][0] == 3 and r["ie"][0] == 4 and r["ix"][0] == 6 and r["side"][0] == 1
     assert r["fill"][0] == pytest.approx(101.7) and r["dist"][0] == pytest.approx(2.0) and r["exit_px"][0] == pytest.approx(99.7) and r["r"][0] == pytest.approx(-1.0)
     s = r["skips"]
-    assert (s["pullback_waits_started"], s["pullback_missed"], s["pullback_cancelled_by_opposite"], s["pullback_restarted"]) == (1, 0, 0, 0)
+    assert (s["pullback_waits_started"], s["pullback_missed"], s["pullback_cancelled"], s["pullback_restarted"]) == (1, 0, 0, 0)
 
 
 def test_touch_then_close_back_two_candles_later():
@@ -94,7 +94,7 @@ def test_opposite_mark_cancels_the_wait_and_starts_its_own_wait():
     assert len(r["r"]) == 1 and r["side"][0] == -1 and r["sig_i"][0] == 5 and r["ie"][0] == 6 and r["fill"][0] == pytest.approx(100.5)
     assert r["exit_px"][0] == pytest.approx(102.5) and r["r"][0] == pytest.approx(-1.0)
     s = r["skips"]
-    assert (s["pullback_waits_started"], s["pullback_cancelled_by_opposite"], s["pullback_restarted"], s["pullback_missed"]) == (2, 1, 0, 0)
+    assert (s["pullback_waits_started"], s["pullback_cancelled"], s["pullback_restarted"], s["pullback_missed"]) == (2, 1, 0, 0)
 
 
 def test_new_same_side_mark_restarts_the_wait_with_a_new_level_and_window():

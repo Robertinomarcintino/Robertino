@@ -157,7 +157,7 @@ def run_groups(tmp_path, name, p, sha, charts, **kw):
 
 def tables_of(out):
     d = Path(out["run_dir"])
-    names = ["unit_zone_rows.part001.csv.gz", "unit_summary.part001.csv.gz", "classified_full_stats.csv", "classified_by_year.csv", "luck_by_unit.part001.csv.gz", "unit_errors.csv", "trades_all_units.csv.gz"]
+    names = ["unit_zone_rows.csv", "unit_summary.csv", "classified_full_stats.csv", "classified_by_year.csv", "luck_by_unit.csv", "unit_errors.csv", "trades_all_units.csv.gz"]
     t = {n: (d / "tables" / n).read_bytes() for n in names}
     t["registry"] = Path(out["registry_file"]).read_bytes()
     return t
@@ -182,7 +182,7 @@ def test_groups_are_sorted_parts_exist_and_the_done_record_checks_out(tmp_path):
     assert len(lines) == 5 and "units done" in lines[-1] and "left" in lines[-1]                       # C9
     assert out["n_units_run"] == 5 and out["n_units_error"] == 1
     sm = RL.read_merged(d / "tables", "unit_summary")
-    assert "seconds" not in sm.columns and (d / "tables" / "unit_seconds.part001.csv.gz").exists()
+    assert "seconds" not in sm.columns and (d / "tables" / "unit_seconds.csv").exists()
 
 
 def test_interrupted_run_continues_and_gives_byte_identical_tables(tmp_path):

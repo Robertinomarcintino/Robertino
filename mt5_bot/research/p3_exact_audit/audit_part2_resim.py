@@ -7,6 +7,9 @@ states, own levels). The turning of these arrays into entries and exits is done 
 the close of the signal candle, the stop of 1.5 x ATR(14) with an ATR computed here, own fixed levels, own trailing line, close and reverse at the opposite signal, own exit mark, state exit.
 Entries of the kinds "zone" and "any" take the engine's event arrays (a table look-up of the event names), the two other kinds are derived here and compared with the engine's arrays.
 
+Round six (part E): the break-even stop, the trailing-band stop (the line read at each close) and the r-multiple target are plain loops here too, from the briefs (frames F15/F30/BE, TR_*, T2/T3, the ONLY frames through the exit
+rule's fields), cross-checked against the kernel on random candles for all 45 frames (tests/test_p3_exact_audit_resim.py).
+
 Zone 1 only: the candles of zones 2 and 3 may not be read again (marker spent).
 All units of the list have one bar size. Usage: python audit_part2_resim.py <run_dir> <units.json> <list sha256> <out_dir>"""
 import json
@@ -133,8 +136,12 @@ def walk(n, o, h, l, c, sp, spc, okc, atr, lo, sh, xl, xs, warm, ex, st_l, st_s,
     """One setup over the candles. Returns the list of finished trades (signal index, side, exit index, fill, stop distance, exit price, reason).
     em = the unit's pullback entry mode (None = fill at the close of the signal candle); qfl / qfs = the structure exit flags of swing_exit_flags (None = no structure exit)."""
     mode, tmode = ex["stop"]["mode"], ex["target"]["mode"]
-    assert mode in ("atr", "own_fixed", "own_trailing"), "stop mode %s is not in this audit" % mode
-    mult = float(ex["stop"].get("mult", 1.5))
+    assert mode in ("atr", "breakeven", "trail_band", "own_fixed", "own_trailing"), "stop mode %s is not in this audit" % mode
+    assert tmode in ("none", "own_fixed", "r_multiple"), "target mode %s is not in this audit" % tmode
+    atr_like = mode in ("atr", "breakeven", "trail_band")                  # round six (part E): first stop = mult x ATR(14) of the signal candle; R = that distance
+    mult = float((ex["stop"]["init"] if mode == "trail_band" else ex["stop"]).get("mult", 1.5))
+    trig_r = float(ex["stop"].get("trigger_r", 1.0))                      # break-even: once a candle has reached fill +/- trig_r x R the stop is the fill price from the NEXT candle on
+    r_tgt = float(ex["target"].get("r", 0.0))                             # r_multiple target: fill +/- r x R
     as_is = bool(ex["stop"].get("follow_as_is", False))
     buy_ok, sell_ok = ex["sides"] in ("both", "long"), ex["sides"] in ("both", "short")
     opp = bool(ex["opposite_exits"])
@@ -144,7 +151,7 @@ def walk(n, o, h, l, c, sp, spc, okc, atr, lo, sh, xl, xs, warm, ex, st_l, st_s,
 
     def open_checks(new, f, kk, ok_here):
         """The entry checks at candle kk with fill price f; returns (stop distance, stop price, target) or None (counted)."""
-        if mode == "atr":
+        if atr_like:
             a = atr[kk]
             if not (fin(a) and a > 0):
                 not_taken["ATR not defined"] += 1
@@ -153,7 +160,7 @@ def walk(n, o, h, l, c, sp, spc, okc, atr, lo, sh, xl, xs, warm, ex, st_l, st_s,
             not_taken["entry-hour spread test not met at the close"] += 1
             return None
         t_ = None
-        if mode == "atr":
+        if atr_like:
             d_ = mult * atr[kk]
             s_ = f - new * d_
         else:
@@ -166,7 +173,9 @@ def walk(n, o, h, l, c, sp, spc, okc, atr, lo, sh, xl, xs, warm, ex, st_l, st_s,
                 not_taken["own stop level on the wrong side"] += 1
                 return None
             s_ = lv
-        if tmode == "own_fixed":
+        if tmode == "r_multiple":
+            t_ = f + new * r_tgt * d_
+        elif tmode == "own_fixed":
             tv = tg_l[kk] if new > 0 else tg_s[kk]
             if not fin(tv):
                 not_taken["own target level missing"] += 1
@@ -176,6 +185,13 @@ def walk(n, o, h, l, c, sp, spc, okc, atr, lo, sh, xl, xs, warm, ex, st_l, st_s,
                 return None
             t_ = tv
         return d_, s_, t_
+
+    def band_read(kk):
+        """trail_band: the line of candle kk is read at its close; it becomes the stop (for the later candles) when it is defined, on the protective side of that close and better than the stop; never moved back."""
+        nonlocal stop, moved
+        lv_ = st_l[kk] if pos > 0 else st_s[kk]
+        if fin(lv_) and ((pos > 0 and lv_ < c[kk] and lv_ > stop) or (pos < 0 and lv_ > c[kk] and lv_ < stop)):
+            stop, moved = lv_, True
 
     for k in range(n):
         if pos > 0:                                                    # an open buy inside candle k (bid prices)
@@ -192,6 +208,11 @@ def walk(n, o, h, l, c, sp, spc, okc, atr, lo, sh, xl, xs, warm, ex, st_l, st_s,
                 lv = st_l[k]
                 if fin(lv) and ((as_is and lv != stop) or lv > stop):
                     stop, moved = lv, True
+            elif mode == "breakeven":
+                if not moved and h[k] >= fill + trig_r * dist:
+                    stop, moved = fill, True
+            elif mode == "trail_band":
+                band_read(k)
         elif pos < 0:                                                  # an open sell inside candle k (ask = bid + spread of the candle)
             if o[k] + sp[k] >= stop:
                 out.append((sig, -1, k, fill, dist, o[k] + sp[k], "gap_stop"))
@@ -206,6 +227,11 @@ def walk(n, o, h, l, c, sp, spc, okc, atr, lo, sh, xl, xs, warm, ex, st_l, st_s,
                 lv = st_s[k]
                 if fin(lv) and ((as_is and lv != stop) or lv < stop):
                     stop, moved = lv, True
+            elif mode == "breakeven":
+                if not moved and l[k] <= fill - trig_r * dist:
+                    stop, moved = fill, True
+            elif mode == "trail_band":
+                band_read(k)
         if wait is not None and pos == 0:                              # pullback wait: is the level touched inside candle k?
             side, s0, lvl, touched = wait
             hit = (l[k] <= lvl) if side > 0 else (h[k] + sp[k] >= lvl)
@@ -229,6 +255,8 @@ def walk(n, o, h, l, c, sp, spc, okc, atr, lo, sh, xl, xs, warm, ex, st_l, st_s,
                         elif pos < 0 and h[k] + sp[k] >= stop:
                             out.append((sig, -1, k, fill, dist, stop, "stop"))
                             pos = 0
+                        elif mode == "trail_band":                     # the line of the fill candle is read at its close and works from the next candle
+                            band_read(k)
         if k <= warm:
             continue
         if em is not None and wait is not None and pos == 0 and k > wait[1]:        # R4 (round six): the wait is cancelled by every event that would close a trade of its side at this close: own exit mark / state
@@ -280,6 +308,8 @@ def walk(n, o, h, l, c, sp, spc, okc, atr, lo, sh, xl, xs, warm, ex, st_l, st_s,
                 r_ = open_checks(new, f, k, okc[k])
                 if r_ is not None:
                     pos, fill, (dist, stop, tgt), moved, sig = new, f, r_, False, k
+                    if mode == "trail_band":                                   # the fill candle's own line is read at its close (the fill)
+                        band_read(k)
         if em is not None and em["trigger"] == "close_back" and wait is not None and pos == 0 and wait[1] < k and wait[3]:
             if ((wait[0] > 0 and c[k] > wait[2]) or (wait[0] < 0 and c[k] < wait[2])) and k == n - 1:     # R5
                 not_taken["signal on the last candle of the data"] += 1
@@ -289,6 +319,8 @@ def walk(n, o, h, l, c, sp, spc, okc, atr, lo, sh, xl, xs, warm, ex, st_l, st_s,
                 r_ = open_checks(wait[0], f, k, okc[k])
                 if r_ is not None:
                     pos, fill, (dist, stop, tgt), moved, sig = wait[0], f, r_, False, wait[1]
+                    if mode == "trail_band":
+                        band_read(k)
                     wait = None
         if wait is not None and k >= wait[1] + em["wait"]:             # the window ends without an entry
             PB_COUNT["missed"] += 1
@@ -336,7 +368,7 @@ for sym in sorted(by_sym):
     for u in by_sym[sym]:
         ex = u.exit
         assert u.fill_at == "signal_close" and int(ex["max_bars"]) == 0
-        assert int(ex["stop"].get("atr_len", 14)) == 14
+        assert int((ex["stop"]["init"] if ex["stop"]["mode"] == "trail_band" else ex["stop"]).get("atr_len", 14)) == 14
         hch = None
         if u.htf:                                                      # pairs with the filter on the larger bar size (round five, part M)
             if u.htf not in hcharts:

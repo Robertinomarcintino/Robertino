@@ -158,7 +158,12 @@ def test_per_trade_file_is_one_compressed_file_with_its_hash_in_run_json(flat_ru
     for _, row in s.iterrows():
         g = df[df["unit_id"] == row["unit_id"]]
         assert len(g) == int(row["trades_total"])
-    assert "NODATA" not in " ".join(df["unit_id"].astype(str))
+        if len(g):                                                      # R6 (round six): the per-trade assertions of the first version, restored
+            assert (g["t_signal"] < g["t_entry"]).all() and (g["t_entry"] <= g["t_exit"]).all()          # the entry is at the open of a later bar than the signal
+            assert np.allclose(g["r_before_commission"] - g["r_after_commission"], 0.01 / g["stop_distance"], rtol=1e-5)
+            assert set(g["zone"]) <= {1, 2, 3} and set(g["side"]) <= {-1, 1}
+            assert (g["exit_reason"].map(lambda x: isinstance(x, str))).all()
+    assert df["unit_id"].isin(s["unit_id"]).all() and "NODATA" not in " ".join(df["unit_id"].astype(str))
     # deterministic bytes: the same trades give the same file (no time stamp in the gzip header)
     again = RL.write_trade_file([df.assign(unit_id=df["unit_id"])], tmp / "again.csv.gz", "x")
     again2 = RL.write_trade_file([df.assign(unit_id=df["unit_id"])], tmp / "again2.csv.gz", "x")

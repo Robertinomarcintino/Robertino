@@ -1,0 +1,14 @@
+10:42:10 run P3-0229 started (smoke=False), 79977 units in 53 groups, workers 3, list 75a0372cf48a8908
+10:45:44 group 1/53 AUDCAD D1 - done: 1509 units (0 classified, 0 errors, 209s); units done 1509/79977, about 11121 s left
+10:46:20 group 2/53 AUDCHF D1 - done: 1509 units (0 classified, 0 errors, 241s); units done 3018/79977, about 6365 s left
+10:46:37 group 3/53 AUDJPY D1 - done: 1509 units (0 classified, 0 errors, 259s); units done 4527/79977, about 4444 s left
+10:49:26 group 4/53 AUS200 D1 - done: 1509 units (0 classified, 0 errors, 166s); units done 6036/79977, about 5341 s left
+10:51:30 group 5/53 AUDNZD D1 - done: 1509 units (0 classified, 0 errors, 331s); units done 7545/79977, about 5373 s left
+10:52:52 group 6/53 BTCAUD D1 - done: 1509 units (0 classified, 0 errors, 203s); units done 9054/79977, about 5024 s left
+10:53:58 group 7/53 AUDUSD D1 - done: 1509 units (0 classified, 0 errors, 450s); units done 10563/79977, about 4652 s left
+10:58:21 group 8/53 CADJPY D1 - done: 1509 units (0 classified, 0 errors, 316s); units done 12072/79977, about 5458 s left
+11:00:28 group 9/53 CADCHF D1 - done: 1509 units (0 classified, 0 errors, 531s); units done 13581/79977, about 5364 s left
+11:00:32 group 10/53 Copper D1 - done: 1509 units (0 classified, 0 errors, 129s); units done 15090/79977, about 4738 s left
+11:02:05 group 11/53 CHFJPY D1 - done: 1509 units (0 classified, 0 errors, 481s); units done 16599/79977, about 4562 s left
+11:03:26 group 12/53 EURAUD D1 - done: 1509 units (0 classified, 0 errors, 175s); units done 18108/79977, about 4359 s left
+11:04:32 group 13/53 EURCAD D1 - done: 1509 units (0 classified, 0 errors, 231s); units done 19617/79977, about 4126 s left

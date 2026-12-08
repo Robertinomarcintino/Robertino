@@ -118,3 +118,32 @@ def test_instrument_batches(tmp_path):
         assert (got["unit_id"].astype(object).to_numpy() == sel["unit_id"].to_numpy()).all()
         rows += len(got)
     assert rows == int(ref_inst.notna().sum())
+
+
+def _plain_stats(p):
+    from research.p3_exact_audit import run_audits as RA
+    tr = pd.read_csv(p, comment="#")
+    tr = tr[tr["zone"].isin([1, 2, 3])]
+    tr = tr.assign(week=pd.to_datetime(tr["t_entry"], unit="s").dt.to_period("W-SUN"))
+    return RA._unit_zone_stats(tr[["unit_id", "zone", "week", "r_after_commission"]])
+
+
+def test_part3_blocks_equal_whole_file(tmp_path):
+    from research.p3_exact_audit import run_audits as RA
+    df = make(tmp_path / "x.csv.gz", n=6000)
+    srt = df.sort_values("unit_id", kind="stable")                    # the runner writes the trades of one unit together
+    p = tmp_path / "sorted.csv.gz"
+    with gzip.open(p, "wt") as f:
+        f.write("# run P3-9999\n")
+        srt.to_csv(f, index=False)
+    ref = _plain_stats(p).sort_values(["unit_id", "zone"]).reset_index(drop=True)
+    for chunk in (13, 700, 100_000):
+        got = RA._stats_by_unit_blocks(p, chunk=chunk).sort_values(["unit_id", "zone"]).reset_index(drop=True)
+        assert list(got.columns) == list(ref.columns)
+        assert len(got) == len(ref)
+        for c in ref.columns:
+            a, b = got[c].to_numpy(), ref[c].to_numpy()
+            assert ((a == b) | (pd.isna(a) & pd.isna(b))).all(), c      # exact, not close
+    pytest_raises = __import__("pytest").raises
+    with pytest_raises(RA._NotContiguous):                            # units interleaved: the blocks method refuses, the caller falls back to the whole file
+        RA._stats_by_unit_blocks(tmp_path / "x.csv.gz", chunk=700)

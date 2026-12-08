@@ -28,28 +28,67 @@ def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def part3(run_dir: Path, out: Path) -> dict:
-    # zones 1 to 3 only (the rows of other zones never reach the comparison table), read in chunks with the four columns used (I-067); the week of the entry is computed per chunk and kept as its integer
-    # ordinal (the same grouping as the period itself; the weeks since 1970 fit in four bytes), the unit ids as categories with sorted categories
-    def _week(ch):
-        wk = pd.to_datetime(ch["t_entry"], unit="s").dt.to_period("W-SUN")        # weeks Monday to Sunday, week of the entry
-        return pd.DataFrame({"unit_id": ch["unit_id"], "zone": small_int(ch["zone"]), "r_after_commission": ch["r_after_commission"],
-                             "week": wk.array.asi8.astype("int32")})
-
-    tr = read_trades_lean(run_dir / "tables" / "trades_all_units.csv.gz", ["unit_id", "t_entry", "zone", "r_after_commission"], zones=(1, 2, 3), cat_cols=("unit_id",), prep=_week)
-    cats = tr["unit_id"].cat.categories
-    tr["unit_id"] = tr["unit_id"].cat.codes.to_numpy()                          # integer codes: groups in order of first appearance, as on the strings; sorted categories give the string order
-    z = pd.read_csv(run_dir / "tables" / "unit_zone_rows.csv", comment="#")
-    z = z[z["zone"].astype(str).isin(["1", "2", "3"])].copy()
-    z["zone"] = z["zone"].astype(int)
+def _unit_zone_stats(tr: pd.DataFrame) -> pd.DataFrame:
+    """Per unit and zone: trade count, mean R, weeks counted, weekly mean and spread, weekly t. `tr`: unit_id, zone, week (any integer for the week), r_after_commission, in file order."""
     ws = tr.groupby(["unit_id", "zone", "week"], sort=False)["r_after_commission"].sum()
     g = ws.groupby(level=[0, 1])
     wk = pd.DataFrame({"n_weeks_a": g.size(), "w_mean": g.mean(), "w_sd": g.std(ddof=1)})
     wk["t_a"] = wk["w_mean"] / (wk["w_sd"] / np.sqrt(wk["n_weeks_a"]))
     wk.loc[(wk["n_weeks_a"] < 10) | ~(wk["w_sd"] > 0), "t_a"] = np.nan
     b = tr.groupby(["unit_id", "zone"], sort=False)["r_after_commission"].agg(n_a="size", mean_a="mean")
-    a = b.join(wk).reset_index()
-    a["unit_id"] = pd.Series(cats[a["unit_id"].to_numpy()])
+    return b.join(wk).reset_index()
+
+
+def _week_frame(ch: pd.DataFrame) -> pd.DataFrame:
+    """The four columns used, the week of the entry (weeks Monday to Sunday) as its integer ordinal: the same grouping as the period itself, and the weeks since 1970 fit in four bytes."""
+    wk = pd.to_datetime(ch["t_entry"], unit="s").dt.to_period("W-SUN")
+    return pd.DataFrame({"unit_id": ch["unit_id"], "zone": small_int(ch["zone"]), "r_after_commission": ch["r_after_commission"], "week": wk.array.asi8.astype("int32")})
+
+
+class _NotContiguous(Exception):
+    pass
+
+
+def _stats_by_unit_blocks(path: Path, chunk: int = 2_000_000) -> pd.DataFrame:
+    """The statistics of every unit and zone, computed block by block over the units of the file (I-067): the runner writes the trades of one unit together, so a block of complete units gives the same
+    groups, in the same row order, as the whole file would, and every sum, mean and spread is the same number. Raises _NotContiguous if the rows of a unit are not together."""
+    parts, finished, pending = [], set(), None
+    for ch in pd.read_csv(path, comment="#", usecols=["unit_id", "t_entry", "zone", "r_after_commission"], chunksize=chunk):
+        ch = _week_frame(ch[ch["zone"].isin([1, 2, 3])])
+        if pending is not None:
+            ch, pending = pd.concat([pending, ch], ignore_index=True), None
+        if ch.empty:
+            continue
+        u = ch["unit_id"].to_numpy()
+        starts = np.flatnonzero(np.concatenate([[True], u[1:] != u[:-1]]))
+        if len(starts) != len(set(u[starts])) or finished.intersection(u[starts]):
+            raise _NotContiguous
+        cut = int(starts[-1])                                        # the last unit may go on in the next chunk: keep it back
+        pending = ch.iloc[cut:]
+        if cut:
+            finished.update(u[starts[:-1]])
+            parts.append(_unit_zone_stats(ch.iloc[:cut]))
+    if pending is not None:
+        if finished.intersection(pending["unit_id"].unique()):
+            raise _NotContiguous
+        parts.append(_unit_zone_stats(pending))
+    return pd.concat(parts, ignore_index=True)
+
+
+def part3(run_dir: Path, out: Path) -> dict:
+    # zones 1 to 3 only (the rows of other zones never reach the comparison table), the four columns used, read in chunks (I-067)
+    path = run_dir / "tables" / "trades_all_units.csv.gz"
+    try:
+        a = _stats_by_unit_blocks(path)
+    except _NotContiguous:                                           # rows of a unit not together: the whole file at once, the unit ids as categories with sorted categories (codes: groups in order of first appearance)
+        tr = read_trades_lean(path, ["unit_id", "t_entry", "zone", "r_after_commission"], zones=(1, 2, 3), cat_cols=("unit_id",), prep=_week_frame)
+        cats = tr["unit_id"].cat.categories
+        tr["unit_id"] = tr["unit_id"].cat.codes.to_numpy()
+        a = _unit_zone_stats(tr)
+        a["unit_id"] = pd.Series(cats[a["unit_id"].to_numpy()])
+    z = pd.read_csv(run_dir / "tables" / "unit_zone_rows.csv", comment="#")
+    z = z[z["zone"].astype(str).isin(["1", "2", "3"])].copy()
+    z["zone"] = z["zone"].astype(int)
     m = z.merge(a, on=["unit_id", "zone"], how="left")
     m["n_a"] = m["n_a"].fillna(0).astype(int)
     need = m["min_trades"].astype(int)

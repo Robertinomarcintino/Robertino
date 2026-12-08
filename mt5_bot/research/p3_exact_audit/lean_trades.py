@@ -41,9 +41,8 @@ def by_unit_category(tr: pd.DataFrame, of_unit, col: str = "unit_id") -> pd.Cate
     vals = [of_unit(u) for u in cats]
     names = sorted({v for v in vals if v is not None})
     pos = {v: i for i, v in enumerate(names)}
-    code_of_cat = np.array([pos[v] if v is not None else -1 for v in vals] + [-1], dtype=np.int64)
-    codes = tr[col].cat.codes.to_numpy()
-    return pd.Categorical.from_codes(code_of_cat[np.where(codes < 0, len(cats), codes)], categories=names)
+    code_of_cat = np.array([pos[v] if v is not None else -1 for v in vals] + [-1], dtype=np.int32 if len(names) > 30_000 else np.int16)    # the last entry is the code of a missing unit (-1 indexes it)
+    return pd.Categorical.from_codes(code_of_cat[tr[col].cat.codes.to_numpy()], categories=names)
 
 
 def small_int(s: pd.Series) -> pd.Series:

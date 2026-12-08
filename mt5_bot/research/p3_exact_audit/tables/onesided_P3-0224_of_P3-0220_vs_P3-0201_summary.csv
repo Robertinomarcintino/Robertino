@@ -1,0 +1,19 @@
+item,value
+units in the one-sided list,3710
+units without a matching unit in the list of both sides,0
+"trades of the one-sided run, zones 1 to 3",385798
+trades of the side 'short' in the run of both sides (matched units),385798
+trades found in both,385798
+trades only in the one-sided run,0
+trades only in the run of both sides,0
+trades found in both and equal in every compared field,385798
+field differs: t_entry,0
+field differs: t_exit,0
+field differs: side,0
+field differs: fill,0
+field differs: exit_price,0
+field differs: stop_distance,0
+field differs: r_before_commission,0
+field differs: r_after_commission,0
+field differs: zone,0
+exit reason label differs (reported apart),0

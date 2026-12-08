@@ -1,0 +1,34 @@
+{
+  "run_id": "P3-0224",
+  "started_utc": "2026-12-08T10:15:17Z",
+  "script": "research/p3_exact_audit/onesided_vs_both.py",
+  "arguments": [
+    "runs/P3-0220",
+    "/home/user/exact_lists/EX07c/units_EX07-A-D1-LONG-SELLS.json",
+    "40c34ce3874f7338fdd79ed86cb959ab3e0b213207994dea7ec273b77f6d4a1b",
+    "runs/P3-0201",
+    "/home/user/exact_lists/EX01/units_EX01-A-D1-LONG.json",
+    "4b941eabd92ee36d029e4270c64fd95ab6897f4a46ffd15bd71499aa401aac8b"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "c45e323ee7f5ec5b6e0c4e7d6229051bb56e2a7d",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/onesided_P3-0224_of_P3-0220_vs_P3-0201_summary.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/onesided_P3-0224_of_P3-0220_vs_P3-0201_by_zone.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/onesided_P3-0224_of_P3-0220_vs_P3-0201_summary.txt"
+  ],
+  "finished_utc": "2026-12-08T10:15:20Z",
+  "notes": {
+    "one_sided_run": "P3-0220",
+    "both_sides_run": "P3-0201",
+    "side": "short",
+    "counted": false,
+    "candles_read": false,
+    "one_sided_trades_sha256": "d9f361ed2b438fbdc9eed39c4cb2eeeb0796f238105a9b81c1e094bec6e06570",
+    "both_sides_trades_sha256": "3f2aa2653557068ab69c2d785f8f4a4d35e6ce0830590b85f03a2703e085d005",
+    "wall_seconds": 3.3
+  }
+}

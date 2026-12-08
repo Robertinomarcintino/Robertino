@@ -44,7 +44,7 @@ foot = "run %s | data %s | %s | cost model %s | %s | copy not compared with the 
 TF = h.get("bar_size", "D1")
 CANDLES = {"D1": "daily", "H4": "4-hour", "H1": "hourly", "M15": "15-minute"}.get(TF, TF)
 NEED = int(z["min_trades"].astype(int).max())
-w("# Result of list %s: each indicator alone, %s candles\n" % (run["exact"]["addendum_id"], CANDLES))
+w("# Result of list %s: each indicator alone%s, %s candles\n" % (run["exact"]["addendum_id"], {"long": ", buys only", "short": ", sells only"}.get(h.get("sides", "both"), ""), CANDLES))
 w("Every number on this page is read from the stored tables of run %s. Label of every table: **copy not compared with the chart platform** (run log I-057).\n" % run["run_id"])
 w("## 1. The count\n")
 w("| | |\n|---|---|")
@@ -83,21 +83,40 @@ dd = pd.DataFrame({"enough": enough, "pos": enough & pos, "cls": cls}).join(m)
 for ind, g in dd.groupby("indicator"):
     w("| %s | %d | %d | %d | %d |" % (names[ind], len(g), int(g.enough.sum()), int(g.pos.sum()), int(g.cls.sum())))
 w("\nAn indicator with 0 in the third column gave fewer than %d trades in at least one period on %s candles; it cannot pass on these candles whatever its quality.\n" % (NEED, CANDLES))
-w("## 4. Buys and sells, all setups together\n")
-w("Average result per trade in R after costs.\n")
-w("| Period | Buys | Sells |\n|---|---|---|")
-bs = tr.pivot_table(index="zone", columns="side", values="r_after_commission", aggfunc="mean")
-for k in (1, 2, 3):
-    w("| %d | %+.3f | %+.3f |" % (k, bs.loc[k, 1], bs.loc[k, -1]))
-w("\nInstruments where the BUY trades of all setups together earned in all three periods:\n")
-w("| Instrument | Buys, periods 1 / 2 / 3 | Sells, periods 1 / 2 / 3 |\n|---|---|---|")
-bi = tr.pivot_table(index="instrument", columns=["side", "zone"], values="r_after_commission", aggfunc="mean")
-good = bi[(bi[1] > 0).all(axis=1)]
-for sym, r in good.sort_values((1, 3), ascending=False).iterrows():
-    w("| %s | %s | %s |" % (sym, " / ".join("%+.2f" % r[(1, k)] for k in (1, 2, 3)), " / ".join("%+.2f" % r[(-1, k)] for k in (1, 2, 3))))
-ns = bi[(bi[-1] > 0).all(axis=1)]
-w("\nInstruments where the SELL trades earned in all three periods: %s.\n" % (", ".join(ns.index) if len(ns) else "none"))
-w("This table is a description of what the run shows, not a tested setup: the setups of this list trade both sides. Buying instruments that rose is what random buys also earn; a buy-only list has to be shown next to its own luck number.\n")
+ONE = h.get("sides", "both")
+if ONE == "both":
+    w("## 4. Buys and sells, all setups together\n")
+    w("Average result per trade in R after costs.\n")
+    w("| Period | Buys | Sells |\n|---|---|---|")
+    bs = tr.pivot_table(index="zone", columns="side", values="r_after_commission", aggfunc="mean")
+    for k in (1, 2, 3):
+        w("| %d | %+.3f | %+.3f |" % (k, bs.loc[k, 1], bs.loc[k, -1]))
+    w("\nInstruments where the BUY trades of all setups together earned in all three periods:\n")
+    w("| Instrument | Buys, periods 1 / 2 / 3 | Sells, periods 1 / 2 / 3 |\n|---|---|---|")
+    bi = tr.pivot_table(index="instrument", columns=["side", "zone"], values="r_after_commission", aggfunc="mean")
+    good = bi[(bi[1] > 0).all(axis=1)]
+    for sym, r in good.sort_values((1, 3), ascending=False).iterrows():
+        w("| %s | %s | %s |" % (sym, " / ".join("%+.2f" % r[(1, k)] for k in (1, 2, 3)), " / ".join("%+.2f" % r[(-1, k)] for k in (1, 2, 3))))
+    ns = bi[(bi[-1] > 0).all(axis=1)]
+    w("\nInstruments where the SELL trades earned in all three periods: %s.\n" % (", ".join(ns.index) if len(ns) else "none"))
+    w("This table is a description of what the run shows, not a tested setup: the setups of this list trade both sides. Buying instruments that rose is what random buys also earn; a buy-only list has to be shown next to its own luck number.\n")
+else:
+    sd, word, words = (1, "buy", "buys") if ONE == "long" else (-1, "sell", "sells")
+    w("## 4. All setups together (this list trades the %s only)\n" % words)
+    w("Average result per trade in R after costs.\n")
+    w("| Period | %s |\n|---|---|" % words.capitalize())
+    bs = tr.pivot_table(index="zone", columns="side", values="r_after_commission", aggfunc="mean")
+    for k in (1, 2, 3):
+        w("| %d | %+.3f |" % (k, bs.loc[k, sd]))
+    bi = tr.pivot_table(index="instrument", columns=["side", "zone"], values="r_after_commission", aggfunc="mean")
+    good = bi[(bi[sd] > 0).all(axis=1)] if sd in bi.columns.get_level_values(0) else bi.iloc[0:0]
+    w("\nInstruments where the %s of all setups together earned in all three periods:\n" % words)
+    w("| Instrument | %s, periods 1 / 2 / 3 |\n|---|---|" % words.capitalize())
+    for sym, r in good.sort_values((sd, 3), ascending=False).iterrows():
+        w("| %s | %s |" % (sym, " / ".join("%+.2f" % r[(sd, k)] for k in (1, 2, 3))))
+    if len(good) == 0:
+        w("| none | |")
+    w("\nThis table is a description of what the run shows, not a tested setup. Each setup of this list was judged against random %s on the same instrument (section 1).\n" % words)
 w("## 5. The logic audit (run %s)\n" % audit_txt.name.split("_")[1])
 a = dict(line.split(": ", 1) for line in audit_txt.read_text(encoding="utf-8").splitlines() if ": " in line)
 w("| Check | Trades | Not as expected |\n|---|---|---|")

@@ -30,10 +30,10 @@ Updated: 2026-12-04 · Plan: v1.3 frozen 2026-12-03 (sha256 a5e008a8…)
 
 | Item | Count |
 |---|---|
-| Variants tested (N) | 409 |
-| Strategy families touched | 62 |
+| Variants tested (N) | 411 |
+| Strategy families touched | 64 |
 | Instrument groups tested | 39 |
-| Logged runs in registry | 409 |
+| Logged runs in registry | 411 |
 
 ## Best result so far (development data, gate-passing only)
 

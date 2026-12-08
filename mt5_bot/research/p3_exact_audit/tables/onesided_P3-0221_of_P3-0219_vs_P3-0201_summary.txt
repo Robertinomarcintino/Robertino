@@ -1,0 +1,26 @@
+                                                              item  value
+                                       units in the one-sided list   3816
+           units without a matching unit in the list of both sides      0
+                         trades of the one-sided run, zones 1 to 3 388396
+trades of the side 'long' in the run of both sides (matched units) 388396
+                                              trades found in both 388396
+                                  trades only in the one-sided run      0
+                              trades only in the run of both sides      0
+            trades found in both and equal in every compared field 388396
+                                            field differs: t_entry      0
+                                             field differs: t_exit      0
+                                               field differs: side      0
+                                               field differs: fill      0
+                                         field differs: exit_price      0
+                                      field differs: stop_distance      0
+                                field differs: r_before_commission      0
+                                 field differs: r_after_commission      0
+                                               field differs: zone      0
+                        exit reason label differs (reported apart)      0
+
+ zone  one_sided  both_sides_same_side
+    1     269977                269977
+    2      68076                 68076
+    3      50343                 50343
+
+run P3-0221 | data 8c1cdac9326c644a | stored trades of P3-0219 and P3-0201, zones 1 to 3; no candle read | cost model cm-mt5-0.1 | 2026-12-08

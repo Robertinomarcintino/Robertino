@@ -107,15 +107,15 @@ def test_runner_luck_table_and_summary_carry_the_zone_numbers(tmp_path):
     p, sha = write_list(tmp_path, units)
     out = RL.run_level(p, sha, tmp_path / "runs", smoke=True, n_sets=10, log=lambda *_: None)
     d = Path(out["run_dir"]) / "tables"
-    lk = pd.read_csv(d / "luck_by_unit.csv", comment="#")
+    lk = RL.read_merged(d, "luck_by_unit")
     need = {"p_zone_product", "p_emp_product", "hold_pool", "p_luck"} | {"z%d_%s" % (z, k) for z in (1, 2, 3) for k in ("m_t", "s_t", "p_norm", "share_pass", "sets_with_t")}
     assert need <= set(lk.columns)
     assert out["expected_by_luck"] == pytest.approx(lk["p_zone_product"].sum()) and out["expected_by_luck_emp_product"] == pytest.approx(lk["p_emp_product"].sum())
     assert lk["p_zone_product"].iloc[0] == pytest.approx(lk["z1_p_norm"].iloc[0] * lk["z2_p_norm"].iloc[0] * lk["z3_p_norm"].iloc[0])
-    sm = pd.read_csv(d / "unit_summary.csv", comment="#")
+    sm = RL.read_merged(d, "unit_summary")
     assert "luck_p_zone_product" in sm.columns
     text = (Path(out["run_dir"]) / "summary.txt").read_text()
-    assert "D-146" in text and "the same by counting" in text and "old measure" in text
+    assert "D-146" in text and "counted product of shares" in text and "old joint share" in text and "OWN exit frame" in text
     # D-153: the counted estimate is in the tables, in the result and first in the summary
     assert {"p_count_product", "z1_p_count", "z2_p_count", "z3_p_count"} <= set(lk.columns) and "luck_p_count_product" in sm.columns
     assert out["expected_by_luck_counted"] == pytest.approx(lk["p_count_product"].sum())

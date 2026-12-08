@@ -64,6 +64,47 @@ def fin(x):
     return x == x and abs(x) != float("inf")
 
 
+def align_state(t, step_c, th, step_h, raw):
+    """Round five (pairs with the filter on the larger bar size), plain loop: A's value at the close of chart candle i = the value of the last larger candle that has CLOSED at or before that time (a larger
+    candle that closes at the same instant counts); NaN before the first. t = chart candle open times, th = larger candle open times (both sorted), raw = A's output on the larger candles."""
+    out, m = [], -1
+    for i in range(len(t)):
+        close_i = int(t[i]) + step_c
+        while m + 1 < len(th) and int(th[m + 1]) + step_h <= close_i:
+            m += 1
+        out.append(raw[m] if m >= 0 else float("nan"))
+    return out
+
+
+def gate_lists(b_lo, b_sh, both_none, state):
+    """The gate of a pair unit from its three ingredients: marks of B (a candle that carries both marks is a candle with no mark when both_none), A's aligned state: buy only while the state is +1, sell only
+    while it is -1 (NaN and 0 let nothing through)."""
+    n = len(b_lo)
+    lo = [b_lo[k] and not (both_none and b_sh[k]) and state[k] == 1.0 for k in range(n)]
+    sh = [b_sh[k] and not (both_none and b_lo[k]) and state[k] == -1.0 for k in range(n)]
+    return lo, sh
+
+
+def own_warmup(comps, t, step_c, th):
+    """Warm-up end in chart candles = the latest over the components. comps = [(warm-up bars, None for a component on the chart's own candles or the larger bar size's step in seconds)]. A larger-size component warms up at
+    the first chart candle whose close is at or after the close of the larger candle number ``warm-up bars``; when the larger series is shorter than that every chart candle is warm-up (n)."""
+    n, w = len(t), 0
+    for bars, step in comps:
+        if step is None:
+            w = max(w, bars)
+        elif bars >= len(th):
+            w = max(w, n)
+        else:
+            target = int(th[bars]) + step
+            first = n
+            for i in range(n):
+                if int(t[i]) + step_c >= target:
+                    first = i
+                    break
+            w = max(w, first)
+    return w
+
+
 def swing_exit_flags(h, l, c, L):
     """Round five (structure exit), plain loops from the text of the addendum: swing low at candle i when low[i] is strictly below the lows of the L candles before and the L candles after; swing high mirrored;
     at candle j the last swing is the one with the greatest i with i + L <= j - 1. A buy ends at the close of j when the close is below that swing low, a sell when the close is above that swing high."""
@@ -259,7 +300,7 @@ for u in units:
     by_sym.setdefault(u.instrument, []).append(u)
 tot = {"units": 0, "stored trades compared": 0, "trades of the audit": 0, "same in every field": 0, "stored trade missing in the audit": 0, "audit trade missing in the stored file": 0,
        "side differs": 0, "exit candle differs": 0, "exit reason differs": 0, "fill differs": 0, "stop distance differs": 0, "exit price differs": 0, "R differs": 0}
-derive = {"entries derived here (marks, flip)": 0, "of them equal to the engine's event arrays": 0, "entries taken from the engine (zone, any)": 0}
+derive = {"entries derived here (marks, flip, pair gate)": 0, "of them equal to the engine's event arrays": 0, "entries taken from the engine (zone, any)": 0, "warm-up end derived here": 0, "of them equal to the engine's": 0}
 not_taken = {k: 0 for k in ("side not traded by the setup", "signal on the last candle of the data", "ATR not defined", "entry-hour spread test not met at the close", "own stop level missing",
                             "own stop level on the wrong side", "own target level missing", "own target level on the wrong side")}
 diff_rows, unit_rows = [], []
@@ -272,15 +313,21 @@ for sym in sorted(by_sym):
     spc, okc = np.asarray(spc_a, np.float64).tolist(), np.asarray(okc_a, bool).tolist()
     atr = wilder_atr(np.asarray(ch.h, np.float64), np.asarray(ch.l, np.float64), np.asarray(ch.c, np.float64), 14).tolist()
     cache = {}
+    hcharts = {}
     sw_cache = {}
     ok_open = np.asarray(ch.ok, bool).tolist()
     t_end = int(t[-1]) + DAY
     for u in by_sym[sym]:
         ex = u.exit
-        assert u.fill_at == "signal_close" and int(ex["max_bars"]) == 0 and u.htf is None
+        assert u.fill_at == "signal_close" and int(ex["max_bars"]) == 0
         assert int(ex["stop"].get("atr_len", 14)) == 14
-        ev = E.unit_events(u, ch, None, cache=cache)
-        ctx = E.IndicatorContext(u, ch, None, cache)
+        hch = None
+        if u.htf:                                                      # pairs with the filter on the larger bar size (round five, part M)
+            if u.htf not in hcharts:
+                hcharts[u.htf] = DATA.prepare(sym, u.htf)
+            hch = hcharts[u.htf]
+        ev = E.unit_events(u, ch, hch, cache=cache)
+        ctx = E.IndicatorContext(u, ch, hch, cache)
         op = u.entry["op"]
         if op == "marks":
             lk, sk = u.entry.get("long_key"), u.entry.get("short_key")
@@ -288,16 +335,31 @@ for sym in sorted(by_sym):
             sh = truthy(ctx.get(u.entry["comp"], sk)) if sk else [False] * n
         elif op == "flip":
             lo, sh = flips(ctx.get(u.entry["comp"], u.entry["key"]))
+        elif op == "gate" and u.entry["events"]["op"] == "marks":      # the pair: marks of B filtered by the state of A, derived here (A on the larger bar size aligned by align_state)
+            nd = u.entry["events"]
+            lk, sk = nd.get("long_key"), nd.get("short_key")
+            b_lo = truthy(ctx.get(nd["comp"], lk)) if lk else [False] * n
+            b_sh = truthy(ctx.get(nd["comp"], sk)) if sk else [False] * n
+            fc_ = u.component(u.entry["state"]["comp"])
+            if fc_.tf:
+                raw = [float(x) for x in np.asarray(ctx._raw(fc_, hch)[u.entry["state"]["key"]], np.float64)]
+                state = align_state(t, DAY, [int(x) for x in hch.t], U.TF_SECONDS[fc_.tf], raw)
+            else:
+                state = [float(x) for x in np.asarray(ctx.get(fc_.name, u.entry["state"]["key"]), np.float64)]
+            lo, sh = gate_lists(b_lo, b_sh, u.entry.get("both_marks") == "none", state)
         else:
             lo, sh = np.asarray(ev["lo"], bool).tolist(), np.asarray(ev["sh"], bool).tolist()
-        if op in ("marks", "flip"):
-            derive["entries derived here (marks, flip)"] += 1
+        if op in ("marks", "flip") or (op == "gate" and u.entry["events"]["op"] == "marks"):
+            derive["entries derived here (marks, flip, pair gate)"] += 1
             derive["of them equal to the engine's event arrays"] += int(lo == np.asarray(ev["lo"], bool).tolist() and sh == np.asarray(ev["sh"], bool).tolist())
         else:
             derive["entries taken from the engine (zone, any)"] += 1
         xl, xs = [False] * n, [False] * n
         for e in ex["own_exits"]:
             arr = truthy(ctx.get(e["comp"], e["key"]))
+            if e.get("unless_also"):                                   # the mark does not count on a candle that carries the other mark of its indicator too
+                oth = truthy(ctx.get(e["comp"], e["unless_also"]))
+                arr = [arr[k] and not oth[k] for k in range(n)]
             for k in range(n):
                 if arr[k]:
                     if e["closes"] in ("long", "both"):
@@ -321,7 +383,10 @@ for sym in sorted(by_sym):
             if qk not in sw_cache:
                 sw_cache[qk] = swing_exit_flags(h, l, c, qk)
             qfl, qfs = sw_cache[qk]
-        mine = walk(n, o, h, l, c, sp, spc, okc, atr, lo, sh, xl, xs, int(ev["warmup"]), ex, lv["stop_l"], lv["stop_s"], lv["tgt_l"], lv["tgt_s"], not_taken, ok_open, em, qfl, qfs)
+        warm_own = own_warmup([(int(cp.warmup), None if cp.tf is None else U.TF_SECONDS[cp.tf]) for cp in u.components], t, DAY, [int(x) for x in hch.t] if hch is not None else [])
+        derive["warm-up end derived here"] += 1
+        derive["of them equal to the engine's"] += int(warm_own == int(ev["warmup"]))
+        mine = walk(n, o, h, l, c, sp, spc, okc, atr, lo, sh, xl, xs, warm_own, ex, lv["stop_l"], lv["stop_s"], lv["tgt_l"], lv["tgt_s"], not_taken, ok_open, em, qfl, qfs)
         g = by_unit.get(u.unit_id)
         stored = {}
         if g is not None:

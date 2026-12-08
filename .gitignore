@@ -32,3 +32,5 @@ mt5_bot/runs/P3-0229/tables/unit_summary.csv
 mt5_bot/runs/P3-0229/tables/unit_zone_rows.csv
 mt5_bot/runs/P3-0229/tables/unit_seconds.csv
 mt5_bot/runs/P3-0229/tables/lead_overview_by_unit.csv
+# stopped run P3-0234 (I-067, D-169): tables written by its join step before the out-of-memory stop; kept on the cloud machine
+mt5_bot/runs/P3-0234/tables/

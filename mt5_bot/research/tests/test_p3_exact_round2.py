@@ -170,7 +170,7 @@ def test_registry_rows_one_per_unit_in_the_earlier_tracks_columns(flat_run):
     out, tmp, units = flat_run
     reg = pd.read_csv(Path(out["registry_file"]), dtype=str, keep_default_na=False)
     assert Path(out["registry_file"]).parent == tmp and Path(out["registry_file"]).name == "registry_p3_exact_%s.csv.gz" % out["run_id"]
-    assert list(reg.columns) == RL.COMPACT_REG_COLS and set(RL.COMPACT_REG_COLS) <= set(RC.REG_COLS) and len(reg) == len(units) == 3 and reg["variant_id"].is_unique        # every unit counts in N, also the one that failed
+    assert list(reg.columns) == list(RC.REG_COLS) and set(RL.COMPACT_REG_COLS) <= set(RC.REG_COLS) and len(reg) == len(units) == 3 and reg["variant_id"].is_unique        # every unit counts in N, also the one that failed
     s = RL.read_merged(Path(out["run_dir"]) / "tables", "unit_summary")
     for u in units:
         row = reg[reg["variant_id"] == u.unit_id].iloc[0]
@@ -241,7 +241,7 @@ def test_exact_run_records_start_runs_all_units_and_only_then_spends_the_marker(
     assert start["list_sha256"] == sha and start["run_id"] == "X-0001" and start["time"]
     spent = json.loads((mk / "exact_spent_ADD-1.json").read_text())
     assert spent["run_id"] == "X-0001" and spent["list_sha256"] == sha
-    assert (tmp_path / "runs" / "X-0001" / "tables" / "unit_summary.part001.csv.gz").exists() and out["n_units_run"] == 2
+    assert (tmp_path / "runs" / "X-0001" / "tables" / "unit_summary.csv").exists() and out["n_units_run"] == 2
     meta = json.loads((tmp_path / "runs" / "X-0001" / "run.json").read_text())
     assert meta["period"] == "exact" and meta["exact"]["addendum_id"] == "ADD-1" and meta["exact"]["marker_list_sha256"] == sha
     # one list, one run
@@ -310,7 +310,7 @@ def test_the_command_line_has_no_option_for_a_marker_folder(tmp_path):
     import inspect
     src = inspect.getsource(RL.main)
     parser_opts = re.findall(r'add_argument\("(--[a-z0-9-]+)"', src)
-    assert sorted(parser_opts) == sorted(["--units", "--sha256", "--period", "--addendum-id", "--run-id", "--run-prefix", "--n-sets", "--luck-share", "--big-root", "--classified-trades-only", "--merged-max-mb", "--include-financing", "--smoke", "--workers", "--rehearse"])
+    assert sorted(parser_opts) == sorted(["--units", "--sha256", "--period", "--addendum-id", "--run-id", "--run-prefix", "--n-sets", "--luck-share", "--big-root", "--classified-trades-only", "--table-parts", "--compact-registry", "--merged-max-mb", "--include-financing", "--smoke", "--workers", "--rehearse"])
     assert not [o for o in parser_opts if "marker" in o or "gate" in o or "state" in o]
     with pytest.raises(SystemExit):
         RL.main(["--units", "x", "--sha256", "y", "--marker-dir", str(tmp_path)])

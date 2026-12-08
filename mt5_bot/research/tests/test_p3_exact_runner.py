@@ -83,7 +83,7 @@ def test_footers_luck_and_errors(smoke):
     out, tmp, units, _ = smoke
     tabs = Path(out["run_dir"]) / "tables"
     import gzip
-    first = gzip.decompress((tabs / "unit_zone_rows.part001.csv.gz").read_bytes()).decode().splitlines()[0]
+    first = (tabs / "unit_zone_rows.csv").read_text().splitlines()[0]
     assert first.startswith("# run %s | data " % out["run_id"]) and "cost model cm-mt5-0.1" in first and "discovery" in first
     lk = RL.read_merged(tabs, "luck_by_unit")
     assert len(lk) == 2 and ((lk["p_luck"] >= 0) & (lk["p_luck"] <= 1)).all() and (lk["n_sets"] == 20).all() and (lk["seeds"].astype(str).str.len() > 0).all()

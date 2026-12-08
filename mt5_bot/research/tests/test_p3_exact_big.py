@@ -75,8 +75,8 @@ def test_luck_share_one_equals_the_plain_run_and_a_share_leaves_other_units_with
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------- G1 / G4
 def test_merged_tables_are_compressed_and_cut_by_size_with_the_same_rows(tmp_path):
-    a, _, _ = go(tmp_path, "one")
-    b, _, _ = go(tmp_path, "cut", merged_max_bytes=700)
+    a, _, _ = go(tmp_path, "one", table_parts=True)
+    b, _, _ = go(tmp_path, "cut", merged_max_bytes=700, table_parts=True)
     ta, tb = Path(a["run_dir"]) / "tables", Path(b["run_dir"]) / "tables"
     assert len(list(ta.glob("unit_zone_rows.part*.csv.gz"))) == 1 and len(list(tb.glob("unit_zone_rows.part*.csv.gz"))) > 2
     for stem in ("unit_zone_rows", "unit_summary", "luck_by_unit"):
@@ -93,7 +93,7 @@ def test_merged_tables_are_compressed_and_cut_by_size_with_the_same_rows(tmp_pat
 
 def test_big_root_holds_the_bulky_tables_and_the_run_folder_lists_every_file_with_its_hash(tmp_path):
     big = tmp_path / "big"
-    out, _, _ = go(tmp_path, "g", big_root=big)
+    out, _, _ = go(tmp_path, "g", big_root=big, table_parts=True)
     rd = Path(out["run_dir"])
     assert not (rd / "tables" / "unit_zone_rows.part001.csv.gz").exists() and not (rd / "parts").exists()
     bd = big / out["run_id"]
@@ -161,7 +161,7 @@ def test_per_trade_file_option_holds_classified_units_only_and_rerun_unit_reprod
 
 
 def test_compact_registry_has_one_row_per_unit_and_the_columns_it_says(tmp_path):
-    out, _, _ = go(tmp_path, "r")
+    out, _, _ = go(tmp_path, "r", compact_registry=True)
     reg = pd.read_csv(out["registry_file"], dtype=str, keep_default_na=False)
     assert list(reg.columns) == RL.COMPACT_REG_COLS and len(reg) == 3 and reg["variant_id"].is_unique and (reg["n_trades"].astype(int) > 0).all()
     assert "profit_factor" not in reg.columns and Path(out["registry_file"]).read_bytes()[:2] == b"\x1f\x8b"
@@ -188,3 +188,29 @@ def test_default_per_trade_file_is_the_full_file_with_every_trade_of_every_unit(
     assert not (rd / "tables" / "trades_classified_units.csv.gz").exists()
     assert set(tr["unit_id"]) == {u for u in sm.index if sm.loc[u, "trades_total"] > 0} and len(set(tr["unit_id"])) >= 2
     assert tr.groupby("unit_id").size().to_dict() == {u: int(sm.loc[u, "trades_total"]) for u in set(tr["unit_id"])}
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------- R2 (round six): defaults equal the main copy's
+MAIN_COPY_TABLES = {"unit_zone_rows.csv", "unit_summary.csv", "classified_full_stats.csv", "classified_by_year.csv", "luck_by_unit.csv", "unit_errors.csv", "unit_seconds.csv", "trades_all_units.csv.gz"}   # names at commit c4353a8
+
+
+def test_default_file_set_and_registry_format_equal_the_main_copys(tmp_path):
+    from research.p3_videoset_c import runcommon as RC
+    out, _, _ = go(tmp_path, "def")
+    rd = Path(out["run_dir"])
+    assert {f.name for f in (rd / "tables").iterdir()} == MAIN_COPY_TABLES
+    assert not list(rd.rglob("*.part*")) or not list((rd / "tables").glob("*.part*"))
+    for n in MAIN_COPY_TABLES - {"trades_all_units.csv.gz"}:
+        head = (rd / "tables" / n).read_text().splitlines()
+        assert head[0].startswith("# run ")
+    reg = pd.read_csv(out["registry_file"], dtype=str, keep_default_na=False)
+    assert list(reg.columns) == list(RC.REG_COLS) and len(reg) == 3
+    assert len(RL.read_merged(rd / "tables", "unit_summary")) == 3 and len(RL.read_merged(rd / "tables", "luck_by_unit")) == 3
+
+
+def test_options_for_parts_compact_registry_and_big_root_are_off_by_default(tmp_path):
+    import inspect
+    sig = inspect.signature(RL.run_level).parameters
+    assert sig["table_parts"].default is False and sig["compact_registry"].default is False and sig["big_root"].default is None and sig["classified_trades_only"].default is False
+    parsed = RL.main.__code__.co_consts                                  # the CLI options exist
+    assert "--table-parts" in parsed and "--compact-registry" in parsed and "--big-root" in parsed

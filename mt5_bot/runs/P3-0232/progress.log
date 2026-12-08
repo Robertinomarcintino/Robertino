@@ -1,1 +1,5 @@
 12:03:54 run P3-0232 started (smoke=False), 198 units in 3 groups, workers 2, list 97e73a338411b282
+12:10:01 group 1/3 XAUCHF M15 - done: 66 units (0 classified, 0 errors, 358s); units done 66/198, about 734 s left
+12:13:13 group 2/3 SpotBrent M15 - done: 66 units (0 classified, 0 errors, 547s); units done 132/198, about 280 s left
+12:15:16 group 3/3 XAUGBP M15 - done: 66 units (0 classified, 0 errors, 308s); units done 198/198, about 0 s left
+12:15:40 done: 198 units run, 0 classified, expected by luck 0.000 (counted; bell-shape 0.000), 0 errors (706s)

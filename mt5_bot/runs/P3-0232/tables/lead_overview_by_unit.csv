@@ -1,0 +1,199 @@
+unit_id,enough,pos_all,classified,zones_passed,indicator,role,frame,key,params,min_t,min_mean,instrument
+S016b3a91fe74|SpotBrent|M15,True,False,False,0,ai_st_knn,signal,STD,st_long_mark,{},-6.73409,-0.185803,SpotBrent
+S016b3a91fe74|XAUCHF|M15,True,False,False,0,ai_st_knn,signal,STD,st_long_mark,{},-7.43963,-0.379613,XAUCHF
+S016b3a91fe74|XAUGBP|M15,True,False,False,0,ai_st_knn,signal,STD,st_long_mark,{},-6.60979,-0.295513,XAUGBP
+S060df5234e14|SpotBrent|M15,True,False,False,0,pattern_scan,signal,STD,bull_signal,{},-2.99774,-0.361756,SpotBrent
+S060df5234e14|XAUCHF|M15,True,False,False,0,pattern_scan,signal,STD,bull_signal,{},-3.0977,-0.38214,XAUCHF
+S060df5234e14|XAUGBP|M15,True,False,False,0,pattern_scan,signal,STD,bull_signal,{},-4.34228,-0.415837,XAUGBP
+S06d43bd013a6|SpotBrent|M15,True,False,False,0,ict_turtle,direction,STD,a,"{""tf_minutes"": 15, ""window_from"": ""first_ready""}",-4.28354,-0.275039,SpotBrent
+S06d43bd013a6|XAUCHF|M15,True,False,False,0,ict_turtle,direction,STD,a,"{""tf_minutes"": 15, ""window_from"": ""first_ready""}",-2.21676,-0.349593,XAUCHF
+S06d43bd013a6|XAUGBP|M15,True,False,False,0,ict_turtle,direction,STD,a,"{""tf_minutes"": 15, ""window_from"": ""first_ready""}",-3.21081,-0.386669,XAUGBP
+S0bca9c2393b2|SpotBrent|M15,True,False,False,0,cm_ultima,signal,STD,price_cross_up_1,{},-10.0098,-0.173814,SpotBrent
+S0bca9c2393b2|XAUCHF|M15,True,False,False,0,cm_ultima,signal,STD,price_cross_up_1,{},-13.7629,-0.322681,XAUCHF
+S0bca9c2393b2|XAUGBP|M15,True,False,False,0,cm_ultima,signal,STD,price_cross_up_1,{},-13.1473,-0.324135,XAUGBP
+S10e967cbc7fc|SpotBrent|M15,True,False,False,0,pro_scalper,signal,STD,strong_buy_start,{},-1.73618,-0.167198,SpotBrent
+S10e967cbc7fc|XAUCHF|M15,True,False,False,0,pro_scalper,signal,STD,strong_buy_start,{},-4.92775,-0.424658,XAUCHF
+S10e967cbc7fc|XAUGBP|M15,True,False,False,0,pro_scalper,signal,STD,strong_buy_start,{},-3.65618,-0.307136,XAUGBP
+S1550c16142bc|SpotBrent|M15,True,False,False,0,sr_logreg,zone,STD,res_break,{},-8.47942,-0.901698,SpotBrent
+S1550c16142bc|XAUCHF|M15,True,False,False,0,sr_logreg,zone,STD,res_break,{},-1.8799,-0.426304,XAUCHF
+S1550c16142bc|XAUGBP|M15,True,False,False,0,sr_logreg,zone,STD,res_break,{},-1.66457,-0.337208,XAUGBP
+S1940e8bdf8a5|SpotBrent|M15,True,False,False,0,tma_overlay,direction,STD,a,{},-1.62062,-0.146808,SpotBrent
+S1940e8bdf8a5|XAUCHF|M15,True,False,False,0,tma_overlay,direction,STD,a,{},-3.41348,-0.315164,XAUCHF
+S1940e8bdf8a5|XAUGBP|M15,True,False,False,0,tma_overlay,direction,STD,a,{},-3.38005,-0.321225,XAUGBP
+S1f05f5aa020d|SpotBrent|M15,True,False,False,0,supertrend,signal,STD,buy,{},-4.76407,-0.22246,SpotBrent
+S1f05f5aa020d|XAUCHF|M15,True,False,False,0,supertrend,signal,STD,buy,{},-6.28561,-0.398911,XAUCHF
+S1f05f5aa020d|XAUGBP|M15,True,False,False,0,supertrend,signal,STD,buy,{},-4.10166,-0.337094,XAUGBP
+S207275d6207b|SpotBrent|M15,True,False,False,0,ott,direction,STD,a,{},-2.6667,-0.273002,SpotBrent
+S207275d6207b|XAUCHF|M15,False,False,False,0,ott,direction,STD,a,{},-2.04786,-0.554938,XAUCHF
+S207275d6207b|XAUGBP|M15,True,False,False,0,ott,direction,STD,a,{},-4.9798,-0.821088,XAUGBP
+S2991b41e9183|SpotBrent|M15,False,False,False,0,ict_unicorn,signal,STD,overlap_bull,"{""window_from"": ""first_ready""}",-4.2557,-0.636078,SpotBrent
+S2991b41e9183|XAUCHF|M15,False,False,False,0,ict_unicorn,signal,STD,overlap_bull,"{""window_from"": ""first_ready""}",-13.7931,-1.0,XAUCHF
+S2991b41e9183|XAUGBP|M15,False,False,False,0,ict_unicorn,signal,STD,overlap_bull,"{""window_from"": ""first_ready""}",-0.605186,-0.25645,XAUGBP
+S2c52870d5cc6|SpotBrent|M15,False,False,False,0,pattern_scan,signal,OWN,pat_ihs,{},-1.3821,-0.116023,SpotBrent
+S2c52870d5cc6|XAUCHF|M15,False,False,False,0,pattern_scan,signal,OWN,pat_ihs,{},-2.11392,-0.224349,XAUCHF
+S2c52870d5cc6|XAUGBP|M15,False,False,False,0,pattern_scan,signal,OWN,pat_ihs,{},-2.81887,-0.290729,XAUGBP
+S2f1eed7180d6|SpotBrent|M15,True,False,False,0,ict_turtle,signal,OWN,buy,"{""tf_minutes"": 15, ""window_from"": ""first_ready""}",-3.20435,-0.213714,SpotBrent
+S2f1eed7180d6|XAUCHF|M15,True,False,False,0,ict_turtle,signal,OWN,buy,"{""tf_minutes"": 15, ""window_from"": ""first_ready""}",-2.22415,-0.158793,XAUCHF
+S2f1eed7180d6|XAUGBP|M15,True,False,False,0,ict_turtle,signal,OWN,buy,"{""tf_minutes"": 15, ""window_from"": ""first_ready""}",-1.36548,-0.0823947,XAUGBP
+S32cd070e7c9d|SpotBrent|M15,False,False,False,0,pattern_scan,signal,STD,pat_wf,{},-1.90578,-0.580498,SpotBrent
+S32cd070e7c9d|XAUCHF|M15,False,False,False,0,pattern_scan,signal,STD,pat_wf,{},-11.4733,-1.01214,XAUCHF
+S32cd070e7c9d|XAUGBP|M15,False,False,False,0,pattern_scan,signal,STD,pat_wf,{},-15.1472,-0.88005,XAUGBP
+S36ef39001970|SpotBrent|M15,True,False,False,1,nw_rqk,signal,STD,bullish_cross,{},-6.41643,-0.180832,SpotBrent
+S36ef39001970|XAUCHF|M15,True,False,False,0,nw_rqk,signal,STD,bullish_cross,{},-8.11822,-0.317784,XAUCHF
+S36ef39001970|XAUGBP|M15,True,False,False,0,nw_rqk,signal,STD,bullish_cross,{},-7.42539,-0.27979,XAUGBP
+S3ee14980c46d|SpotBrent|M15,True,False,False,0,sr_logreg,zone,STD,,{},-2.58885,-0.409447,SpotBrent
+S3ee14980c46d|XAUCHF|M15,True,False,False,0,sr_logreg,zone,STD,,{},-2.64686,-0.38791,XAUCHF
+S3ee14980c46d|XAUGBP|M15,True,False,False,0,sr_logreg,zone,STD,,{},-1.73195,-0.266692,XAUGBP
+S435fffa1f1a9|SpotBrent|M15,True,False,False,0,zlma_levels,direction,STD,a,{},-9.23944,-0.159695,SpotBrent
+S435fffa1f1a9|XAUCHF|M15,True,False,False,0,zlma_levels,direction,STD,a,{},-14.3634,-0.310565,XAUCHF
+S435fffa1f1a9|XAUGBP|M15,True,False,False,0,zlma_levels,direction,STD,a,{},-13.8492,-0.310958,XAUGBP
+S4af7623430ca|SpotBrent|M15,True,False,False,0,ai_neural_trend,signal,STD,buy,{},-6.09295,-0.184848,SpotBrent
+S4af7623430ca|XAUCHF|M15,True,False,False,0,ai_neural_trend,signal,STD,buy,{},-8.58219,-0.429026,XAUCHF
+S4af7623430ca|XAUGBP|M15,True,False,False,0,ai_neural_trend,signal,STD,buy,{},-6.48693,-0.3217,XAUGBP
+S51aaf3177739|SpotBrent|M15,True,False,False,0,ict_turtle,direction,STD,a,"{""tf_minutes"": 15, ""window_from"": ""first_ready""}",-2.54979,-0.269085,SpotBrent
+S51aaf3177739|XAUCHF|M15,True,False,False,0,ict_turtle,direction,STD,a,"{""tf_minutes"": 15, ""window_from"": ""first_ready""}",-3.0579,-0.25676,XAUCHF
+S51aaf3177739|XAUGBP|M15,True,True,False,0,ict_turtle,direction,STD,a,"{""tf_minutes"": 15, ""window_from"": ""first_ready""}",0.0641648,0.00662164,XAUGBP
+S57298fb2e6c9|SpotBrent|M15,True,False,False,0,tma_overlay,signal,STD,engulf_bull,{},-8.69289,-0.143847,SpotBrent
+S57298fb2e6c9|XAUCHF|M15,True,False,False,0,tma_overlay,signal,STD,engulf_bull,{},-13.7267,-0.271175,XAUCHF
+S57298fb2e6c9|XAUGBP|M15,True,False,False,0,tma_overlay,signal,STD,engulf_bull,{},-13.4215,-0.291535,XAUGBP
+S581c1698ebb0|SpotBrent|M15,True,False,False,0,pro_scalper,signal,STD,early_buy_start,{},-3.1566,-0.17896,SpotBrent
+S581c1698ebb0|XAUCHF|M15,True,False,False,0,pro_scalper,signal,STD,early_buy_start,{},-4.83876,-0.332168,XAUCHF
+S581c1698ebb0|XAUGBP|M15,True,False,False,0,pro_scalper,signal,STD,early_buy_start,{},-3.39915,-0.22838,XAUGBP
+S5874ffb463b9|SpotBrent|M15,True,False,False,0,ut_bot,signal,OWN,buy,{},-16.7725,-0.211007,SpotBrent
+S5874ffb463b9|XAUCHF|M15,True,False,False,0,ut_bot,signal,OWN,buy,{},-21.6468,-0.35327,XAUCHF
+S5874ffb463b9|XAUGBP|M15,True,False,False,0,ut_bot,signal,OWN,buy,{},-18.2479,-0.391683,XAUGBP
+S58f5f32fd641|SpotBrent|M15,True,False,False,0,cm_slingshot,signal,STD,entry_up,{},-1.6547,-0.171299,SpotBrent
+S58f5f32fd641|XAUCHF|M15,True,False,False,0,cm_slingshot,signal,STD,entry_up,{},-3.66701,-0.408021,XAUCHF
+S58f5f32fd641|XAUGBP|M15,True,False,False,0,cm_slingshot,signal,STD,entry_up,{},-2.17621,-0.264338,XAUGBP
+S5f3838604a7c|SpotBrent|M15,True,False,False,0,nw_rqk,signal,STD,bullish_change,{},-10.3347,-0.17182,SpotBrent
+S5f3838604a7c|XAUCHF|M15,True,False,False,0,nw_rqk,signal,STD,bullish_change,{},-13.5417,-0.316443,XAUCHF
+S5f3838604a7c|XAUGBP|M15,True,False,False,0,nw_rqk,signal,STD,bullish_change,{},-12.3842,-0.333772,XAUGBP
+S641efa520ee7|SpotBrent|M15,True,False,False,0,pro_scalper,direction,STD,a,{},-6.0665,-0.205998,SpotBrent
+S641efa520ee7|XAUCHF|M15,True,False,False,0,pro_scalper,direction,STD,a,{},-7.06408,-0.309721,XAUCHF
+S641efa520ee7|XAUGBP|M15,True,False,False,0,pro_scalper,direction,STD,a,{},-6.18146,-0.263969,XAUGBP
+S670233176d84|SpotBrent|M15,True,False,False,0,cm_slingshot,signal,STD,pullback_up,{},-2.48155,-0.167985,SpotBrent
+S670233176d84|XAUCHF|M15,True,False,False,0,cm_slingshot,signal,STD,pullback_up,{},-2.79447,-0.237397,XAUCHF
+S670233176d84|XAUGBP|M15,True,False,False,0,cm_slingshot,signal,STD,pullback_up,{},-2.17247,-0.218612,XAUGBP
+S686f48427b20|SpotBrent|M15,True,False,False,0,tma_overlay,signal,STD,strike_bull,{},-4.37575,-0.141207,SpotBrent
+S686f48427b20|XAUCHF|M15,True,False,False,0,tma_overlay,signal,STD,strike_bull,{},-6.50831,-0.271293,XAUCHF
+S686f48427b20|XAUGBP|M15,True,False,False,0,tma_overlay,signal,STD,strike_bull,{},-7.61303,-0.285165,XAUGBP
+S69bd74e6f95f|SpotBrent|M15,True,False,False,0,pattern_scan,signal,STD,pat_tb,{},-4.80246,-0.697825,SpotBrent
+S69bd74e6f95f|XAUCHF|M15,True,False,False,0,pattern_scan,signal,STD,pat_tb,{},-3.40617,-0.463071,XAUCHF
+S69bd74e6f95f|XAUGBP|M15,True,False,False,0,pattern_scan,signal,STD,pat_tb,{},-2.47363,-0.394761,XAUGBP
+S6b1e82d26261|SpotBrent|M15,False,False,False,0,pattern_scan,signal,STD,pat_ihs,{},-0.298064,-0.201223,SpotBrent
+S6b1e82d26261|XAUCHF|M15,False,False,False,0,pattern_scan,signal,STD,pat_ihs,{},-15.211,-1.0,XAUCHF
+S6b1e82d26261|XAUGBP|M15,False,False,False,0,pattern_scan,signal,STD,pat_ihs,{},-7.90397,-0.941966,XAUGBP
+S73b1ceac430a|SpotBrent|M15,True,False,False,0,pattern_scan,signal,STD,pat_db,{},-4.38908,-0.443989,SpotBrent
+S73b1ceac430a|XAUCHF|M15,True,False,False,0,pattern_scan,signal,STD,pat_db,{},-1.43269,-0.274584,XAUCHF
+S73b1ceac430a|XAUGBP|M15,True,False,False,0,pattern_scan,signal,STD,pat_db,{},-3.47563,-0.432198,XAUGBP
+S74266b180cf4|SpotBrent|M15,True,False,False,0,pattern_scan,signal,OWN,pat_db,{},-3.885,-0.130825,SpotBrent
+S74266b180cf4|XAUCHF|M15,True,False,False,0,pattern_scan,signal,OWN,pat_db,{},-2.85309,-0.133582,XAUCHF
+S74266b180cf4|XAUGBP|M15,True,False,False,0,pattern_scan,signal,OWN,pat_db,{},-3.42641,-0.102189,XAUGBP
+S7cb8ebfb9cf2|SpotBrent|M15,True,False,False,0,ott,signal,STD,line_buy,{},-3.03771,-0.144456,SpotBrent
+S7cb8ebfb9cf2|XAUCHF|M15,True,False,False,0,ott,signal,STD,line_buy,{},-3.55107,-0.422891,XAUCHF
+S7cb8ebfb9cf2|XAUGBP|M15,True,False,False,0,ott,signal,STD,line_buy,{},-2.31486,-0.278105,XAUGBP
+S8130777e0371|SpotBrent|M15,True,False,False,0,ai_neural_trend,direction,STD,a,{},-6.04352,-0.17733,SpotBrent
+S8130777e0371|XAUCHF|M15,True,False,False,0,ai_neural_trend,direction,STD,a,{},-7.80898,-0.319645,XAUCHF
+S8130777e0371|XAUGBP|M15,True,False,False,0,ai_neural_trend,direction,STD,a,{},-6.65428,-0.294906,XAUGBP
+S819aeb7f7c2d|SpotBrent|M15,True,False,False,0,ott,signal,STD,price_buy,{},-6.11831,-0.134954,SpotBrent
+S819aeb7f7c2d|XAUCHF|M15,True,False,False,0,ott,signal,STD,price_buy,{},-3.7993,-0.266911,XAUCHF
+S819aeb7f7c2d|XAUGBP|M15,True,False,False,0,ott,signal,STD,price_buy,{},-3.84353,-0.273797,XAUGBP
+S865395fa9243|SpotBrent|M15,False,False,False,0,ict_unicorn,signal,OWN,overlap_bull,"{""window_from"": ""first_ready""}",,,SpotBrent
+S865395fa9243|XAUCHF|M15,False,False,False,0,ict_unicorn,signal,OWN,overlap_bull,"{""window_from"": ""first_ready""}",,,XAUCHF
+S865395fa9243|XAUGBP|M15,False,False,False,0,ict_unicorn,signal,OWN,overlap_bull,"{""window_from"": ""first_ready""}",,,XAUGBP
+S86e535152925|SpotBrent|M15,True,False,False,0,alphatrend,signal,STD,buy_cross,{},-4.3331,-0.179506,SpotBrent
+S86e535152925|XAUCHF|M15,True,False,False,0,alphatrend,signal,STD,buy_cross,{},-4.22361,-0.265158,XAUCHF
+S86e535152925|XAUGBP|M15,True,False,False,0,alphatrend,signal,STD,buy_cross,{},-3.98512,-0.295188,XAUGBP
+S8b186c4480bd|SpotBrent|M15,True,False,False,0,pro_scalper,direction,STD,a,{},-2.33769,-0.163336,SpotBrent
+S8b186c4480bd|XAUCHF|M15,True,False,False,0,pro_scalper,direction,STD,a,{},-5.54534,-0.372519,XAUCHF
+S8b186c4480bd|XAUGBP|M15,True,False,False,0,pro_scalper,direction,STD,a,{},-3.16494,-0.259534,XAUGBP
+S8bcf9a77a599|SpotBrent|M15,True,False,False,0,cm_ultima,direction,STD,a,{},-6.40249,-0.155996,SpotBrent
+S8bcf9a77a599|XAUCHF|M15,True,False,False,0,cm_ultima,direction,STD,a,{},-9.88105,-0.272922,XAUCHF
+S8bcf9a77a599|XAUGBP|M15,True,False,False,0,cm_ultima,direction,STD,a,{},-8.7311,-0.265861,XAUGBP
+S8c0523dd1e6c|SpotBrent|M15,False,False,False,0,ict_unicorn,direction,STD,a,"{""window_from"": ""first_ready""}",-1.7654,-0.300203,SpotBrent
+S8c0523dd1e6c|XAUCHF|M15,False,False,False,0,ict_unicorn,direction,STD,a,"{""window_from"": ""first_ready""}",-4.35229,-0.729428,XAUCHF
+S8c0523dd1e6c|XAUGBP|M15,False,False,False,0,ict_unicorn,direction,STD,a,"{""window_from"": ""first_ready""}",-0.764616,-0.247469,XAUGBP
+S8d5907f85e70|SpotBrent|M15,True,False,False,0,ml_adaptive_st,signal,STD,buy,{},-4.4156,-0.166381,SpotBrent
+S8d5907f85e70|XAUCHF|M15,True,False,False,0,ml_adaptive_st,signal,STD,buy,{},-7.94988,-0.423806,XAUCHF
+S8d5907f85e70|XAUGBP|M15,True,False,False,0,ml_adaptive_st,signal,STD,buy,{},-3.4129,-0.293792,XAUGBP
+S8edb18931b85|SpotBrent|M15,True,False,False,0,nw_rqk,direction,STD,a,{},-10.3347,-0.17182,SpotBrent
+S8edb18931b85|XAUCHF|M15,True,False,False,0,nw_rqk,direction,STD,a,{},-13.5649,-0.316443,XAUCHF
+S8edb18931b85|XAUGBP|M15,True,False,False,0,nw_rqk,direction,STD,a,{},-12.3842,-0.333772,XAUGBP
+S926d739bf25c|SpotBrent|M15,True,False,False,0,ott,direction,STD,a,{},-3.04116,-0.144635,SpotBrent
+S926d739bf25c|XAUCHF|M15,True,False,False,0,ott,direction,STD,a,{},-3.55107,-0.422891,XAUCHF
+S926d739bf25c|XAUGBP|M15,True,False,False,0,ott,direction,STD,a,{},-2.31486,-0.278105,XAUGBP
+S9562201c7901|SpotBrent|M15,True,False,False,0,alphatrend,zone,STD,alert_candle_over,{},-6.80559,-0.170955,SpotBrent
+S9562201c7901|XAUCHF|M15,True,False,False,0,alphatrend,zone,STD,alert_candle_over,{},-7.57562,-0.299489,XAUCHF
+S9562201c7901|XAUGBP|M15,True,False,False,0,alphatrend,zone,STD,alert_candle_over,{},-7.53502,-0.311674,XAUGBP
+S9f433e3b6a06|SpotBrent|M15,True,False,False,0,chandelier,signal,OWN,buy,{},-7.87801,-0.205446,SpotBrent
+S9f433e3b6a06|XAUCHF|M15,True,False,False,0,chandelier,signal,OWN,buy,{},-4.29556,-0.227881,XAUCHF
+S9f433e3b6a06|XAUGBP|M15,True,False,False,0,chandelier,signal,OWN,buy,{},-5.20084,-0.182371,XAUGBP
+Sa0154e3d1175|SpotBrent|M15,True,False,False,0,alphatrend,signal,STD,alert_buy_conf,{},-3.92898,-0.199653,SpotBrent
+Sa0154e3d1175|XAUCHF|M15,True,False,False,0,alphatrend,signal,STD,alert_buy_conf,{},-4.84472,-0.329261,XAUCHF
+Sa0154e3d1175|XAUGBP|M15,True,False,False,0,alphatrend,signal,STD,alert_buy_conf,{},-4.01484,-0.317274,XAUGBP
+Saa72672ca43a|SpotBrent|M15,False,False,False,0,ict_unicorn,signal,OWN,buy,"{""window_from"": ""first_ready""}",-0.646665,-0.03837,SpotBrent
+Saa72672ca43a|XAUCHF|M15,False,False,False,0,ict_unicorn,signal,OWN,buy,"{""window_from"": ""first_ready""}",-0.910198,-0.10937,XAUCHF
+Saa72672ca43a|XAUGBP|M15,False,False,False,0,ict_unicorn,signal,OWN,buy,"{""window_from"": ""first_ready""}",-0.865985,-0.0573493,XAUGBP
+Saa8a45ba4f63|SpotBrent|M15,True,False,False,0,ict_turtle,signal,STD,buy,"{""tf_minutes"": 15, ""window_from"": ""first_ready""}",-3.63841,-0.497302,SpotBrent
+Saa8a45ba4f63|XAUCHF|M15,True,False,False,0,ict_turtle,signal,STD,buy,"{""tf_minutes"": 15, ""window_from"": ""first_ready""}",-3.30337,-0.407006,XAUCHF
+Saa8a45ba4f63|XAUGBP|M15,True,False,False,0,ict_turtle,signal,STD,buy,"{""tf_minutes"": 15, ""window_from"": ""first_ready""}",-2.71029,-0.463328,XAUGBP
+Sad84ebb6960b|SpotBrent|M15,False,False,False,0,ict_unicorn,signal,STD,buy,"{""window_from"": ""first_ready""}",-4.37278,-0.638698,SpotBrent
+Sad84ebb6960b|XAUCHF|M15,False,False,False,0,ict_unicorn,signal,STD,buy,"{""window_from"": ""first_ready""}",-1.20454,-0.377581,XAUCHF
+Sad84ebb6960b|XAUGBP|M15,False,False,False,0,ict_unicorn,signal,STD,buy,"{""window_from"": ""first_ready""}",-0.702007,-0.287986,XAUGBP
+Saddba5c15eec|SpotBrent|M15,True,False,False,0,pro_scalper,direction,STD,a,{},-16.1792,-0.148711,SpotBrent
+Saddba5c15eec|XAUCHF|M15,True,False,False,0,pro_scalper,direction,STD,a,{},-22.2596,-0.277963,XAUCHF
+Saddba5c15eec|XAUGBP|M15,True,False,False,0,pro_scalper,direction,STD,a,{},-18.7036,-0.303141,XAUGBP
+Sb21fba12012f|SpotBrent|M15,True,False,False,0,alphatrend,signal,STD,buy_label,{},-4.6181,-0.238508,SpotBrent
+Sb21fba12012f|XAUCHF|M15,True,False,False,0,alphatrend,signal,STD,buy_label,{},-4.24915,-0.303145,XAUCHF
+Sb21fba12012f|XAUGBP|M15,True,False,False,0,alphatrend,signal,STD,buy_label,{},-3.85732,-0.291078,XAUGBP
+Sb2bcd78e7923|SpotBrent|M15,True,False,False,0,ut_bot,signal,STD,buy,{},-11.2142,-0.151617,SpotBrent
+Sb2bcd78e7923|XAUCHF|M15,True,False,False,0,ut_bot,signal,STD,buy,{},-17.6356,-0.290483,XAUCHF
+Sb2bcd78e7923|XAUGBP|M15,True,False,False,0,ut_bot,signal,STD,buy,{},-15.0991,-0.329968,XAUGBP
+Sb48a4a0688dd|SpotBrent|M15,False,False,False,0,ict_unicorn,direction,STD,a,"{""window_from"": ""first_ready""}",-1.7169,-0.271152,SpotBrent
+Sb48a4a0688dd|XAUCHF|M15,False,False,False,0,ict_unicorn,direction,STD,a,"{""window_from"": ""first_ready""}",-0.865996,-0.269777,XAUCHF
+Sb48a4a0688dd|XAUGBP|M15,False,False,False,0,ict_unicorn,direction,STD,a,"{""window_from"": ""first_ready""}",-0.0374084,-0.0134126,XAUGBP
+Sb721ac82cf78|SpotBrent|M15,False,False,False,0,pattern_scan,signal,OWN,pat_wf,{},-0.722867,-0.13751,SpotBrent
+Sb721ac82cf78|XAUCHF|M15,False,False,False,0,pattern_scan,signal,OWN,pat_wf,{},-1.92248,-0.280842,XAUCHF
+Sb721ac82cf78|XAUGBP|M15,False,False,False,0,pattern_scan,signal,OWN,pat_wf,{},-3.41409,-0.451585,XAUGBP
+Sc25a59d5731a|SpotBrent|M15,True,False,False,0,ott,signal,STD,ott_up,{},-2.61867,-0.214795,SpotBrent
+Sc25a59d5731a|XAUCHF|M15,True,False,False,0,ott,signal,STD,ott_up,{},-1.99953,-0.417658,XAUCHF
+Sc25a59d5731a|XAUGBP|M15,True,False,False,0,ott,signal,STD,ott_up,{},-1.8666,-0.384279,XAUGBP
+Sc85ec4d02e3f|SpotBrent|M15,True,False,False,0,cm_slingshot,direction,STD,a,{},-1.56803,-0.138371,SpotBrent
+Sc85ec4d02e3f|XAUCHF|M15,True,False,False,0,cm_slingshot,direction,STD,a,{},-3.09915,-0.362758,XAUCHF
+Sc85ec4d02e3f|XAUGBP|M15,True,False,False,0,cm_slingshot,direction,STD,a,{},-4.72892,-0.481295,XAUGBP
+Sccfff38ed507|SpotBrent|M15,True,False,False,0,ott,direction,STD,a,{},-4.50416,-0.146843,SpotBrent
+Sccfff38ed507|XAUCHF|M15,True,False,False,0,ott,direction,STD,a,{},-5.71992,-0.234997,XAUCHF
+Sccfff38ed507|XAUGBP|M15,True,False,False,0,ott,direction,STD,a,{},-6.06272,-0.268117,XAUGBP
+Sd26b2ebd134c|SpotBrent|M15,True,False,False,0,pattern_scan,signal,OWN,pat_tb,{},-3.43327,-0.142532,SpotBrent
+Sd26b2ebd134c|XAUCHF|M15,True,False,False,0,pattern_scan,signal,OWN,pat_tb,{},-2.00659,-0.103948,XAUCHF
+Sd26b2ebd134c|XAUGBP|M15,True,False,False,0,pattern_scan,signal,OWN,pat_tb,{},-2.40471,-0.1068,XAUGBP
+Sd89e760be2c7|SpotBrent|M15,True,False,False,0,cm_ultima,signal,STD,price_cross_up_2,{},-4.76246,-0.1353,SpotBrent
+Sd89e760be2c7|XAUCHF|M15,True,False,False,0,cm_ultima,signal,STD,price_cross_up_2,{},-8.89029,-0.304021,XAUCHF
+Sd89e760be2c7|XAUGBP|M15,True,False,False,0,cm_ultima,signal,STD,price_cross_up_2,{},-8.40673,-0.281656,XAUGBP
+Se16fbd514ff4|SpotBrent|M15,False,False,False,0,sr_logreg,zone,STD,sup_retest,{},-2.40875,-0.766221,SpotBrent
+Se16fbd514ff4|XAUCHF|M15,False,False,False,0,sr_logreg,zone,STD,sup_retest,{},-3.07102,-0.549263,XAUCHF
+Se16fbd514ff4|XAUGBP|M15,False,False,False,0,sr_logreg,zone,STD,sup_retest,{},-2.16743,-0.47833,XAUGBP
+Se33f0d472440|SpotBrent|M15,True,False,False,0,chandelier,signal,STD,buy,{},-4.95614,-0.159396,SpotBrent
+Se33f0d472440|XAUCHF|M15,True,False,False,0,chandelier,signal,STD,buy,{},-6.7421,-0.386256,XAUCHF
+Se33f0d472440|XAUGBP|M15,True,False,False,0,chandelier,signal,STD,buy,{},-5.55617,-0.278933,XAUGBP
+Se66e9ada7eee|SpotBrent|M15,True,False,False,0,pivot_st,signal,STD,buy,{},-3.39125,-0.202191,SpotBrent
+Se66e9ada7eee|XAUCHF|M15,True,False,False,0,pivot_st,signal,STD,buy,{},-7.16087,-0.501921,XAUCHF
+Se66e9ada7eee|XAUGBP|M15,True,False,False,0,pivot_st,signal,STD,buy,{},-4.16063,-0.330585,XAUGBP
+Se91dd25e18c4|SpotBrent|M15,True,False,False,0,hull_suite,signal,STD,up,{},-5.65832,-0.167431,SpotBrent
+Se91dd25e18c4|XAUCHF|M15,True,False,False,0,hull_suite,signal,STD,up,{},-6.70385,-0.321665,XAUCHF
+Se91dd25e18c4|XAUGBP|M15,True,False,False,0,hull_suite,signal,STD,up,{},-7.64506,-0.292389,XAUGBP
+Sf08a9e2e6d64|SpotBrent|M15,True,False,False,0,zlma_levels,signal,STD,signal_up,{},-4.48042,-0.172381,SpotBrent
+Sf08a9e2e6d64|XAUCHF|M15,True,False,False,0,zlma_levels,signal,STD,signal_up,{},-7.02818,-0.396893,XAUCHF
+Sf08a9e2e6d64|XAUGBP|M15,True,False,False,0,zlma_levels,signal,STD,signal_up,{},-6.67986,-0.304424,XAUGBP
+Sf2aeea24c336|SpotBrent|M15,True,False,False,0,alphatrend,direction,STD,a,{},-6.05895,-0.142657,SpotBrent
+Sf2aeea24c336|XAUCHF|M15,True,False,False,0,alphatrend,direction,STD,a,{},-9.05326,-0.303434,XAUCHF
+Sf2aeea24c336|XAUGBP|M15,True,False,False,0,alphatrend,direction,STD,a,{},-9.96471,-0.257474,XAUGBP
+Sf6770e1f41bc|SpotBrent|M15,True,False,False,0,zlma_levels,signal,STD,retest_up,{},-3.13569,-0.244293,SpotBrent
+Sf6770e1f41bc|XAUCHF|M15,True,False,False,0,zlma_levels,signal,STD,retest_up,{},-4.18696,-0.373289,XAUCHF
+Sf6770e1f41bc|XAUGBP|M15,True,False,False,0,zlma_levels,signal,STD,retest_up,{},-2.21768,-0.239017,XAUGBP
+Sfa9dd860a6a0|SpotBrent|M15,True,False,False,0,pattern_scan,signal,OWN,bull_signal,{},-3.89329,-0.0828611,SpotBrent
+Sfa9dd860a6a0|XAUCHF|M15,True,False,False,0,pattern_scan,signal,OWN,bull_signal,{},-4.5543,-0.186455,XAUCHF
+Sfa9dd860a6a0|XAUGBP|M15,True,False,False,0,pattern_scan,signal,OWN,bull_signal,{},-5.16376,-0.140445,XAUGBP
+Sfcadcf41c428|SpotBrent|M15,True,False,False,0,ai_st_knn,signal,STD,major_long,{},-1.92486,-0.107118,SpotBrent
+Sfcadcf41c428|XAUCHF|M15,True,False,False,0,ai_st_knn,signal,STD,major_long,{},-5.43817,-0.447055,XAUCHF
+Sfcadcf41c428|XAUGBP|M15,True,False,False,0,ai_st_knn,signal,STD,major_long,{},-4.84936,-0.305044,XAUGBP

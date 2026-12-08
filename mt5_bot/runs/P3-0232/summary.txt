@@ -1,0 +1,24 @@
+run P3-0232   period exact   smoke False   workers 2
+unit list sha256 97e73a338411b282f350bc14d718e3d7d41ca554cd7fa1290944efa9dae3ef2e
+data hash 8c1cdac9326c644a | cost model cm-mt5-0.1
+data 2017-08-28 .. 2025-11-28 (exact)
+
+units listed      198   (charts: 3)
+units run         198
+units with error  0 (tables/unit_errors.csv)
+
+units classified  0
+expected by luck  0.000   (D-153, by counting: per unit the product over the three zones of (sets that pass the zone + 1) / (sets + 2), 1000 benchmark sets per unit; sum over units)
+classified minus expected  -0.000
+  bell-shape estimate of D-146, beside it, not the first number (normal shape of the sets' weekly t, I-059): 0.000; counted product of shares 0.000; old joint share 0.000
+  the random entries run through each unit's OWN exit frame with the same kernel; a signal-path exit (opposite signal, state exit, own exit mark) is replaced by a bar limit drawn from the unit's own holding
+  times of such exits (all its holding times if it has none; no limit where the frame has no such exit); a zone counts 0 where the unit has too few trades; the zones are taken as independent;
+  the bell-shape number also assumes normal weekly t and leans to the high side with few sets
+benchmark shortfall share  mean 0.0383  max 1.0000   (share of benchmark sets with fewer random trades than the unit made; units with trades only)
+history start: charts whose first prepared bar differs from the discovery preparation: 0; units with no zone-1 bar after the warm-up: 0
+zone of a trade: the zone of its fill time (the close time of the signal bar)
+fill at the signal close: pooled over all taken trades (1027204), mean of (next open minus fill close) in R, positive = worse for the trade: 0.0004; share of entries whose next bar does not open at the close time: 0.0081
+
+per-trade file  tables/trades_all_units.csv.gz  sha256 ff21807c5610d3ace5da76e2c7c9cfe888fcd5adf42066bfd68fa8572531b5b9
+registry rows (compact)  /home/user/Robertino/mt5_bot/reports/registry_p3_exact_P3-0232.csv.gz
+wall time 706 s

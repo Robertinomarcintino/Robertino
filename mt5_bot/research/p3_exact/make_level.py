@@ -38,10 +38,12 @@ if str(MT5) not in sys.path:
 from . import units as U  # noqa: E402
 
 LEVELS = ("alone", "pairs")
+from . import frames as FR  # noqa: E402
 SIDES = ("both", "long", "short")
 GROUP_A = ("fx_major_minor", "fx_cross", "index", "commodity", "crypto")
 EXCLUDED_GROUPS = ("duplicate_contract",)
 BAR_SIZES = ("M15", "H1", "H4", "D1")
+HTF_OF = {"M15": "H1", "H1": "H4", "H4": "D1"}            # Part M (the lead's values): the direction filter A of a pair is computed on the next larger bar size; D1 has none
 TF_MINUTES = {"M15": 15, "H1": 60, "H4": 240, "D1": 1440}
 # D4: ict_turtle range (its ``higher_tf_minutes``) per chart bar size; None = the published range (the rebuild's default)
 TURTLE_RANGES = {"M15": (None,), "H1": (240, 1440), "H4": (1440, 10080), "D1": (10080, 43200)}
@@ -293,7 +295,7 @@ def unit_dict(spec: Spec, instrument: str, tf: str, params: dict, warmup: int) -
     return {"instrument": instrument, "tf": tf, "htf": None, "fill_at": "signal_close", "components": [comp], "entry": spec.entry, "exit": ex}
 
 
-def pair_unit_dict(sig: Spec, dr: Spec, instrument: str, tf: str, params_b: dict, warm_b: int, params_a: dict, warm_a: int) -> dict:
+def pair_unit_dict(sig: Spec, dr: Spec, instrument: str, tf: str, params_b: dict, warm_b: int, params_a: dict, warm_a: int, htf: str = None) -> dict:
     """Level 'pairs' (run log D-130 step 5): the signal entry of indicator B, filtered by the direction entry of indicator A. A buy mark opens only while A's state is +1 at that close, a sell mark only
     while it is -1 (a NaN or flat state lets nothing through). The opposite mark of B closes the trade at its close whether or not A agrees (own exit mark); it opens the opposite trade only if A
     agrees (the gate). A's state changing during a trade does NOT close it (the lead's reading). Components: ``a`` = B (its keys, own levels where the signal spec is the OWN frame), ``f`` = A (its state)."""
@@ -315,11 +317,11 @@ def pair_unit_dict(sig: Spec, dr: Spec, instrument: str, tf: str, params_b: dict
             raise MakeLevelError("pair %s x %s: the two sides cannot be traded together" % (dr.key, sig.key))
         ex["sides"] = "long"
     ca = {"name": "a", "indicator": sig.indicator, "role": "signal", "keys": keys_b, "params": params_b, "tf": None, "warmup": int(warm_b)}
-    cf = {"name": "f", "indicator": dr.indicator, "role": "direction", "keys": [dr.entry["key"]], "params": params_a, "tf": None, "warmup": int(warm_a)}
+    cf = {"name": "f", "indicator": dr.indicator, "role": "direction", "keys": [dr.entry["key"]], "params": params_a, "tf": htf, "warmup": int(warm_a)}      # Part M: with htf the filter A lives on the higher bars (warm-up in ITS bars)
     node = {"op": "gate", "events": sig.entry, "state": {"comp": "f", "key": dr.entry["key"]}}
     if lk and sk:
         node["both_marks"] = "none"
-    return {"instrument": instrument, "tf": tf, "htf": None, "fill_at": "signal_close", "components": [ca, cf], "entry": node, "exit": ex}
+    return {"instrument": instrument, "tf": tf, "htf": htf, "fill_at": "signal_close", "components": [ca, cf], "entry": node, "exit": ex}
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------- charts (D1)
@@ -453,8 +455,11 @@ def pattern_overlap_on_chart(chart, cache: dict, unit, roles_mod=None) -> dict:
 # ---------------------------------------------------------------------------------------------------------------------------------------------------- the list
 def _canon_signature(d: dict) -> str:
     """D7 (i): entry node, exit block and component (indicator, keys, params) with the component names normalised."""
-    return U.canonical({"tf": d["tf"], "instrument": d["instrument"], "htf": d["htf"], "fill_at": d["fill_at"], "entry": d["entry"], "exit": U.normalize_exit(d["exit"]),
-                        "comps": [{"indicator": c["indicator"], "params": c["params"]} for c in d["components"]]})
+    r = {"tf": d["tf"], "instrument": d["instrument"], "htf": d["htf"], "fill_at": d["fill_at"], "entry": d["entry"], "exit": U.normalize_exit(d["exit"]),
+         "comps": [{"indicator": c["indicator"], "params": c["params"]} for c in d["components"]]}
+    if d.get("entry_mode"):
+        r["entry_mode"] = U.normalize_entry_mode(d["entry_mode"])
+    return U.canonical(r)
 
 
 def one_sided_spec(sp: "Spec", sides: str):
@@ -476,7 +481,7 @@ def own_setup_id(d: dict, sides: str) -> str:
 
 
 def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test_warmup=None, meta_defaults=None, universe=None, afford=None, bars_file_exists=None, same_as=None, charts=None,
-               only_tf: str = None, only_track: str = None, track_of=None, has_history=None, sides: str = "both") -> dict:
+               only_tf: str = None, only_track: str = None, track_of=None, has_history=None, sides: str = "both", frames: str = "base", entry_mode: dict = None, htf_filter: bool = False) -> dict:
     """Pure function (the CLI writes the files): returns {"json_text", "md_text", "units", "counts", ...}. Every argument after addendum_id is an injection point for tests; the defaults read the project."""
     if level not in LEVELS:
         raise MakeLevelError("level %r unknown (known: %s)" % (level, ", ".join(LEVELS)))
@@ -496,6 +501,15 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
     check_rules_still_match(roles_mod, meta_defaults)
     questions, not_listed = [], []
     specs = build_specs(roles_mod, questions, not_listed)
+    if frames not in FR.SETS:
+        raise MakeLevelError("frames %r unknown (known: %s)" % (frames, ", ".join(FR.SETS)))
+    frame_lines = FR.line_keys(roles_mod) if frames != "base" else {}
+    try:
+        em = U.normalize_entry_mode(entry_mode)                          # Part P: None = the default (the list is then byte for byte the list without this option)
+    except ValueError as e:
+        raise MakeLevelError("entry mode: %s" % e)
+    if htf_filter and level != "pairs":
+        raise MakeLevelError("--htf-filter belongs to level pairs")
     if sides not in SIDES:
         raise MakeLevelError("sides %r unknown (known: %s)" % (sides, ", ".join(SIDES)))
     if sides != "both":
@@ -521,11 +535,24 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
                 from research.p3_videoset import data as DT
                 return dl.track_of(DT.universe_row(symbol)["file_name"])
         chart_list = [x for x in chart_list if track_of(x[0]) == only_track]
+    no_htf, no_htf_afford = [], []
+    if htf_filter:                                                        # Part M: the chart needs a larger bar size (D1 has none) and that size must be affordable (and have history) as well
+        if afford is None:
+            from .run_level import affordable_flag as afford
+        keep = []
+        for x in chart_list:
+            if x[1] not in HTF_OF:
+                no_htf.append(x)
+            elif afford(x[0], HTF_OF[x[1]]) is not True:
+                no_htf_afford.append(x)
+            else:
+                keep.append(x)
+        chart_list = keep
     no_history = []
     if has_history is not None:                                           # D-034: a chart whose zone-1 history of the bar size has no qualifying year is left out of that bar size (it could only be an error row)
         keep = []
         for x in chart_list:
-            (keep if has_history(x[0], x[1]) else no_history).append(x)
+            (keep if has_history(x[0], x[1]) and (not htf_filter or has_history(x[0], HTF_OF[x[1]])) else no_history).append(x)
         chart_list = keep
     bar_sizes = sorted({tf for _, tf in chart_list}, key=BAR_SIZES.index)
 
@@ -557,6 +584,7 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
     not_listed += same_notes
     # ---- units per chart
     units, table, warm, spec_counts, wcache = [], {}, {}, {}, {}
+    frame_of, frame_counts = {}, {}
     seen_sig, dup_notes = {}, []
     order = {sp.key: i for i, sp in enumerate(kept)}
     chart_counts = {}
@@ -566,39 +594,53 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
         dir_specs = [x for x in specs if x.role == "direction"]                  # ALL direction entries, also the ones that are 'same as' a signal entry: still valid filters
         pair_specs = [(b, a) for b in sig_specs for a in dir_specs if a.indicator != b.indicator]
         order = {"pair|%s|%s" % (a.key, b.key): i for i, (b, a) in enumerate(pair_specs)}
+    def _band_w(ind, tfm_):
+        wk_ = (ind, U.canonical({}), tfm_)
+        if wk_ not in wcache:
+            wcache[wk_] = int(test_warmup(ind, {}, tfm_))
+        return wcache[wk_]
     for sym, tf in chart_list:
         tfm = TF_MINUTES[tf]
         if level == "pairs":
-            def _w(ind, params):
-                wk = (ind, U.canonical(params), tfm)
+            htf_ = HTF_OF[tf] if htf_filter else None                        # the bar size of the filter A
+            tfa = htf_ or tf
+
+            def _w(ind, params, tm=tfm):
+                wk = (ind, U.canonical(params), tm)
                 if wk not in wcache:
-                    wcache[wk] = int(test_warmup(ind, {k: v for k, v in params.items() if k != "tf_minutes"}, tfm))
+                    wcache[wk] = int(test_warmup(ind, {k: v for k, v in params.items() if k != "tf_minutes"}, tm))
                 return wcache[wk]
             for b, a in pair_specs:
-                vb, va = variants(b, tf), variants(a, tf)
+                vb, va = variants(b, tf), variants(a, tfa)
                 for pb, lb in vb:
                     for pa, la in va:
-                        wb, wa = _w(b.indicator, pb), _w(a.indicator, pa)
-                        d = pair_unit_dict(b, a, sym, tf, pb, wb, pa, wa)
-                        if sides != "both":
-                            d["setup_id"] = own_setup_id(d, sides)
-                        sig = _canon_signature(d)
-                        pkey = "pair|%s|%s" % (a.key, b.key)
-                        if (sym, tf, sig) in seen_sig:
-                            dup_notes.append({"indicator": b.indicator, "item": "pair %s x %s on %s %s" % (a.key, b.key, sym, tf), "reason": "same unit as '%s' (identical entry, exit block and component)" % seen_sig[(sym, tf, sig)]})
-                            continue
-                        seen_sig[(sym, tf, sig)] = "pair %s x %s" % (a.key, b.key)
-                        u = U.Unit.from_dict(d)
-                        units.append((order[pkey], lb + "|" + la, b, u, wb))
-                        table.setdefault((b.indicator, "pair", tf), 0)
-                        table[(b.indicator, "pair", tf)] += 1
-                        table.setdefault((a.indicator, "filter", tf), 0)
-                        table[(a.indicator, "filter", tf)] += 1
-                        spec_counts.setdefault(pkey, {}).setdefault(tf, 0)
-                        spec_counts[pkey][tf] += 1
-                        chart_counts[(sym, tf)] = chart_counts.get((sym, tf), 0) + 1
-                        warm.setdefault((b.indicator, tf, lb), wb)
-                        warm.setdefault((a.indicator, tf, la), wa)
+                        wb, wa = _w(b.indicator, pb), _w(a.indicator, pa, TF_MINUTES[tfa])
+                        d0 = pair_unit_dict(b, a, sym, tf, pb, wb, pa, wa, htf_)
+                        for fid in FR.frame_ids_for(frames, "OWN" in b.flags):
+                            d = FR.apply_frame(d0, fid, band_warmup=lambda ind: _band_w(ind, tfm), lines=frame_lines)
+                            if em:
+                                d["entry_mode"] = dict(em)
+                            if sides != "both":
+                                d["setup_id"] = own_setup_id(d, sides)
+                            sig = _canon_signature(d)
+                            pkey = "pair|%s|%s" % (a.key, b.key)
+                            if (sym, tf, sig) in seen_sig:
+                                dup_notes.append({"indicator": b.indicator, "item": "pair %s x %s on %s %s%s" % (a.key, b.key, sym, tf, "" if fid in (FR.BASE_ID, FR.OWN_ID) else " (frame %s)" % fid), "reason": "same unit as '%s' (identical entry, exit block and component)" % seen_sig[(sym, tf, sig)]})
+                                continue
+                            seen_sig[(sym, tf, sig)] = "pair %s x %s%s" % (a.key, b.key, "" if fid in (FR.BASE_ID, FR.OWN_ID) else " (frame %s)" % fid)
+                            u = U.Unit.from_dict(d)
+                            frame_of[u.unit_id] = fid
+                            frame_counts[fid] = frame_counts.get(fid, 0) + 1
+                            units.append((order[pkey], lb + "|" + la + ("" if fid in (FR.BASE_ID, FR.OWN_ID) else "|" + fid), b, u, wb))
+                            table.setdefault((b.indicator, "pair", tf), 0)
+                            table[(b.indicator, "pair", tf)] += 1
+                            table.setdefault((a.indicator, "filter", tf), 0)
+                            table[(a.indicator, "filter", tf)] += 1
+                            spec_counts.setdefault(pkey, {}).setdefault(tf, 0)
+                            spec_counts[pkey][tf] += 1
+                            chart_counts[(sym, tf)] = chart_counts.get((sym, tf), 0) + 1
+                            warm.setdefault((b.indicator, tf, lb), wb)
+                            warm.setdefault((a.indicator, tfa, la), wa)
             continue
         for sp in kept:
             vs = variants(sp, tf)
@@ -609,30 +651,48 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
                 if wk not in wcache:
                     wcache[wk] = int(test_warmup(sp.indicator, {k: v for k, v in params.items() if k != "tf_minutes"}, tfm))
                 w = wcache[wk]
-                d = unit_dict(sp, sym, tf, params, w)
-                if sides != "both":
-                    d["setup_id"] = own_setup_id(d, sides)
-                sig = _canon_signature(d)
-                if (sym, tf, sig) in seen_sig:
-                    prev = seen_sig[(sym, tf, sig)]
-                    dup_notes.append({"indicator": sp.indicator, "item": "%s '%s' on %s %s" % (sp.role, sp.label, sym, tf), "reason": "same unit as '%s' (identical entry, exit block and component)" % prev})
-                    continue
-                seen_sig[(sym, tf, sig)] = "%s '%s'" % (sp.role, sp.label)
-                u = U.Unit.from_dict(d)
-                units.append((order[sp.key], vlabel, sp, u, w))
-                table.setdefault((sp.indicator, sp.role, tf), 0)
-                table[(sp.indicator, sp.role, tf)] += 1
-                spec_counts.setdefault(sp.key, {}).setdefault(tf, 0)
-                spec_counts[sp.key][tf] += 1
-                chart_counts[(sym, tf)] = chart_counts.get((sym, tf), 0) + 1
-                warm.setdefault((sp.indicator, tf, vlabel), w)
+                d0 = unit_dict(sp, sym, tf, params, w)
+                for fid in FR.frame_ids_for(frames, "OWN" in sp.flags):
+                    d = FR.apply_frame(d0, fid, band_warmup=lambda ind: _band_w(ind, tfm), lines=frame_lines)
+                    if em:
+                        d["entry_mode"] = dict(em)
+                    if sides != "both":
+                        d["setup_id"] = own_setup_id(d, sides)
+                    sig = _canon_signature(d)
+                    fsuf = "" if fid in (FR.BASE_ID, FR.OWN_ID) else " (frame %s)" % fid
+                    if (sym, tf, sig) in seen_sig:
+                        prev = seen_sig[(sym, tf, sig)]
+                        dup_notes.append({"indicator": sp.indicator, "item": "%s '%s' on %s %s%s" % (sp.role, sp.label, sym, tf, fsuf), "reason": "same unit as '%s' (identical entry, exit block and component)" % prev})
+                        continue
+                    seen_sig[(sym, tf, sig)] = "%s '%s'%s" % (sp.role, sp.label, fsuf)
+                    u = U.Unit.from_dict(d)
+                    frame_of[u.unit_id] = fid
+                    frame_counts[fid] = frame_counts.get(fid, 0) + 1
+                    units.append((order[sp.key], vlabel + ("" if not fsuf else "|" + fid), sp, u, w))
+                    table.setdefault((sp.indicator, sp.role, tf), 0)
+                    table[(sp.indicator, sp.role, tf)] += 1
+                    spec_counts.setdefault(sp.key, {}).setdefault(tf, 0)
+                    spec_counts[sp.key][tf] += 1
+                    chart_counts[(sym, tf)] = chart_counts.get((sym, tf), 0) + 1
+                    warm.setdefault((sp.indicator, tf, vlabel), w)
     units.sort(key=lambda x: (x[3].instrument, BAR_SIZES.index(x[3].tf), x[0], x[1]))
     uds = [x[3].to_dict(with_hash=True) for x in units]
-    header = {"schema": U.SCHEMA, "list_id": "p3_exact_%s_group%s_%s%s%s%s" % (level, group, "%s_" % only_tf if only_tf else "", "%s_" % only_track if only_track else "", "%sonly_" % sides if sides != "both" else "", addendum_id), "level": level,
+    if frames != "base":                                                   # the frame id of every unit (documentation; the rules carry the frame, nothing reads this field)
+        for ud in uds:
+            ud["frame"] = frame_of[ud["unit_id"]]
+    header = {"schema": U.SCHEMA, "list_id": "p3_exact_%s_group%s_%s%s%s%s" % (level, group, "%s_" % only_tf if only_tf else "", "%s_" % only_track if only_track else "", ("%sonly_" % sides if sides != "both" else "") + ("frames%s_" % frames if frames != "base" else "") + ("pb%g_%d_%s_" % (em["level"], em["wait"], em["trigger"]) if em else "") + ("htffilter_" if htf_filter else ""), addendum_id), "level": level,
               "addendum": str(addendum_id), "group": group,
               "n_units": len(uds), "units": uds}
     if sides != "both":
         header["sides"] = sides
+    if frames != "base":
+        header["frames"] = frames
+    if em:
+        header["entry_mode"] = em
+    if htf_filter:
+        header["htf_filter"] = dict(HTF_OF)
+        if no_htf or no_htf_afford:
+            header["not_listed_htf_filter"] = sorted(["%s %s (no larger bar size)" % x for x in no_htf] + ["%s %s (%s not affordable)" % (x[0], x[1], HTF_OF[x[1]]) for x in no_htf_afford])
     if only_tf is not None:
         header["bar_size"] = only_tf
     if only_track is not None:
@@ -645,7 +705,7 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
     ids = [u[3].unit_id for u in units]
     assert len(set(ids)) == len(ids), "duplicate unit ids"
     res = {"json_text": json_text, "units": [x[3] for x in units], "specs": kept, "all_specs": specs, "same_as_pairs": header["same_as_pairs"], "not_listed": not_listed + dup_notes[:50], "n_dup": len(dup_notes), "questions": questions, "charts": chart_list, "warmups": warm,
-           "table": table, "bar_sizes": bar_sizes, "spec_counts": spec_counts, "chart_counts": chart_counts, "level": level, "sides": sides, "n_pair_setups": len(pair_specs), "roles_sha256": None, "no_history": no_history}
+           "table": table, "bar_sizes": bar_sizes, "spec_counts": spec_counts, "chart_counts": chart_counts, "level": level, "sides": sides, "frames": frames, "entry_mode": em, "htf_filter": bool(htf_filter), "no_htf": no_htf, "no_htf_afford": no_htf_afford, "frame_counts": frame_counts, "n_pair_setups": len(pair_specs), "roles_sha256": None, "no_history": no_history}
     try:
         res["roles_sha256"] = hashlib.sha256(Path(roles_mod.__file__).read_bytes()).hexdigest()
     except Exception:                                                     # noqa: BLE001 - a stand-in roles module has no file
@@ -702,6 +762,40 @@ def companion_text(level: str, group: str, addendum_id: str, res: dict, roles_mo
               "- Only %s entries open trades. A %s mark (or a flip to the other state) closes an open %s trade at its close, as in the list of both sides, and opens nothing." % (sd, op, sd),
               "- A setup that has no %s event is not listed (see the not-listed table). The unit ids are their own: the setup id is derived from the rules and the side of the list, so no unit has the id of the same rules in a list of both sides. Header field: sides = %s." % (sd, sd),
               "- These are counted as their own units, separate from any list of both sides.", ""]
+    if res.get("htf_filter"):
+        L += ["## Direction filter on the next larger bar size (Part M; the lead's values)", "",
+              "- Same pairs as level 'pairs' (B = signal entry on the chart's candles, A = direction entry of a different indicator), but A is computed on the next larger bar size: M15 chart -> A on H1, H1 -> H4, H4 -> D1. D1 charts are not listed (no larger size).",
+              "- A's state at the close of B's candle = A's value of the last larger candle that has CLOSED at or before that time (a larger candle that closes at the same instant counts, one that closes later does not). The engine's higher-timeframe layer does exactly this (htf_align close: the chart candle's close time >= the larger candle's close time); no new alignment code.",
+              "- Warm-up in chart candles = the later of B's warm-up and the chart candle that first carries the value of A's warm-up bar (A's warm-up in ITS OWN bars from roles.test_warmup at the larger size). The unit's higher bar size is in its rules (field htf), so setup ids and the list id carry it.",
+              "- Charts are listed only when BOTH bar sizes are affordable and have zone-1 history. Not listed: %d D1 charts (no larger size), %d charts whose larger size is not affordable." % (len(res["no_htf"]), len(res["no_htf_afford"])), ""]
+    if res.get("entry_mode"):
+        em = res["entry_mode"]
+        wd_ = "high - %g x (high - low)" % em["level"]
+        L += ["## Pullback entry (owner's idea O-228; ALL values below are the lead's until the owner confirms them)", "",
+              "- Entry mode: pullback, level f = %g, wait W = %d candles, trigger %s. Header field: entry_mode. The unit ids are their own (the setup id is derived from the rules including the entry mode)." % (em["level"], em["wait"], em["trigger"]),
+              "- A mark (as in the list without this option, pair filter included: A's state is read at the signal candle s) does not fill at once. It starts a wait. Level of a long: L = %s of the signal candle s; short: L = low + %g x (high - low). The wait covers candles s + 1 .. s + %d." % (wd_, em["level"], em["wait"]),
+              "- Touched at candle k: long when the bid low[k] <= L; short when the ask high (high + spread) >= L.",
+              "- Trigger close_back: the entry is at the CLOSE of the first candle j in the window that has a touch at some k, s + 1 <= k <= j, and a bid close on the right side of L (long: close[j] > L; short: close[j] < L); j may equal k. Fill as today's fill at a close (a long pays the spread of the close time).",
+              "- Trigger touch: a limit order at L, filled in the first candle k with a touch; if the bid open is already beyond L (long: open <= L; short: ask open >= L) the fill is at the open. Long fills pay the candle's spread; the fill time used for the zone is the open time of candle k (the time of the touch inside the candle is not known). The stop IS tested on candle k itself (a long when the bid low of k reaches it, a short when the ask high does; exit at the stop price, a gap fill included); targets, break-even and trailing lines are not tested on k.",
+              "- No entry by the end of the window: no trade, counted (pullback_missed). The wait is cancelled (counted, pullback_cancelled) by every event that would close a trade of the waiting side at that close if it were open: a mark of the other side (which also starts its own wait), the indicator's own exit mark (in a pair the opposite mark of B, a state leaving the side) and the structure exit; a new mark of the same side starts a new wait from that candle (new level, new window; counted pullback_restarted). The entry-hour spread test is applied at the entry time; a failure is counted as today and the wait goes on.",
+              "- In a position marks act as today (same side ignored, the opposite mark closes at its close); the opposite side's entry does NOT happen at that close: it becomes a wait for a pullback from that signal candle.",
+              "- Stop: 1.5 x ATR(14) from the fill, of the ENTRY candle for close_back (j), of the candle k - 1 (the last candle closed before the fill) for touch, with any own stop / target level read at k - 1 as well; if k - 1 has no ATR or level there is no entry (counted as today). The zone of a trade is the zone of its fill time. The random comparison is unchanged: random candles, entry at their close.",
+              "- The lead's rule (confirmed): a mark on the same candle as a close_back trigger is handled first (a same-side mark restarts, an opposite mark cancels); no entry from the old wait on that candle. Readings of the builder: the short level touch and close tests use the bar's own spread for the ask high and the bid close; a failed spread / ATR / level test does not end the wait.", ""]
+    if res.get("frames", "base") != "base":
+        fc = res["frame_counts"]
+        L += ["## Exit frames (run log D-145; frames.py)", "",
+              "- This list holds frame set '%s'. Frame F15_OPP is today's standard frame; OWN is the own-level frame of signal units of indicators with own stop / target levels (base set only). A frame changes only the exit block; the entry is the same." % res["frames"],
+              "- Stops: F15 fixed 1.5 x ATR(14); F30 fixed 3.0 x ATR(14); BE break-even (first stop 1.5 x ATR(14), R = that distance; from the bar after a bar has reached 1.0 R in profit the stop is the entry price). Ways out: OPP opposite signal; T2 / T3 opposite signal or a target of 2 R / 3 R; ONLY (trailing frames) the trade ends by the trailing stop alone, opposite signals ignored.",
+              "- Trailing frames TR_<indicator>_<way>: first stop 1.5 x ATR(14), then the line of the indicator trails the stop (at each close the line value becomes the stop for later bars when it is defined, on the protective side of that close and better than the current stop; never moved back). Lines used (long key, short key):"]
+        for ind, (lk, sk) in sorted(FR.line_keys(roles_mod).items()):
+            L.append("  - %s: %s / %s" % (ind, lk, sk))
+        if any(f.startswith("XS") for f in fc):
+            L += ["- Structure frames XS5 / XS50 (Part S; owner's idea of a break of structure, values the lead's): fixed stop 1.5 x ATR(14) plus a structure exit. Swing low at candle i: its low is strictly below the lows of the L candles before and the L candles after (swing high mirrored); it is confirmed when candle i + L has completed and used from candle i + L + 1. A long ends at the close of a candle whose bid close is below the last confirmed swing low, a short when the bid close is above the last confirmed swing high (bought back at the ask close). No confirmed swing yet: no exit. A break in the trade's own direction is no exit. L = 5 and L = 50. OPP = the opposite signal also closes the trade, ONLY = it does not (own exit marks and state exits dropped as in the ONLY frames). Inside a candle the stop acts first, the structure exit is at the close."]
+        L += ["- Roles under the frames: a direction unit keeps its state exit under OPP / T2 / T3 and has none under ONLY; a signal unit with an own exit mark keeps it under OPP / T2 / T3 and drops it under ONLY; in a pair unit the opposite mark of B is dropped under ONLY.", "",
+              "| frame | units |", "|---|---|"]
+        for fid in sorted(fc):
+            L.append("| %s | %d |" % (fid, fc[fid]))
+        L.append("")
     # ---- counts
     L += ["## Counts", ""]
     roles = ["pair"] if pairs else ["signal", "direction", "zone"]
@@ -814,10 +908,17 @@ def main(argv=None) -> int:
     ap.add_argument("--out", required=True, help="folder for units_<ID>.json and units_<ID>.md")
     ap.add_argument("--tf", default=None, choices=BAR_SIZES, help="only the charts of this bar size (one list per group and bar size)")
     ap.add_argument("--sides", default="both", choices=SIDES, help="both (default, today's lists byte for byte) | long | short: only that side opens trades; the opposite mark closes an open trade at its close and opens nothing")
+    ap.add_argument("--frames", default="base", choices=FR.SETS, help="base (default: frame F15_OPP, plus OWN where it applies: today's lists byte for byte) | rest (the other 44 frames of D-145) | all (both) | struct (the four structure frames XS5 / XS50)")
+    ap.add_argument("--entry", default="signal_close", choices=("signal_close", "pullback"), help="signal_close (default: fill at the close of the signal bar, today's lists byte for byte) | pullback (Part P)")
+    ap.add_argument("--pb-level", type=float, default=0.5, help="pullback: level as a share of the signal candle's range from its extreme (default 0.5 = the middle)")
+    ap.add_argument("--pb-wait", type=int, default=5, help="pullback: waiting window in candles after the signal candle (default 5)")
+    ap.add_argument("--pb-trigger", default="close_back", choices=("close_back", "touch"), help="pullback: close_back (default) | touch (limit order at the level)")
+    ap.add_argument("--htf-filter", action="store_true", help="level pairs only: the direction filter A is computed on the next larger bar size (M15 -> H1, H1 -> H4, H4 -> D1); D1 charts are left out")
     ap.add_argument("--track", default=None, choices=("long", "recent"), help="only the instruments of this history track (their zones differ)")
     a = ap.parse_args(argv)
     try:
-        res = make_level(a.level, a.group, a.addendum_id, only_tf=a.tf, only_track=a.track, sides=a.sides, has_history=discovery_history_exists)
+        em_arg = {"mode": "pullback", "level": a.pb_level, "wait": a.pb_wait, "trigger": a.pb_trigger} if a.entry == "pullback" else None
+        res = make_level(a.level, a.group, a.addendum_id, only_tf=a.tf, only_track=a.track, sides=a.sides, frames=a.frames, has_history=discovery_history_exists, entry_mode=em_arg, htf_filter=a.htf_filter)
     except MakeLevelError as e:
         print("make_level: %s" % e, file=sys.stderr)
         return 2

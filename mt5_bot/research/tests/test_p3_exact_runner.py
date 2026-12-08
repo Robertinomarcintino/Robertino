@@ -60,8 +60,8 @@ def test_run_folder_record_and_hashes(smoke):
 def test_one_row_per_unit_and_zone_and_zone_sums_equal_totals(smoke):
     out, tmp, units, _ = smoke
     tabs = Path(out["run_dir"]) / "tables"
-    z = pd.read_csv(tabs / "unit_zone_rows.csv", comment="#")
-    s = pd.read_csv(tabs / "unit_summary.csv", comment="#")
+    z = RL.read_merged(tabs, "unit_zone_rows")
+    s = RL.read_merged(tabs, "unit_summary")
     assert len(z) == 2 * 3 and set(z["zone"]) == {1, 2, 3} and len(s) == 2
     for uid, g in z.groupby("unit_id"):
         row = s[s["unit_id"] == uid].iloc[0]
@@ -82,10 +82,11 @@ def test_one_row_per_unit_and_zone_and_zone_sums_equal_totals(smoke):
 def test_footers_luck_and_errors(smoke):
     out, tmp, units, _ = smoke
     tabs = Path(out["run_dir"]) / "tables"
+    import gzip
     first = (tabs / "unit_zone_rows.csv").read_text().splitlines()[0]
     assert first.startswith("# run %s | data " % out["run_id"]) and "cost model cm-mt5-0.1" in first and "discovery" in first
-    lk = pd.read_csv(tabs / "luck_by_unit.csv", comment="#")
-    assert len(lk) == 2 and ((lk["p_luck"] >= 0) & (lk["p_luck"] <= 1)).all() and (lk["n_sets"] == 20).all() and lk["seeds"].str.contains(";").all()
+    lk = RL.read_merged(tabs, "luck_by_unit")
+    assert len(lk) == 2 and ((lk["p_luck"] >= 0) & (lk["p_luck"] <= 1)).all() and (lk["n_sets"] == 20).all() and (lk["seeds"].astype(str).str.len() > 0).all()
     er = pd.read_csv(tabs / "unit_errors.csv", comment="#")
     assert len(er) == 1 and "NOSUCHSYMBOL" in er["unit_id"].iloc[0]
     assert out["expected_by_luck"] == pytest.approx(lk["p_zone_product"].sum()) and out["expected_by_luck_joint_share"] == pytest.approx(lk["p_luck"].sum()) and out["n_classified"] == 0

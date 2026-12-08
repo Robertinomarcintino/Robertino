@@ -188,6 +188,98 @@ def _bench_close(o, h, l, c, sp, ok_c, sp_c, A, bar_week, bar_part, poolA, poolB
             NB[s, w] += 1
 
 
+@nb.njit(cache=True)
+def _draw_zone(pool, nl, ns, over, ev_l, ev_s, hold, hpool, use_hold, chosen, nchosen):
+    """Candidate random entries of one zone: ``over`` x the unit's own number of trades drawn from the pool with replacement (unique bars), the side long with the share of the unit's own long trades,
+    the bar limit drawn from ``hpool`` where the frame has a signal-path exit. Returns the new number of chosen bars (written to ``chosen``)."""
+    tgt = nl + ns
+    if tgt <= 0 or len(pool) == 0:
+        return nchosen
+    m = min(len(pool), over * tgt)
+    pl = nl / tgt
+    for q in range(m):
+        j = pool[np.random.randint(0, len(pool))]
+        if ev_l[j] or ev_s[j]:
+            continue
+        if np.random.random() < pl:
+            ev_l[j] = True
+        else:
+            ev_s[j] = True
+        if use_hold:
+            hold[j] = hpool[np.random.randint(0, len(hpool))]
+        chosen[nchosen] = j
+        nchosen += 1
+    return nchosen
+
+
+@nb.njit(cache=True)
+def _bench_frame(o, h, l, c, sp, ok, sp_c, ok_c, atr, sl_l, sl_s, tg_l, tg_s, bar_zone, bar_week, pool1, pool2, pool3, nl, ns, hpool, use_hold, stop_mode, stop_mult, trail_as_is, tgt_mode, trig_r, tgt_r,
+                 xq_l, xq_s, comm, n_sets, over, seed, S, NN):
+    """Frame-exact benchmark (F1): per set random entries at the CLOSE of random signal bars (fill_at signal_close), run through the SAME kernel (``kernel._run``) with the unit's exit frame: stop mode and
+    multiple, break-even, trailing band line, R-multiple target, own levels (a bar where the level is missing or on the wrong side is skipped by the kernel: not eligible). A signal-path exit (opposite
+    signal, state exit, own exit mark) is replaced by a bar limit per entry (``hold``, drawn from ``hpool``); the opposite events of the random entries are ignored (one position at a time). The structure
+    exit (Part S, chart-only) is applied to the random entries as it is (xq_l / xq_s); the entry is always the close of the random candle (a pullback unit is compared with the same kind of random entries).
+    Per zone the accepted trades are sub-sampled to the unit's own number of trades in that zone and added to the weekly sums S[zone - 1, set, week] / NN."""
+    np.random.seed(seed)
+    n = len(o)
+    zero_b = np.zeros(n, np.bool_)
+    slip = np.zeros(n)
+    ev_l = np.zeros(n, np.bool_)
+    ev_s = np.zeros(n, np.bool_)
+    hold = np.zeros(n, np.int64)
+    cap = n + 1
+    t_sig = np.full(cap, -1, np.int64)
+    t_side = np.zeros(cap, np.int64)
+    t_ie = np.full(cap, -1, np.int64)
+    t_ix = np.full(cap, -1, np.int64)
+    t_fill = np.full(cap, np.nan)
+    t_dist = np.full(cap, np.nan)
+    t_exit = np.full(cap, np.nan)
+    t_mae = np.full(cap, np.nan)
+    t_mfe = np.full(cap, np.nan)
+    t_reason = np.zeros(cap, np.int64)
+    skips = np.zeros(K.N_SK, np.int64)
+    tot_target = 0
+    for z in range(3):
+        tot_target += nl[z] + ns[z]
+    chosen = np.empty(max(over * tot_target, 1) + 3, np.int64)
+    acc = np.empty((3, cap), np.int64)
+    ca = np.zeros(3, np.int64)
+    for s in range(n_sets):
+        nch = 0
+        nch = _draw_zone(pool1, nl[0], ns[0], over, ev_l, ev_s, hold, hpool, use_hold, chosen, nch)
+        nch = _draw_zone(pool2, nl[1], ns[1], over, ev_l, ev_s, hold, hpool, use_hold, chosen, nch)
+        nch = _draw_zone(pool3, nl[2], ns[2], over, ev_l, ev_s, hold, hpool, use_hold, chosen, nch)
+        if nch > 0:
+            for q in range(len(skips)):
+                skips[q] = 0
+            nt = K._run(o, h, l, c, sp, slip, ok, True, sp_c, slip, ok_c, atr, ev_l, ev_s, zero_b, zero_b, True, True, False, stop_mode, stop_mult, sl_l, sl_s, trail_as_is, tgt_mode, tg_l, tg_s,
+                        trig_r, tgt_r, 0, hold, use_hold, xq_l, xq_s, 0, 0.5, 5, t_sig, t_side, t_ie, t_ix, t_fill, t_dist, t_exit, t_reason, t_mae, t_mfe, skips)
+            ca[0] = 0
+            ca[1] = 0
+            ca[2] = 0
+            for q in range(nt):
+                z = bar_zone[t_ie[q]]
+                if z >= 1 and z <= 3:
+                    acc[z - 1, ca[z - 1]] = q
+                    ca[z - 1] += 1
+            for zi in range(3):
+                target = nl[zi] + ns[zi]
+                take = min(ca[zi], target)
+                if take > 0:
+                    CT._pick(acc[zi], ca[zi], take)
+                    for u in range(take):
+                        k = acc[zi, u]
+                        rr = t_side[k] * (t_exit[k] - t_fill[k]) / t_dist[k] - comm / t_dist[k]
+                        w = bar_week[t_ie[k]]
+                        S[zi, s, w] += rr
+                        NN[zi, s, w] += 1
+            for q in range(nch):
+                j = chosen[q]
+                ev_l[j] = False
+                ev_s[j] = False
+
+
 def _pool(t, ok, atr, zone, z: int) -> np.ndarray:
     """Entry bars j (1..n-1) of zone z where the entry hour passes the spread test and the ATR of the signal bar j - 1 is defined."""
     n = len(t)
@@ -296,6 +388,92 @@ def benchmark_unit(chart, atr, warmup_end: int, trades: dict, unit_id: str, tf: 
                p_zone_product=float(np.prod([per[z]["p_norm"] for z in Z.ZONES])), p_emp_product=float(np.prod([per[z]["emp"] for z in Z.ZONES])),
                p_count_product=float(np.prod([per[z]["p_count"] for z in Z.ZONES])),
                hold_pool="signal-path exits (%d of %d trades)" % (int(by_signal.sum()), len(by_signal)) if by_signal.any() else "all holding times (no signal-path exit)")
+    return res
+
+
+def needs_frame_benchmark(unit) -> bool:
+    """R1 (round six, the lead's rule): the frame-exact benchmark (``benchmark_frame``) is for units with a NEW exit frame (the 44 of D-145 other than F15_OPP, the structure frames XS) or a pullback entry. Every other
+    unit, i.e. the standard frame F15_OPP, the OWN own-level frame, direction / zone units with their state exits, one-sided and same-size pair units with the default entry, keeps the benchmark of the main copy
+    (``benchmark_unit``: two seeds, stop_a pool, bar limit, independent candidates), so that the luck numbers of old lists stay reproducible. A unit is of an old frame when its exit block uses only what existed before
+    round four: the stop atr (ATR 14, 1.5), own_fixed or own_trailing; no target or an own_fixed target; the opposite signal closes; no structure exit."""
+    if unit.entry_mode_json:
+        return True
+    ex = unit.exit
+    st, tg = ex["stop"], ex["target"]
+    if "structure" in ex or not ex["opposite_exits"] or tg["mode"] not in ("none", "own_fixed"):
+        return True
+    if st["mode"] == "atr":
+        return not (int(st.get("atr_len", 14)) == 14 and float(st.get("mult", 1.5)) == 1.5)
+    return st["mode"] not in ("own_fixed", "own_trailing")
+
+
+def benchmark_frame(chart, ev: dict, exit_rule: dict, warmup_end: int, trades: dict, unit_id: str, tf: str, n_sets: int = N_SETS, base_seed: int = LUCK_SEED) -> dict:
+    """F1: the benchmark sets of one unit through the unit's OWN exit frame (``_bench_frame``, the same kernel as the unit). ``ev`` = engine.unit_events of the unit (ATR of the first stop, own / band
+    levels), ``exit_rule`` = the unit's normalised exit rule. Only fill_at signal_close (the owner's definition); the earlier benchmark_unit remains for next_open. Same result dict as benchmark_unit
+    (p_luck, per-zone counted chance first: p_count_product, then the bell-shape and the old joint share)."""
+    t0 = time.time()
+    from .units import TF_SECONDS
+    if int(exit_rule.get("max_bars", 0)) > 0:                       # R7: refused, not silently ignored (the list maker never writes a bar limit; the earlier benchmark did not honour one either)
+        raise ValueError("benchmark_frame: unit %s has max_bars %d; the frame-exact benchmark does not honour a bar limit of the unit and refuses it" % (unit_id, int(exit_rule["max_bars"])))
+    n = len(chart.t)
+    res = {"unit_id": unit_id, "n_sets": 0, "p_luck": 0.0, "per_zone": {}, "classified": np.zeros(0, bool), "seeds": [], "shortfall_share": np.nan, "seconds": 0.0, "reason": "",
+           "p_zone_product": 0.0, "p_emp_product": 0.0, "p_count_product": 0.0, "hold_pool": ""}
+    if len(trades["r"]) == 0:
+        res["reason"] = "no trades: no benchmark, share 0"
+        return res
+    t = np.ascontiguousarray(chart.t, np.int64)
+    t_fill = t + TF_SECONDS[tf]
+    sp_c, ok_c, _ = chart.close_costs(False)
+    zone = Z.zone_of_times(t_fill, chart.track)
+    a = np.asarray(ev["atr"], np.float64).copy()
+    a[: max(int(warmup_end), -1) + 1] = np.nan
+    w_all = M.week_index(t_fill)
+    w0 = int(w_all.min())
+    W = int(w_all.max()) - w0 + 1
+    bar_week = np.ascontiguousarray(w_all - w0, np.int64)
+    tz, ts = trades["zone"], trades["side"]
+    cnt = {z: (int(((tz == z) & (ts > 0)).sum()), int(((tz == z) & (ts < 0)).sum())) for z in Z.ZONES}
+    has_signal_exit = bool(exit_rule["opposite_exits"] or exit_rule["own_exits"] or exit_rule["state_exits"])
+    held_all = np.maximum(np.asarray(trades["held"]), 1)
+    by_signal = np.isin(np.asarray(trades["reason"]), SIGNAL_PATH_REASONS)
+    hpool = np.ascontiguousarray(held_all[by_signal] if by_signal.any() else held_all, np.int64)
+    st, tg = exit_rule["stop"], exit_rule["target"]
+    from . import engine as E
+    xq_l = np.zeros(n, bool) if ev.get("xq_l") is None else np.asarray(ev["xq_l"], bool)
+    xq_s = np.zeros(n, bool) if ev.get("xq_s") is None else np.asarray(ev["xq_s"], bool)
+    sl_l = np.full(n, np.nan) if ev["stop_l"] is None else np.asarray(ev["stop_l"], np.float64)
+    sl_s = np.full(n, np.nan) if ev["stop_s"] is None else np.asarray(ev["stop_s"], np.float64)
+    tg_l = np.full(n, np.nan) if ev["tgt_l"] is None else np.asarray(ev["tgt_l"], np.float64)
+    tg_s = np.full(n, np.nan) if ev["tgt_s"] is None else np.asarray(ev["tgt_s"], np.float64)
+    pools = [_pool_close(ok_c, a, zone, z, n) for z in Z.ZONES]
+    seed = int((ST.seed_from_text(unit_id, base_seed) + 7919) % (2 ** 31 - 1))
+    S = np.zeros((3, n_sets, W))
+    NN = np.zeros((3, n_sets, W), np.int32)
+    nl = np.asarray([cnt[z][0] for z in Z.ZONES], np.int64)
+    ns = np.asarray([cnt[z][1] for z in Z.ZONES], np.int64)
+    if (nl + ns).sum() > 0:
+        _bench_frame(_w(chart.o, np.float64), _w(chart.h, np.float64), _w(chart.l, np.float64), _w(chart.c, np.float64), _w(chart.sp, np.float64), _w(chart.ok, np.bool_), _w(sp_c, np.float64), _w(ok_c, np.bool_),
+                     _w(a, np.float64), _w(sl_l, np.float64), _w(sl_s, np.float64), _w(tg_l, np.float64), _w(tg_s, np.float64), np.ascontiguousarray(zone, np.int64), bar_week, pools[0], pools[1], pools[2], nl, ns,
+                     hpool, bool(has_signal_exit), int(K.STOP_MODES[st["mode"]]), float(E.first_stop_mult(st)), bool(st.get("follow_as_is", False)), int(K.TARGET_MODES[tg["mode"]]), float(st.get("trigger_r", 1.0)),
+                     float(tg.get("r", 0.0)), _w(xq_l, np.bool_), _w(xq_s, np.bool_), float(chart.comm), int(n_sets), OVERSAMPLE, seed, S, NN)
+    need = Z.min_trades(tf)
+    cls = np.ones(n_sets, bool)
+    per = {}
+    short = np.zeros(n_sets, bool)
+    for zi, z in enumerate(Z.ZONES):
+        tot, mean, tt = _set_stats(S[zi], NN[zi])
+        target = sum(cnt[z])
+        with np.errstate(invalid="ignore"):
+            ok_z = (mean > 0) & (tot >= need) & (tt >= ST.T_MIN)
+        cls &= ok_z
+        short |= tot < target
+        per[z] = {"n": tot, "mean": mean, "t": tt, "target": target, "emp": float(ok_z.mean()), "k_pass": int(ok_z.sum()),
+                  "p_count": zone_chance_counted(int(ok_z.sum()), int(n_sets), target, need)}
+        per[z].update(zone_chance(tt, target, need))
+    res.update(n_sets=int(n_sets), p_luck=float(cls.mean()), per_zone=per, classified=cls, seeds=[seed], shortfall_share=float(short.mean()), seconds=time.time() - t0,
+               p_zone_product=float(np.prod([per[z]["p_norm"] for z in Z.ZONES])), p_emp_product=float(np.prod([per[z]["emp"] for z in Z.ZONES])),
+               p_count_product=float(np.prod([per[z]["p_count"] for z in Z.ZONES])),
+               hold_pool=("signal-path exits (%d of %d trades)" % (int(by_signal.sum()), len(by_signal)) if by_signal.any() else "all holding times (no signal-path exit)") if has_signal_exit else "no bar limit (the frame has no signal-path exit)")
     return res
 
 

@@ -181,7 +181,7 @@ def test_groups_are_sorted_parts_exist_and_the_done_record_checks_out(tmp_path):
     lines = [x for x in (d / "progress.log").read_text().splitlines() if " done: " in x and "group" in x]
     assert len(lines) == 5 and "units done" in lines[-1] and "left" in lines[-1]                       # C9
     assert out["n_units_run"] == 5 and out["n_units_error"] == 1
-    sm = pd.read_csv(d / "tables" / "unit_summary.csv", comment="#")
+    sm = RL.read_merged(d / "tables", "unit_summary")
     assert "seconds" not in sm.columns and (d / "tables" / "unit_seconds.csv").exists()
 
 
@@ -278,7 +278,7 @@ def test_history_start_columns_for_period_exact(tmp_path):
     units2, charts, p, sha, gate_dir = exact_setup(tmp_path, units=units)
     out = RL.run_level(p, sha, tmp_path / "runs", period="exact", addendum_id="ADD-1", unit_loader=loader, gate_state_dir=gate_dir, n_sets=5, run_id="X-0001", afford=lambda s, tf: True,
                        log=lambda *_: None)
-    s = pd.read_csv(Path(out["run_dir"]) / "tables" / "unit_summary.csv", comment="#").set_index("instrument")
+    s = RL.read_merged(Path(out["run_dir"]) / "tables", "unit_summary").set_index("instrument")
     for c in ("first_bar_prepared", "first_bar_discovery", "history_start_differs", "zone1_bars_after_warmup", "zone1_empty_after_warmup"):
         assert c in s.columns
     assert s.loc["GBPUSD", "first_bar_prepared"] == gb.t[0] and s.loc["GBPUSD", "first_bar_discovery"] == gb_disc.t[0] and bool(s.loc["GBPUSD", "history_start_differs"])
@@ -311,7 +311,7 @@ def test_rehearsal_writes_counts_only_and_finds_technical_errors(tmp_path):
     res = RL.rehearse(p2, sha2, tmp_path / "reh", loader=loader_of({**charts, ("EURUSD", "H1"): hand_chart("EURUSD", "H1", 4000, 1, with_volume=False)}), afford=lambda s, tf: s != "AUDUSD", log=lambda *_: None)
     df = res["frame"].set_index("unit_id")
     assert list(pd.read_csv(res["path"], comment="#").columns) == ["unit_id", "bars", "warmup_end_index", "entry_events_long_after_warmup", "entry_events_short_after_warmup", "level_missing_at_event",
-                                                                  "error", "seconds"]
+                                                                  "both_marks_candles_after_warmup", "error", "seconds"]
     ok = df[df["error"] == ""]
     assert len(ok) == 3 and (ok["bars"].astype(int) > 0).all() and (ok["entry_events_long_after_warmup"].astype(int) + ok["entry_events_short_after_warmup"].astype(int) > 0).all()
     assert df[df.index.str.contains("EURUSD") & df["error"].str.contains("VolumeMissing")].shape[0] == 1                # the volume problem is found without simulating a trade

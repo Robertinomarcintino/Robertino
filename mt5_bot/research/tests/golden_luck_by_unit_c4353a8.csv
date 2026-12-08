@@ -1,0 +1,8 @@
+# luck_by_unit written by the code of commit c4353a8 (R1 golden)
+unit_id,p_count_product,p_zone_product,p_emp_product,z1_m_t,z1_s_t,z1_p_norm,z1_share_pass,z1_p_count,z1_sets_with_t,z2_m_t,z2_s_t,z2_p_norm,z2_share_pass,z2_p_count,z2_sets_with_t,z3_m_t,z3_s_t,z3_p_norm,z3_share_pass,z3_p_count,z3_sets_with_t,hold_pool,p_luck,n_sets,seeds,shortfall_share,note
+Sc43f012cdf78|AUDUSD|H1,0,0,0,-0.605827,2.19415,0,0,0,12,-0.455515,0.752092,0.0,0,0.0,12,-0.124247,0.5,0,0,0,12,signal-path exits (12 of 49 trades),0,12,1942393155;1942401074,0,
+S0128a2188ea1|EURUSD|H1,0,0,0,-390.953,1355.47,0,0,0,12,-0.4396,0.959276,0.0,0,0.0,12,0.0500265,1.02518,0,0,0,12,signal-path exits (31 of 98 trades),0,12,927993758;928001677,0,
+S6b687e63e5c3|GBPUSD|D1,0,0,0,-0.727187,0.711569,0,0,0,12,-0.334284,1.4043,0.0482323,0,0.0714286,12,0.495068,1.05421,0,0,0,12,signal-path exits (26 of 98 trades),0,12,625725240;625733159,0,
+Sc43f012cdf78|NZDUSD|H1,0,0,0,0.227335,0.644847,0,0,0,12,-0.755077,1.1898,0.0,0,0.0,12,-0.685731,1.11395,0,0,0,12,signal-path exits (13 of 49 trades),0,12,38616984;38624903,0,
+Sf26f6e3b1e9b|USDCAD|H4,0,0,0,-0.725806,1.22545,0,0,0,12,-0.00973461,0.94517,0.0167383,0,0.0714286,12,0.487747,0.804324,0,0,0,12,signal-path exits (56 of 148 trades),0,12,1687752550;1687760469,0,
+S4b76ec8e7253|USDJPY|H1,0,0,0,0.0286106,1.155,0,0,0,12,-0.228715,0.75724,0.00162415,0,0.0714286,12,-0.544391,1.00473,0,0,0,12,signal-path exits (49 of 137 trades),0,12,1162182968;1162190887,0,

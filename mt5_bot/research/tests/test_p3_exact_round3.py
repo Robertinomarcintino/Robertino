@@ -157,7 +157,7 @@ def run_groups(tmp_path, name, p, sha, charts, **kw):
 
 def tables_of(out):
     d = Path(out["run_dir"])
-    names = ["unit_zone_rows.part001.csv.gz", "unit_summary.part001.csv.gz", "classified_full_stats.csv", "classified_by_year.csv", "luck_by_unit.part001.csv.gz", "unit_errors.csv", "trades_classified_units.csv.gz"]
+    names = ["unit_zone_rows.part001.csv.gz", "unit_summary.part001.csv.gz", "classified_full_stats.csv", "classified_by_year.csv", "luck_by_unit.part001.csv.gz", "unit_errors.csv", "trades_all_units.csv.gz"]
     t = {n: (d / "tables" / n).read_bytes() for n in names}
     t["registry"] = Path(out["registry_file"]).read_bytes()
     return t

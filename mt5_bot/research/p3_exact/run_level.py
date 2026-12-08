@@ -8,7 +8,8 @@
 * Round four. Luck (F1): every unit's benchmark sets run through the unit's OWN exit frame with the same kernel (luck.benchmark_frame; signal_close units; next_open units keep the earlier benchmark). ``--n-sets``
   stays 1,000 by default. ``--luck-share Q`` (F5): the benchmark is computed only for the units whose SHA-256 of the unit id falls in the lowest share Q, plus every classified unit; expected by luck = sum over the
   sample / Q with a 90% range. G1: the per-unit tables (zone rows, summary, luck, timing) are written compressed, in one or several ``<name>.partNNN.csv.gz`` files cut by ``--merged-max-mb``
-  (``read_merged`` reads them). G2: the per-trade file holds the classified units only (``tables/trades_classified_units.csv.gz``); ``python -m research.p3_exact.rerun_unit`` recomputes any other unit.
+  (``read_merged`` reads them). G2: the per-trade file is, as in the main copy, the FULL file ``tables/trades_all_units.csv.gz`` with every trade of every unit (the audits read it); only with the explicit option ``--classified-trades-only`` (off by default)
+  it holds the classified units only (``tables/trades_classified_units.csv.gz``); ``python -m research.p3_exact.rerun_unit`` recomputes any unit.
   G3: the registry rows are the compact table (``COMPACT_REG_COLS``). G4: ``--big-root DIR`` puts the bulky tables and the part files under DIR/<run_id>/; runs/<run_id>/ keeps run.json, summary.txt, the
   classified units' tables and ``big_files.json`` (size and SHA-256 of every file under the big root).
 
@@ -209,7 +210,7 @@ def summary_text(notes: dict, run_id: str, period: str, list_sha: str, trades_sh
     lines += ["fill at the signal close: pooled over all taken trades (%d), mean of (next open minus fill close) in R, positive = worse for the trade: %.4f; share of entries whose next bar does not open at the close time: %.4f" % (
         n["next_open_trades"], n["next_open_worse_r_mean"], n["next_bar_not_at_close_share"])]
     lines += ["",
-              "per-trade file (classified units only)  tables/trades_classified_units.csv.gz  sha256 %s" % trades_sha, "registry rows (compact)  %s" % (registry_path or "none")]
+              "per-trade file%s  %s  sha256 %s" % (" (classified units only)" if n.get("classified_trades_only") else "", n.get("trades_file", "tables/trades_all_units.csv.gz"), trades_sha), "registry rows (compact)  %s" % (registry_path or "none")]
     if n.get("big_root"):
         lines += ["big root %s   %d files, %d bytes (SHA-256 of each in big_files.json)" % (n["big_root"], n.get("big_files", 0), n.get("big_bytes", 0))]
     lines += ["wall time %.0f s" % n["wall_seconds"]]
@@ -402,7 +403,7 @@ def compute_group(S: dict, gi: int, key: tuple, units, loader, say=None) -> dict
             if samp or cl["classified"]:
                 luck_exact.append([unit.unit_id, lk["p_luck"], lk["n_sets"], lk["shortfall_share"], lk["p_zone_product"], lk["p_emp_product"], lk["p_count_product"], bool(samp)])
             fin_info = {"financing_in_net_r": bool(include_financing)}
-            if cl["classified"]:                                                   # G2: the per-trade file holds the classified units only; the others are reproducible (rerun_unit)
+            if cl["classified"] or not S.get("classified_trades_only"):             # G2: by default every trade of every unit; with the explicit option the classified units only (the others are reproducible: rerun_unit)
                 trade_frames.append(_trade_frame(unit, base, chart))
             r_by_unit[unit.unit_id] = None
             zone_rows += _zone_rows(unit, base, cl, fin_info)
@@ -574,7 +575,7 @@ def _stream_merged(parts_dir: Path, groups, kind: str, out_dir: Path, stem: str,
     return files
 
 
-def merge_tables(parts_dir: Path, groups, recs: dict, tabs: Path, footer: str, big_dir: Path = None, max_bytes: int = MERGE_MAX_BYTES) -> dict:
+def merge_tables(parts_dir: Path, groups, recs: dict, tabs: Path, footer: str, big_dir: Path = None, max_bytes: int = MERGE_MAX_BYTES, trades_name: str = "trades_all_units.csv.gz") -> dict:
     """Final tables from the part files in sorted group order. The bulky per-unit tables (zone rows, summary, luck, timing) are written compressed in one or several files (G1) to ``big_dir`` (the big
     root's run folder, G4) or to ``tabs``; the small tables (errors, classified units' statistics and years, the classified units' trades) stay plain in ``tabs``. Returns {"outputs": [...],
     "trades_sha": str, "registry_df": DataFrame, "bulky_files": [(path, sha256, rows)]}."""
@@ -596,7 +597,7 @@ def merge_tables(parts_dir: Path, groups, recs: dict, tabs: Path, footer: str, b
                 frames.append(df)
         df = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
         if kind == "trades":
-            p = tabs / "trades_classified_units.csv.gz"
+            p = tabs / trades_name
             trades_sha = write_trade_file([df], p, footer)
             outputs.append(str(p))
         elif kind == "registry":
@@ -631,16 +632,18 @@ def tree_files(root: Path) -> list:
     return out
 
 
-def _settings_of(n_sets, include_financing, period, luck_share=1.0) -> dict:
+def _settings_of(n_sets, include_financing, period, luck_share=1.0, classified_trades_only=False) -> dict:
     d = {"n_sets_luck": int(n_sets), "include_financing": bool(include_financing), "boot_resamples": ST.BOOT_RESAMPLES, "sharpe_days": ST.SHARPE_DAYS, "risk_fraction": ST.RISK_FRACTION,
          "luck_seed_base": LK.LUCK_SEED, "period": period}
     if luck_share < 1.0:
         d["luck_share"] = float(luck_share)                      # absent at 1.0: the settings of earlier runs stay comparable
+    if classified_trades_only:
+        d["classified_trades_only"] = True                       # absent by default: the settings of earlier runs stay comparable
     return d
 
 
 def run_level(list_path, sha256: str, out_root=None, *, period: str = "discovery", run_id: str = None, run_prefix: str = "P3", n_sets: int = LK.N_SETS, include_financing: bool = False,
-              luck_share: float = 1.0, big_root=None, merged_max_bytes: int = MERGE_MAX_BYTES, smoke: bool = False, unit_loader=None, argv=None, log=print, addendum_id: str = None, gate_state_dir=None, afford=None, registry_dir=None, workers: int = 1,
+              luck_share: float = 1.0, big_root=None, merged_max_bytes: int = MERGE_MAX_BYTES, classified_trades_only: bool = False, smoke: bool = False, unit_loader=None, argv=None, log=print, addendum_id: str = None, gate_state_dir=None, afford=None, registry_dir=None, workers: int = 1,
               after_group=None) -> dict:
     """The whole level. out_root: runs root (default runlog.default_runs_root(); in smoke mode DIR/runs). unit_loader(symbol, tf, period) -> ChartData (default: data.prepare, which gets the addendum id
     and the gate's marker folder for period exact; with workers > 1 it must be picklable). Returns a summary dict.
@@ -681,7 +684,7 @@ def run_level(list_path, sha256: str, out_root=None, *, period: str = "discovery
     code_sha = hashlib.sha256(json.dumps(code, sort_keys=True).encode()).hexdigest()
     if not (0.0 < float(luck_share) <= 1.0):
         raise ValueError("--luck-share must be in (0, 1]")
-    settings = _settings_of(n_sets, include_financing, period, float(luck_share))
+    settings = _settings_of(n_sets, include_financing, period, float(luck_share), bool(classified_trades_only))
     resume = False
     if run_id and (root / run_id / "run.json").is_file():
         old = json.loads((root / run_id / "run.json").read_text(encoding="utf-8"))
@@ -742,7 +745,7 @@ def run_level(list_path, sha256: str, out_root=None, *, period: str = "discovery
         run["exact"]["starts_file"] = str(starts)
         runlog._write(run)
     groups = make_groups(units)
-    S = {"n_sets": int(n_sets), "luck_share": float(luck_share), "include_financing": bool(include_financing), "period": period, "addendum_id": addendum_id, "marker_dir": marker_dir, "loader": unit_loader,
+    S = {"n_sets": int(n_sets), "luck_share": float(luck_share), "classified_trades_only": bool(classified_trades_only), "include_financing": bool(include_financing), "period": period, "addendum_id": addendum_id, "marker_dir": marker_dir, "loader": unit_loader,
          "list_sha": list_sha, "code_sha": code_sha, "dh": dh, "date": run["date"], "parts_dir": str(parts_dir), "run_dir": str(run.dir)}
     say("run %s %s (smoke=%s), %d units in %d groups, workers %d, list %s" % (run.run_id, "CONTINUED" if resume else "started", smoke, len(units), len(groups), workers, list_sha[:16]))
     recs, todo = {}, []
@@ -814,7 +817,8 @@ def run_level(list_path, sha256: str, out_root=None, *, period: str = "discovery
     fl = [(m["first_bar"], m["last_bar"]) for m in metas if m["first_bar"] is not None]
     date_range = ("%s .. %s (%s)" % (dl.epoch_text(min(a for a, _ in fl), True), dl.epoch_text(max(b for _, b in fl), True), period)) if fl else "no data loaded"
     footer = runlog.figure_footer(run.run_id, dh, date_range) + " | unit list sha256 " + list_sha
-    mg = merge_tables(parts_dir, groups, recs, tabs, footer, (big_dir / "tables") if big_dir is not None else None, merged_max_bytes)
+    mg = merge_tables(parts_dir, groups, recs, tabs, footer, (big_dir / "tables") if big_dir is not None else None, merged_max_bytes,
+                      "trades_classified_units.csv.gz" if classified_trades_only else "trades_all_units.csv.gz")
     outputs = list(mg["outputs"])
     trades_sha = mg["trades_sha"]
     reg = mg["registry_df"]
@@ -838,7 +842,7 @@ def run_level(list_path, sha256: str, out_root=None, *, period: str = "discovery
              "big_root": str(big_dir) if big_dir is not None else "", "merged_max_bytes": int(merged_max_bytes), "header_sides": raw_header.get("sides", ""), "header_frames": raw_header.get("frames", ""),
              "header_entry": ("pullback level %g wait %d trigger %s" % (raw_header["entry_mode"]["level"], raw_header["entry_mode"]["wait"], raw_header["entry_mode"]["trigger"])) if raw_header.get("entry_mode") else "",
              "wall_seconds": round(time.time() - t_start, 1), "smoke": bool(smoke), "data_hash_full": dh, "cost_model": dl.COST_MODEL, "unit_list_sha256": list_sha,
-             "trades_file": "tables/trades_classified_units.csv.gz", "trades_file_sha256": trades_sha, "registry_file": reg_path, "registry_rows": len(units), "workers": int(workers),
+             "trades_file": "tables/trades_classified_units.csv.gz" if classified_trades_only else "tables/trades_all_units.csv.gz", "classified_trades_only": bool(classified_trades_only), "trades_file_sha256": trades_sha, "registry_file": reg_path, "registry_rows": len(units), "workers": int(workers),
              "n_charts_history_start_differs": int(sum(1 for m in metas if m["history_start_differs"])), "n_units_zone1_empty_after_warmup": int(sum(m["n_zone1_empty"] for m in metas)),
              "next_open_trades": int(sum(m["nx_n"] for m in metas)), "next_open_worse_r_mean": (sum(m["nx_sum"] for m in metas) / sum(m["nx_n"] for m in metas)) if sum(m["nx_n"] for m in metas) else float("nan"),
              "next_bar_not_at_close_share": (sum(m["nxc_sum"] for m in metas) / sum(m["nxc_n"] for m in metas)) if sum(m["nxc_n"] for m in metas) else float("nan")}
@@ -957,6 +961,7 @@ def main(argv=None):
     ap.add_argument("--n-sets", type=int, default=LK.N_SETS)
     ap.add_argument("--luck-share", type=float, default=1.0, help="F5: benchmark only for the units whose SHA-256 of the unit id falls in the lowest share Q (plus every classified unit); expected = sum / Q with a 90%% range")
     ap.add_argument("--big-root", default=None, help="G4: folder for the bulky per-unit tables and the part files (one subfolder per run); runs/<run_id>/ keeps run.json, summary.txt, the classified units' tables and big_files.json")
+    ap.add_argument("--classified-trades-only", action="store_true", help="G2 (off by default): the per-trade file holds the classified units only (tables/trades_classified_units.csv.gz); by default it is the full tables/trades_all_units.csv.gz")
     ap.add_argument("--merged-max-mb", type=int, default=MERGE_MAX_BYTES // (1024 * 1024), help="G1: a merged table is cut into files of at most this many MB of uncompressed text")
     ap.add_argument("--include-financing", action="store_true")
     ap.add_argument("--workers", type=int, default=1, help="processes; the groups (chart = instrument, bar size, higher bar size) are spread over them")
@@ -974,7 +979,7 @@ def main(argv=None):
         return res
     out_root = (Path(a.smoke) / "runs") if smoke else None
     res = run_level(a.units, a.sha256, out_root, period=a.period, run_id=a.run_id, run_prefix=a.run_prefix, n_sets=a.n_sets, include_financing=a.include_financing, luck_share=a.luck_share, big_root=a.big_root,
-                    merged_max_bytes=a.merged_max_mb * 1024 * 1024, smoke=smoke, argv=argv, addendum_id=a.addendum_id, workers=a.workers)
+                    merged_max_bytes=a.merged_max_mb * 1024 * 1024, smoke=smoke, argv=argv, addendum_id=a.addendum_id, workers=a.workers, classified_trades_only=a.classified_trades_only)
     print("RESULT %s units=%d classified=%d expected_by_luck_counted=%.3f expected_by_luck_bell=%.3f" % (res["run_id"], res["n_units_run"], res["n_classified"], res["expected_by_luck_counted"], res["expected_by_luck"]))
     return res
 

@@ -104,13 +104,13 @@ def test_big_root_holds_the_bulky_tables_and_the_run_folder_lists_every_file_wit
         data = (bd / f["path"]).read_bytes()
         assert f["bytes"] == len(data) and f["sha256"] == hashlib.sha256(data).hexdigest()
     assert {f["path"] for f in rec["files"]} == {str(p.relative_to(bd)) for p in bd.rglob("*") if p.is_file()}
-    assert (rd / "run.json").is_file() and (rd / "summary.txt").is_file() and (rd / "tables" / "unit_errors.csv").is_file() and (rd / "tables" / "trades_classified_units.csv.gz").is_file()
+    assert (rd / "run.json").is_file() and (rd / "summary.txt").is_file() and (rd / "tables" / "unit_errors.csv").is_file() and (rd / "tables" / "trades_all_units.csv.gz").is_file()
     assert "big root" in (rd / "summary.txt").read_text() and json.loads((rd / "run.json").read_text())["big_root"] == str(bd)
     assert len(RL.read_merged(bd / "tables", "unit_summary")) == 3
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------- G2 / G3
-def test_per_trade_file_holds_classified_units_only_and_rerun_unit_reproduces_any_unit(tmp_path, monkeypatch):
+def test_per_trade_file_option_holds_classified_units_only_and_rerun_unit_reproduces_any_unit(tmp_path, monkeypatch):
     units = three_units()
     forced = units[0].unit_id
     real = ST.classify_zones
@@ -130,8 +130,9 @@ def test_per_trade_file_holds_classified_units_only_and_rerun_unit_reproduces_an
             cl["classified"] = True
         return cl
     monkeypatch.setattr(RL.ST, "classify_zones", fake2)
-    out, p, sha = go(tmp_path, "c", units=units)
+    out, p, sha = go(tmp_path, "c", units=units, classified_trades_only=True)
     rd = Path(out["run_dir"])
+    assert not (rd / "tables" / "trades_all_units.csv.gz").exists() and out["trades_file"] == "tables/trades_classified_units.csv.gz"
     sm = RL.read_merged(rd / "tables", "unit_summary").set_index("unit_id")
     cls = [u for u in sm.index if bool(sm.loc[u, "classified"])]
     assert len(cls) == 1
@@ -176,3 +177,14 @@ def test_summary_prints_the_sides_and_frames_fields_of_the_list_header(tmp_path)
     out = RL.run_level(p, sha, tmp_path / "runs", unit_loader=loader_of(charts3()), n_sets=6, log=lambda *_: None, afford=lambda s, tf: True, smoke=True)
     first = (Path(out["run_dir"]) / "summary.txt").read_text().splitlines()[0]
     assert "sides long only" in first and "frames rest" in first
+
+
+def test_default_per_trade_file_is_the_full_file_with_every_trade_of_every_unit(tmp_path):
+    # the lead's rule (round five): as in the main copy, tables/trades_all_units.csv.gz holds every trade of every unit; the classified-only file exists only with the explicit option
+    out, p, sha = go(tmp_path, "full")
+    rd = Path(out["run_dir"])
+    sm = RL.read_merged(rd / "tables", "unit_summary").set_index("unit_id")
+    tr = pd.read_csv(rd / "tables" / "trades_all_units.csv.gz", comment="#")
+    assert not (rd / "tables" / "trades_classified_units.csv.gz").exists()
+    assert set(tr["unit_id"]) == {u for u in sm.index if sm.loc[u, "trades_total"] > 0} and len(set(tr["unit_id"])) >= 2
+    assert tr.groupby("unit_id").size().to_dict() == {u: int(sm.loc[u, "trades_total"]) for u in set(tr["unit_id"])}

@@ -145,18 +145,19 @@ def flat_run(tmp_path_factory):
 def test_per_trade_file_is_one_compressed_file_with_its_hash_in_run_json(flat_run):
     out, tmp, units = flat_run
     d = Path(out["run_dir"])
-    f = d / "tables" / "trades_classified_units.csv.gz"
+    f = d / "tables" / "trades_all_units.csv.gz"
     meta = json.loads((d / "run.json").read_text())
     assert meta["notes"]["trades_file_sha256"] == hashlib.sha256(f.read_bytes()).hexdigest() == out["trades_file_sha256"]
     assert f.read_bytes()[:2] == b"\x1f\x8b" and str(f) in meta["outputs"]
     df = pd.read_csv(f, comment="#")
     assert list(df.columns) == ["unit_id", "t_signal", "t_entry", "t_exit", "side", "fill", "exit_price", "stop_distance", "r_before_commission", "r_after_commission", "exit_reason", "zone", "next_open_worse_r"]
     s = RL.read_merged(d / "tables", "unit_summary")
-    # G2: the file holds the classified units only; the flat fixture classifies none, so it holds the header and no trade although every unit with data made trades
-    assert len(df) == 0 and (s[s["instrument"] != "NODATA"]["trades_total"] > 0).all() and not s["classified"].any()
+    # G2 (round five): the default file holds every trade of every unit; the flat fixture classifies none, yet every unit with data has its trades in the file
+    ok = s[s["instrument"] != "NODATA"]
+    assert (ok["trades_total"] > 0).all() and not s["classified"].any() and len(df) == int(ok["trades_total"].sum())
     for _, row in s.iterrows():
         g = df[df["unit_id"] == row["unit_id"]]
-        assert len(g) == 0
+        assert len(g) == int(row["trades_total"])
     assert "NODATA" not in " ".join(df["unit_id"].astype(str))
     # deterministic bytes: the same trades give the same file (no time stamp in the gzip header)
     again = RL.write_trade_file([df.assign(unit_id=df["unit_id"])], tmp / "again.csv.gz", "x")
@@ -309,7 +310,7 @@ def test_the_command_line_has_no_option_for_a_marker_folder(tmp_path):
     import inspect
     src = inspect.getsource(RL.main)
     parser_opts = re.findall(r'add_argument\("(--[a-z0-9-]+)"', src)
-    assert sorted(parser_opts) == sorted(["--units", "--sha256", "--period", "--addendum-id", "--run-id", "--run-prefix", "--n-sets", "--luck-share", "--big-root", "--merged-max-mb", "--include-financing", "--smoke", "--workers", "--rehearse"])
+    assert sorted(parser_opts) == sorted(["--units", "--sha256", "--period", "--addendum-id", "--run-id", "--run-prefix", "--n-sets", "--luck-share", "--big-root", "--classified-trades-only", "--merged-max-mb", "--include-financing", "--smoke", "--workers", "--rehearse"])
     assert not [o for o in parser_opts if "marker" in o or "gate" in o or "state" in o]
     with pytest.raises(SystemExit):
         RL.main(["--units", "x", "--sha256", "y", "--marker-dir", str(tmp_path)])

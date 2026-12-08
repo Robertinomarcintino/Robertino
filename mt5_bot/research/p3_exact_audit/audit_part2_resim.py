@@ -64,14 +64,78 @@ def fin(x):
     return x == x and abs(x) != float("inf")
 
 
-def walk(n, o, h, l, c, sp, spc, okc, atr, lo, sh, xl, xs, warm, ex, st_l, st_s, tg_l, tg_s, not_taken):
-    """One setup over the candles. Returns the list of finished trades (signal index, side, exit index, fill, stop distance, exit price, reason)."""
+def swing_exit_flags(h, l, c, L):
+    """Round five (structure exit), plain loops from the text of the addendum: swing low at candle i when low[i] is strictly below the lows of the L candles before and the L candles after; swing high mirrored;
+    at candle j the last swing is the one with the greatest i with i + L <= j - 1. A buy ends at the close of j when the close is below that swing low, a sell when the close is above that swing high."""
+    n = len(c)
+    sw_lo, sw_hi = {}, {}
+    for i in range(L, n - L):
+        if all(l[i] < l[q] for q in range(i - L, i)) and all(l[i] < l[q] for q in range(i + 1, i + L + 1)):
+            sw_lo[i] = l[i]
+        if all(h[i] > h[q] for q in range(i - L, i)) and all(h[i] > h[q] for q in range(i + 1, i + L + 1)):
+            sw_hi[i] = h[i]
+    fl, fs = [False] * n, [False] * n
+    for j in range(n):
+        cand = [i for i in sw_lo if i + L <= j - 1]
+        if cand and c[j] < sw_lo[max(cand)]:
+            fl[j] = True
+        cand = [i for i in sw_hi if i + L <= j - 1]
+        if cand and c[j] > sw_hi[max(cand)]:
+            fs[j] = True
+    return fl, fs
+
+
+PB_COUNT = {"waits started": 0, "missed": 0, "cancelled by the opposite side": 0, "restarted": 0, "open at the end of the data": 0}
+
+
+def walk(n, o, h, l, c, sp, spc, okc, atr, lo, sh, xl, xs, warm, ex, st_l, st_s, tg_l, tg_s, not_taken, ok_open=None, em=None, qfl=None, qfs=None):
+    """One setup over the candles. Returns the list of finished trades (signal index, side, exit index, fill, stop distance, exit price, reason).
+    em = the unit's pullback entry mode (None = fill at the close of the signal candle); qfl / qfs = the structure exit flags of swing_exit_flags (None = no structure exit)."""
     mode, tmode = ex["stop"]["mode"], ex["target"]["mode"]
+    assert mode in ("atr", "own_fixed", "own_trailing"), "stop mode %s is not in this audit" % mode
     mult = float(ex["stop"].get("mult", 1.5))
     as_is = bool(ex["stop"].get("follow_as_is", False))
     buy_ok, sell_ok = ex["sides"] in ("both", "long"), ex["sides"] in ("both", "short")
+    opp = bool(ex["opposite_exits"])
     out = []
     pos, fill, dist, stop, tgt, moved, sig = 0, 0.0, 0.0, 0.0, None, False, -1
+    wait = None                                                        # [side, signal candle, level, touched] while a pullback wait is on
+
+    def open_checks(new, f, kk, ok_here):
+        """The entry checks at candle kk with fill price f; returns (stop distance, stop price, target) or None (counted)."""
+        if mode == "atr":
+            a = atr[kk]
+            if not (fin(a) and a > 0):
+                not_taken["ATR not defined"] += 1
+                return None
+        if not ok_here:
+            not_taken["entry-hour spread test not met at the close"] += 1
+            return None
+        t_ = None
+        if mode == "atr":
+            d_ = mult * atr[kk]
+            s_ = f - new * d_
+        else:
+            lv = st_l[kk] if new > 0 else st_s[kk]
+            if not fin(lv):
+                not_taken["own stop level missing"] += 1
+                return None
+            d_ = new * (f - lv)
+            if not d_ > 0:
+                not_taken["own stop level on the wrong side"] += 1
+                return None
+            s_ = lv
+        if tmode == "own_fixed":
+            tv = tg_l[kk] if new > 0 else tg_s[kk]
+            if not fin(tv):
+                not_taken["own target level missing"] += 1
+                return None
+            if not new * (tv - f) > 0:
+                not_taken["own target level on the wrong side"] += 1
+                return None
+            t_ = tv
+        return d_, s_, t_
+
     for k in range(n):
         if pos > 0:                                                    # an open buy inside candle k (bid prices)
             if o[k] <= stop:
@@ -101,6 +165,20 @@ def walk(n, o, h, l, c, sp, spc, okc, atr, lo, sh, xl, xs, warm, ex, st_l, st_s,
                 lv = st_s[k]
                 if fin(lv) and ((as_is and lv != stop) or lv < stop):
                     stop, moved = lv, True
+        if wait is not None and pos == 0:                              # pullback wait: is the level touched inside candle k?
+            side, s0, lvl, touched = wait
+            hit = (l[k] <= lvl) if side > 0 else (h[k] + sp[k] >= lvl)
+            if hit:
+                wait[3] = True
+                if em["trigger"] == "touch":                           # limit fill at the level, or at the open when the candle opens beyond it; the stop can act from candle k + 1
+                    if side > 0:
+                        f = o[k] + sp[k] if o[k] <= lvl else lvl + sp[k]
+                    else:
+                        f = o[k] if o[k] + sp[k] >= lvl else lvl
+                    r_ = open_checks(side, f, k, ok_open[k])
+                    if r_ is not None:
+                        pos, fill, (dist, stop, tgt), moved, sig = side, f, r_, False, s0
+                        wait = None
         if k <= warm:
             continue
         b, s = lo[k], sh[k]
@@ -110,56 +188,56 @@ def walk(n, o, h, l, c, sp, spc, okc, atr, lo, sh, xl, xs, warm, ex, st_l, st_s,
         if pos == 0:
             if b or s:
                 new = 1 if b else -1
+                if em is not None and wait is not None and wait[0] != new:
+                    PB_COUNT["cancelled by the opposite side"] += 1
+                    wait = None
         else:
-            if (b and pos < 0) or (s and pos > 0):                     # the opposite signal closes at this close and opens the opposite trade
-                px = c[k] if pos > 0 else c[k] + spc[k]
-                out.append((sig, pos, k, fill, dist, px, "opposite_signal_at_close"))
-                pos = 0
-                new = 1 if b else -1
-            elif (pos > 0 and xl[k]) or (pos < 0 and xs[k]):           # own exit mark / state no longer on the trade's side
+            if (b and pos < 0) or (s and pos > 0):
+                if opp:                                                # the opposite signal closes at this close and opens the opposite trade
+                    px = c[k] if pos > 0 else c[k] + spc[k]
+                    out.append((sig, pos, k, fill, dist, px, "opposite_signal_at_close"))
+                    pos = 0
+                    new = 1 if b else -1
+            if pos != 0 and ((pos > 0 and xl[k]) or (pos < 0 and xs[k])):           # own exit mark / state no longer on the trade's side
                 px = c[k] if pos > 0 else c[k] + spc[k]
                 out.append((sig, pos, k, fill, dist, px, "own_exit_at_close"))
+                pos = 0
+            if pos != 0 and qfl is not None and ((pos > 0 and qfl[k]) or (pos < 0 and qfs[k])):       # structure exit at the close
+                px = c[k] if pos > 0 else c[k] + spc[k]
+                out.append((sig, pos, k, fill, dist, px, "structure_exit_at_close"))
                 pos = 0
         if new:
             if (new > 0 and not buy_ok) or (new < 0 and not sell_ok):
                 not_taken["side not traded by the setup"] += 1
-                continue
-            if k == n - 1:
+                new = 0
+            elif k == n - 1:
                 not_taken["signal on the last candle of the data"] += 1
-                continue
-            f = c[k] + spc[k] if new > 0 else c[k]
-            if mode == "atr":
-                a = atr[k]
-                if not (fin(a) and a > 0):
-                    not_taken["ATR not defined"] += 1
-                    continue
-            if not okc[k]:
-                not_taken["entry-hour spread test not met at the close"] += 1
-                continue
-            t_ = None
-            if mode == "atr":
-                d_ = mult * atr[k]
-                s_ = f - new * d_
+                new = 0
+        if new:
+            if em is not None:                                         # a mark starts a wait (a restart when one of the same side is on); the entry cannot happen on this candle
+                if wait is not None:
+                    PB_COUNT["restarted"] += 1
+                PB_COUNT["waits started"] += 1
+                rng = h[k] - l[k]
+                wait = [new, k, (h[k] - em["level"] * rng) if new > 0 else (l[k] + em["level"] * rng), False]
+                new = 0
             else:
-                lv = st_l[k] if new > 0 else st_s[k]
-                if not fin(lv):
-                    not_taken["own stop level missing"] += 1
-                    continue
-                d_ = new * (f - lv)
-                if not d_ > 0:
-                    not_taken["own stop level on the wrong side"] += 1
-                    continue
-                s_ = lv
-            if tmode == "own_fixed":
-                tv = tg_l[k] if new > 0 else tg_s[k]
-                if not fin(tv):
-                    not_taken["own target level missing"] += 1
-                    continue
-                if not new * (tv - f) > 0:
-                    not_taken["own target level on the wrong side"] += 1
-                    continue
-                t_ = tv
-            pos, fill, dist, stop, tgt, moved, sig = new, f, d_, s_, t_, False, k
+                f = c[k] + spc[k] if new > 0 else c[k]
+                r_ = open_checks(new, f, k, okc[k])
+                if r_ is not None:
+                    pos, fill, (dist, stop, tgt), moved, sig = new, f, r_, False, k
+        if em is not None and em["trigger"] == "close_back" and wait is not None and pos == 0 and wait[1] < k and wait[3]:
+            if (wait[0] > 0 and c[k] > wait[2]) or (wait[0] < 0 and c[k] < wait[2]):
+                f = c[k] + spc[k] if wait[0] > 0 else c[k]
+                r_ = open_checks(wait[0], f, k, okc[k])
+                if r_ is not None:
+                    pos, fill, (dist, stop, tgt), moved, sig = wait[0], f, r_, False, wait[1]
+                    wait = None
+        if wait is not None and k >= wait[1] + em["wait"]:             # the window ends without an entry
+            PB_COUNT["missed"] += 1
+            wait = None
+    if wait is not None:
+        PB_COUNT["open at the end of the data"] += 1
     return out
 
 
@@ -194,10 +272,12 @@ for sym in sorted(by_sym):
     spc, okc = np.asarray(spc_a, np.float64).tolist(), np.asarray(okc_a, bool).tolist()
     atr = wilder_atr(np.asarray(ch.h, np.float64), np.asarray(ch.l, np.float64), np.asarray(ch.c, np.float64), 14).tolist()
     cache = {}
+    sw_cache = {}
+    ok_open = np.asarray(ch.ok, bool).tolist()
     t_end = int(t[-1]) + DAY
     for u in by_sym[sym]:
         ex = u.exit
-        assert u.fill_at == "signal_close" and int(ex["max_bars"]) == 0 and ex["opposite_exits"] is True and u.htf is None
+        assert u.fill_at == "signal_close" and int(ex["max_bars"]) == 0 and u.htf is None
         assert int(ex["stop"].get("atr_len", 14)) == 14
         ev = E.unit_events(u, ch, None, cache=cache)
         ctx = E.IndicatorContext(u, ch, None, cache)
@@ -234,7 +314,14 @@ for sym in sorted(by_sym):
         lv = {}
         for nm in ("stop_l", "stop_s", "tgt_l", "tgt_s"):
             lv[nm] = None if ev[nm] is None else np.asarray(ev[nm], np.float64).tolist()
-        mine = walk(n, o, h, l, c, sp, spc, okc, atr, lo, sh, xl, xs, int(ev["warmup"]), ex, lv["stop_l"], lv["stop_s"], lv["tgt_l"], lv["tgt_s"], not_taken)
+        em = None if u.entry_mode["mode"] == "signal_close" else u.entry_mode
+        qfl = qfs = None
+        if "structure" in ex:
+            qk = int(ex["structure"]["L"])
+            if qk not in sw_cache:
+                sw_cache[qk] = swing_exit_flags(h, l, c, qk)
+            qfl, qfs = sw_cache[qk]
+        mine = walk(n, o, h, l, c, sp, spc, okc, atr, lo, sh, xl, xs, int(ev["warmup"]), ex, lv["stop_l"], lv["stop_s"], lv["tgt_l"], lv["tgt_s"], not_taken, ok_open, em, qfl, qfs)
         g = by_unit.get(u.unit_id)
         stored = {}
         if g is not None:
@@ -254,7 +341,7 @@ for sym in sorted(by_sym):
                 diff_rows.append((u.unit_id, ts, "stored trade missing in the audit", "", ""))
                 continue
             sig, side, kx, fill, dist, px, reason = m
-            at_close = reason in ("opposite_signal_at_close", "own_exit_at_close")
+            at_close = reason in ("opposite_signal_at_close", "own_exit_at_close", "structure_exit_at_close")
             tx = int(t[kx]) + (DAY if at_close else 0)
             rr = side * (px - fill) / dist
             bad = []
@@ -291,5 +378,7 @@ pd.DataFrame(rows, columns=["part", "item", "count"]).to_csv(out_dir / ("audit2_
 pd.DataFrame(unit_rows, columns=["unit_id", "indicator", "role", "entry_kind", "stop_mode", "stored_trades", "audit_trades", "trades_not_same"]).to_csv(
     out_dir / ("audit2_%s_zone1_by_unit.csv.gz" % RUN), index=False)
 pd.DataFrame(diff_rows, columns=["unit_id", "t_signal", "what", "audit", "stored"]).to_csv(out_dir / ("audit2_%s_zone1_differences.csv.gz" % RUN), index=False)
+rows += [("pullback wait counters of the audit", k, v) for k, v in PB_COUNT.items()]
+pd.DataFrame(rows, columns=["part", "item", "count"]).to_csv(out_dir / ("audit2_%s_zone1_resimulation.csv" % RUN), index=False)
 for r in rows:
     print("%-52s %-48s %d" % r)

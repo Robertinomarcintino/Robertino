@@ -14,17 +14,29 @@ T = run_dir / "tables"
 run = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
 notes = run["notes"]
 h = json.loads(list_path.read_text(encoding="utf-8"))
-meta, names = {}, {}
+meta, names, fmeta = {}, {}, {}
+PAIRS = h.get("level") == "pairs"
+
+
+def _name(ind):
+    if ind not in names:
+        try:
+            names[ind] = importlib.import_module("research.p3_videoset_d.ind_" + ind).META["name"]
+        except Exception:
+            names[ind] = ind
+
+
 for u in h["units"]:
     c = u["components"][0]
     own = u["exit"]["stop"]["mode"] != "atr" or u["exit"]["target"]["mode"] != "none"
-    key = u["entry"].get("long_key") or u["entry"].get("key") or u["entry"].get("op")
+    ev = u["entry"].get("events", u["entry"]) if PAIRS else u["entry"]
+    key = ev.get("long_key") or ev.get("key") or ev.get("op")
     meta[u["unit_id"]] = (c["indicator"], c["role"], "own levels" if own else "standard", key)
-    if c["indicator"] not in names:
-        try:
-            names[c["indicator"]] = importlib.import_module("research.p3_videoset_d.ind_" + c["indicator"]).META["name"]
-        except Exception:
-            names[c["indicator"]] = c["indicator"]
+    _name(c["indicator"])
+    if PAIRS:                                   # pairs level (D-130 step 5): component "a" gives the entries, component "f" is the filter whose state gates them
+        fc = [x for x in u["components"] if x["name"] == u["entry"]["state"]["comp"]][0]
+        fmeta[u["unit_id"]] = (fc["indicator"], fc["role"], u["entry"]["state"].get("key"))
+        _name(fc["indicator"])
 z = pd.read_csv(T / "unit_zone_rows.csv", comment="#")
 z = z[z["zone"].astype(str).isin(["1", "2", "3"])].copy()
 z["zone"] = z["zone"].astype(int)
@@ -44,11 +56,12 @@ foot = "run %s | data %s | %s | cost model %s | %s | copy not compared with the 
 TF = h.get("bar_size", "D1")
 CANDLES = {"D1": "daily", "H4": "4-hour", "H1": "hourly", "M15": "15-minute"}.get(TF, TF)
 NEED = int(z["min_trades"].astype(int).max())
-w("# Result of list %s: each indicator alone%s, %s candles\n" % (run["exact"]["addendum_id"], {"long": ", buys only", "short": ", sells only"}.get(h.get("sides", "both"), ""), CANDLES))
+LEVEL = "pairs of indicators (the entries of one, taken only when a second one agrees)" if PAIRS else "each indicator alone"
+w("# Result of list %s: %s%s, %s candles\n" % (run["exact"]["addendum_id"], LEVEL, {"long": ", buys only", "short": ", sells only"}.get(h.get("sides", "both"), ""), CANDLES))
 w("Every number on this page is read from the stored tables of run %s. Label of every table: **copy not compared with the chart platform** (run log I-057).\n" % run["run_id"])
 w("## 1. The count\n")
 w("| | |\n|---|---|")
-w("| Setups tested (one indicator entry on ONE instrument, %s candles) | **%d** |" % (CANDLES, len(p)))
+w("| Setups tested (%s on ONE instrument, %s candles) | **%d** |" % ("one entry of one indicator with a filter of another" if PAIRS else "one indicator entry", CANDLES, len(p)))
 w("| Technical errors | %d |" % notes["n_units_error"])
 w("| Trades simulated | %d |" % len(tr))
 w("| **Passed all three periods** | **%d** |" % int(cls.sum()))
@@ -68,12 +81,16 @@ for k in (1, 2, 3):
 w("\n(Highest strength score: among the setups with enough trades in all three periods.)\n")
 w("## 2. The ten setups closest to passing\n")
 w("Sorted by the weakest of their three strength scores. None reaches 2 in every period.\n")
-w("| Indicator | Used as | Exit | Instrument | Trades (periods 1 / 2 / 3) | Average result per trade in R | Strength score |\n|---|---|---|---|---|---|---|")
+if PAIRS:
+    w("| Entries of | Only when (filter) | Exit | Instrument | Trades (periods 1 / 2 / 3) | Average result per trade in R | Strength score |\n|---|---|---|---|---|---|---|")
+else:
+    w("| Indicator | Used as | Exit | Instrument | Trades (periods 1 / 2 / 3) | Average result per trade in R | Strength score |\n|---|---|---|---|---|---|---|")
 d = pd.DataFrame({"enough": enough, "min_t": p["t_weekly"].astype(float).min(axis=1)})
 best = d[d.enough].sort_values("min_t", ascending=False).head(10).index
 for uid in best:
     ind, role, frame, key = meta[uid]
-    w("| %s (`%s`) | %s | %s | %s | %s | %s | %s |" % (names[ind], key, role, frame, uid.split("|")[1], " / ".join("%d" % v for v in p.loc[uid]["n_trades"]),
+    second = ("%s (`%s`, %s)" % (names[fmeta[uid][0]], fmeta[uid][2], fmeta[uid][1])) if PAIRS else role
+    w("| %s (`%s`) | %s | %s | %s | %s | %s | %s |" % (names[ind], key, second, frame, uid.split("|")[1], " / ".join("%d" % v for v in p.loc[uid]["n_trades"]),
                                                    " / ".join("%+.3f" % float(v) for v in p.loc[uid]["mean_r"]), " / ".join("%.2f" % float(v) for v in p.loc[uid]["t_weekly"])))
 w("\n1 R = the distance from the entry to the stop. +0.10 R per trade means: risking 100 per trade, the average trade earned 10 after costs.\n")
 w("## 3. By indicator\n")
@@ -82,6 +99,13 @@ m = pd.DataFrame.from_dict(meta, orient="index", columns=["indicator", "role", "
 dd = pd.DataFrame({"enough": enough, "pos": enough & pos, "cls": cls}).join(m)
 for ind, g in dd.groupby("indicator"):
     w("| %s | %d | %d | %d | %d |" % (names[ind], len(g), int(g.enough.sum()), int(g.pos.sum()), int(g.cls.sum())))
+if PAIRS:
+    w("\n(Above: by the indicator whose entries are taken. Below: by the indicator used as the filter.)\n")
+    w("| Filter indicator | Setups | Enough trades in all three periods | Profit in all three periods | Passed |\n|---|---|---|---|---|")
+    fm = pd.DataFrame.from_dict(fmeta, orient="index", columns=["filter", "frole", "fkey"])
+    df_ = pd.DataFrame({"enough": enough, "pos": enough & pos, "cls": cls}).join(fm)
+    for ind, g in df_.groupby("filter"):
+        w("| %s | %d | %d | %d | %d |" % (names[ind], len(g), int(g.enough.sum()), int(g.pos.sum()), int(g.cls.sum())))
 w("\nAn indicator with 0 in the third column gave fewer than %d trades in at least one period on %s candles; it cannot pass on these candles whatever its quality.\n" % (NEED, CANDLES))
 ONE = h.get("sides", "both")
 if ONE == "both":

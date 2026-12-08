@@ -1,0 +1,45 @@
+22:32:38 run P3-0214 started (smoke=False), 2870 units in 41 groups, workers 3, list 756ea9eadc480e6f
+22:37:11 group 1/41 AUDCHF H1 - done: 70 units (0 classified, 0 errors, 266s); units done 70/2870, about 10943 s left
+22:37:15 group 2/41 AUDCAD H1 - done: 70 units (0 classified, 0 errors, 270s); units done 140/2870, about 5411 s left
+22:39:35 group 3/41 AUDJPY H1 - done: 70 units (0 classified, 0 errors, 405s); units done 210/2870, about 5292 s left
+22:42:27 group 4/41 AUS200 H1 - done: 70 units (0 classified, 0 errors, 169s); units done 280/2870, about 5455 s left
+22:43:23 group 5/41 AUDNZD H1 - done: 70 units (0 classified, 0 errors, 362s); units done 350/2870, about 4647 s left
+22:45:21 group 6/41 BTCUSD H1 - done: 70 units (0 classified, 0 errors, 171s); units done 420/2870, about 4454 s left
+22:46:15 group 7/41 AUDUSD H1 - done: 70 units (0 classified, 0 errors, 530s); units done 490/2870, about 3968 s left
+22:48:08 group 8/41 CADCHF H1 - done: 70 units (0 classified, 0 errors, 275s); units done 560/2870, about 3837 s left
+22:49:57 group 9/41 CADJPY H1 - done: 70 units (0 classified, 0 errors, 270s); units done 630/2870, about 3694 s left
+22:54:20 group 10/41 CHFJPY H1 - done: 70 units (0 classified, 0 errors, 477s); units done 700/2870, about 4038 s left
+22:54:34 group 11/41 EURAUD H1 - done: 70 units (0 classified, 0 errors, 379s); units done 770/2870, about 3590 s left
+22:55:50 group 12/41 EURCAD H1 - done: 70 units (0 classified, 0 errors, 346s); units done 840/2870, about 3365 s left
+23:02:06 group 13/41 EURCHF H1 - done: 70 units (0 classified, 0 errors, 458s); units done 910/2870, about 3809 s left
+23:02:26 group 14/41 EURGBP H1 - done: 70 units (0 classified, 0 errors, 463s); units done 980/2870, about 3449 s left
+23:02:51 group 15/41 EURJPY H1 - done: 70 units (0 classified, 0 errors, 413s); units done 1050/2870, about 3143 s left
+23:04:03 group 16/41 FRA40 H1 - done: 70 units (0 classified, 0 errors, 71s); units done 1120/2870, about 2946 s left
+23:06:09 group 17/41 EURNZD H1 - done: 70 units (0 classified, 0 errors, 237s); units done 1190/2870, about 2839 s left
+23:08:10 group 18/41 GBPAUD H1 - done: 70 units (0 classified, 0 errors, 241s); units done 1260/2870, about 2724 s left
+23:08:50 group 19/41 EURUSD H1 - done: 70 units (0 classified, 0 errors, 376s); units done 1330/2870, about 2516 s left
+23:10:22 group 20/41 GBPCAD H1 - done: 70 units (0 classified, 0 errors, 247s); units done 1400/2870, about 2378 s left
+23:13:40 group 21/41 GBPNZD H1 - done: 70 units (0 classified, 0 errors, 193s); units done 1470/2870, about 2345 s left
+23:14:39 group 22/41 GBPCHF H1 - done: 70 units (0 classified, 0 errors, 382s); units done 1540/2870, about 2178 s left
+23:15:12 group 23/41 GBPJPY H1 - done: 70 units (0 classified, 0 errors, 374s); units done 1610/2870, about 1999 s left
+23:15:44 group 24/41 GER40 H1 - done: 70 units (0 classified, 0 errors, 63s); units done 1680/2870, about 1832 s left
+23:16:42 group 25/41 HK50 H1 - done: 70 units (0 classified, 0 errors, 88s); units done 1750/2870, about 1692 s left
+23:17:46 group 26/41 JPN225 H1 - done: 70 units (0 classified, 0 errors, 120s); units done 1820/2870, about 1563 s left
+09:53:57 run P3-0214 CONTINUED (smoke=False), 2870 units in 41 groups, workers 3, list 756ea9eadc480e6f
+09:54:07 reusing 26 complete group(s), 15 to compute
+09:56:42 group 27/41 NAS100 H1 - done: 70 units (0 classified, 0 errors, 150s); units done 1890/2870, about 2165 s left
+09:59:21 group 28/41 NZDCAD H1 - done: 70 units (0 classified, 0 errors, 306s); units done 1960/2870, about 2044 s left
+10:01:53 group 29/41 NZDCHF H1 - done: 70 units (0 classified, 0 errors, 305s); units done 2030/2870, about 1866 s left
+10:02:36 group 30/41 GBPUSD H1 - done: 70 units (0 classified, 0 errors, 498s); units done 2100/2870, about 1400 s left
+10:04:46 group 31/41 NZDJPY H1 - done: 70 units (0 classified, 0 errors, 318s); units done 2170/2870, about 1279 s left
+10:05:12 group 32/41 SpotCrude H1 - done: 70 units (0 classified, 0 errors, 153s); units done 2240/2870, about 998 s left
+10:06:49 group 33/41 UK100 H1 - done: 70 units (0 classified, 0 errors, 120s); units done 2310/2870, about 871 s left
+10:07:36 group 34/41 US2000 H1 - done: 70 units (0 classified, 0 errors, 139s); units done 2380/2870, about 708 s left
+10:09:30 group 35/41 US30 H1 - done: 70 units (0 classified, 0 errors, 157s); units done 2450/2870, about 615 s left
+10:09:55 group 36/41 NZDUSD H1 - done: 70 units (0 classified, 0 errors, 473s); units done 2520/2870, about 474 s left
+10:15:26 group 37/41 USDCAD H1 - done: 70 units (0 classified, 0 errors, 461s); units done 2590/2870, about 465 s left
+10:17:15 group 38/41 USDJPY H1 - done: 70 units (0 classified, 0 errors, 431s); units done 2660/2870, about 347 s left
+10:17:16 group 39/41 USDCHF H1 - done: 70 units (0 classified, 0 errors, 457s); units done 2730/2870, about 214 s left
+10:17:46 group 40/41 XAUAUD H1 - done: 70 units (0 classified, 0 errors, 137s); units done 2800/2870, about 101 s left
+10:19:24 group 41/41 XAUUSD H1 - done: 70 units (0 classified, 0 errors, 126s); units done 2870/2870, about 0 s left
+10:23:37 done: 2870 units run, 0 classified, expected by luck 0.001 (counted; bell-shape 0.005), 0 errors (1783s)

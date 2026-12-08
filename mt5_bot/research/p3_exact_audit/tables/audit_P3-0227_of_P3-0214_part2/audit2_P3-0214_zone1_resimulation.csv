@@ -1,0 +1,25 @@
+part,item,count
+comparison,units,2870
+comparison,stored trades compared,6202924
+comparison,trades of the audit,6202924
+comparison,same in every field,6202924
+comparison,stored trade missing in the audit,0
+comparison,audit trade missing in the stored file,0
+comparison,side differs,0
+comparison,exit candle differs,0
+comparison,exit reason differs,0
+comparison,fill differs,0
+comparison,stop distance differs,0
+comparison,exit price differs,0
+comparison,R differs,0
+entry arrays,"entries derived here (marks, flip)",2829
+entry arrays,of them equal to the engine's event arrays,2829
+entry arrays,"entries taken from the engine (zone, any)",41
+"signals while flat that opened no trade, by reason",side not traded by the setup,0
+"signals while flat that opened no trade, by reason",signal on the last candle of the data,122
+"signals while flat that opened no trade, by reason",ATR not defined,130
+"signals while flat that opened no trade, by reason",entry-hour spread test not met at the close,154653
+"signals while flat that opened no trade, by reason",own stop level missing,5064
+"signals while flat that opened no trade, by reason",own stop level on the wrong side,1113
+"signals while flat that opened no trade, by reason",own target level missing,0
+"signals while flat that opened no trade, by reason",own target level on the wrong side,2005

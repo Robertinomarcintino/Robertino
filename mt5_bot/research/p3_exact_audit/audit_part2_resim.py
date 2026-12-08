@@ -126,7 +126,7 @@ def swing_exit_flags(h, l, c, L):
     return fl, fs
 
 
-PB_COUNT = {"waits started": 0, "missed": 0, "cancelled by the opposite side": 0, "restarted": 0, "open at the end of the data": 0}
+PB_COUNT = {"waits started": 0, "missed": 0, "cancelled": 0, "restarted": 0, "open at the end of the data": 0}
 
 
 def walk(n, o, h, l, c, sp, spc, okc, atr, lo, sh, xl, xs, warm, ex, st_l, st_s, tg_l, tg_s, not_taken, ok_open=None, em=None, qfl=None, qfs=None):
@@ -211,7 +211,10 @@ def walk(n, o, h, l, c, sp, spc, okc, atr, lo, sh, xl, xs, warm, ex, st_l, st_s,
             hit = (l[k] <= lvl) if side > 0 else (h[k] + sp[k] >= lvl)
             if hit:
                 wait[3] = True
-                if em["trigger"] == "touch":                           # limit fill at the level, or at the open when the candle opens beyond it (the lead's values, round five)
+                if em["trigger"] == "touch" and k == n - 1:            # R5 (round six): no pullback entry on the last candle of the data
+                    not_taken["signal on the last candle of the data"] += 1
+                    wait = None
+                elif em["trigger"] == "touch":                         # limit fill at the level, or at the open when the candle opens beyond it (the lead's values, round five)
                     if side > 0:
                         f = o[k] + sp[k] if o[k] <= lvl else lvl + sp[k]
                     else:
@@ -228,6 +231,10 @@ def walk(n, o, h, l, c, sp, spc, okc, atr, lo, sh, xl, xs, warm, ex, st_l, st_s,
                             pos = 0
         if k <= warm:
             continue
+        if em is not None and wait is not None and pos == 0 and k > wait[1]:        # R4 (round six): the wait is cancelled by every event that would close a trade of its side at this close: own exit mark / state
+            if (wait[0] > 0 and (xl[k] or (qfl is not None and qfl[k]))) or (wait[0] < 0 and (xs[k] or (qfs is not None and qfs[k]))):       # leaving the side (in a pair the opposite mark of B), structure exit
+                PB_COUNT["cancelled"] += 1
+                wait = None
         b, s = lo[k], sh[k]
         if b and s:                                                    # both marks on one candle: both ignored
             b = s = False
@@ -236,7 +243,7 @@ def walk(n, o, h, l, c, sp, spc, okc, atr, lo, sh, xl, xs, warm, ex, st_l, st_s,
             if b or s:
                 new = 1 if b else -1
                 if em is not None and wait is not None and wait[0] != new:
-                    PB_COUNT["cancelled by the opposite side"] += 1
+                    PB_COUNT["cancelled"] += 1
                     wait = None
         else:
             if (b and pos < 0) or (s and pos > 0):
@@ -274,7 +281,10 @@ def walk(n, o, h, l, c, sp, spc, okc, atr, lo, sh, xl, xs, warm, ex, st_l, st_s,
                 if r_ is not None:
                     pos, fill, (dist, stop, tgt), moved, sig = new, f, r_, False, k
         if em is not None and em["trigger"] == "close_back" and wait is not None and pos == 0 and wait[1] < k and wait[3]:
-            if (wait[0] > 0 and c[k] > wait[2]) or (wait[0] < 0 and c[k] < wait[2]):
+            if ((wait[0] > 0 and c[k] > wait[2]) or (wait[0] < 0 and c[k] < wait[2])) and k == n - 1:     # R5
+                not_taken["signal on the last candle of the data"] += 1
+                wait = None
+            elif (wait[0] > 0 and c[k] > wait[2]) or (wait[0] < 0 and c[k] < wait[2]):
                 f = c[k] + spc[k] if wait[0] > 0 else c[k]
                 r_ = open_checks(wait[0], f, k, okc[k])
                 if r_ is not None:

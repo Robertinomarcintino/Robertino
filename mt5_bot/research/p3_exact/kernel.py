@@ -38,7 +38,7 @@ SK_PB_STARTED, SK_PB_MISSED, SK_PB_CANCELLED, SK_PB_RESTARTED, SK_PB_OPEN_END = 
 SKIP_NAMES = {SK_IGNORED_SAME: "ignored_same_direction_in_position", SK_NO_ENTRY_BAR: "no_entry_bar_signal_on_last_bar", SK_BAD_ATR: "atr_undefined", SK_SPREAD: "entry_hour_fails_spread_test",
               SK_STOP_MISSING: "own_stop_level_missing", SK_STOP_WRONG: "own_stop_level_wrong_side", SK_TGT_MISSING: "own_target_level_missing", SK_TGT_WRONG: "own_target_level_wrong_side",
               SK_CONFLICT: "long_and_short_event_on_one_bar", SK_SIDE_OFF: "side_not_traded", SK_OPP_IGNORED: "opposite_event_ignored_in_position", SK_INCOMPLETE: "incomplete_open_at_data_end",
-              SK_REVERSALS: "reversal_entries_taken_at_exit_open", SK_PB_STARTED: "pullback_waits_started", SK_PB_MISSED: "pullback_missed", SK_PB_CANCELLED: "pullback_cancelled_by_opposite",
+              SK_REVERSALS: "reversal_entries_taken_at_exit_open", SK_PB_STARTED: "pullback_waits_started", SK_PB_MISSED: "pullback_missed", SK_PB_CANCELLED: "pullback_cancelled",
               SK_PB_RESTARTED: "pullback_restarted", SK_PB_OPEN_END: "pullback_wait_open_at_data_end"}
 N_SK = 18
 N_SK_BASE = 13                                   # counters every run reports; the pullback counters are added when the entry mode is a pullback
@@ -276,7 +276,10 @@ def _run(o, h, l, c, sp, slip, ok, fc, sp_c, slip_c, ok_c, atr, ev_l, ev_s, xo_l
                 tch = h[k] + sp[k] >= wL
             if tch:
                 wt = True
-                if pb_mode == 2:
+                if pb_mode == 2 and k == n - 1:                              # R5 (round six): no pullback entry on the last candle of the data, counted as in the default mode
+                    skips[SK_NO_ENTRY_BAR] += 1
+                    wd = 0
+                elif pb_mode == 2:
                     d = wd
                     if d > 0:
                         if o[k] <= wL:
@@ -333,6 +336,10 @@ def _run(o, h, l, c, sp, slip, ok, fc, sp_c, slip_c, ok_c, atr, ev_l, ev_s, xo_l
         if fc:
             # signal_close: everything an event triggers happens at this close (C10)
             d_new = 0
+            if pb_mode > 0 and wd != 0 and pos == 0 and k > ws:        # R4 (round six, the lead's rule): the wait is cancelled by every event that would close a trade of the waiting side at this close if it were open: the indicator's
+                if (wd > 0 and (xo_l[k] or xq_l[k])) or (wd < 0 and (xo_s[k] or xq_s[k])):       # own exit mark (state exits and the opposite mark of B in a pair are own exits), the structure exit; the opposite entry mark follows below
+                    skips[SK_PB_CANCELLED] += 1
+                    wd = 0
             if pos == 0:
                 if el or es:
                     d = 1 if el else -1
@@ -406,7 +413,11 @@ def _run(o, h, l, c, sp, slip, ok, fc, sp_c, slip_c, ok_c, atr, ev_l, ev_s, xo_l
                         wL = l[k] + pb_f * rng
                 if pb_mode == 1 and wd != 0 and pos == 0 and ws < k and wt:       # trigger close_back: touched since the signal and the close is back on the right side of the level (LEAD'S rule: the marks of this close were handled above, so a restart or a cancel leaves no entry from the old wait)
                     if (wd > 0 and c[k] > wL) or (wd < 0 and c[k] < wL):
-                        d_fill = wd
+                        if k == n - 1:                                      # R5: no pullback entry on the last candle of the data
+                            skips[SK_NO_ENTRY_BAR] += 1
+                            wd = 0
+                        else:
+                            d_fill = wd
             if d_fill != 0:
                 d = d_fill
                 if d > 0:

@@ -51,3 +51,5 @@
 11:54:16 group 50/53 XAUEUR D1 - done: 1509 units (0 classified, 0 errors, 185s); units done 75450/79977, about 260 s left
 11:54:33 group 51/53 XAGUSD D1 - done: 1509 units (0 classified, 0 errors, 265s); units done 76959/79977, about 170 s left
 11:56:12 group 52/53 XPTUSD D1 - done: 1509 units (0 classified, 0 errors, 114s); units done 78468/79977, about 85 s left
+11:57:48 group 53/53 XAUUSD D1 - done: 1509 units (0 classified, 0 errors, 213s); units done 79977/79977, about 0 s left
+11:59:56 done: 79977 units run, 0 classified, expected by luck 0.064 (counted; bell-shape 0.130), 0 errors (4680s)

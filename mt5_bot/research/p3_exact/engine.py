@@ -200,7 +200,7 @@ def simulate(chart: ChartData, long_ev, short_ev, exit_long, exit_short, *, exit
     tr["t_exit"] = t_all[tr["ix"]] + np.where(close_exit, step, 0)
     tr["zone"] = Z.zone_of_times(tr["t_entry"], chart.track)
     with np.errstate(invalid="ignore", divide="ignore"):
-        tr["stop_a"] = tr["dist"] / atr[tr["ie"] if fc else tr["sig_i"]]       # signal_close: the ATR of the entry candle (it is the signal candle unless the entry mode is a pullback)
+        tr["stop_a"] = tr["dist"] / atr[(tr["ie"] - (1 if touch else 0)) if fc else tr["sig_i"]]       # signal_close: the ATR of the entry candle (the signal candle unless the entry mode is a pullback; touch: the candle before the entry candle, LEAD'S rule)
     if fc and touch:                                 # limit fill at the open or the level of the entry candle: the spread of that candle, no "next open" comparison
         tr["sp_cost"] = np.where(tr["side"] > 0, np.asarray(chart.sp)[tr["ie"]], np.where(close_exit, np.asarray(spc)[tr["ix"]], np.asarray(chart.sp)[tr["ix"]]))
         tr["next_open_worse_r"] = np.full(len(tr["ie"]), np.nan)

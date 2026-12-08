@@ -265,8 +265,10 @@ def _run(o, h, l, c, sp, slip, ok, fc, sp_c, slip_c, ok_c, atr, ev_l, ev_s, xo_l
                     elif pos < 0 and lv < stop:
                         stop = lv
                         kind = R_TRAIL
-        # 3b. pullback wait (Part P, signal_close only): touch of the level inside bar k. Trigger "touch" (pb_mode 2) fills at the level, or at the open when the bar opens beyond it; the first bar that
-        #     can hit the stop is k + 1 (the rest of bar k after the fill is unknown). Trigger "close_back" (pb_mode 1) only remembers the touch; the entry is decided at the close (step 4).
+        # 3b. pullback wait (Part P, signal_close only): touch of the level inside bar k. Trigger "touch" (pb_mode 2) fills at the level, or at the open when the bar opens beyond it. LEAD'S values (round five):
+        #     the stop distance (ATR) and any own stop / target level are read at bar k - 1, the last bar closed before the fill (no look-ahead); the stop IS tested on bar k itself (the stop lies beyond the level
+        #     and the price passed the level first, a gap fill included): a long is stopped when the bid low of k reaches it, a short when the ask high does, exit at the stop price. Targets, break-even and
+        #     trailing lines are NOT tested on bar k (their order against the fill is unknown). Trigger "close_back" (pb_mode 1) only remembers the touch; the entry is decided at the close (step 4).
         if wd != 0 and pos == 0:
             if wd > 0:
                 tch = l[k] <= wL
@@ -286,7 +288,7 @@ def _run(o, h, l, c, sp, slip, ok, fc, sp_c, slip_c, ok_c, atr, ev_l, ev_s, xo_l
                             f = o[k] - slip[k]
                         else:
                             f = wL - slip[k]
-                    good, sdist, sstop, tg = _entry(d, k, f, ok[k], atr[k], stop_mode, stop_mult, sl_l, sl_s, tgt_mode, tg_l, tg_s, tgt_r, skips)
+                    good, sdist, sstop, tg = _entry(d, k - 1, f, ok[k], atr[k - 1], stop_mode, stop_mult, sl_l, sl_s, tgt_mode, tg_l, tg_s, tgt_r, skips)
                     if good:
                         pos = d
                         fill = f
@@ -298,16 +300,29 @@ def _run(o, h, l, c, sp, slip, ok, fc, sp_c, slip_c, ok_c, atr, ev_l, ev_s, xo_l
                         ie = k
                         sig = ws
                         mb = max_bars
-                        if stop_mode == STOP_TRAIL_BAND:                    # the line of bar k is read at its close, effective from bar k + 1
-                            ns = _band_stop(pos, sl_l[k] if pos > 0 else sl_s[k], c[k], stop)
-                            if ns != stop:
-                                stop = ns
-                                kind = R_TRAIL
                         xe = -1
                         xr = 0
                         mae = 0.0
                         mfe = 0.0
                         wd = 0
+                        if (pos > 0 and l[k] <= stop) or (pos < 0 and h[k] + sp[k] >= stop):          # the stop acts on the entry bar itself
+                            t_sig[nt] = sig
+                            t_side[nt] = pos
+                            t_ie[nt] = k
+                            t_ix[nt] = k
+                            t_fill[nt] = fill
+                            t_dist[nt] = dist
+                            t_exit[nt] = (stop - slip[k]) if pos > 0 else (stop + slip[k])
+                            t_reason[nt] = R_STOP
+                            t_mae[nt] = dist
+                            t_mfe[nt] = 0.0
+                            nt += 1
+                            pos = 0
+                        elif stop_mode == STOP_TRAIL_BAND:                  # the line of bar k is read at its close, effective from bar k + 1
+                            ns = _band_stop(pos, sl_l[k] if pos > 0 else sl_s[k], c[k], stop)
+                            if ns != stop:
+                                stop = ns
+                                kind = R_TRAIL
         # 4. events at the close of bar k
         el = ev_l[k]
         es = ev_s[k]
@@ -389,7 +404,7 @@ def _run(o, h, l, c, sp, slip, ok, fc, sp_c, slip_c, ok_c, atr, ev_l, ev_s, xo_l
                         wL = h[k] - pb_f * rng
                     else:
                         wL = l[k] + pb_f * rng
-                if pb_mode == 1 and wd != 0 and pos == 0 and ws < k and wt:       # trigger close_back: touched since the signal and the close is back on the right side of the level
+                if pb_mode == 1 and wd != 0 and pos == 0 and ws < k and wt:       # trigger close_back: touched since the signal and the close is back on the right side of the level (LEAD'S rule: the marks of this close were handled above, so a restart or a cancel leaves no entry from the old wait)
                     if (wd > 0 and c[k] > wL) or (wd < 0 and c[k] < wL):
                         d_fill = wd
             if d_fill != 0:

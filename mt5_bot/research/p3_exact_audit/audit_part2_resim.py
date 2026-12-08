@@ -211,15 +211,21 @@ def walk(n, o, h, l, c, sp, spc, okc, atr, lo, sh, xl, xs, warm, ex, st_l, st_s,
             hit = (l[k] <= lvl) if side > 0 else (h[k] + sp[k] >= lvl)
             if hit:
                 wait[3] = True
-                if em["trigger"] == "touch":                           # limit fill at the level, or at the open when the candle opens beyond it; the stop can act from candle k + 1
+                if em["trigger"] == "touch":                           # limit fill at the level, or at the open when the candle opens beyond it (the lead's values, round five)
                     if side > 0:
                         f = o[k] + sp[k] if o[k] <= lvl else lvl + sp[k]
                     else:
                         f = o[k] if o[k] + sp[k] >= lvl else lvl
-                    r_ = open_checks(side, f, k, ok_open[k])
+                    r_ = open_checks(side, f, k - 1, ok_open[k])        # ATR and own levels of the candle BEFORE the fill candle (no look-ahead); the entry-hour test of the fill candle
                     if r_ is not None:
                         pos, fill, (dist, stop, tgt), moved, sig = side, f, r_, False, s0
                         wait = None
+                        if pos > 0 and l[k] <= stop:                   # the stop IS tested on the fill candle itself (bid low / ask high); targets and own trailing lines are not
+                            out.append((sig, 1, k, fill, dist, stop, "stop"))
+                            pos = 0
+                        elif pos < 0 and h[k] + sp[k] >= stop:
+                            out.append((sig, -1, k, fill, dist, stop, "stop"))
+                            pos = 0
         if k <= warm:
             continue
         b, s = lo[k], sh[k]

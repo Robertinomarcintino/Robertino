@@ -105,7 +105,7 @@ def test_new_same_side_mark_restarts_the_wait_with_a_new_level_and_window():
     assert (s["pullback_waits_started"], s["pullback_restarted"], s["pullback_missed"]) == (2, 1, 0)
     # entry on the NEW level at the close of bar 6: fill 103.5 + 0.2 = 103.7, stop 101.7; the next bar (flat, open 100.0) gaps through the stop: exit at the open 100.0 (gap), signal candle of the trade = 5
     assert len(r["r"]) == 1 and r["sig_i"][0] == 5 and r["ie"][0] == 6 and r["fill"][0] == pytest.approx(103.7) and r["ix"][0] == 7 and r["reason"][0] == K.R_GAP
-    # a mark on the same candle on which the old wait would have triggered: the mark is handled FIRST (BUILDER), so there is no entry at that candle.
+    # a mark on the same candle on which the old wait would have triggered: the mark is handled FIRST (the lead's rule, confirmed), so there is no entry at that candle.
     # Old wait (L = 101.0): touched at bar 4 (low 100.9, close 100.8), bar 5 would close back (101.5 > 101.0) but carries a new long mark: new level 102.0 - 0.5 x 1.0 = 101.5, window 6 .. 10; the flat bars after it
     # (open 100) touch it but never close above it -> missed at bar 10, no trade at all.
     b = mk(N14, {3: dict(SIG), 4: {"o": 101.0, "h": 101.2, "l": 100.9, "c": 100.8}, 5: {"o": 101.0, "h": 102.0, "l": 101.0, "c": 101.5}})
@@ -150,28 +150,80 @@ def test_stop_comes_from_the_atr_of_the_entry_candle():
     assert r["dist"][0] == pytest.approx(4.0) and r["exit_px"][0] == pytest.approx(97.7) and r["r"][0] == pytest.approx(-1.0)
 
 
-def test_touch_trigger_fills_at_the_level_and_the_entry_candle_cannot_hit_the_stop():
-    # signal 3 (L = 101.0). Bar 4 opens at 101.5 above the level and trades down to 99.0: touch; the long limit fills at L + spread = 101.2 (stop 99.2). The low 99.0 of the entry candle is BELOW the stop
-    # but the first candle that can hit it is bar 5 (BUILDER, the lead's text). Bar 5 low 99.9 is above the stop. Bar 6 low 99.0 -> exit at 99.2: R = -1.
-    b = mk(N14, {3: dict(SIG), 4: {"o": 101.5, "h": 101.6, "l": 99.0, "c": 100.0}, 6: {"l": 99.0}})
+def test_touch_trigger_fills_at_the_level_and_the_stop_is_tested_on_the_entry_candle():
+    # LEAD'S rule (round five): the stop IS tested on the fill candle k itself (bid low for a long, ask high for a short), exit at the stop price.
+    # Signal 3 (L = 101.0). Bar 4 opens at 101.5 above the level and trades down to 99.0: touch, the long limit fills at L + spread = 101.2, stop 99.2 (ATR 2 at bar 3). The low 99.0 <= 99.2: stopped on bar 4 at 99.2, R = -1.
+    b = mk(N14, {3: dict(SIG), 4: {"o": 101.5, "h": 101.6, "l": 99.0, "c": 100.0}})
     r = run(b, long_idx=[3], mode="touch")
-    assert len(r["r"]) == 1 and r["sig_i"][0] == 3 and r["ie"][0] == 4 and r["ix"][0] == 6
+    assert len(r["r"]) == 1 and r["sig_i"][0] == 3 and r["ie"][0] == 4 and r["ix"][0] == 4 and r["reason"][0] == K.R_STOP
     assert r["fill"][0] == pytest.approx(101.2) and r["exit_px"][0] == pytest.approx(99.2) and r["r"][0] == pytest.approx(-1.0)
-    # short mirror: L = 101.0; bar 4 opens at 100.5 (ask open 100.7 < L) and its ask high 101.2 >= L: touch, fill at L (bid) = 101.0, stop 103.0; bar 6 ask high 103.1 >= 103 -> exit at 103.0: R = -1
+    # the low stays above the stop (100.9): the trade lives on; bar 6 low 99.0 -> exit at 99.2 on bar 6
+    b = mk(N14, {3: dict(SIG), 4: {"o": 101.5, "h": 101.6, "l": 100.9, "c": 101.0}, 6: {"l": 99.0}})
+    r = run(b, long_idx=[3], mode="touch")
+    assert len(r["r"]) == 1 and r["ie"][0] == 4 and r["ix"][0] == 6 and r["fill"][0] == pytest.approx(101.2) and r["exit_px"][0] == pytest.approx(99.2) and r["r"][0] == pytest.approx(-1.0)
+    # short mirror: L = 101.0; bar 4 opens at 100.5 (ask open 100.7 < L), ask high 101.2 >= L: touch, fill at L (bid) = 101.0, stop 103.0. Ask high 101.2 < 103: alive; bar 6 ask high 103.1 -> exit at 103.0, R = -1
     b = mk(N14, {3: dict(SIG), 4: {"o": 100.5, "h": 101.0, "l": 100.4, "c": 100.6}, 6: {"h": 103.0}})
     r = run(b, short_idx=[3], mode="touch")
-    assert len(r["r"]) == 1 and r["side"][0] == -1 and r["ie"][0] == 4 and r["fill"][0] == pytest.approx(101.0) and r["exit_px"][0] == pytest.approx(103.0) and r["r"][0] == pytest.approx(-1.0)
+    assert len(r["r"]) == 1 and r["side"][0] == -1 and r["ie"][0] == 4 and r["ix"][0] == 6 and r["fill"][0] == pytest.approx(101.0) and r["exit_px"][0] == pytest.approx(103.0) and r["r"][0] == pytest.approx(-1.0)
+    # the same short with bar 4 high 103.0 (ask 103.2 >= 103.0): stopped on the entry candle itself
+    b = mk(N14, {3: dict(SIG), 4: {"o": 100.5, "h": 103.0, "l": 100.4, "c": 100.6}})
+    r = run(b, short_idx=[3], mode="touch")
+    assert len(r["r"]) == 1 and r["ie"][0] == 4 and r["ix"][0] == 4 and r["exit_px"][0] == pytest.approx(103.0) and r["r"][0] == pytest.approx(-1.0)
 
 
 def test_touch_trigger_with_a_gap_open_beyond_the_level_fills_at_the_open():
     # long: bar 4 opens at 100.5 <= L = 101.0 -> fill at the ASK open 100.7 (stop 98.7); bar 6 low 98.0 -> exit at 98.7, R = -1
     b = mk(N14, {3: dict(SIG), 4: {"o": 100.5, "h": 100.6, "l": 100.4, "c": 100.5}, 6: {"l": 98.0}})
     r = run(b, long_idx=[3], mode="touch")
-    assert r["ie"][0] == 4 and r["fill"][0] == pytest.approx(100.7) and r["exit_px"][0] == pytest.approx(98.7) and r["r"][0] == pytest.approx(-1.0)
-    # short: bar 4 opens at 101.5 (ask open 101.7 >= L = 101.0) -> fill at the bid open 101.5 (stop 103.5); bar 6 ask high 103.6 -> exit at 103.5, R = -1
+    assert r["ie"][0] == 4 and r["ix"][0] == 6 and r["fill"][0] == pytest.approx(100.7) and r["exit_px"][0] == pytest.approx(98.7) and r["r"][0] == pytest.approx(-1.0)
+    # the same gap fill with the low of the entry candle at 98.0: stopped on the entry candle at 98.7 (also after a gap fill at the open)
+    b = mk(N14, {3: dict(SIG), 4: {"o": 100.5, "h": 100.6, "l": 98.0, "c": 100.5}})
+    r = run(b, long_idx=[3], mode="touch")
+    assert r["ie"][0] == 4 and r["ix"][0] == 4 and r["reason"][0] == K.R_STOP and r["fill"][0] == pytest.approx(100.7) and r["exit_px"][0] == pytest.approx(98.7) and r["r"][0] == pytest.approx(-1.0)
+    # short: bar 4 opens at 101.5 (ask open 101.7 >= L = 101.0) -> fill at the bid open 101.5 (stop 103.5); bar 6 ask high 103.6 -> exit at 103.5, R = -1; with the high 103.4 on bar 4 (ask 103.6): stopped on bar 4
     b = mk(N14, {3: dict(SIG), 4: {"o": 101.5, "h": 101.6, "l": 101.4, "c": 101.5}, 6: {"h": 103.4}})
     r = run(b, short_idx=[3], mode="touch")
-    assert r["ie"][0] == 4 and r["fill"][0] == pytest.approx(101.5) and r["exit_px"][0] == pytest.approx(103.5) and r["r"][0] == pytest.approx(-1.0)
+    assert r["ie"][0] == 4 and r["ix"][0] == 6 and r["fill"][0] == pytest.approx(101.5) and r["exit_px"][0] == pytest.approx(103.5) and r["r"][0] == pytest.approx(-1.0)
+    b = mk(N14, {3: dict(SIG), 4: {"o": 101.5, "h": 103.4, "l": 101.4, "c": 101.5}})
+    r = run(b, short_idx=[3], mode="touch")
+    assert r["ie"][0] == 4 and r["ix"][0] == 4 and r["exit_px"][0] == pytest.approx(103.5) and r["r"][0] == pytest.approx(-1.0)
+
+
+def test_touch_trigger_reads_the_atr_and_the_own_levels_of_the_candle_before_the_fill():
+    # LEAD'S rule: no look-ahead. ATR 2 at bar 3, 4 at the fill bar 4: the stop distance is 1.0 x ATR[3] = 2.0 (close_back reads the entry candle's ATR: 4.0, see the earlier test)
+    b = mk(N14, {3: dict(SIG), 4: {"o": 101.5, "h": 101.6, "l": 100.9, "c": 101.0}, 6: {"l": 90.0}})
+    b["atr"] = np.full(len(N14), 2.0)
+    b["atr"][4] = 4.0
+    r = run(b, long_idx=[3], mode="touch")
+    assert r["dist"][0] == pytest.approx(2.0) and r["exit_px"][0] == pytest.approx(99.2)
+    # no ATR at bar k - 1: no entry on bar 4, counted as today (ATR undefined); the wait goes on and bar 5 (touch again, ATR[4] = 4) fills with the distance 4.0
+    b = mk(N14, {3: dict(SIG), 4: {"o": 101.5, "h": 101.6, "l": 100.9, "c": 101.0}, 5: {"o": 101.3, "h": 101.4, "l": 100.95, "c": 101.2}, 8: {"l": 90.0}})
+    b["atr"] = np.full(len(N14), 2.0)
+    b["atr"][3] = np.nan
+    b["atr"][4] = 4.0
+    r = run(b, long_idx=[3], mode="touch")
+    assert r["skips"]["atr_undefined"] == 1 and len(r["r"]) == 1 and r["ie"][0] == 5 and r["dist"][0] == pytest.approx(4.0)
+    # own levels: the stop level of bar 3 (99.0) is used, not the one of the fill bar 4 (97.0); the target level of bar 3 (103.0) likewise (110.0 at bar 4). Fill 101.2 -> distance 2.2.
+    n = len(N14)
+    sl, tl = np.full(n, np.nan), np.full(n, np.nan)
+    sl[3], sl[4], tl[3], tl[4] = 99.0, 97.0, 103.0, 110.0
+    b = mk(N14, {3: dict(SIG), 4: {"o": 101.5, "h": 101.6, "l": 100.9, "c": 101.0}, 6: {"h": 103.0}})
+    r = run(b, long_idx=[3], mode="touch", stop_mode="own_fixed", stop_long=sl, stop_short=sl, target_mode="own_fixed", target_long=tl, target_short=tl)
+    assert r["dist"][0] == pytest.approx(2.2) and r["ix"][0] == 6 and r["reason"][0] == K.R_TARGET and r["exit_px"][0] == pytest.approx(103.0)
+    # the level missing at bar 3 (NaN): no entry, counted
+    sl2 = sl.copy()
+    sl2[3] = np.nan
+    r = run(b, long_idx=[3], mode="touch", stop_mode="own_fixed", stop_long=sl2, stop_short=sl2, target_mode="own_fixed", target_long=tl, target_short=tl)
+    # (the wait goes on: bar 5 touches again and fills with the levels of bar 4; that trade is still open at the end of the data)
+    assert r["skips"]["own_stop_level_missing"] == 1 and len(r["r"]) == 0 and r["skips"]["incomplete_open_at_data_end"] == 1
+
+
+def test_touch_trigger_does_not_test_the_target_on_the_entry_candle():
+    # fill 101.2, R = 2.0, target 1 R = 103.2. The entry candle's high 104.0 is above it, but the order of the touch and the high inside the candle is unknown: not tested on bar 4.
+    # Bar 6 high 104.0 -> target exit at 103.2 on bar 6.
+    b = mk(N14, {3: dict(SIG), 4: {"o": 101.5, "h": 104.0, "l": 100.9, "c": 101.0}, 6: {"h": 104.0}})
+    r = run(b, long_idx=[3], mode="touch", target_mode="r_multiple", target_r=1.0)
+    assert len(r["r"]) == 1 and r["ie"][0] == 4 and r["ix"][0] == 6 and r["reason"][0] == K.R_TARGET and r["exit_px"][0] == pytest.approx(103.2) and r["r"][0] == pytest.approx(1.0)
 
 
 def test_touch_trigger_opposite_mark_on_the_entry_candle_closes_the_trade_at_that_close():

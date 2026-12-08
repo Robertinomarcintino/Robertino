@@ -1,2 +1,7 @@
 12:19:53 run P3-0234 started (smoke=False), 61490 units in 43 groups, workers 2, list 3473ea8d30a9e29f
 12:20:21 run P3-0234 CONTINUED (smoke=False), 61490 units in 43 groups, workers 2, list 3473ea8d30a9e29f
+12:30:39 group 1/43 AUDCHF H4 - done: 1430 units (0 classified, 0 errors, 600s); units done 1430/61490, about 25957 s left
+12:30:50 group 2/43 AUDCAD H4 - done: 1430 units (0 classified, 0 errors, 611s); units done 2860/61490, about 12914 s left
+12:41:05 group 3/43 AUDNZD H4 - done: 1430 units (0 classified, 0 errors, 599s); units done 4290/61490, about 16594 s left
+12:45:46 group 4/43 AUDJPY H4 - done: 1430 units (0 classified, 0 errors, 887s); units done 5720/61490, about 14871 s left
+12:49:46 group 5/43 AUS200 H4 - done: 1430 units (0 classified, 0 errors, 235s); units done 7150/61490, about 13420 s left

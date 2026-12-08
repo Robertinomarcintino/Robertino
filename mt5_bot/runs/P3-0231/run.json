@@ -1,0 +1,16 @@
+{
+  "run_id": "P3-0231",
+  "started_utc": "2026-12-08T12:00:57Z",
+  "script": "research/p3_exact_audit/run_audits.py",
+  "arguments": [
+    "runs/P3-0229",
+    "/home/user/exact_lists/PX01a/units_PX01-AA-D1-LONG.json",
+    "75a0372cf48a89085146f883e230dc392d912d81ace5b2187b60ba1932bb0c45"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "80a6677e8e653b903ae3bcf2d3231bf3f0049ef3",
+  "status": "running",
+  "outputs": []
+}

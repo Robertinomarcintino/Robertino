@@ -245,6 +245,46 @@ def _comp_sig(unit: U.Unit) -> list:
     return [[c.name, c.indicator, list(c.keys), c.params_json, c.tf] for c in unit.components] + [unit.htf, unit.htf_align]
 
 
+class ChartCache(dict):
+    """Round seven: the cache of one chart group. The indicator outputs and the ATR stay for the whole group (every unit reads them). The entry-event arrays ("ev") and the exit-event arrays ("xo") are
+    cached per distinct spec, and in a pairs list every pair has its own, so they are kept only up to ``event_cap`` bytes, the least recently used going first. An evicted entry is computed again from the
+    cached indicator outputs by the same code when a later unit asks for it: a result never depends on whether an entry was in the cache (tests/test_p3_exact_cache.py)."""
+    EVENT_KINDS = ("ev", "xo")
+
+    def __init__(self, event_cap: int = 256 * 1024 * 1024):
+        super().__init__()
+        self.event_cap = int(event_cap)
+        self._order = {}                                   # key -> nbytes, in least recently used first order (dict order)
+        self.event_bytes = 0
+        self.evictions = 0
+
+    @staticmethod
+    def _size(v) -> int:
+        return int(sum(getattr(x, "nbytes", 0) for x in v))
+
+    def _tracked(self, k) -> bool:
+        return isinstance(k, tuple) and len(k) > 1 and k[1] in self.EVENT_KINDS
+
+    def __getitem__(self, k):
+        v = super().__getitem__(k)
+        if k in self._order:
+            self._order[k] = self._order.pop(k)            # most recently used
+        return v
+
+    def __setitem__(self, k, v):
+        super().__setitem__(k, v)
+        if self._tracked(k):
+            self.event_bytes -= self._order.pop(k, 0)
+            nb = self._size(v)
+            self._order[k] = nb
+            self.event_bytes += nb
+            while self.event_bytes > self.event_cap and len(self._order) > 1:
+                old = next(iter(self._order))
+                self.event_bytes -= self._order.pop(old)
+                super().__delitem__(old)
+                self.evictions += 1
+
+
 def unit_events(unit: U.Unit, chart: ChartData, htf: ChartData = None, *, cache: dict = None, compute=None) -> dict:
     """Indicators -> entry events, own / state exit events, own stop and target levels, ATR and the warm-up end of one unit (everything before the kernel).
     G5: with a ``cache`` (a dict shared by the units of one chart) the ATR of each length, the entry events and the exit event arrays are computed ONCE per chart and shared by every unit that has the same

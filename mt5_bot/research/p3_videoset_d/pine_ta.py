@@ -37,6 +37,16 @@ def _win(x: np.ndarray, n: int) -> np.ndarray:
     return sliding_window_view(x, n)
 
 
+_BLOCK_ELEMS = 1 << 22        # round seven: window reductions run over blocks of rows of at most this many window elements (32 MB as float64), so that a long window on a long series never builds an (n_bars x n) matrix
+
+
+def _blocks(m: int, n: int):
+    """Row slices covering 0..m-1 in blocks of at most _BLOCK_ELEMS // n rows. Every row is reduced by the same numpy call on the same strides as before; only the number of rows per call changes."""
+    step = max(1, _BLOCK_ELEMS // max(1, n))
+    for s0 in range(0, m, step):
+        yield slice(s0, min(m, s0 + step))
+
+
 def _lead(x: np.ndarray, n: int, vals: np.ndarray) -> np.ndarray:
     """Pad with n-1 NaN in front: result[i] = vals[i-n+1]."""
     out = np.full(len(x), np.nan)
@@ -190,21 +200,33 @@ def math_sin(x):
 def sma(x, n: int) -> np.ndarray:
     """ta.sma(x, n): mean of the last n values. First value on bar n-1 (DOCUMENTED). A window holding NaN gives NaN (ASSUMED)."""
     x = _f(x)
-    return _lead(x, n, _win(x, n).mean(axis=1))
+    w = _win(x, n)
+    v = np.empty(len(w))
+    for b in _blocks(len(w), n):
+        v[b] = w[b].mean(axis=1)
+    return _lead(x, n, v)
 
 
 def msum(x, n: int) -> np.ndarray:
     """math.sum(x, n) (v4 sum): sum of the last n values. First value on bar n-1 (ASSUMED; the alternative reading, cum(x) - cum(x)[n], would give the first value on bar n; probe keys sum_c9,
     sum_absch10 (the latter has NaN on bar 0 from ta.change) decide). NaN in window gives NaN (ASSUMED)."""
     x = _f(x)
-    return _lead(x, n, _win(x, n).sum(axis=1))
+    w = _win(x, n)
+    v = np.empty(len(w))
+    for b in _blocks(len(w), n):
+        v[b] = w[b].sum(axis=1)
+    return _lead(x, n, v)
 
 
 def wma(x, n: int) -> np.ndarray:
     """ta.wma(x, n): weights 1..n, newest bar weight n, divided by n(n+1)/2. First value on bar n-1 (DOCUMENTED). NaN in window gives NaN (ASSUMED)."""
     x = _f(x)
     w = np.arange(1, n + 1, dtype=np.float64)
-    return _lead(x, n, (_win(x, n) @ w) / (n * (n + 1) / 2.0))
+    win = _win(x, n)
+    v = np.empty(len(win))
+    for b in _blocks(len(win), n):
+        v[b] = win[b] @ w
+    return _lead(x, n, v / (n * (n + 1) / 2.0))
 
 
 def vwma(x, v, n: int) -> np.ndarray:
@@ -221,8 +243,11 @@ def stdev(x, n: int, biased: bool = True) -> np.ndarray:
     w = _win(x, n)
     if len(w) == 0:
         return np.full(len(x), np.nan)
-    d = w - w.mean(axis=1, keepdims=True)
-    ss = (d * d).sum(axis=1)
+    ss = np.empty(len(w))
+    for b in _blocks(len(w), n):
+        wb = w[b]
+        d = wb - wb.mean(axis=1, keepdims=True)
+        ss[b] = (d * d).sum(axis=1)
     return _lead(x, n, np.sqrt(ss / (n if biased else n - 1)))
 
 
@@ -269,8 +294,11 @@ def linreg(x, n: int, offset: int = 0) -> np.ndarray:
     k = np.arange(n, dtype=np.float64)
     sx = k.sum()
     sxx = (k * k).sum()
-    sy = w.sum(axis=1)
-    sxy = w @ k
+    sy = np.empty(len(w))
+    sxy = np.empty(len(w))
+    for b in _blocks(len(w), n):
+        sy[b] = w[b].sum(axis=1)
+        sxy[b] = w[b] @ k
     slope = (n * sxy - sx * sy) / (n * sxx - sx * sx)
     icpt = (sy - slope * sx) / n
     return _lead(x, n, icpt + slope * (n - 1 - offset))

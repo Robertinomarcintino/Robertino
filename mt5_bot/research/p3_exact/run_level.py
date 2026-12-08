@@ -43,6 +43,7 @@ import multiprocessing as mp
 import os
 import sys
 import time
+import zlib
 from pathlib import Path
 
 os.environ.setdefault("OMP_NUM_THREADS", "1")
@@ -253,6 +254,37 @@ def _atomic_write(path: Path, data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+class TradeChunks:
+    """Round seven (memory): the trades of one chart group kept as one compressed CSV body per unit (about a twentieth of the DataFrame) instead of one DataFrame per unit. ``header`` = the CSV header line;
+    ``chunks`` = zlib-compressed row text of each unit with trades, in unit order. The text written to the group's part file is header + the rows, the same text pandas gave for the concatenated frames."""
+
+    def __init__(self):
+        self.header = None
+        self.chunks = []
+        self.rows = 0
+
+    def add(self, df: pd.DataFrame):
+        if not len(df):
+            return
+        text = df.to_csv(index=False, lineterminator="\n", float_format="%.9g")
+        head, _, body = text.partition("\n")
+        if self.header is None:
+            self.header = head
+        elif head != self.header:
+            raise RuntimeError("trade frames of one group have other columns")
+        self.chunks.append(zlib.compress(body.encode("utf-8"), 1))
+        self.rows += len(df)
+
+    def gz_bytes(self) -> bytes:
+        buf = io.BytesIO()
+        with gzip.GzipFile(filename="", mode="wb", fileobj=buf, mtime=0) as gz:
+            if self.header is not None:
+                gz.write((self.header + "\n").encode("utf-8"))
+                for c in self.chunks:
+                    gz.write(zlib.decompress(c))
+        return buf.getvalue()
+
+
 def _csv_text(df: pd.DataFrame, float_format="%.6g") -> str:
     return df.to_csv(index=False, lineterminator="\n", float_format=float_format) if len(df.columns) else ""
 
@@ -271,6 +303,47 @@ def write_trade_file(frames, path: Path, footer: str) -> str:
     df = pd.concat(fr, ignore_index=True) if fr else pd.DataFrame(columns=cols)
     text = "# %s\n" % footer + df.to_csv(index=False, lineterminator="\n", float_format="%.9g")
     return _atomic_write(Path(path), _gz_bytes(text))
+
+
+TRADE_COLS = ["unit_id", "t_signal", "t_entry", "t_exit", "side", "fill", "exit_price", "stop_distance", "r_before_commission", "r_after_commission", "exit_reason", "zone", "next_open_worse_r"]
+
+
+def stream_trade_file(parts_dir: Path, groups, path: Path, footer: str) -> str:
+    """Round seven: the same file as write_trade_file([every group's rows]) but written line by line from the part files in sorted group order (the rows of a part are copied unchanged), so the memory
+    does not grow with the number of trades. Returns its SHA-256. Checked equal to write_trade_file in tests/test_p3_exact_cache.py."""
+    path = Path(path)
+    tmp = path.with_name(path.name + ".tmp")
+    header = None
+    with open(tmp, "wb") as raw:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as gz:
+            gz.write(("# %s\n" % footer).encode("utf-8"))
+            started = False
+            for gi, key, units in groups:
+                f = Path(parts_dir) / ("%s.trades.csv.gz" % group_stem(gi, key))
+                with gzip.open(f, "rb") as src:
+                    first = src.readline()
+                    if not first.strip():
+                        continue
+                    if header is None:
+                        header = first
+                    elif first != header:
+                        raise RuntimeError("part %s has other columns than the earlier parts of the trades" % f.name)
+                    if not started:
+                        gz.write(header)
+                        started = True
+                    while True:
+                        blk = src.read(1 << 22)
+                        if not blk:
+                            break
+                        gz.write(blk)
+            if not started:
+                gz.write((",".join(TRADE_COLS) + "\n").encode("utf-8"))
+    sha = hashlib.sha256()
+    with open(tmp, "rb") as fh:
+        for blk in iter(lambda: fh.read(1 << 22), b""):
+            sha.update(blk)
+    os.replace(tmp, path)
+    return sha.hexdigest()
 
 
 def _financing(chart, tr, tf):
@@ -380,7 +453,7 @@ def compute_group(S: dict, gi: int, key: tuple, units, loader, say=None) -> dict
     t_g = time.time()
     n_sets, include_financing, period, luck_share = S["n_sets"], S["include_financing"], S["period"], S.get("luck_share", 1.0)
     charts, indcache, histcache = {}, {}, {}
-    zone_rows, summary, errors, full_rows, year_rows, luck_rows, timing, trade_frames, luck_exact = [], [], [], [], [], [], [], [], []
+    zone_rows, summary, errors, full_rows, year_rows, luck_rows, timing, trade_frames, luck_exact = [], [], [], [], [], [], [], TradeChunks(), []
     r_by_unit, summary_by_unit = {}, {}
     first_last = [None, None]
     nx_sum, nx_n, nxc_sum, nxc_n = 0.0, 0, 0.0, 0
@@ -399,7 +472,7 @@ def compute_group(S: dict, gi: int, key: tuple, units, loader, say=None) -> dict
                 htf = charts[hk]
             first_last[0] = int(chart.t[0]) if first_last[0] is None else min(first_last[0], int(chart.t[0]))
             first_last[1] = int(chart.t[-1]) if first_last[1] is None else max(first_last[1], int(chart.t[-1]))
-            cache = indcache.setdefault(ck + (unit.htf,), {})
+            cache = indcache.setdefault(ck + (unit.htf,), E.ChartCache())
             base = E.run_unit(unit, chart, htf, cache=cache)
             hist = _hist_columns(chart, loader, unit, base.warmup_end, period, histcache) if period == dl.EXACT_PERIOD else {}
             tr = base.trades
@@ -424,7 +497,7 @@ def compute_group(S: dict, gi: int, key: tuple, units, loader, say=None) -> dict
                 luck_exact.append([unit.unit_id, lk["p_luck"], lk["n_sets"], lk["shortfall_share"], lk["p_zone_product"], lk["p_emp_product"], lk["p_count_product"], bool(samp)])
             fin_info = {"financing_in_net_r": bool(include_financing)}
             if cl["classified"] or not S.get("classified_trades_only"):             # G2: by default every trade of every unit; with the explicit option the classified units only (the others are reproducible: rerun_unit)
-                trade_frames.append(_trade_frame(unit, base, chart))
+                trade_frames.add(_trade_frame(unit, base, chart))
             r_by_unit[unit.unit_id] = np.asarray(r, np.float64)
             zone_rows += _zone_rows(unit, base, cl, fin_info)
             lk["in_sample"] = bool(samp)
@@ -468,7 +541,7 @@ def compute_group(S: dict, gi: int, key: tuple, units, loader, say=None) -> dict
                 say("  %s: ERROR %s: %s" % (unit.unit_id, type(e).__name__, e))
     reg = registry_rows(units, summary_by_unit, r_by_unit, "RUNID", S["dh"], S["date"], period, bool(S.get("compact_registry")))
     parts = {"zone_rows": pd.DataFrame(zone_rows), "summary": pd.DataFrame(summary), "luck": pd.DataFrame(luck_rows), "errors": pd.DataFrame(errors), "full": pd.DataFrame(full_rows),
-             "years": pd.DataFrame(year_rows), "trades": pd.concat([f for f in trade_frames if len(f)], ignore_index=True) if any(len(f) for f in trade_frames) else pd.DataFrame(),
+             "years": pd.DataFrame(year_rows), "trades": trade_frames,
              "registry": reg, "timing": pd.DataFrame(timing)}
     meta = {"first_bar": first_last[0], "last_bar": first_last[1], "luck": luck_exact, "n_units": len(units), "n_run": len(summary), "n_error": len(errors),
             "n_classified": int(sum(1 for s_ in summary if s_["classified"])), "seconds": round(time.time() - t_g, 2),
@@ -507,8 +580,8 @@ def write_group(S, parts_dir: Path, gi, key, units, res: dict) -> dict:
     files = {}
     for kind in KINDS:
         df = res["parts"][kind]
-        text = _csv_text(df, "%.9g" if kind == "trades" else "%.6g")
-        files[kind] = _atomic_write(Path(parts_dir) / ("%s.%s.csv.gz" % (stem, kind)), _gz_bytes(text))
+        data = df.gz_bytes() if isinstance(df, TradeChunks) else _gz_bytes(_csv_text(df, "%.9g" if kind == "trades" else "%.6g"))
+        files[kind] = _atomic_write(Path(parts_dir) / ("%s.%s.csv.gz" % (stem, kind)), data)
     rec = _done_record(S, gi, key, units, files, res["meta"])
     _atomic_write(Path(parts_dir) / (stem + ".done.json"), json.dumps(rec, sort_keys=True).encode("utf-8"))      # last: the group counts as done only now
     return rec
@@ -612,6 +685,11 @@ def merge_tables(parts_dir: Path, groups, recs: dict, tabs: Path, footer: str, b
             for p, sha, nr in _stream_merged(parts_dir, groups, kind, bdir, TABLE_STEMS[kind], footer, max_bytes, plain=not table_parts):
                 outputs.append(p)
                 bulky.append((p, sha, nr))
+            continue
+        if kind == "trades":                                       # round seven: streamed, never held whole (the rows of a part are copied as they are: pandas gave the same text back for strings)
+            p = tabs / trades_name
+            trades_sha = stream_trade_file(parts_dir, groups, p, footer)
+            outputs.append(str(p))
             continue
         frames = []
         for gi, key, units in groups:
@@ -933,7 +1011,7 @@ def rehearse(list_path, sha256: str, out_dir, *, loader=None, afford=None, log=p
                     if (u.instrument, u.htf) not in charts:
                         charts[(u.instrument, u.htf)] = loader(u.instrument, u.htf, "discovery")
                     htf = charts[(u.instrument, u.htf)]
-                ev = E.unit_events(u, chart, htf, cache=caches.setdefault((u.instrument, u.tf, u.htf), {}))
+                ev = E.unit_events(u, chart, htf, cache=caches.setdefault((u.instrument, u.tf, u.htf), E.ChartCache()))
                 w = ev["warmup"]
                 lo, sh = ev["lo"].copy(), ev["sh"].copy()
                 lo[: w + 1] = False
@@ -958,7 +1036,7 @@ def rehearse(list_path, sha256: str, out_dir, *, loader=None, afford=None, log=p
         if ck in charts and not key[2]:
             try:
                 from . import make_level as ML
-                cch = caches.setdefault((key[0], key[1], None), {})
+                cch = caches.setdefault((key[0], key[1], None), E.ChartCache())
                 if pairs:
                     pair_rows += ML.check_same_as_pairs_on_chart(pairs, charts[ck], cch)
                 pu = [u for u in us if any(c.indicator == "pattern_scan" for c in u.components)]

@@ -5,3 +5,7 @@
 20:23:38 group 4/39 AUDJPY M15 - done: 66 units (0 classified, 0 errors, 3586s); units done 264/2574, about 49559 s left
 20:39:50 group 5/39 BTCUSD M15 - done: 66 units (0 classified, 0 errors, 962s); units done 330/2574, about 45121 s left
 21:07:18 group 6/39 AUDUSD M15 - done: 66 units (0 classified, 0 errors, 4340s); units done 396/2574, about 45559 s left
+21:20:03 group 7/39 CADCHF M15 - done: 66 units (0 classified, 0 errors, 2383s); units done 462/2574, about 41363 s left
+21:45:24 group 8/39 CADJPY M15 - done: 66 units (0 classified, 0 errors, 2263s); units done 528/2574, about 40957 s left
+21:54:18 run P3-0238 CONTINUED (smoke=False), 2574 units in 39 groups, workers 2, list 745d464145801089
+21:54:39 reusing 8 complete group(s), 31 to compute

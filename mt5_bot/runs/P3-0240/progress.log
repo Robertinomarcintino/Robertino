@@ -10,3 +10,11 @@
 20:53:39 group 9/41 CADJPY H1 - done: 1430 units (0 classified, 0 errors, 782s); units done 12870/58630, about 12585 s left
 21:09:55 group 10/41 EURAUD H1 - done: 1430 units (0 classified, 0 errors, 909s); units done 14300/58630, about 13998 s left
 21:11:01 group 11/41 CHFJPY H1 - done: 1430 units (0 classified, 0 errors, 1142s); units done 15730/58630, about 12495 s left
+21:23:02 group 12/41 EURCAD H1 - done: 1430 units (0 classified, 0 errors, 726s); units done 17160/58630, about 12813 s left
+21:29:16 group 13/41 EURCHF H1 - done: 1430 units (0 classified, 0 errors, 1015s); units done 18590/58630, about 12225 s left
+21:40:35 group 14/41 EURGBP H1 - done: 1430 units (0 classified, 0 errors, 968s); units done 20020/58630, about 12256 s left
+21:45:36 group 15/41 EURJPY H1 - done: 1430 units (0 classified, 0 errors, 909s); units done 21450/58630, about 11538 s left
+21:51:39 group 16/41 EURNZD H1 - done: 1430 units (0 classified, 0 errors, 611s); units done 22880/58630, about 10967 s left
+21:54:26 run P3-0240 CONTINUED (smoke=False), 58630 units in 41 groups, workers 2, list 0db47e4813c8ffdb
+21:55:30 reusing 16 complete group(s), 25 to compute
+21:58:22 group 17/41 FRA40 H1 - done: 1430 units (0 classified, 0 errors, 160s); units done 24310/58630, about 4126 s left

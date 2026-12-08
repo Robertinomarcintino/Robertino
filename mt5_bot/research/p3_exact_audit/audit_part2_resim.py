@@ -24,6 +24,7 @@ from research.p3_exact import data as DATA    # noqa: E402
 from research.p3_exact import engine as E     # noqa: E402
 from research.p3_exact import signals as S    # noqa: E402
 from research.p3_exact import units as U      # noqa: E402
+from research.p3_exact_audit.lean_trades import instrument_plan, read_instrument_batch  # noqa: E402
 
 run_dir, list_path, list_sha, out_dir = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3], Path(sys.argv[4])
 
@@ -340,9 +341,32 @@ assert len(TFS) == 1, TFS
 TF = TFS[0]
 DAY = U.TF_SECONDS[TF]                   # length of one candle of the list, in seconds (the name is kept from the daily list)
 RUN = run_dir.name
-tr = pd.read_csv(run_dir / "tables" / "trades_all_units.csv.gz", comment="#")
-tr = tr[tr["zone"] == 1]
-by_unit = {uid: g for uid, g in tr.groupby("unit_id", sort=False)}
+# zone-1 rows only (I-067): the instruments of the list are cut into batches (one pass over the unit ids); the rows of a batch are read in chunks with the columns compared, when its first instrument is
+# reached, and the rows of one unit are taken by position when the unit is reached (no dict of frames). Memory is bounded by the batch, not by the file.
+TRADE_COLS = ["unit_id", "t_signal", "t_exit", "side", "fill", "exit_price", "stop_distance", "r_before_commission", "exit_reason"]
+TRADES_FILE = run_dir / "tables" / "trades_all_units.csv.gz"
+_inst_of_unit = {u.unit_id: u.instrument for u in units}
+BATCHES, UNIT_INSTRUMENT = instrument_plan(TRADES_FILE, (1,), _inst_of_unit.get)
+_batch_of = {sym: k for k, b in enumerate(BATCHES) for sym in b}
+_cur = {"k": None, "tr": None, "order": None, "start": None, "pos": None}
+
+
+def rows_of_unit(uid, sym):
+    k = _batch_of.get(sym)
+    if k is None:                                                     # no zone-1 trade of this instrument in the file
+        return None
+    if _cur["k"] != k:
+        _cur.update(k=k, tr=None, order=None, start=None, pos=None)   # release the previous batch first
+        tr = read_instrument_batch(TRADES_FILE, TRADE_COLS, (1,), UNIT_INSTRUMENT, BATCHES[k], cat_cols=("unit_id", "exit_reason"))
+        codes = tr["unit_id"].cat.codes.to_numpy()
+        order = np.argsort(codes, kind="stable")                      # rows of one unit together, in file order
+        _cur.update(k=k, tr=tr, order=order, start=np.searchsorted(codes[order], np.arange(len(tr["unit_id"].cat.categories) + 1)),
+                    pos={c: i for i, c in enumerate(tr["unit_id"].cat.categories)})
+    i = _cur["pos"].get(uid)
+    st = _cur["start"]
+    return None if i is None or st[i] == st[i + 1] else _cur["tr"].iloc[_cur["order"][st[i]:st[i + 1]]]
+
+
 by_sym = {}
 for u in units:
     by_sym.setdefault(u.instrument, []).append(u)
@@ -435,7 +459,7 @@ for sym in sorted(by_sym):
         derive["warm-up end derived here"] += 1
         derive["of them equal to the engine's"] += int(warm_own == int(ev["warmup"]))
         mine = walk(n, o, h, l, c, sp, spc, okc, atr, lo, sh, xl, xs, warm_own, ex, lv["stop_l"], lv["stop_s"], lv["tgt_l"], lv["tgt_s"], not_taken, ok_open, em, qfl, qfs)
-        g = by_unit.get(u.unit_id)
+        g = rows_of_unit(u.unit_id, sym)
         stored = {}
         if g is not None:
             g = g[g["t_exit"] <= t_end]

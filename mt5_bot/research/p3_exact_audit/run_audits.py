@@ -19,6 +19,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from research.common import runlog            # noqa: E402
 from research.p3_exact import data as DATA     # noqa: E402
+from research.p3_exact_audit.lean_trades import read_trades_lean, small_int  # noqa: E402
 
 SCRIPT = "research/p3_exact_audit/run_audits.py"
 
@@ -28,12 +29,19 @@ def sha(path):
 
 
 def part3(run_dir: Path, out: Path) -> dict:
-    tr = pd.read_csv(run_dir / "tables" / "trades_all_units.csv.gz", comment="#")
+    # zones 1 to 3 only (the rows of other zones never reach the comparison table), read in chunks with the four columns used (I-067); the week of the entry is computed per chunk and kept as its integer
+    # ordinal (the same grouping as the period itself; the weeks since 1970 fit in four bytes), the unit ids as categories with sorted categories
+    def _week(ch):
+        wk = pd.to_datetime(ch["t_entry"], unit="s").dt.to_period("W-SUN")        # weeks Monday to Sunday, week of the entry
+        return pd.DataFrame({"unit_id": ch["unit_id"], "zone": small_int(ch["zone"]), "r_after_commission": ch["r_after_commission"],
+                             "week": wk.array.asi8.astype("int32")})
+
+    tr = read_trades_lean(run_dir / "tables" / "trades_all_units.csv.gz", ["unit_id", "t_entry", "zone", "r_after_commission"], zones=(1, 2, 3), cat_cols=("unit_id",), prep=_week)
+    cats = tr["unit_id"].cat.categories
+    tr["unit_id"] = tr["unit_id"].cat.codes.to_numpy()                          # integer codes: groups in order of first appearance, as on the strings; sorted categories give the string order
     z = pd.read_csv(run_dir / "tables" / "unit_zone_rows.csv", comment="#")
     z = z[z["zone"].astype(str).isin(["1", "2", "3"])].copy()
     z["zone"] = z["zone"].astype(int)
-    week = pd.to_datetime(tr["t_entry"], unit="s").dt.to_period("W-SUN")          # weeks Monday to Sunday, week of the entry
-    tr = tr.assign(week=week)
     ws = tr.groupby(["unit_id", "zone", "week"], sort=False)["r_after_commission"].sum()
     g = ws.groupby(level=[0, 1])
     wk = pd.DataFrame({"n_weeks_a": g.size(), "w_mean": g.mean(), "w_sd": g.std(ddof=1)})
@@ -41,6 +49,7 @@ def part3(run_dir: Path, out: Path) -> dict:
     wk.loc[(wk["n_weeks_a"] < 10) | ~(wk["w_sd"] > 0), "t_a"] = np.nan
     b = tr.groupby(["unit_id", "zone"], sort=False)["r_after_commission"].agg(n_a="size", mean_a="mean")
     a = b.join(wk).reset_index()
+    a["unit_id"] = pd.Series(cats[a["unit_id"].to_numpy()])
     m = z.merge(a, on=["unit_id", "zone"], how="left")
     m["n_a"] = m["n_a"].fillna(0).astype(int)
     need = m["min_trades"].astype(int)

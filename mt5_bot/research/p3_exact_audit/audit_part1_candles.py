@@ -11,6 +11,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from research.p3_exact import data as DATA  # noqa: E402
+from research.p3_exact_audit.lean_trades import by_unit_category, instrument_plan, read_instrument_batch  # noqa: E402
 from research.p3_exact.units import TF_SECONDS  # noqa: E402
 
 run_dir, list_path, out_path = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
@@ -45,10 +46,23 @@ frame_of = {}
 for u in header["units"]:
     own = u["exit"]["stop"]["mode"] != "atr" or u["exit"]["target"]["mode"] != "none"
     frame_of[u["unit_id"]] = "OWN" if own else "STD"
-tr = pd.read_csv(run_dir / "tables" / "trades_all_units.csv.gz", comment="#")
-tr = tr[tr["zone"] == 1].copy()
-tr["instrument"] = tr["unit_id"].str.split("|").str[1]
-tr["frame"] = tr["unit_id"].map(frame_of)
+# zone-1 rows only (I-067): the instruments are cut into batches (one pass over the unit ids), each batch read in chunks with the columns of the checks, unit ids and exit reasons as categories; memory is
+# bounded by the batch, not by the file. The checks run per instrument, as before; their counts are sums, so the batches do not change them.
+TRADE_COLS = ["unit_id", "t_signal", "t_entry", "t_exit", "side", "fill", "exit_price", "stop_distance", "r_before_commission", "exit_reason"]
+TRADES_FILE = run_dir / "tables" / "trades_all_units.csv.gz"
+BATCHES, UNIT_INSTRUMENT = instrument_plan(TRADES_FILE, (1,), lambda u: u.split("|")[1] if u.count("|") >= 1 else None)
+
+
+def zone1_by_instrument():
+    for batch in BATCHES:
+        tr = read_instrument_batch(TRADES_FILE, TRADE_COLS, (1,), UNIT_INSTRUMENT, batch, cat_cols=("unit_id", "exit_reason"))
+        tr["instrument"] = by_unit_category(tr, UNIT_INSTRUMENT.get)
+        tr["frame"] = by_unit_category(tr, frame_of.get)
+        for sym, g in tr.groupby("instrument", sort=True, observed=True):
+            yield sym, g
+        tr = g = None                                       # release the batch before the next is read
+
+
 rows = []
 tot = {}
 
@@ -59,7 +73,7 @@ def add(name, n_checked, n_bad):
     c[1] += int(n_bad)
 
 
-for sym, g in tr.groupby("instrument", sort=True):
+for sym, g in zone1_by_instrument():
     ch = DATA.prepare(sym, TF)                       # discovery (zone-1) candles
     t, o, h, l, c, sp = (np.asarray(x) for x in (ch.t, ch.o, ch.h, ch.l, ch.c, ch.sp))
     n = len(t)
@@ -138,7 +152,7 @@ for sym, g in tr.groupby("instrument", sort=True):
     # (8) one position per unit: the next entry is not before the previous exit
     ov = 0
     cnt = 0
-    for uid, gu in g.groupby("unit_id", sort=False):
+    for uid, gu in g.groupby("unit_id", sort=False, observed=True):
         te, tx = gu["t_entry"].to_numpy(), gu["t_exit"].to_numpy()
         o_ = np.argsort(te, kind="stable")
         te, tx = te[o_], tx[o_]

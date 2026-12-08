@@ -9,6 +9,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from research.p3_exact_audit.lean_trades import by_unit_category, read_trades_lean, small_int  # noqa: E402
 run_dir, list_path, audit_txt, out = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4])
 T = run_dir / "tables"
 run = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
@@ -48,8 +49,11 @@ pos = p["ok_mean_r_positive"].astype(bool).all(axis=1)
 strong = p["ok_t_weekly"].astype(bool).all(axis=1)
 cls = p["zone_ok"].astype(bool).all(axis=1)
 lk = pd.read_csv(T / "luck_by_unit.csv", comment="#")
-tr = pd.read_csv(T / "trades_all_units.csv.gz", comment="#")
-tr["instrument"] = tr["unit_id"].str.split("|").str[1]
+# all rows (the trade count of section 1 is the whole file), read in chunks with the columns used (I-067); instrument computed once per unit
+tr = read_trades_lean(T / "trades_all_units.csv.gz", ["unit_id", "zone", "side", "r_after_commission"], cat_cols=("unit_id",),
+                      prep=lambda ch: ch.assign(zone=small_int(ch["zone"]), side=small_int(ch["side"])))        # zone and side only serve as group keys: one byte each
+tr["instrument"] = by_unit_category(tr, lambda u: u.split("|")[1] if u.count("|") >= 1 else None)
+tr = tr.drop(columns=["unit_id"])
 L = []
 w = L.append
 foot = "run %s | data %s | %s | cost model %s | %s | copy not compared with the chart platform" % (run["run_id"], run["data_hash"][:16], notes["date_range"], run["cost_model"], run["date"])
@@ -112,10 +116,10 @@ if ONE == "both":
     w("## 4. Buys and sells, all setups together\n")
     w("Average result per trade in R after costs.\n")
     w("| Period | Buys | Sells |\n|---|---|---|")
-    bs = tr.pivot_table(index="zone", columns="side", values="r_after_commission", aggfunc="mean")
+    bs = tr.pivot_table(index="zone", columns="side", values="r_after_commission", aggfunc="mean", observed=True)
     for k in (1, 2, 3):
         w("| %d | %+.3f | %+.3f |" % (k, bs.loc[k, 1], bs.loc[k, -1]))
-    bi = tr.pivot_table(index="instrument", columns=["side", "zone"], values="r_after_commission", aggfunc="mean")
+    bi = tr.pivot_table(index="instrument", columns=["side", "zone"], values="r_after_commission", aggfunc="mean", observed=True)
     good = bi[(bi[1] > 0).all(axis=1)]
     if len(good):
         w("\nInstruments where the BUY trades of all setups together earned in all three periods:\n")
@@ -132,10 +136,10 @@ else:
     w("## 4. All setups together (this list trades the %s only)\n" % words)
     w("Average result per trade in R after costs.\n")
     w("| Period | %s |\n|---|---|" % words.capitalize())
-    bs = tr.pivot_table(index="zone", columns="side", values="r_after_commission", aggfunc="mean")
+    bs = tr.pivot_table(index="zone", columns="side", values="r_after_commission", aggfunc="mean", observed=True)
     for k in (1, 2, 3):
         w("| %d | %+.3f |" % (k, bs.loc[k, sd]))
-    bi = tr.pivot_table(index="instrument", columns=["side", "zone"], values="r_after_commission", aggfunc="mean")
+    bi = tr.pivot_table(index="instrument", columns=["side", "zone"], values="r_after_commission", aggfunc="mean", observed=True)
     good = bi[(bi[sd] > 0).all(axis=1)] if sd in bi.columns.get_level_values(0) else bi.iloc[0:0]
     w("\nInstruments where the %s of all setups together earned in all three periods:\n" % words)
     w("| Instrument | %s, periods 1 / 2 / 3 |\n|---|---|" % words.capitalize())

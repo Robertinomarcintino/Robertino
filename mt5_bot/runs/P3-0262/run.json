@@ -7,6 +7,30 @@
   "export_name": "mt5bot_export",
   "cost_model": "cm-mt5-0.1",
   "git_commit": "2cdbe73b76866aece11d52181ec6ac58bf2deabf",
-  "status": "running",
-  "outputs": []
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/edge1_choices_P3-0262_D1_C1.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/edge1_choices_P3-0262_D1_C2.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/edge1_choices_P3-0262_D1_C3.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/edge1_choices_P3-0262_D1_C5.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/edge1_choices_P3-0262_H4_C1.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/edge1_choices_P3-0262_H4_C2.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/edge1_choices_P3-0262_H4_C3.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/edge1_choices_P3-0262_H4_C4.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/edge1_choices_P3-0262_H4_C5.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/edge1_choices_P3-0262_H1_C1.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/edge1_choices_P3-0262_H1_C2.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/edge1_choices_P3-0262_H1_C3.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/edge1_choices_P3-0262_H1_C4.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/edge1_choices_P3-0262_H1_C5.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/edge1_summary_P3-0262.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/edge1_buckets_P3-0262.csv"
+  ],
+  "finished_utc": "2026-12-09T14:51:59Z",
+  "notes": {
+    "counted": false,
+    "candles_read": "discovery only",
+    "frozen_sha256": "bf3028ebd71303e63073511ae0bc26ef4891dc463e6564bc733f207a0586be7e",
+    "wall_seconds": 362.0
+  }
 }

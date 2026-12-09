@@ -38,3 +38,15 @@
 22:03:34 group 33/46 NZDCHF M15 - done: 2676 units (0 classified, 0 errors, 588s); units done 88308/123096, about 2311 s left
 22:13:03 group 34/46 SpotBrent M15 - done: 2676 units (0 classified, 0 errors, 502s); units done 90984/123096, about 3071 s left
 22:13:35 group 35/46 UK100 M15 - done: 2676 units (0 classified, 0 errors, 515s); units done 93660/123096, about 2405 s left
+22:14:14 group 36/46 SpotCrude M15 - done: 2676 units (0 classified, 0 errors, 541s); units done 96336/123096, about 1930 s left
+22:14:23 group 37/46 US2000 M15 - done: 2676 units (0 classified, 0 errors, 544s); units done 99012/123096, about 1530 s left
+22:22:18 group 38/46 US500 M15 - done: 2676 units (0 classified, 0 errors, 441s); units done 101688/123096, about 1631 s left
+22:23:01 group 39/46 US30 M15 - done: 2676 units (0 classified, 0 errors, 504s); units done 104364/123096, about 1315 s left
+22:24:51 group 40/46 USDCAD M15 - done: 2676 units (0 classified, 0 errors, 528s); units done 107040/123096, about 1084 s left
+22:25:27 group 41/46 USDCHF M15 - done: 2676 units (0 classified, 0 errors, 546s); units done 109716/123096, about 844 s left
+22:32:24 group 42/46 XAUAUD M15 - done: 2676 units (0 classified, 0 errors, 466s); units done 112392/123096, about 751 s left
+22:32:46 group 43/46 USDJPY M15 - done: 2676 units (0 classified, 0 errors, 522s); units done 115068/123096, about 528 s left
+22:32:52 group 44/46 XAUCHF M15 - done: 2676 units (0 classified, 0 errors, 396s); units done 117744/123096, about 329 s left
+22:33:28 group 45/46 XAUGBP M15 - done: 2676 units (0 classified, 0 errors, 391s); units done 120420/123096, about 157 s left
+22:42:46 group 46/46 XAUUSD M15 - done: 2676 units (0 classified, 0 errors, 526s); units done 123096/123096, about 0 s left
+23:51:24 run P3-0270 CONTINUED (smoke=False), 123096 units in 46 groups, workers 4, list f1a1a7add335117d

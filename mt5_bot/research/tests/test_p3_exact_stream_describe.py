@@ -101,14 +101,17 @@ def reference(root, footer):
     f = tr.groupby(["inst", "zone", "side_name"]).agg(trades=("win", "size"), mean_r=("r_after_commission", "mean"), median_r=("r_after_commission", "median"),
                                                       large_trades=("large", "sum")).reset_index()
     fm = f[f["trades"] >= 1000].pivot_table(index=["inst", "side_name"], columns="zone", values="mean_r")
-    fm = fm.dropna()
-    all_pos = fm[(fm > 0).all(axis=1)]
+    if [z_ for z_ in (1, 2, 3) if z_ not in fm.columns]:                  # corrected rule of part F (a missing zone column: no group qualifies); the rest of the body is the former main's
+        all_pos_txt = "none: no instrument and side has 1,000 trades or more in zone %s, so none can be positive in all three zones" % " or ".join(str(z_) for z_ in (1, 2, 3) if z_ not in fm.columns)
+    else:
+        fm = fm.dropna()
+        all_pos_txt = fm[(fm > 0).all(axis=1)].round(4).to_string()
     txt = ["A  units against their own random comparison", a.round(4).to_string(index=False), "", "B  by side", b1.round(4).to_string(index=False), "", "B  by exit reason",
            b2.round(4).to_string(index=False), "", "B  by side and exit reason", b3.round(4).to_string(index=False), "", "C  time to stop", c.round(4).to_string(index=False), "",
            "D  by frame", d.round(4).to_string(index=False), "", "E  results of %g R and more in size, by zone and side" % D.LARGE_R, e1.round(4).to_string(index=False), "",
            "E  the same by zone and instrument (10 largest sums in size)", e2.reindex(e2["sum_r"].abs().sort_values(ascending=False).index).head(10).round(2).to_string(index=False), "",
            "F  instrument and side with a positive pooled mean R in all three zones (1,000 trades and more per zone and side; a description of all setups together, not a tested setup)",
-           all_pos.round(4).to_string(), "", footer]
+           all_pos_txt, "", footer]
     tabs = {"_A_units_against_random.csv": a, "_B_by_side.csv": b1, "_B_by_exit_reason.csv": b2, "_B_by_side_and_exit_reason.csv": b3, "_C_time_to_stop.csv": c, "_D_by_frame.csv": d,
             "_E_large_results_by_side.csv": e1, "_E_large_results_by_instrument.csv": e2, "_F_by_instrument_and_side.csv": f}
     return tabs, "\n".join(txt) + "\n", len(tr)
@@ -163,3 +166,35 @@ def test_streaming_description_other_spill_dir_is_cleaned(tmp_path):
     sd.mkdir()
     D.compute(root, root / "units.json", "F", spill_dir=str(sd), chunk=500)
     assert sorted(p.suffix for p in sd.iterdir()) == [".f8", ".f8", ".i4", ".i4"]       # a given directory is the caller's: it is not removed
+
+
+def _part_f(tmp_path, zones_with_trades):
+    """Part F of the text of a run whose only instrument ('Zeta') has 1,100 trades on each side in the given zones, a positive mean R on the buy side everywhere and on the sell side except in zone 2."""
+    root = tmp_path / "P3-9996"
+    make_run(root, n=1500, seed=3)
+    rows = []
+    for z in zones_with_trades:
+        for side in (1, -1):
+            r = 0.5 if side > 0 else (-0.3 if z == 2 else 0.3)
+            for i in range(1100):
+                rows.append({"unit_id": "S00|Zeta|H1", "t_signal": 1_500_000_000 + i * 3600, "t_entry": 1_500_000_000 + i * 3600, "t_exit": 1_500_000_000 + i * 3600 + 3600, "side": side, "fill": 1.0,
+                             "exit_price": 1.0, "stop_distance": 0.1, "r_before_commission": r, "r_after_commission": r, "exit_reason": "stop", "zone": z, "next_open_worse_r": 0.0})
+    with gzip.open(root / "tables" / "trades_all_units.csv.gz", "wt") as f:
+        f.write("# run P3-9999 | synthetic\n")
+        pd.DataFrame(rows)[COLS].to_csv(f, index=False)
+    _, txt, _ = D.compute(root, root / "units.json", "FOOT", chunk=700)
+    return txt[txt.index("F  instrument and side"):]
+
+
+def test_part_f_lists_groups_positive_in_all_three_zones(tmp_path):
+    f = _part_f(tmp_path, (1, 2, 3))
+    assert "Zeta" in f and "buy" in f and "sell" not in f.split("\n", 1)[1]
+    assert "none:" not in f
+
+
+def test_part_f_missing_zone_column_means_no_group_qualifies(tmp_path):
+    f = _part_f(tmp_path, (1,))                                     # no group has 1,000 trades in zones 2 and 3: the pivot has no column for them
+    assert "none: no instrument and side has 1,000 trades or more in zone 2 or 3" in f
+    assert "Zeta" not in f
+    f = _part_f(tmp_path / "b", (1, 3)) if (tmp_path / "b").mkdir() is None else None
+    assert "in zone 2, so none" in f and "Zeta" not in f

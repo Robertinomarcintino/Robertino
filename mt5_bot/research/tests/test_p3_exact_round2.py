@@ -334,7 +334,7 @@ def assert_real_registry_files_belong_to_real_runs():
         rec = MT5 / "runs" / rid / "run.json"
         assert rec.exists(), "registry file %s has no run record in the real runs folder" % f.name
         d = json.loads(rec.read_text(encoding="utf-8"))
-        assert d.get("period") == "exact" and d.get("smoke") is False and any(str(o).endswith(f.name) for o in d.get("outputs", [])), f.name
+        assert d.get("period") in ("exact", "discovery") and d.get("smoke") is False and any(str(o).endswith(f.name) for o in d.get("outputs", [])), f.name     # real runs only (discovery runs of D-177 write their registry rows too)
 
 
 def test_the_real_marker_folder_holds_only_markers_of_frozen_addenda():

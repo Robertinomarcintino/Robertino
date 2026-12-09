@@ -1,0 +1,22 @@
+{
+  "run_id": "P3-0258",
+  "started_utc": "2026-12-09T11:53:48Z",
+  "script": "research/p3_exact_audit/best_scores.py",
+  "arguments": [],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "400af628d3b2bb1b69db18dc7a69872cf29b6d24",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/best_scores_P3-0258_top15_closest_to_passing.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/best_scores_P3-0258_zones_with_score_2.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/best_scores_P3-0258_highest_score_by_list_and_zone.csv"
+  ],
+  "finished_utc": "2026-12-09T11:53:57Z",
+  "notes": {
+    "counted": false,
+    "candles_read": false,
+    "wall_seconds": 8.6
+  }
+}

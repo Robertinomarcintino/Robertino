@@ -1,0 +1,17 @@
+# run P3-0258 | data 8c1cdac9326c644a | stored unit-zone rows and frozen lists of the 13 finished lists only; no candle read | cost model cm-mt5-0.1 | 2026-12-09
+list,run,unit_id,lowest_score,zones_score_2_or_more,trades_z1,mean_r_z1,score_z1,trades_z2,mean_r_z2,score_z2,trades_z3,mean_r_z3,score_z3,setup
+EX06,P3-0219,S4990fb85317c|XAUEUR|D1,1.58311,1,68,0.258393,2.44794,52,0.223528,1.58311,43,0.460028,1.93095,ott direction | exit STD | long only
+PX03,P3-0240,S11cd4a2e4c67|XAUUSD|H1,1.56685,1,292,0.208918,1.61362,397,0.247285,1.56685,292,0.302208,2.02019,zlma_levels signal + ott direction | exit STD
+PX03,P3-0240,S48fb7fac834d|HK50|H1,1.55667,1,171,0.618785,2.64808,294,0.224155,1.55667,203,0.237318,1.68,nw_rqk signal + ict_unicorn direction | exit STD
+EX06,P3-0219,S4990fb85317c|XAUUSD|D1,1.54425,0,283,0.133992,1.88272,54,0.21971,1.54425,45,0.391432,1.97077,ott direction | exit STD | long only
+PX02,P3-0237,S1a101b390df9|USDJPY|H4,1.52786,1,1397,0.105015,2.51863,286,0.157331,1.52786,224,0.171223,1.62441,ut_bot signal + supertrend direction | exit OWN
+PX02,P3-0237,S1a1e3c49e64a|USDJPY|H4,1.52323,1,836,0.0898126,1.79547,170,0.227187,1.52323,133,0.35952,2.43695,ut_bot signal + pro_scalper direction | exit OWN
+PX03,P3-0240,Se0e427a13a1c|HK50|H1,1.50887,1,173,0.599456,2.6001,296,0.215884,1.50887,204,0.231253,1.63917,nw_rqk signal + ict_unicorn direction | exit STD
+PX02,P3-0237,S16373cbb527f|HK50|H4,1.49685,0,304,0.181799,1.55901,435,0.124751,1.56319,295,0.179058,1.49685,nw_rqk signal + ut_bot direction | exit STD
+PX02,P3-0237,Sd1823df37576|HK50|H4,1.49685,0,304,0.181799,1.55901,435,0.124751,1.56319,295,0.179058,1.49685,nw_rqk signal + ut_bot direction | exit STD
+PX02,P3-0237,S6b842bf7d48d|XAUUSD|H4,1.46493,0,208,0.143132,1.46493,255,0.164811,1.81474,215,0.206229,1.92165,ut_bot signal + ai_neural_trend direction | exit STD
+PX02,P3-0237,S05bf19c2a1cd|USDJPY|H4,1.46341,0,934,0.0803757,1.72066,193,0.198109,1.46341,150,0.271993,1.98206,ut_bot signal + pro_scalper direction | exit OWN
+PX02,P3-0237,S507e96dbaaaf|BTCUSD|H4,1.45727,0,75,0.380926,1.45727,173,0.261037,1.67273,192,0.279164,1.60106,ut_bot signal + ict_unicorn direction | exit STD
+PX02,P3-0237,Sbb3771b22328|BTCUSD|H4,1.45727,0,75,0.380926,1.45727,173,0.261037,1.67273,192,0.279164,1.60106,ut_bot signal + ict_unicorn direction | exit STD
+PX02,P3-0237,Sc8c23c1428a9|GBPJPY|H4,1.45424,0,574,0.133079,1.569,108,0.37498,1.77707,84,0.29187,1.45424,nw_rqk signal + pro_scalper direction | exit STD
+EX06,P3-0219,S2ac5d66a7c0f|NAS100|D1,1.45321,0,139,0.165172,1.45321,47,0.280145,1.50217,41,0.383451,1.82336,cm_ultima signal | exit STD | long only

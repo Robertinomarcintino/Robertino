@@ -1,0 +1,5 @@
+# run P3-0258 | data 8c1cdac9326c644a | stored unit-zone rows and frozen lists of the 13 finished lists only; no candle read | cost model cm-mt5-0.1 | 2026-12-09
+zones_with_score_2_or_more,setups_profitable_in_all_three
+0,4690
+1,326
+2,8

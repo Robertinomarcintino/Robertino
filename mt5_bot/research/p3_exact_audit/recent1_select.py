@@ -81,12 +81,15 @@ def _footer_lines(path: Path) -> int:
     return n
 
 
-def extract(path: Path, chunksize: int = 4_000_000) -> dict:
-    """{"names", "side", "u", "te", "tx", "net"} of the trades whose fill lies in TUNE or CHECK (side: +1 buys / -1 sells per unit).
-    financing_r must be a column."""
+KEYS = (("u", np.int32), ("te", np.int64), ("tx", np.int64), ("net", np.float64))
+
+
+def _chunks(path: Path, chunksize: int):
+    """Yield (arrays of a chunk, names, sides) for the trades whose fill lies in TUNE or CHECK. Unit codes in order of first
+    appearance; a unit with buys and sells is refused (also across chunks)."""
     codes, names, sides = {}, [], []
-    parts = []
-    for ch in pd.read_csv(path, skiprows=_footer_lines(path), usecols=USECOLS, chunksize=chunksize, dtype={"unit_id": str, "t_entry": np.int64, "t_exit": np.int64, "side": np.int64, "r_after_commission": np.float64, "financing_r": np.float64}):
+    dtypes = {"unit_id": str, "t_entry": np.int64, "t_exit": np.int64, "side": np.int64, "r_after_commission": np.float64, "financing_r": np.float64}
+    for ch in pd.read_csv(path, skiprows=_footer_lines(path), usecols=USECOLS, chunksize=chunksize, dtype=dtypes):
         ch = ch[(ch["t_entry"] >= TUNE[0]) & (ch["t_entry"] < CHECK[1])]
         if ch.empty:
             continue
@@ -96,34 +99,62 @@ def extract(path: Path, chunksize: int = 4_000_000) -> dict:
                 codes[x] = len(names)
                 names.append(x)
                 sides.append(int(sd))
-        if ch.groupby("unit_id")["side"].nunique().max() > 1:
+        u = ch["unit_id"].map(codes).to_numpy(np.int32)
+        if not np.array_equal(np.asarray(sides, np.int64)[u], ch["side"].to_numpy(np.int64)):
             raise SystemExit("a unit with buys and sells in a RECENT-1 list")
         fin = ch["financing_r"].to_numpy()
-        parts.append({"u": ch["unit_id"].map(codes).to_numpy(np.int32), "te": ch["t_entry"].to_numpy(np.int64), "tx": ch["t_exit"].to_numpy(np.int64),
-                      "net": ch["r_after_commission"].to_numpy() - np.where(np.isfinite(fin), fin, 0.0)})
-    if not parts:
-        return {"names": np.array([], dtype=object), "side": np.zeros(0, np.int8), "u": np.zeros(0, np.int32), "te": np.zeros(0, np.int64), "tx": np.zeros(0, np.int64), "net": np.zeros(0)}
-    out = {k: np.concatenate([p[k] for p in parts]) for k in ("u", "te", "tx", "net")}
+        yield ({"u": u, "te": ch["t_entry"].to_numpy(np.int64), "tx": ch["t_exit"].to_numpy(np.int64),
+                "net": ch["r_after_commission"].to_numpy() - np.where(np.isfinite(fin), fin, 0.0)}, names, sides)
+
+
+def extract(path: Path, chunksize: int = 4_000_000) -> dict:
+    """{"names", "side", "u", "te", "tx", "net"} of the trades whose fill lies in TUNE or CHECK (side: +1 buys / -1 sells per unit),
+    in memory. financing_r must be a column. Net R = r_after_commission - financing_r (missing financing as 0)."""
+    parts, names, sides = [], [], []
+    for arr, names, sides in _chunks(path, chunksize):
+        parts.append(arr)
+    out = {k: (np.concatenate([p[k] for p in parts]) if parts else np.zeros(0, t)) for k, t in KEYS}
     out["names"] = np.array(names, dtype=object)
     out["side"] = np.array(sides, np.int8)
     return out
 
 
-def cached(run_id: str, stress: bool = False) -> dict:
+def _load_dir(cd: Path, rows: int) -> dict:
+    out = {}
+    for k, t in KEYS:
+        out[k] = np.memmap(cd / (k + ".bin"), dtype=t, mode="r", shape=(rows,)) if rows else np.zeros(0, t)
+    out["names"] = np.array(json.loads((cd / "names.json").read_text(encoding="utf-8")), dtype=object)
+    out["side"] = np.array(json.loads((cd / "side.json").read_text(encoding="utf-8")), np.int8)
+    return out
+
+
+def cached(run_id: str, stress: bool = False, chunksize: int = 4_000_000) -> dict:
+    """Same arrays as extract(), kept on disk (raw arrays, read through memory maps) so that memory does not grow with the
+    number of trades. Rebuilt when the per-trade file's size or time changes."""
     p = trades_file(run_id, stress)
     st = p.stat()
-    CACHE.mkdir(parents=True, exist_ok=True)
-    cp = CACHE / ("%s%s.npz" % (run_id, "_stress" if stress else ""))
-    mp = cp.with_suffix(".json")
-    if cp.is_file() and mp.is_file():
+    cd = CACHE / ("%s%s" % (run_id, "_stress" if stress else ""))
+    mp = cd / "meta.json"
+    if mp.is_file():
         m = json.loads(mp.read_text())
         if m.get("size") == st.st_size and m.get("mtime") == int(st.st_mtime):
-            z = np.load(cp, allow_pickle=True)
-            return {k: z[k] for k in z.files}
-    d = extract(p)
-    np.savez(cp, **d)
-    mp.write_text(json.dumps({"run": run_id, "stress": stress, "size": st.st_size, "mtime": int(st.st_mtime), "rows": int(len(d["u"]))}))
-    return d
+            return _load_dir(cd, int(m["rows"]))
+        mp.unlink()
+    cd.mkdir(parents=True, exist_ok=True)
+    fh = {k: open(cd / (k + ".bin"), "wb") for k, _ in KEYS}
+    rows, names, sides = 0, [], []
+    try:
+        for arr, names, sides in _chunks(p, chunksize):
+            for k, t in KEYS:
+                fh[k].write(np.ascontiguousarray(arr[k], dtype=t).tobytes())
+            rows += len(arr["u"])
+    finally:
+        for f in fh.values():
+            f.close()
+    (cd / "names.json").write_text(json.dumps(list(names)), encoding="utf-8")
+    (cd / "side.json").write_text(json.dumps([int(x) for x in sides]), encoding="utf-8")
+    mp.write_text(json.dumps({"run": run_id, "stress": stress, "size": st.st_size, "mtime": int(st.st_mtime), "rows": rows}))
+    return _load_dir(cd, rows)
 
 
 # ------------------------------------------------------------------------------------------------------------------
@@ -141,14 +172,15 @@ def tune_stats(d: dict) -> pd.DataFrame:
         k = (te >= a) & (te < b)
         out["y%d_n" % (i + 1)] = np.bincount(u[k], minlength=nu)
         out["y%d_sum" % (i + 1)] = np.bincount(u[k], weights=net[k], minlength=nu)
-    wk = M.week_index(te).astype(np.int64)
-    key = u.astype(np.int64) * 10_000_000 + wk
-    uk, inv = np.unique(key, return_inverse=True)
-    ws = np.bincount(inv, weights=net)
-    wu = (uk // 10_000_000).astype(np.int64)
-    tot = np.bincount(wu, weights=ws, minlength=nu)
-    ss = np.bincount(wu, weights=ws * ws, minlength=nu)
-    W = np.bincount(wu, minlength=nu).astype(np.float64)
+    w0 = int(M.week_index(np.array([TUNE[0]], np.int64))[0])
+    nw = int(M.week_index(np.array([TUNE[1] - 1], np.int64))[0]) - w0 + 1
+    key = u.astype(np.int64) * nw + (M.week_index(te).astype(np.int64) - w0)          # dense (unit, week) bins, no sort
+    ws = np.bincount(key, weights=net, minlength=nu * nw).reshape(nu, nw)
+    has = np.bincount(key, minlength=nu * nw).reshape(nu, nw) > 0                       # weeks with at least one trade
+    del key
+    tot = ws.sum(axis=1)
+    ss = (ws * ws).sum(axis=1)
+    W = has.sum(axis=1).astype(np.float64)
     out["weeks"] = W
     out["t"] = W1.tstat(tot, ss, W)
     out["mean"] = np.where(out["n"] > 0, out["sum"] / out["n"].clip(lower=1), np.nan)

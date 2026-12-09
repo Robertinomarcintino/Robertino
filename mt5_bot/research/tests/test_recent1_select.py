@@ -213,3 +213,48 @@ def test_stress_command_stops_on_changed_trades_and_writes_best3(tmp_path, monke
     assert list(b["label"]) == ["edge in the check"] and b.loc[0, "stress_trades"] == 300
     with pytest.raises(SystemExit, match="differ from stage 1"):
         R.stress("P3-9001", {"H4": "P3-3000"}, out, "footer")
+
+
+def test_cached_on_disk_equals_extract_and_is_rebuilt_when_the_file_changes(tmp_path, monkeypatch):
+    rng = np.random.default_rng(3)
+    df = pd.concat([_rows("S%d|M%d|H1" % (k, k % 3), 1 if k % 2 else -1, R._ts("2019-06-01"), R._ts("2025-11-20"), 400, rng.normal(0, 1, 400),
+                         fin=np.where(rng.random(400) < 0.1, np.nan, rng.normal(0, 0.05, 400))) for k in range(7)]).sort_values(["unit_id", "t_entry"])
+    runs = tmp_path / "runs" / "P3-7000" / "tables"
+    runs.mkdir(parents=True)
+    _write(df, runs / "trades_all_units.csv.gz")
+    monkeypatch.setattr(R, "ROOT", tmp_path)
+    monkeypatch.setattr(R, "CACHE", tmp_path / "cache")
+    ref = R.extract(runs / "trades_all_units.csv.gz", chunksize=333)
+    for _ in range(2):                                                       # built, then read back from the memory maps
+        d = R.cached("P3-7000", chunksize=333)
+        assert list(d["names"]) == list(ref["names"]) and np.array_equal(d["side"], ref["side"])
+        for k in ("u", "te", "tx", "net"):
+            assert d[k].dtype == ref[k].dtype and np.array_equal(np.asarray(d[k]), ref[k])
+    _write(df[df["unit_id"] != "S0|M0|H1"], runs / "trades_all_units.csv.gz")
+    import os
+    os.utime(runs / "trades_all_units.csv.gz", (1, 1))
+    d = R.cached("P3-7000", chunksize=333)
+    assert "S0|M0|H1" not in set(d["names"]) and len(d["u"]) < len(ref["u"])
+
+
+def test_a_unit_whose_side_changes_across_chunks_is_refused(tmp_path):
+    df = pd.concat([_rows("S1|AAA|H4", 1, R._ts("2020-01-01"), R._ts("2020-02-01"), 5, 0.1), _rows("S1|AAA|H4", -1, R._ts("2020-03-01"), R._ts("2020-04-01"), 5, 0.1)])
+    with pytest.raises(SystemExit):
+        R.extract(_write(df, tmp_path / "t.csv.gz"), chunksize=5)
+
+
+def test_weekly_score_from_dense_bins_equals_a_sort_based_count():
+    rng = np.random.default_rng(5)
+    units = [("S%d|M%d|H1" % (k, k), 1, [(R.TUNE[0], R.TUNE[1], int(n), rng.normal(0.05, 1, int(n)))]) for k, n in enumerate(rng.integers(20, 600, 12))]
+    d = _data(units)
+    ts = R.tune_stats(d)
+    m = (d["te"] >= R.TUNE[0]) & (d["te"] < R.TUNE[1])
+    for i, uid in enumerate(ts["unit_id"]):
+        k = int(np.flatnonzero(d["names"] == uid)[0])
+        mm = m & (d["u"] == k)
+        wk = M.week_index(d["te"][mm])
+        uw, inv = np.unique(wk, return_inverse=True)
+        s = np.bincount(inv, weights=d["net"][mm])
+        n = len(uw)
+        t = s.mean() / np.sqrt(s.var(ddof=1) / n)
+        assert ts.loc[i, "weeks"] == n and ts.loc[i, "t"] == pytest.approx(t, rel=1e-9)

@@ -33,6 +33,8 @@ def body(u, drop):
     d = json.loads(json.dumps(u))
     for k in IDS + tuple(drop):
         d.pop(k, None)
+    if "exit" in drop:                      # a trailing exit frame adds a component that draws its line (role own_stop): it belongs to the exit
+        d["components"] = [c for c in d["components"] if c["role"] != "own_stop"]
     return json.dumps(d, sort_keys=True)
 
 

@@ -127,3 +127,88 @@ def test_account_metrics_drawdown_from_closed_trades():
     m = R.account_metrics(te, te + DAY, net)
     assert m["max_drawdown"] == pytest.approx(1 - 0.995 ** 20, rel=1e-6)
     assert m["n_episodes"] == 40
+
+
+# ------------------------------------------------------------------------------------------------------------------
+# stage 2
+# ------------------------------------------------------------------------------------------------------------------
+def test_finalist_lists_copy_the_units_unchanged(tmp_path):
+    import json
+    import hashlib
+    units = [{"unit_id": "S%d|AAA|H4" % k, "x": k, "nested": {"a": [1, 2]}} for k in range(4)]
+    src = {"schema": "s", "list_id": "recent1_alone_groupA_H4_grid_RC01-A-H4", "addendum": "RC01-A-H4", "bar_size": "H4",
+           "recent1": {"parts": 8}, "n_units": 4, "units": units}
+    lists = tmp_path / "lists"
+    lists.mkdir()
+    (lists / "units_RC01-A-H4.json").write_text(json.dumps(src), encoding="utf-8")
+    fin = pd.DataFrame({"bar": ["H4", "H4"], "unit_id": ["S2|AAA|H4", "S0|AAA|H4"]})
+    out = R.finalist_lists(fin, lists, tmp_path / "out")
+    assert len(out) == 1 and out[0]["id"] == "RC04-F-H4" and out[0]["n_units"] == 2
+    p = tmp_path / "out" / "units_RC04-F-H4.json"
+    got = json.loads(p.read_text(encoding="utf-8"))
+    assert got["units"] == [units[2], units[0]]                  # unchanged, in finalist order
+    assert got["addendum"] == "RC04-F-H4" and got["n_units"] == 2 and "recent1" not in got
+    assert got["recent1_stage2"]["source_list"] == "RC01-A-H4"
+    assert out[0]["sha256"] == hashlib.sha256(p.read_bytes()).hexdigest()
+    with pytest.raises(SystemExit):
+        R.finalist_lists(pd.DataFrame({"bar": ["H4"], "unit_id": ["S9|ZZZ|H4"]}), lists, tmp_path / "out2")
+
+
+def test_same_trades_and_stress_t8():
+    tune = _tune_blocks(70, [0.2, 0.2, 0.2, 0.2])
+    chk = [(R.CHECK[0], R.CHECK[1], 300, _alt(300, 1.6, -0.6))]
+    base = _data([("S1|AAA|H4", 1, tune + chk)])
+    other = _data([("S1|AAA|H4", 1, tune + [(R.CHECK[0], R.CHECK[1], 300, _alt(300, 1.6, -0.7))])])
+    assert R.same_trades(base, base, "S1|AAA|H4")
+    assert not R.same_trades(base, other, "S1|AAA|H4")
+    good = R.stress_t8(_data([("S1|AAA|H4", 1, tune + [(R.CHECK[0], R.CHECK[1], 300, _alt(300, 1.4, -0.8))])]), "S1|AAA|H4")
+    assert good["stress_trades"] == 300 and good["T8"] and good["stress_profit_factor"] == pytest.approx(1.4 / 0.8, rel=0.05)
+    bad = R.stress_t8(_data([("S1|AAA|H4", 1, tune + [(R.CHECK[0], R.CHECK[1], 300, _alt(300, 1.0, -0.95))])]), "S1|AAA|H4")
+    assert not bad["T8"]                                           # PF about 1.05 < 1.15
+    none = R.stress_t8(_data([("S1|AAA|H4", 1, tune)]), "S1|AAA|H4")
+    assert none["stress_trades"] == 0 and not none["T8"]
+    assert R.stress_t8(base, "S9|ZZZ|H4")["stress_trades"] == 0
+
+
+def test_best3_puts_passing_units_first_and_labels_the_rest():
+    fr = pd.DataFrame({"unit_id": ["a", "b", "c", "d"], "check_weekly_t": [5.0, 3.5, np.nan, 4.0], "edge_in_check": [False, True, False, False],
+                       "failed": ["T8", "", "trades 10 < 120", "T2"]})
+    b = R.best3(fr)
+    assert list(b["unit_id"]) == ["b", "a", "d"]
+    assert list(b["label"]) == ["edge in the check", "did not pass: T8", "did not pass: T2"]
+
+
+def test_failed_lines_names_each_failed_line():
+    r = {"check_trades": 100, "check_mean_r": 0.1, "check_weekly_t": 2.0, "T1": True, "T2": False, "T3": True, "T4": True, "T5": True, "T6": True, "T7": True, "T8": False}
+    assert R.failed_lines(r) == "trades 100 < 120; weekly score below 2.94; T2; T8"
+    ok = dict(r, check_trades=200, check_weekly_t=3.0, T2=True, T8=True)
+    assert R.failed_lines(ok) == ""
+
+
+def test_stress_command_stops_on_changed_trades_and_writes_best3(tmp_path, monkeypatch):
+    import json
+    tune = _tune_blocks(70, [0.2, 0.2, 0.2, 0.2])
+    chk = [(R.CHECK[0], R.CHECK[1], 300, _alt(300, 1.6, -0.6))]
+    base = _data([("S1|AAA|H4", 1, tune + chk)])
+    stressed = _data([("S1|AAA|H4", 1, tune + [(R.CHECK[0], R.CHECK[1], 300, _alt(300, 1.5, -0.7))])])
+    changed = _data([("S1|AAA|H4", 1, tune + [(R.CHECK[0], R.CHECK[1], 300, _alt(300, 1.6, -0.61))])])
+    here, root = tmp_path / "audit", tmp_path / "root"
+    (here / "tables" / "recent1_P3-9001").mkdir(parents=True)
+    (root / "runs" / "P3-9001").mkdir(parents=True)
+    (root / "runs" / "P3-9001" / "run.json").write_text(json.dumps({"arguments": ["select", "--runs", "H4=P3-1000"]}), encoding="utf-8")
+    row = dict(rank=1, market="AAA", bar="H4", unit_id="S1|AAA|H4", side="buys", tune_trades=280, tune_mean_r=0.2, tune_weekly_t=4.0)
+    row.update(R.check_one(base, 0))
+    row["passes_without_T8"] = R.base_pass(row)
+    R._write(pd.DataFrame([row]), here / "tables" / "recent1_P3-9001" / "recent1_finalists.csv", "footer")
+    monkeypatch.setattr(R, "HERE", here)
+    monkeypatch.setattr(R, "ROOT", root)
+    store = {("P3-1000", False): base, ("P3-2000", False): base, ("P3-2000", True): stressed, ("P3-3000", False): changed, ("P3-3000", True): stressed}
+    monkeypatch.setattr(R, "cached", lambda rid, stress=False: store[(rid, stress)])
+    out = tmp_path / "out"
+    out.mkdir()
+    res = R.stress("P3-9001", {"H4": "P3-2000"}, out, "footer")
+    assert res["finalists"] == 1 and res["with_edge"] == 1
+    b = R.read_table(out / "recent1_best3.csv")
+    assert list(b["label"]) == ["edge in the check"] and b.loc[0, "stress_trades"] == 300
+    with pytest.raises(SystemExit, match="differ from stage 1"):
+        R.stress("P3-9001", {"H4": "P3-3000"}, out, "footer")

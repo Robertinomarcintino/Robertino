@@ -44,7 +44,7 @@ from sim import score as SC                                  # noqa: E402
 
 SCRIPT = "research/p3_exact_audit/recent1_select.py"
 FROZEN = ROOT / "library" / "exact" / "RECENT1.md"
-FROZEN_SHA = None                                            # written into the frozen text's log row; checked when set
+FROZEN_SHA = "b4cda78eac8c7cde5549440f9c696903a0350a531a0b7248a555d654267fa324"  # RECENT1.md; checked at start
 CACHE = Path(os.environ.get("RECENT1_CACHE", "/home/user/recent1_cache"))
 
 
@@ -251,14 +251,131 @@ def select(runs: dict, tab: Path, footer: str) -> dict:
     return {"overview": desc, "finalists": rows}
 
 
+# ------------------------------------------------------------------------------------------------------------------
+# stage 2: the finalists' own lists, the stress trades, T8 and the best 3
+# ------------------------------------------------------------------------------------------------------------------
+STAGE2_IDS = {"H4": "RC04-F-H4", "H1": "RC05-F-H1", "M15": "RC06-F-M15"}
+STAGE1_IDS = {"H4": "RC01-A-H4", "H1": "RC02-A-H1", "M15": "RC03-A-M15"}
+
+
+def read_table(p: Path) -> pd.DataFrame:
+    """Tables written by _write: one footer line, then the csv."""
+    return pd.read_csv(p, skiprows=1)
+
+
+def finalist_lists(finalists: pd.DataFrame, lists_dir: Path, out_dir: Path) -> list:
+    """One list per bar size with finalists: their unit dicts copied unchanged from the RECENT-1 list of that bar size."""
+    out = []
+    for bar in ("H4", "H1", "M15"):
+        ids = list(finalists.loc[finalists["bar"] == bar, "unit_id"])
+        if not ids:
+            continue
+        src = json.loads((Path(lists_dir) / ("units_%s.json" % STAGE1_IDS[bar])).read_text(encoding="utf-8"))
+        by = {u["unit_id"]: u for u in src["units"]}
+        missing = [x for x in ids if x not in by]
+        if missing:
+            raise SystemExit("finalists not in %s: %s" % (STAGE1_IDS[bar], missing))
+        units = [by[x] for x in ids]
+        aid = STAGE2_IDS[bar]
+        h = {k: v for k, v in src.items() if k not in ("units", "recent1")}
+        h.update({"list_id": "recent1_finalists_%s_%s" % (bar, aid), "addendum": aid, "n_units": len(units), "units": units,
+                  "recent1_stage2": {"source_list": STAGE1_IDS[bar], "source_sha256": hashlib.sha256((Path(lists_dir) / ("units_%s.json" % STAGE1_IDS[bar])).read_bytes()).hexdigest()}})
+        text = json.dumps(h, sort_keys=True, indent=1, ensure_ascii=True, allow_nan=False) + "\n"
+        Path(out_dir).mkdir(parents=True, exist_ok=True)
+        p = Path(out_dir) / ("units_%s.json" % aid)
+        p.write_text(text, encoding="utf-8")
+        out.append({"id": aid, "bar": bar, "n_units": len(units), "list": str(p), "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest()})
+    return out
+
+
+def _unit_trades(d: dict, uid: str) -> tuple:
+    k = np.flatnonzero(d["names"] == uid)
+    if len(k) == 0:
+        return np.zeros(0, np.int64), np.zeros(0, np.int64), np.zeros(0)
+    m = d["u"] == int(k[0])
+    o = np.argsort(d["te"][m], kind="mergesort")
+    return d["te"][m][o], d["tx"][m][o], d["net"][m][o]
+
+
+def same_trades(a: dict, b: dict, uid: str) -> bool:
+    ta, xa, ra = _unit_trades(a, uid)
+    tb, xb, rb = _unit_trades(b, uid)
+    return len(ta) == len(tb) and np.array_equal(ta, tb) and np.array_equal(xa, xb) and np.allclose(ra, rb, rtol=0, atol=1e-9)
+
+
+def stress_t8(stress_d: dict, uid: str) -> dict:
+    te, tx, net = _unit_trades(stress_d, uid)
+    m = (te >= CHECK[0]) & (te < CHECK[1])
+    if not m.any():
+        return {"stress_trades": 0, "stress_profit_factor": np.nan, "stress_total_net_profit": np.nan, "T8": False}
+    sm = account_metrics(te[m], tx[m], net[m])
+    g = SC.gates(sm, "confirmation", sm)["gates"]["T8"]
+    return {"stress_trades": int(m.sum()), "stress_profit_factor": sm["profit_factor"], "stress_total_net_profit": sm["total_net_profit"], "T8": bool(g["passed"])}
+
+
+def failed_lines(r: dict) -> str:
+    f = []
+    if r.get("check_trades", 0) < MIN_CHECK_TRADES:
+        f.append("trades %d < %d" % (r.get("check_trades", 0), MIN_CHECK_TRADES))
+    if not r.get("check_mean_r", -1) > 0:
+        f.append("mean R not above 0")
+    t = r.get("check_weekly_t", np.nan)
+    if not (np.isfinite(t) and t >= CHECK_T):
+        f.append("weekly score below %.2f" % CHECK_T)
+    f += [c for c in ("T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8") if not r.get(c, False)]
+    return "; ".join(f)
+
+
+def best3(final: pd.DataFrame) -> pd.DataFrame:
+    f = final.assign(_t=final["check_weekly_t"].astype(float).fillna(-np.inf), _e=final["edge_in_check"].astype(bool))
+    b = f.sort_values(["_e", "_t", "unit_id"], ascending=[False, False, True], kind="mergesort").drop(columns=["_t", "_e"]).head(3).reset_index(drop=True)
+    b["label"] = np.where(b["edge_in_check"], "edge in the check", "did not pass: " + b["failed"])
+    return b
+
+
+def stress(stage1_run: str, runs: dict, tab: Path, footer: str) -> dict:
+    fin = read_table(HERE / "tables" / ("recent1_%s" % stage1_run) / "recent1_finalists.csv")
+    s1runs = json.loads((ROOT / "runs" / stage1_run / "run.json").read_text(encoding="utf-8"))["arguments"]
+    s1 = dict(x.split("=") for x in s1runs[s1runs.index("--runs") + 1].split(","))
+    rows = []
+    for _, f in fin.iterrows():
+        bar, uid = f["bar"], f["unit_id"]
+        base1 = cached(s1[bar])
+        base2, st2 = cached(runs[bar]), cached(runs[bar], stress=True)
+        if not same_trades(base1, base2, uid):
+            raise SystemExit("STOP: the stage-2 trades of %s differ from stage 1" % uid)
+        r = f.to_dict()
+        r.update(stress_t8(st2, uid))
+        r["edge_in_check"] = bool(f["passes_without_T8"]) and r["T8"]
+        r["failed"] = failed_lines(r)
+        rows.append(r)
+    final = pd.DataFrame(rows)
+    b3 = best3(final) if len(final) else final
+    _write(final, tab / "recent1_final.csv", footer)
+    _write(b3, tab / "recent1_best3.csv", footer)
+    return {"finalists": int(len(final)), "with_edge": int(final["edge_in_check"].sum()) if len(final) else 0, "best3": b3.to_dict("records")}
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("select")
     s.add_argument("--runs", required=True, help="H4=P3-a,H1=P3-b,M15=P3-c")
+    fl = sub.add_parser("finalist-lists")
+    fl.add_argument("--stage1", required=True)
+    fl.add_argument("--lists", required=True, help="folder of the RECENT-1 lists (units_RC0x-*.json)")
+    fl.add_argument("--out", required=True)
+    s2 = sub.add_parser("stress")
+    s2.add_argument("--stage1", required=True)
+    s2.add_argument("--runs", required=True, help="the stage-2 runs: H4=P3-x,...")
     a = ap.parse_args()
     if FROZEN_SHA and W1.sha256(FROZEN) != FROZEN_SHA:
         raise SystemExit("frozen text changed: %s" % FROZEN)
+    if a.cmd == "finalist-lists":
+        fin = read_table(HERE / "tables" / ("recent1_%s" % a.stage1) / "recent1_finalists.csv")
+        for x in finalist_lists(fin, Path(a.lists), Path(a.out)):
+            print(json.dumps(x))
+        return
     t0 = time.time()
     run = runlog.new_run("P3", script=SCRIPT, args=sys.argv[1:], data_hash=DATA.data_hash(), export_name="mt5bot_export")
     tab = HERE / "tables" / ("recent1_%s" % run.run_id)
@@ -266,7 +383,7 @@ def main():
     footer = runlog.figure_footer(run.run_id, DATA.data_hash(), "RECENT-1 per-trade files; tune 2019-12-01..2023-11-30, check 2023-12-01..2025-11-30; net R with financing")
     try:
         runs = dict(x.split("=") for x in a.runs.split(","))
-        res = select(runs, tab, footer)
+        res = select(runs, tab, footer) if a.cmd == "select" else stress(a.stage1, runs, tab, footer)
         runlog.finish_run(run, [str(p) for p in sorted(tab.iterdir())], "ok", notes={"wall_seconds": round(time.time() - t0, 1)})
         print(run.run_id)
         print(json.dumps(res, default=float, indent=1))

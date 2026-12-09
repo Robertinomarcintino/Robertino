@@ -22,3 +22,5 @@
 01:11:43 group 19/39 GBPCAD M15 - done: 66 units (0 classified, 0 errors, 2541s); units done 1254/2574, about 21498 s left
 01:44:12 run P3-0238 CONTINUED (smoke=False), 2574 units in 39 groups, workers 2, list 745d464145801089
 01:44:47 reusing 19 complete group(s), 20 to compute
+03:11:19 group 20/39 GBPCHF M15 - done: 66 units (0 classified, 0 errors, 5145s); units done 1320/2574, about 98659 s left
+03:14:31 group 21/39 GBPJPY M15 - done: 66 units (0 classified, 0 errors, 5337s); units done 1386/2574, about 48458 s left

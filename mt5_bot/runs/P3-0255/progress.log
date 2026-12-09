@@ -3,3 +3,17 @@
 01:38:21 group 2/53 AUDCHF D1 - done: 2684 units (0 classified, 0 errors, 452s); units done 5368/142252, about 22195 s left
 01:44:32 run P3-0255 CONTINUED (smoke=False), 142252 units in 53 groups, workers 1, list a78dfcba1fae0122
 01:44:37 reusing 2 complete group(s), 51 to compute
+01:55:54 group 3/53 AUDJPY D1 - done: 2684 units (0 classified, 0 errors, 667s); units done 8052/142252, about 33869 s left
+02:05:42 group 4/53 AUDNZD D1 - done: 2684 units (0 classified, 0 errors, 578s); units done 10736/142252, about 31013 s left
+02:16:40 group 5/53 AUDUSD D1 - done: 2684 units (0 classified, 0 errors, 644s); units done 13420/142252, about 30773 s left
+02:22:17 group 6/53 AUS200 D1 - done: 2684 units (0 classified, 0 errors, 332s); units done 16104/142252, about 26557 s left
+02:25:54 group 7/53 BTCAUD D1 - done: 2684 units (0 classified, 0 errors, 215s); units done 18788/142252, about 22793 s left
+02:36:27 group 8/53 CADCHF D1 - done: 2684 units (0 classified, 0 errors, 621s); units done 21472/142252, about 23332 s left
+02:42:42 group 9/53 CADJPY D1 - done: 2684 units (0 classified, 0 errors, 369s); units done 24156/142252, about 21909 s left
+02:53:55 group 10/53 CHFJPY D1 - done: 2684 units (0 classified, 0 errors, 663s); units done 26840/142252, about 22350 s left
+02:57:07 group 11/53 Copper D1 - done: 2684 units (0 classified, 0 errors, 189s); units done 29524/142252, about 20300 s left
+03:03:53 group 12/53 EURAUD D1 - done: 2684 units (0 classified, 0 errors, 399s); units done 32208/142252, about 19501 s left
+03:12:37 group 13/53 EURCAD D1 - done: 2684 units (0 classified, 0 errors, 516s); units done 34892/142252, about 19203 s left
+03:22:37 group 14/53 EURCHF D1 - done: 2684 units (0 classified, 0 errors, 589s); units done 37576/142252, about 19111 s left
+03:33:30 group 15/53 EURGBP D1 - done: 2684 units (0 classified, 0 errors, 640s); units done 40260/142252, about 19096 s left
+03:44:24 group 16/53 EURJPY D1 - done: 2684 units (0 classified, 0 errors, 645s); units done 42944/142252, about 18996 s left

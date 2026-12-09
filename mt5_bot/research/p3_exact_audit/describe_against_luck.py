@@ -24,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from research.common import runlog            # noqa: E402
 from research.p3_exact import data as DATA     # noqa: E402
+from research.p3_exact_audit import stream_stats as SS   # noqa: E402
 
 SCRIPT = "research/p3_exact_audit/describe_against_luck.py"
 STOPS = ("stop", "gap_stop")
@@ -86,6 +87,225 @@ def part_a(z: pd.DataFrame, lk: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+_SUM_COLS = ["n", "n_win", "n_r", "sum_r", "n_large", "n_small", "sum_small", "sum_large", "n_d0", "n_d3", "n_d7"]
+_NEX = 256                  # exit reasons per key; code 255 is a missing exit reason
+
+
+def _merge_base(parts):
+    d = pd.concat(parts)
+    g = d.groupby(level=0)
+    out = g[_SUM_COLS].sum()
+    out["max_large"] = g["max_large"].max()
+    out["min_large"] = g["min_large"].min()
+    return out
+
+
+def stream_trades(path, frame_of, spill_dir, chunk: int = 2_000_000):
+    """One pass over the per-trade file (zones 1 to 3). Returns the per-group sums and counts (group: instrument, frame, zone, side, exit reason; the same rows and values as `read_trades` followed by the
+    group-bys of the description), the values that the exact medians need (written to two spill files), the (zone, unit) pairs with a large result, and the names of the codes."""
+    frames, insts, exits, unit_info = {}, {}, {}, {}
+    inst_names, frame_names, exit_names = [], [], []
+    sp_r, sp_d = SS.Spill(spill_dir, "r"), SS.Spill(spill_dir, "days")
+    parts, acc, large_pairs, n_rows = [], None, set(), 0
+    for ch in SS.read_chunks(path, TRADE_USECOLS, chunk):
+        ch = ch[ch["zone"].isin([1, 2, 3])]
+        if not len(ch):
+            continue
+        n_rows += len(ch)
+        r = ch["r_after_commission"].to_numpy(dtype=np.float64)
+        zi = ch["zone"].to_numpy().astype(np.int64) - 1
+        sb = (ch["side"].to_numpy() > 0).astype(np.int64)
+        codes, uniq = pd.factorize(ch["unit_id"])
+        fid_u = np.full(len(uniq) + 1, -1, dtype=np.int64)       # the last entry is for code -1 (missing unit id)
+        iid_u = np.full(len(uniq) + 1, -1, dtype=np.int64)
+        for j, name in enumerate(uniq):
+            info = unit_info.get(name)
+            if info is None:
+                fr = frame_of.get(name)
+                it = name.split("|")[1]                         # as before: a unit id without "|" is an error
+                if fr is not None and fr not in frames:
+                    frames[fr] = len(frame_names)
+                    frame_names.append(fr)
+                if it not in insts:
+                    insts[it] = len(inst_names)
+                    inst_names.append(it)
+                info = unit_info[name] = (frames[fr] if fr is not None else -1, insts[it])
+            fid_u[j], iid_u[j] = info
+        fid, iid = fid_u[codes], iid_u[codes]
+        ecodes, euniq = pd.factorize(ch["exit_reason"])
+        eid_u = np.full(len(euniq) + 1, _NEX - 1, dtype=np.int64)
+        for j, name in enumerate(euniq):
+            if name not in exits:
+                if len(exit_names) >= _NEX - 1:
+                    raise RuntimeError("more than %d exit reasons" % (_NEX - 1))
+                exits[name] = len(exit_names)
+                exit_names.append(name)
+            eid_u[j] = exits[name]
+        eid = eid_u[ecodes]
+        if len(frame_names) >= 63 or len(inst_names) >= 100_000:
+            raise RuntimeError("too many frames or instruments for the group key")
+        days = (ch["t_exit"].to_numpy() - ch["t_entry"].to_numpy()) / 86400.0
+        large = np.abs(r) >= LARGE_R
+        stop_ids = np.array([nm in STOPS for nm in exit_names] + [False] * (_NEX - len(exit_names)))
+        stopped = stop_ids[eid]
+        key = ((((iid + 1) * 64 + (fid + 1)) * 3 + zi) * 2 + sb) * _NEX + eid
+        d = pd.DataFrame({"k": key, "r": r, "win": r > 0, "large": large, "rs": np.where(large, np.nan, r), "rl": np.where(large, r, np.nan),
+                          "d0": days == 0, "d3": days <= 3, "d7": days <= 7})
+        g = d.groupby("k")
+        parts.append(pd.DataFrame({"n": g["r"].size(), "n_win": g["win"].sum(), "n_r": g["r"].count(), "sum_r": g["r"].sum(), "n_large": g["large"].sum(),
+                                   "n_small": g["rs"].count(), "sum_small": g["rs"].sum(), "sum_large": g["rl"].sum(), "max_large": g["rl"].max(), "min_large": g["rl"].min(),
+                                   "n_d0": g["d0"].sum(), "n_d3": g["d3"].sum(), "n_d7": g["d7"].sum()}))
+        if len(parts) >= 8:
+            acc = _merge_base(([acc] if acc is not None else []) + parts)
+            parts = []
+        ge = zi * 2 + sb
+        ok = ~np.isnan(r)
+        sp_r.append(r[ok], np.where(iid >= 0, iid * 6 + ge, -(ge + 1))[ok])
+        sel = stopped & (fid >= 0) & ~np.isnan(days)
+        sp_d.append(days[sel], (fid * 3 + zi)[sel])
+        if large.any():
+            for kk in np.unique(codes[large & (codes >= 0)] * 3 + zi[large & (codes >= 0)]):
+                large_pairs.add((int(kk % 3) + 1, uniq[int(kk // 3)]))
+    if parts:
+        acc = _merge_base(([acc] if acc is not None else []) + parts)
+    sp_r.close()
+    sp_d.close()
+    return {"base": acc, "spill_r": sp_r, "spill_days": sp_d, "large_pairs": large_pairs, "inst_names": inst_names, "frame_names": frame_names, "exit_names": exit_names, "n_rows": n_rows}
+
+
+def _decode(base, st):
+    """The group table with its key decoded: zone, side name, exit reason name (None when missing), frame name (None), instrument name, and the integer codes."""
+    k = base.index.to_numpy().astype(np.int64)
+    eid = k % _NEX
+    k = k // _NEX
+    sb = k % 2
+    k = k // 2
+    zi = k % 3
+    k = k // 3
+    fid = k % 64 - 1
+    iid = k // 64 - 1
+    b = base.copy()
+    b["zone"] = zi + 1
+    b["side_name"] = np.where(sb == 1, "buy", "sell")
+    en = np.array(st["exit_names"] + [None], dtype=object)
+    b["exit_reason"] = np.where(eid == _NEX - 1, None, en[np.minimum(eid, len(st["exit_names"]))])
+    fn = np.array(st["frame_names"] + [None], dtype=object)
+    b["frame"] = fn[fid]                                         # -1 indexes the last entry: None
+    inn = np.array(st["inst_names"] + [None], dtype=object)
+    b["inst"] = inn[iid]
+    b["eid"], b["fid"], b["iid"], b["zi"], b["sb"] = eid, fid, iid, zi, sb
+    return b
+
+
+def _mean(num, den):
+    return num / den.where(den > 0)
+
+
+def compute(run_dir, list_path, footer, spill_dir=None, chunk: int = 2_000_000):
+    """The tables A to F and the summary text of the description of `run_dir`, with `footer` as last line of the text. Allocates no run ID. Returns (tables {file suffix: frame} in the order of writing, text,
+    trades read (zones 1 to 3)). The per-trade file is read once in chunks; memory stays bounded whatever its size."""
+    run_dir, list_path = Path(run_dir), Path(list_path)
+    frame_of = {}
+    for u in json.loads(list_path.read_text(encoding="utf-8"))["units"]:
+        own = u["exit"]["stop"]["mode"] != "atr" or u["exit"]["target"]["mode"] != "none"
+        frame_of[u["unit_id"]] = "own levels" if own else "standard stop"
+    T = run_dir / "tables"
+    z = pd.read_csv(T / "unit_zone_rows.csv", comment="#")
+    z = z[z["zone"].astype(str).isin(["1", "2", "3"])].copy()
+    z["zone"] = z["zone"].astype(int)
+    for col in ("ok_mean_r_positive", "ok_min_trades", "zone_ok"):
+        z[col] = z[col].astype(str).str.lower().eq("true")
+    lk = pd.read_csv(T / "luck_by_unit.csv", comment="#")
+    a = part_a(z, lk)
+    own_dir = spill_dir is None
+    sdir = SS.make_spill_dir() if own_dir else spill_dir
+    try:
+        st = stream_trades(T / "trades_all_units.csv.gz", frame_of, sdir, chunk)
+        b = _decode(st["base"], st) if st["base"] is not None else None
+        if b is None:
+            raise SystemExit("no trade of zones 1 to 3 in the per-trade file")
+        n_frames = len(st["frame_names"])
+        med_e = SS.exact_group_medians(lambda: ((v, np.where(g >= 0, g % 6, -g - 1)) for v, g in st["spill_r"].chunks()), 6)
+        med_f = SS.exact_group_medians(lambda: ((v, g) for v, g in st["spill_r"].chunks()), 6 * len(st["inst_names"]))
+        med_c = SS.exact_group_medians(lambda: st["spill_days"].chunks(), 3 * n_frames) if n_frames else np.array([])
+    finally:
+        if own_dir:
+            SS.remove_spill_dir(sdir)
+    sums = ["n", "n_win", "n_r", "sum_r", "n_large", "n_small", "sum_small", "sum_large", "n_d0", "n_d3", "n_d7"]
+
+    def roll(df, keys):
+        return df.groupby(keys)[sums].sum().reset_index()
+
+    def stats(df, keys, cols):
+        """group-by result with the columns of the description: trades, winners_share, mean_r."""
+        s = roll(df, keys)
+        s["trades"] = s["n"]
+        s["winners_share"] = s["n_win"] / s["n"]
+        s["mean_r"] = _mean(s["sum_r"], s["n_r"])
+        return s
+
+    ex_ok = b["eid"] != _NEX - 1
+    b1 = stats(b, ["zone", "side_name"], None)[["zone", "side_name", "trades", "winners_share", "mean_r"]]
+    tot = b.groupby("zone")["n"].sum()
+    b2 = stats(b[ex_ok], ["zone", "exit_reason"], None)[["zone", "exit_reason", "trades", "winners_share", "mean_r"]]
+    b2["share_of_zone_trades"] = b2["trades"] / b2["zone"].map(tot)
+    b3 = stats(b[ex_ok], ["zone", "side_name", "exit_reason"], None)[["zone", "side_name", "exit_reason", "trades", "mean_r"]]
+    stop_mask = b["exit_reason"].isin(STOPS) & (b["fid"] >= 0)
+    c = roll(b[stop_mask], ["zone", "frame"])
+    c["stopped_trades"] = c["n"]
+    c["on_the_first_candle_after_entry"] = c["n_d0"] / c["n"]
+    c["within_3_days"] = c["n_d3"] / c["n"]
+    c["within_7_days"] = c["n_d7"] / c["n"]
+    fidx = {nm: i for i, nm in enumerate(st["frame_names"])}
+    c["median_days"] = [med_c[fidx[f] * 3 + zz - 1] for f, zz in zip(c["frame"], c["zone"])]
+    c = c[["zone", "frame", "stopped_trades", "on_the_first_candle_after_entry", "within_3_days", "within_7_days", "median_days"]]
+    bf = b[b["fid"] >= 0].copy()
+    bf["n_stopped"] = np.where(bf["exit_reason"].isin(STOPS), bf["n"], 0)
+    dd = bf.groupby(["zone", "frame"])[sums + ["n_stopped"]].sum().reset_index()
+    dd["trades"] = dd["n"]
+    dd["winners_share"] = dd["n_win"] / dd["n"]
+    dd["mean_r"] = _mean(dd["sum_r"], dd["n_r"])
+    dd["stopped_share"] = dd["n_stopped"] / dd["n"]
+    d = dd[["zone", "frame", "trades", "winners_share", "mean_r", "stopped_share"]]
+    e1 = roll(b, ["zone", "side_name"])
+    e1["trades"] = e1["n"]
+    e1["mean_r"] = _mean(e1["sum_r"], e1["n_r"])
+    e1["median_r"] = [med_e[(zz - 1) * 2 + (1 if sn == "buy" else 0)] for zz, sn in zip(e1["zone"], e1["side_name"])]
+    e1["large_trades"] = e1["n_large"]
+    e1["mean_r_without_large"] = _mean(e1["sum_small"], e1["n_small"])
+    e1 = e1[["zone", "side_name", "trades", "mean_r", "median_r", "large_trades", "mean_r_without_large"]]
+    bl = b[(b["n_large"] > 0) & b["inst"].notna()]
+    e2 = bl.groupby(["zone", "inst"]).agg(large_trades=("n_large", "sum"), highest_r=("max_large", "max"), lowest_r=("min_large", "min"), sum_r=("sum_large", "sum")).reset_index()
+    pairs = pd.DataFrame([(zz, nm.split("|")[1]) for zz, nm in st["large_pairs"]], columns=["zone", "inst"])
+    nun = pairs.groupby(["zone", "inst"]).size()
+    e2["units"] = [int(nun.get((zz, it), 0)) for zz, it in zip(e2["zone"], e2["inst"])]
+    e2 = e2[["zone", "inst", "large_trades", "units", "highest_r", "lowest_r", "sum_r"]]
+    bi = b[b["iid"] >= 0]
+    f = roll(bi, ["inst", "zone", "side_name"])
+    f["trades"] = f["n"]
+    f["mean_r"] = _mean(f["sum_r"], f["n_r"])
+    iidx = {nm: i for i, nm in enumerate(st["inst_names"])}
+    f["median_r"] = [med_f[iidx[it] * 6 + (zz - 1) * 2 + (1 if sn == "buy" else 0)] for it, zz, sn in zip(f["inst"], f["zone"], f["side_name"])]
+    f["large_trades"] = f["n_large"]
+    f = f[["inst", "zone", "side_name", "trades", "mean_r", "median_r", "large_trades"]]
+    fm = f[f["trades"] >= 1000].pivot_table(index=["inst", "side_name"], columns="zone", values="mean_r")
+    fm = fm.dropna()
+    all_pos = fm[(fm > 0).all(axis=1)]
+    txt = ["A  units against their own random comparison", a.round(4).to_string(index=False), "", "B  by side", b1.round(4).to_string(index=False), "", "B  by exit reason",
+           b2.round(4).to_string(index=False), "", "B  by side and exit reason", b3.round(4).to_string(index=False), "", "C  time to stop", c.round(4).to_string(index=False), "",
+           "D  by frame", d.round(4).to_string(index=False), "", "E  results of %g R and more in size, by zone and side" % LARGE_R, e1.round(4).to_string(index=False), "",
+           "E  the same by zone and instrument (10 largest sums in size)", e2.reindex(e2["sum_r"].abs().sort_values(ascending=False).index).head(10).round(2).to_string(index=False), "",
+           "F  instrument and side with a positive pooled mean R in all three zones (1,000 trades and more per zone and side; a description of all setups together, not a tested setup)",
+           all_pos.round(4).to_string(), "", footer]
+    tables = {"_A_units_against_random.csv": a, "_B_by_side.csv": b1, "_B_by_exit_reason.csv": b2, "_B_by_side_and_exit_reason.csv": b3, "_C_time_to_stop.csv": c, "_D_by_frame.csv": d,
+              "_E_large_results_by_side.csv": e1, "_E_large_results_by_instrument.csv": e2, "_F_by_instrument_and_side.csv": f}
+    return tables, "\n".join(txt) + "\n", st["n_rows"]
+
+
+WRITE_ORDER = ["_A_units_against_random.csv", "_B_by_side.csv", "_B_by_exit_reason.csv", "_B_by_side_and_exit_reason.csv", "_C_time_to_stop.csv", "_D_by_frame.csv",
+               "_E_large_results_by_side.csv", "_E_large_results_by_instrument.csv", "_F_by_instrument_and_side.csv"]
+
+
 def main():
     run_dir, list_path, list_sha = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
     t0 = time.time()
@@ -98,78 +318,19 @@ def main():
     outputs, notes = [], {"described_run": run_dir.name, "counted": False, "candles_read": False, "unit_list_sha256": list_sha,
                           "trades_file_sha256": sha(run_dir / "tables" / "trades_all_units.csv.gz")}
     try:
-        frame_of = {}
-        for u in json.loads(list_path.read_text(encoding="utf-8"))["units"]:
-            own = u["exit"]["stop"]["mode"] != "atr" or u["exit"]["target"]["mode"] != "none"
-            frame_of[u["unit_id"]] = "own levels" if own else "standard stop"
-        T = run_dir / "tables"
-        z = pd.read_csv(T / "unit_zone_rows.csv", comment="#")
-        z = z[z["zone"].astype(str).isin(["1", "2", "3"])].copy()
-        z["zone"] = z["zone"].astype(int)
-        for col in ("ok_mean_r_positive", "ok_min_trades", "zone_ok"):
-            z[col] = z[col].astype(str).str.lower().eq("true")
-        lk = pd.read_csv(T / "luck_by_unit.csv", comment="#")
-        a = part_a(z, lk)
-        a.to_csv(tabs / (tag + "_A_units_against_random.csv"), index=False)
-        outputs.append(str(tabs / (tag + "_A_units_against_random.csv")))
-        tr = read_trades(T / "trades_all_units.csv.gz")
-        r = tr["r_after_commission"].astype(float)
-        tr["win"] = r > 0
-        tr["frame"] = by_unit_category(tr, frame_of.get)
-        tr["side_name"] = np.where(tr["side"] > 0, "buy", "sell")
-        b1 = tr.groupby(["zone", "side_name"]).agg(trades=("win", "size"), winners_share=("win", "mean"), mean_r=("r_after_commission", "mean")).reset_index()
-        tot = tr.groupby("zone")["win"].size()
-        b2 = tr.groupby(["zone", "exit_reason"]).agg(trades=("win", "size"), winners_share=("win", "mean"), mean_r=("r_after_commission", "mean")).reset_index()
-        b2["share_of_zone_trades"] = b2["trades"] / b2["zone"].map(tot)
-        b3 = tr.groupby(["zone", "side_name", "exit_reason"]).agg(trades=("win", "size"), mean_r=("r_after_commission", "mean")).reset_index()
-        b1.to_csv(tabs / (tag + "_B_by_side.csv"), index=False)
-        b2.to_csv(tabs / (tag + "_B_by_exit_reason.csv"), index=False)
-        b3.to_csv(tabs / (tag + "_B_by_side_and_exit_reason.csv"), index=False)
-        outputs += [str(tabs / (tag + n)) for n in ("_B_by_side.csv", "_B_by_exit_reason.csv", "_B_by_side_and_exit_reason.csv")]
-        st = tr[tr["exit_reason"].isin(STOPS)].copy()
-        days = (st["t_exit"] - st["t_entry"]) / 86400.0
-        st["days"] = days
-        c = st.groupby(["zone", "frame"]).agg(stopped_trades=("days", "size"), on_the_first_candle_after_entry=("days", lambda x: float((x == 0).mean())),
-                                              within_3_days=("days", lambda x: float((x <= 3).mean())), within_7_days=("days", lambda x: float((x <= 7).mean())),
-                                              median_days=("days", "median")).reset_index()
-        c.to_csv(tabs / (tag + "_C_time_to_stop.csv"), index=False)
-        outputs.append(str(tabs / (tag + "_C_time_to_stop.csv")))
-        tr["stopped"] = tr["exit_reason"].isin(STOPS)
-        d = tr.groupby(["zone", "frame"]).agg(trades=("win", "size"), winners_share=("win", "mean"), mean_r=("r_after_commission", "mean"), stopped_share=("stopped", "mean")).reset_index()
-        d.to_csv(tabs / (tag + "_D_by_frame.csv"), index=False)
-        outputs.append(str(tabs / (tag + "_D_by_frame.csv")))
-        tr["inst"] = by_unit_category(tr, lambda u: u.split("|")[1])
-        tr["large"] = r.abs() >= LARGE_R
-        e1 = tr.groupby(["zone", "side_name"]).agg(trades=("win", "size"), mean_r=("r_after_commission", "mean"), median_r=("r_after_commission", "median"),
-                                                 large_trades=("large", "sum")).reset_index()
-        small = tr[~tr["large"]].groupby(["zone", "side_name"])["r_after_commission"].mean().rename("mean_r_without_large").reset_index()
-        e1 = e1.merge(small, on=["zone", "side_name"], how="left")
-        e2 = tr[tr["large"]].groupby(["zone", "inst"]).agg(large_trades=("win", "size"), units=("unit_id", "nunique"), highest_r=("r_after_commission", "max"),
-                                                           lowest_r=("r_after_commission", "min"), sum_r=("r_after_commission", "sum")).reset_index()
-        e1.to_csv(tabs / (tag + "_E_large_results_by_side.csv"), index=False)
-        e2.to_csv(tabs / (tag + "_E_large_results_by_instrument.csv"), index=False)
-        f = tr.groupby(["inst", "zone", "side_name"]).agg(trades=("win", "size"), mean_r=("r_after_commission", "mean"), median_r=("r_after_commission", "median"),
-                                                          large_trades=("large", "sum")).reset_index()
-        f.to_csv(tabs / (tag + "_F_by_instrument_and_side.csv"), index=False)
-        outputs += [str(tabs / (tag + n)) for n in ("_E_large_results_by_side.csv", "_E_large_results_by_instrument.csv", "_F_by_instrument_and_side.csv")]
-        fm = f[f["trades"] >= 1000].pivot_table(index=["inst", "side_name"], columns="zone", values="mean_r")
-        fm = fm.dropna()
-        all_pos = fm[(fm > 0).all(axis=1)]
-        notes["wall_seconds"] = round(time.time() - t0, 1)
-        notes["trades_read"] = int(len(tr))
-        notes["large_r_threshold"] = LARGE_R
         footer = runlog.figure_footer(run.run_id, dh, "stored tables of %s only, zones 1 to 3; no candle read" % run_dir.name)
-        txt = ["A  units against their own random comparison", a.round(4).to_string(index=False), "", "B  by side", b1.round(4).to_string(index=False), "", "B  by exit reason",
-               b2.round(4).to_string(index=False), "", "B  by side and exit reason", b3.round(4).to_string(index=False), "", "C  time to stop", c.round(4).to_string(index=False), "",
-               "D  by frame", d.round(4).to_string(index=False), "", "E  results of %g R and more in size, by zone and side" % LARGE_R, e1.round(4).to_string(index=False), "",
-               "E  the same by zone and instrument (10 largest sums in size)", e2.reindex(e2["sum_r"].abs().sort_values(ascending=False).index).head(10).round(2).to_string(index=False), "",
-               "F  instrument and side with a positive pooled mean R in all three zones (1,000 trades and more per zone and side; a description of all setups together, not a tested setup)",
-               all_pos.round(4).to_string(), "", footer]
-        (tabs / (tag + "_summary.txt")).write_text("\n".join(txt) + "\n", encoding="utf-8")
+        tables, text, n_read = compute(run_dir, list_path, footer)
+        for suffix in WRITE_ORDER:
+            tables[suffix].to_csv(tabs / (tag + suffix), index=False)
+            outputs.append(str(tabs / (tag + suffix)))
+        notes["wall_seconds"] = round(time.time() - t0, 1)
+        notes["trades_read"] = int(n_read)
+        notes["large_r_threshold"] = LARGE_R
+        (tabs / (tag + "_summary.txt")).write_text(text, encoding="utf-8")
         outputs.append(str(tabs / (tag + "_summary.txt")))
         runlog.finish_run(run, outputs, "ok", notes=notes)
         print(run.run_id)
-        print("\n".join(txt))
+        print(text.rstrip("\n"))
     except Exception:
         runlog.finish_run(run, outputs, "crashed", notes={"wall_seconds": round(time.time() - t0, 1)})
         raise

@@ -50,3 +50,9 @@ mt5_bot/runs/P3-026[3-6]/tables/unit_summary.csv
 mt5_bot/runs/P3-026[3-6]/tables/unit_zone_rows.csv
 mt5_bot/runs/P3-026[3-6]/tables/luck_by_unit.csv
 mt5_bot/runs/P3-026[3-6]/tables/unit_seconds.csv
+# RECENT-1 runs: bulky per-unit tables and the stress per-trade files stay outside the repository (SHA-256 in the run log)
+mt5_bot/runs/P3-02[67][0-9]/tables/unit_summary.csv
+mt5_bot/runs/P3-02[67][0-9]/tables/unit_zone_rows.csv
+mt5_bot/runs/P3-02[67][0-9]/tables/luck_by_unit.csv
+mt5_bot/runs/P3-02[67][0-9]/tables/unit_seconds.csv
+mt5_bot/runs/*/tables/trades_stress_all_units.csv.gz

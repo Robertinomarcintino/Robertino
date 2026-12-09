@@ -35,12 +35,16 @@
 from __future__ import annotations
 
 import argparse
+import calendar
+import dataclasses
+import datetime as _dt
 import gzip
 import hashlib
 import io
 import json
 import multiprocessing as mp
 import os
+import re
 import sys
 import time
 import zlib
@@ -101,8 +105,10 @@ def check_affordable(units, flag=None) -> list:
     return bad
 
 
-def _trade_frame(unit, run, chart) -> pd.DataFrame:
-    """Every taken trade of one unit (base case): bar times of signal, entry and exit, side, fill, exit price, stop distance, R before and after commission, exit reason, zone."""
+def _trade_frame(unit, run, chart, fin_r=None) -> pd.DataFrame:
+    """Every taken trade of one unit (base case): bar times of signal, entry and exit, side, fill, exit price, stop distance, R before and after commission, exit reason, zone.
+    ``fin_r`` (only with --include-financing; the array ``_financing`` returned for these trades, the one ``stats.net_r`` subtracts): appended as the LAST column ``financing_r`` (NaN where not computable).
+    None (the default): the columns are as before."""
     from . import kernel as K
     tr = run.trades
     n = len(tr["r"])
@@ -111,10 +117,65 @@ def _trade_frame(unit, run, chart) -> pd.DataFrame:
     t = np.asarray(chart.t, np.int64)
     dist = np.asarray(tr["dist"], np.float64)
     r_after = np.asarray(tr["r"], np.float64)
-    return pd.DataFrame({"unit_id": unit.unit_id, "t_signal": t[tr["sig_i"]], "t_entry": np.asarray(tr["t_entry"], np.int64), "t_exit": np.asarray(tr["t_exit"], np.int64), "side": np.asarray(tr["side"], np.int64), "fill": tr["fill"],
+    df = pd.DataFrame({"unit_id": unit.unit_id, "t_signal": t[tr["sig_i"]], "t_entry": np.asarray(tr["t_entry"], np.int64), "t_exit": np.asarray(tr["t_exit"], np.int64), "side": np.asarray(tr["side"], np.int64), "fill": tr["fill"],
                          "exit_price": tr["exit_px"], "stop_distance": dist, "r_before_commission": r_after + float(chart.comm) / dist, "r_after_commission": r_after,
                          "exit_reason": [K.REASONS.get(int(x), str(int(x))) for x in tr["reason"]], "zone": np.asarray(tr["zone"], np.int64),
                          "next_open_worse_r": np.asarray(tr["next_open_worse_r"], np.float64)})
+    if fin_r is not None:
+        f = np.asarray(fin_r, np.float64)
+        if len(f) != n:
+            raise ValueError("financing has %d values for %d trades" % (len(f), n))
+        df["financing_r"] = f
+    return df
+
+
+FROM_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+class FromDateRefused(ValueError):
+    """--from is not a date written YYYY-MM-DD."""
+
+
+class NoCandlesAfterFrom(RuntimeError):
+    """A chart has no candle left on or after the --from date (the unit becomes an error row)."""
+
+
+def from_date_ts(from_date) -> int:
+    """Epoch seconds of 00:00 UTC of ``from_date`` (a string YYYY-MM-DD, nothing else). Raises FromDateRefused."""
+    if not isinstance(from_date, str) or not FROM_DATE_RE.match(from_date):
+        raise FromDateRefused("--from must be a UTC date written YYYY-MM-DD, got %r" % (from_date,))
+    try:
+        d = _dt.datetime.strptime(from_date, "%Y-%m-%d")
+    except ValueError:
+        raise FromDateRefused("--from %r is not a real calendar date (YYYY-MM-DD)" % (from_date,))
+    return int(calendar.timegm(d.timetuple()))
+
+
+def cut_chart(chart, from_ts: int):
+    """Every candle whose open time is before ``from_ts`` is dropped: EVERY per-candle array of the ChartData (every dataclass field that is an array with one value per candle: t, o, h, l, c, sp, ok, v, slip,
+    sp_c, ok_c, slip_c; found by field, so none is missed) is sliced the same way; scalar fields (symbol, tf, comm, track, key) are kept. Returns a new ChartData; the input is not changed."""
+    t = np.asarray(chart.t, np.int64)
+    keep = t >= int(from_ts)
+    n = len(t)
+    kw = {}
+    for f in dataclasses.fields(chart):
+        val = getattr(chart, f.name)
+        if isinstance(val, np.ndarray) and val.ndim >= 1 and len(val) == n:
+            kw[f.name] = val[keep]
+    return dataclasses.replace(chart, **kw)
+
+
+def cutting_loader(loader, from_ts):
+    """The unit loader seen through the --from cut (also for the higher bar size chart of a unit). A chart with no candle left raises NoCandlesAfterFrom. from_ts None: the loader itself."""
+    if from_ts is None:
+        return loader
+
+    def load(symbol, tf, period):
+        ch = cut_chart(loader(symbol, tf, period), from_ts)
+        if len(ch.t) == 0:
+            raise NoCandlesAfterFrom("%s %s (%s): no candle on or after %s 00:00 UTC" % (symbol, tf, period, dl.epoch_text(int(from_ts), True)[:10]))
+        return ch
+    return load
 
 
 def luck_fraction_of(unit_id: str) -> float:
@@ -203,7 +264,7 @@ def summary_text(notes: dict, run_id: str, period: str, list_sha: str, trades_sh
         head += "   entry %s" % n["header_entry"]
     q = n.get("luck_share", 1.0)
     lines = [head,
-             "unit list sha256 %s" % list_sha, "data hash %s | cost model %s" % ((n["data_hash_full"] or "no-manifest")[:16], n["cost_model"]), "data %s" % n["date_range"],
+             "unit list sha256 %s" % list_sha, "data hash %s | cost model %s" % ((n["data_hash_full"] or "no-manifest")[:16], n["cost_model"]), "data %s" % n["date_range"]] + (["from date %s (UTC, --from): every candle opened before 00:00 of that date is dropped right after loading, before indicators, warm-up, events, trades and the random comparison" % n["from_date"]] if n.get("from_date") else []) + [
              "",
              "units listed      %d   (charts: %d)" % (n["n_units_listed"], n["n_groups"]), "units run         %d" % n["n_units_run"], "units with error  %d (tables/unit_errors.csv)" % n["n_units_error"],
              "",
@@ -232,6 +293,8 @@ def summary_text(notes: dict, run_id: str, period: str, list_sha: str, trades_sh
         n["next_open_trades"], n["next_open_worse_r_mean"], n["next_bar_not_at_close_share"])]
     lines += ["",
               "per-trade file%s  %s  sha256 %s" % (" (classified units only)" if n.get("classified_trades_only") else "", n.get("trades_file", "tables/trades_all_units.csv.gz"), trades_sha), "registry rows%s  %s" % (" (compact)" if n.get("compact_registry") else "", registry_path or "none")]
+    if n.get("stress_trades"):
+        lines += ["stress per-trade file (--stress-trades, every unit)  %s  sha256 %s" % (n["stress_trades_file"], n["stress_trades_file_sha256"])]
     if n.get("big_root"):
         lines += ["big root %s   %d files, %d bytes (SHA-256 of each in big_files.json)" % (n["big_root"], n.get("big_files", 0), n.get("big_bytes", 0))]
     lines += ["wall time %.0f s" % n["wall_seconds"]]
@@ -296,9 +359,9 @@ def _read_part(path: Path) -> pd.DataFrame:
     return pd.read_csv(io.StringIO(text), dtype=str, keep_default_na=False)
 
 
-def write_trade_file(frames, path: Path, footer: str) -> str:
+def write_trade_file(frames, path: Path, footer: str, cols=None) -> str:
     """One gzip CSV (footer as first comment line, deterministic bytes: no time stamp in the header). ``frames``: DataFrames (floats or strings). Returns its SHA-256."""
-    cols = ["unit_id", "t_signal", "t_entry", "t_exit", "side", "fill", "exit_price", "stop_distance", "r_before_commission", "r_after_commission", "exit_reason", "zone", "next_open_worse_r"]
+    cols = list(cols) if cols is not None else ["unit_id", "t_signal", "t_entry", "t_exit", "side", "fill", "exit_price", "stop_distance", "r_before_commission", "r_after_commission", "exit_reason", "zone", "next_open_worse_r"]
     fr = [f for f in frames if len(f)]
     df = pd.concat(fr, ignore_index=True) if fr else pd.DataFrame(columns=cols)
     text = "# %s\n" % footer + df.to_csv(index=False, lineterminator="\n", float_format="%.9g")
@@ -308,7 +371,10 @@ def write_trade_file(frames, path: Path, footer: str) -> str:
 TRADE_COLS = ["unit_id", "t_signal", "t_entry", "t_exit", "side", "fill", "exit_price", "stop_distance", "r_before_commission", "r_after_commission", "exit_reason", "zone", "next_open_worse_r"]
 
 
-def stream_trade_file(parts_dir: Path, groups, path: Path, footer: str) -> str:
+TRADE_COLS_FIN = TRADE_COLS + ["financing_r"]       # with --include-financing: one extra column, appended at the end
+
+
+def stream_trade_file(parts_dir: Path, groups, path: Path, footer: str, cols=None, kind: str = "trades") -> str:
     """Round seven: the same file as write_trade_file([every group's rows]) but written line by line from the part files in sorted group order (the rows of a part are copied unchanged), so the memory
     does not grow with the number of trades. Returns its SHA-256. Checked equal to write_trade_file in tests/test_p3_exact_cache.py."""
     path = Path(path)
@@ -319,7 +385,7 @@ def stream_trade_file(parts_dir: Path, groups, path: Path, footer: str) -> str:
             gz.write(("# %s\n" % footer).encode("utf-8"))
             started = False
             for gi, key, units in groups:
-                f = Path(parts_dir) / ("%s.trades.csv.gz" % group_stem(gi, key))
+                f = Path(parts_dir) / ("%s.%s.csv.gz" % (group_stem(gi, key), kind))
                 with gzip.open(f, "rb") as src:
                     first = src.readline()
                     if not first.strip():
@@ -337,7 +403,7 @@ def stream_trade_file(parts_dir: Path, groups, path: Path, footer: str) -> str:
                             break
                         gz.write(blk)
             if not started:
-                gz.write((",".join(TRADE_COLS) + "\n").encode("utf-8"))
+                gz.write((",".join(cols if cols is not None else TRADE_COLS) + "\n").encode("utf-8"))
     sha = hashlib.sha256()
     with open(tmp, "rb") as fh:
         for blk in iter(lambda: fh.read(1 << 22), b""):
@@ -453,7 +519,9 @@ def compute_group(S: dict, gi: int, key: tuple, units, loader, say=None) -> dict
     t_g = time.time()
     n_sets, include_financing, period, luck_share = S["n_sets"], S["include_financing"], S["period"], S.get("luck_share", 1.0)
     charts, indcache, histcache = {}, {}, {}
+    loader = cutting_loader(loader, S.get("from_ts"))                             # --from: the cut is applied right after every chart is loaded (also the higher bar size and the discovery chart of the history-start columns)
     zone_rows, summary, errors, full_rows, year_rows, luck_rows, timing, trade_frames, luck_exact = [], [], [], [], [], [], [], TradeChunks(), []
+    stress_frames = TradeChunks()
     r_by_unit, summary_by_unit = {}, {}
     first_last = [None, None]
     nx_sum, nx_n, nxc_sum, nxc_n = 0.0, 0, 0.0, 0
@@ -497,7 +565,7 @@ def compute_group(S: dict, gi: int, key: tuple, units, loader, say=None) -> dict
                 luck_exact.append([unit.unit_id, lk["p_luck"], lk["n_sets"], lk["shortfall_share"], lk["p_zone_product"], lk["p_emp_product"], lk["p_count_product"], bool(samp)])
             fin_info = {"financing_in_net_r": bool(include_financing)}
             if cl["classified"] or not S.get("classified_trades_only"):             # G2: by default every trade of every unit; with the explicit option the classified units only (the others are reproducible: rerun_unit)
-                trade_frames.add(_trade_frame(unit, base, chart))
+                trade_frames.add(_trade_frame(unit, base, chart, fin if include_financing else None))
             r_by_unit[unit.unit_id] = np.asarray(r, np.float64)
             zone_rows += _zone_rows(unit, base, cl, fin_info)
             lk["in_sample"] = bool(samp)
@@ -512,11 +580,17 @@ def compute_group(S: dict, gi: int, key: tuple, units, loader, say=None) -> dict
             lk.setdefault("hold_pool", "")
             luck_rows.append({"unit_id": unit.unit_id, "p_count_product": lk["p_count_product"], "p_zone_product": lk["p_zone_product"], "p_emp_product": lk["p_emp_product"], **_lz, "hold_pool": lk["hold_pool"], "p_luck": lk["p_luck"], "n_sets": lk["n_sets"], "seeds": ";".join(str(s) for s in lk["seeds"]), "shortfall_share": lk["shortfall_share"],
                               "note": lk["reason"]})
-            if cl["classified"]:
+            if cl["classified"] or S.get("stress_trades"):               # (C) --stress-trades: the PLAN 5 stress case of EVERY unit; the classified units' statistics use this same run (nothing is simulated twice)
                 stress = E.run_unit(unit, chart, htf, stress=True, cache=cache)
+                sf_adj = None
                 if include_financing and len(stress.trades["r"]):         # PLAN 5 stress case: swap x 1.5 on the paying side (a positive estimate is paid), received swap as it is
                     sf = _financing(chart, stress.trades, unit.tf)
-                    stress.trades["r"] = stress.trades["r"] - np.where(np.isfinite(sf), np.where(sf > 0, 1.5 * sf, sf), 0.0)
+                    sf_adj = np.where(np.isfinite(sf), np.where(sf > 0, 1.5 * sf, sf), np.nan)       # NaN where not computable (subtracted as 0)
+                if S.get("stress_trades"):                                # the frame is taken BEFORE the financing is subtracted from r: r_after_commission minus financing_r = the stress net R
+                    stress_frames.add(_trade_frame(unit, stress, chart, sf_adj if include_financing else None))
+                if cl["classified"] and sf_adj is not None:
+                    stress.trades["r"] = stress.trades["r"] - np.where(np.isfinite(sf_adj), sf_adj, 0.0)
+            if cl["classified"]:
                 fin_all = fin if fin is not None else _financing(chart, tr, unit.tf)
                 spans = ST.zone_spans(chart)
                 seed = ST.seed_from_text(unit.unit_id, 1)
@@ -542,6 +616,7 @@ def compute_group(S: dict, gi: int, key: tuple, units, loader, say=None) -> dict
     reg = registry_rows(units, summary_by_unit, r_by_unit, "RUNID", S["dh"], S["date"], period, bool(S.get("compact_registry")))
     parts = {"zone_rows": pd.DataFrame(zone_rows), "summary": pd.DataFrame(summary), "luck": pd.DataFrame(luck_rows), "errors": pd.DataFrame(errors), "full": pd.DataFrame(full_rows),
              "years": pd.DataFrame(year_rows), "trades": trade_frames,
+             **({"trades_stress": stress_frames} if S.get("stress_trades") else {}),
              "registry": reg, "timing": pd.DataFrame(timing)}
     meta = {"first_bar": first_last[0], "last_bar": first_last[1], "luck": luck_exact, "n_units": len(units), "n_run": len(summary), "n_error": len(errors),
             "n_classified": int(sum(1 for s_ in summary if s_["classified"])), "seconds": round(time.time() - t_g, 2),
@@ -578,7 +653,7 @@ def write_group(S, parts_dir: Path, gi, key, units, res: dict) -> dict:
     for old in Path(parts_dir).glob(stem + ".*"):                           # stale or half-written leftovers of this group
         old.unlink()
     files = {}
-    for kind in KINDS:
+    for kind in KINDS + (("trades_stress",) if S.get("stress_trades") else ()):
         df = res["parts"][kind]
         data = df.gz_bytes() if isinstance(df, TradeChunks) else _gz_bytes(_csv_text(df, "%.9g" if kind == "trades" else "%.6g"))
         files[kind] = _atomic_write(Path(parts_dir) / ("%s.%s.csv.gz" % (stem, kind)), data)
@@ -671,7 +746,7 @@ def _stream_merged(parts_dir: Path, groups, kind: str, out_dir: Path, stem: str,
     return files
 
 
-def merge_tables(parts_dir: Path, groups, recs: dict, tabs: Path, footer: str, big_dir: Path = None, max_bytes: int = MERGE_MAX_BYTES, trades_name: str = "trades_all_units.csv.gz", table_parts: bool = False) -> dict:
+def merge_tables(parts_dir: Path, groups, recs: dict, tabs: Path, footer: str, big_dir: Path = None, max_bytes: int = MERGE_MAX_BYTES, trades_name: str = "trades_all_units.csv.gz", table_parts: bool = False, trade_cols=None, stress_trades: bool = False) -> dict:
     """Final tables from the part files in sorted group order. R2: by default every table is a plain csv with the main copy's name; with ``table_parts`` the bulky per-unit tables (zone rows, summary,
     luck, timing) are written compressed in one or several files (G1) to ``big_dir`` (the big
     root's run folder, G4) or to ``tabs``; the small tables (errors, classified units' statistics and years, the classified units' trades) stay plain in ``tabs``. Returns {"outputs": [...],
@@ -680,7 +755,12 @@ def merge_tables(parts_dir: Path, groups, recs: dict, tabs: Path, footer: str, b
     registry = None
     trades_sha = None
     bdir = Path(big_dir) if big_dir is not None else Path(tabs)
-    for kind in KINDS:
+    for kind in KINDS + (("trades_stress",) if stress_trades else ()):
+        if kind == "trades_stress":                                # (C) the second per-trade file, same columns as the main one
+            p = tabs / "trades_stress_all_units.csv.gz"
+            stress_sha = stream_trade_file(parts_dir, groups, p, footer, trade_cols, "trades_stress")
+            outputs.append(str(p))
+            continue
         if kind in BULKY:
             for p, sha, nr in _stream_merged(parts_dir, groups, kind, bdir, TABLE_STEMS[kind], footer, max_bytes, plain=not table_parts):
                 outputs.append(p)
@@ -688,7 +768,7 @@ def merge_tables(parts_dir: Path, groups, recs: dict, tabs: Path, footer: str, b
             continue
         if kind == "trades":                                       # round seven: streamed, never held whole (the rows of a part are copied as they are: pandas gave the same text back for strings)
             p = tabs / trades_name
-            trades_sha = stream_trade_file(parts_dir, groups, p, footer)
+            trades_sha = stream_trade_file(parts_dir, groups, p, footer, trade_cols)
             outputs.append(str(p))
             continue
         frames = []
@@ -700,7 +780,7 @@ def merge_tables(parts_dir: Path, groups, recs: dict, tabs: Path, footer: str, b
         df = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
         if kind == "trades":
             p = tabs / trades_name
-            trades_sha = write_trade_file([df], p, footer)
+            trades_sha = write_trade_file([df], p, footer, trade_cols)
             outputs.append(str(p))
         elif kind == "registry":
             registry = df
@@ -709,7 +789,10 @@ def merge_tables(parts_dir: Path, groups, recs: dict, tabs: Path, footer: str, b
             p = tabs / TABLE_NAMES[kind]
             _atomic_write(p, text.encode("utf-8"))
             outputs.append(str(p))
-    return {"outputs": outputs, "trades_sha": trades_sha, "registry_df": registry, "bulky_files": bulky}
+    out = {"outputs": outputs, "trades_sha": trades_sha, "registry_df": registry, "bulky_files": bulky}
+    if stress_trades:
+        out["stress_trades_sha"] = stress_sha
+    return out
 
 
 def read_merged(folder, stem: str) -> pd.DataFrame:
@@ -739,19 +822,23 @@ def tree_files(root: Path) -> list:
     return out
 
 
-def _settings_of(n_sets, include_financing, period, luck_share=1.0, classified_trades_only=False) -> dict:
+def _settings_of(n_sets, include_financing, period, luck_share=1.0, classified_trades_only=False, from_date=None, stress_trades=False) -> dict:
     d = {"n_sets_luck": int(n_sets), "include_financing": bool(include_financing), "boot_resamples": ST.BOOT_RESAMPLES, "sharpe_days": ST.SHARPE_DAYS, "risk_fraction": ST.RISK_FRACTION,
          "luck_seed_base": LK.LUCK_SEED, "period": period}
     if luck_share < 1.0:
         d["luck_share"] = float(luck_share)                      # absent at 1.0: the settings of earlier runs stay comparable
     if classified_trades_only:
         d["classified_trades_only"] = True                       # absent by default: the settings of earlier runs stay comparable
+    if from_date is not None:
+        d["from_date"] = str(from_date)                          # absent when not given: the settings of earlier runs stay comparable
+    if stress_trades:
+        d["stress_trades"] = True                                # absent when not given
     return d
 
 
 def run_level(list_path, sha256: str, out_root=None, *, period: str = "discovery", run_id: str = None, run_prefix: str = "P3", n_sets: int = LK.N_SETS, include_financing: bool = False,
               luck_share: float = 1.0, big_root=None, merged_max_bytes: int = MERGE_MAX_BYTES, classified_trades_only: bool = False, table_parts: bool = False, compact_registry: bool = False, smoke: bool = False, unit_loader=None, argv=None, log=print, addendum_id: str = None, gate_state_dir=None, afford=None, registry_dir=None, workers: int = 1,
-              after_group=None) -> dict:
+              after_group=None, from_date: str = None, stress_trades: bool = False) -> dict:
     """The whole level. out_root: runs root (default runlog.default_runs_root(); in smoke mode DIR/runs). unit_loader(symbol, tf, period) -> ChartData (default: data.prepare, which gets the addendum id
     and the gate's marker folder for period exact; with workers > 1 it must be picklable). Returns a summary dict.
     TEST HOOKS (the command line has none of them): ``gate_state_dir`` (a temporary gate folder instead of mt5_bot/reports/gate), ``afford`` (flag function), ``registry_dir`` (default: mt5_bot/reports for a
@@ -791,7 +878,8 @@ def run_level(list_path, sha256: str, out_root=None, *, period: str = "discovery
     code_sha = hashlib.sha256(json.dumps(code, sort_keys=True).encode()).hexdigest()
     if not (0.0 < float(luck_share) <= 1.0):
         raise ValueError("--luck-share must be in (0, 1]")
-    settings = _settings_of(n_sets, include_financing, period, float(luck_share), bool(classified_trades_only))
+    from_ts = from_date_ts(from_date) if from_date is not None else None          # refuses a date that is not YYYY-MM-DD before anything is written
+    settings = _settings_of(n_sets, include_financing, period, float(luck_share), bool(classified_trades_only), from_date, bool(stress_trades))
     resume = False
     if run_id and (root / run_id / "run.json").is_file():
         old = json.loads((root / run_id / "run.json").read_text(encoding="utf-8"))
@@ -852,7 +940,7 @@ def run_level(list_path, sha256: str, out_root=None, *, period: str = "discovery
         run["exact"]["starts_file"] = str(starts)
         runlog._write(run)
     groups = make_groups(units)
-    S = {"n_sets": int(n_sets), "luck_share": float(luck_share), "classified_trades_only": bool(classified_trades_only), "compact_registry": bool(compact_registry), "include_financing": bool(include_financing), "period": period, "addendum_id": addendum_id, "marker_dir": marker_dir, "loader": unit_loader,
+    S = {"n_sets": int(n_sets), "luck_share": float(luck_share), "classified_trades_only": bool(classified_trades_only), "compact_registry": bool(compact_registry), "include_financing": bool(include_financing), "from_ts": from_ts, "stress_trades": bool(stress_trades), "period": period, "addendum_id": addendum_id, "marker_dir": marker_dir, "loader": unit_loader,
          "list_sha": list_sha, "code_sha": code_sha, "dh": dh, "date": run["date"], "parts_dir": str(parts_dir), "run_dir": str(run.dir)}
     say("run %s %s (smoke=%s), %d units in %d groups, workers %d, list %s" % (run.run_id, "CONTINUED" if resume else "started", smoke, len(units), len(groups), workers, list_sha[:16]))
     recs, todo = {}, []
@@ -925,7 +1013,8 @@ def run_level(list_path, sha256: str, out_root=None, *, period: str = "discovery
     date_range = ("%s .. %s (%s)" % (dl.epoch_text(min(a for a, _ in fl), True), dl.epoch_text(max(b for _, b in fl), True), period)) if fl else "no data loaded"
     footer = runlog.figure_footer(run.run_id, dh, date_range) + " | unit list sha256 " + list_sha
     mg = merge_tables(parts_dir, groups, recs, tabs, footer, (big_dir / "tables") if big_dir is not None else None, merged_max_bytes,
-                      "trades_classified_units.csv.gz" if classified_trades_only else "trades_all_units.csv.gz", bool(table_parts))
+                      "trades_classified_units.csv.gz" if classified_trades_only else "trades_all_units.csv.gz", bool(table_parts),
+                      TRADE_COLS_FIN if include_financing else None, bool(stress_trades))
     outputs = list(mg["outputs"])
     trades_sha = mg["trades_sha"]
     reg = mg["registry_df"]
@@ -954,6 +1043,14 @@ def run_level(list_path, sha256: str, out_root=None, *, period: str = "discovery
              "n_charts_history_start_differs": int(sum(1 for m in metas if m["history_start_differs"])), "n_units_zone1_empty_after_warmup": int(sum(m["n_zone1_empty"] for m in metas)),
              "next_open_trades": int(sum(m["nx_n"] for m in metas)), "next_open_worse_r_mean": (sum(m["nx_sum"] for m in metas) / sum(m["nx_n"] for m in metas)) if sum(m["nx_n"] for m in metas) else float("nan"),
              "next_bar_not_at_close_share": (sum(m["nxc_sum"] for m in metas) / sum(m["nxc_n"] for m in metas)) if sum(m["nxc_n"] for m in metas) else float("nan")}
+    if from_date is not None:
+        notes["from_date"] = str(from_date)                                          # only when given: earlier runs' notes stay as they were
+    if stress_trades:
+        notes["stress_trades"] = True
+        notes["stress_trades_file"] = "tables/trades_stress_all_units.csv.gz"
+        notes["stress_trades_file_sha256"] = mg["stress_trades_sha"]
+    if include_financing:
+        notes["trades_file_extra_column"] = "financing_r"
     bf = tree_files(big_dir) if big_dir is not None else []
     if big_dir is not None:                                                         # G4: runs/<run_id>/ keeps the SHA-256 and size of every file under the big root
         (run.dir / "big_files.json").write_text(json.dumps({"big_root": str(big_dir), "files": [{"path": p_, "bytes": sz, "sha256": sh} for p_, sz, sh in bf]}, indent=1) + "\n", encoding="utf-8")
@@ -980,13 +1077,15 @@ def extra_code_files(units) -> list:
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------------- technical rehearsal (C4)
-def rehearse(list_path, sha256: str, out_dir, *, loader=None, afford=None, log=print) -> dict:
+def rehearse(list_path, sha256: str, out_dir, *, loader=None, afford=None, log=print, from_date: str = None) -> dict:
     """Discovery period only. For every unit: indicators, entry and exit events, warm-up; writes ONE csv (unit id, bars, warm-up end index, long and short entry events after the warm-up, bars on which an
     own stop / target level is missing at an event, error text, seconds). No trade is simulated, no R, no statistic, no luck, nothing registered, no run ID."""
     t0 = time.time()
     units, header, list_sha = U.load_unit_list(list_path, sha256)
     flag = afford or affordable_flag
     loader = loader or DATA.prepare
+    if from_date is not None:
+        loader = cutting_loader(loader, from_date_ts(from_date))
     rows, pair_rows, overlap_rows = [], [], []
     try:
         raw_header = json.loads(Path(list_path).read_text(encoding="utf-8"))
@@ -1048,7 +1147,7 @@ def rehearse(list_path, sha256: str, out_dir, *, loader=None, afford=None, log=p
     out.mkdir(parents=True, exist_ok=True)
     df = pd.DataFrame(rows)
     p = out / "rehearsal.csv"
-    p.write_text("# technical rehearsal (no trade simulated) | unit list sha256 %s | discovery period\n" % list_sha + df.to_csv(index=False, lineterminator="\n"), encoding="utf-8")
+    p.write_text("# technical rehearsal (no trade simulated) | unit list sha256 %s | discovery period%s\n" % (list_sha, "" if from_date is None else " | from %s" % from_date) + df.to_csv(index=False, lineterminator="\n"), encoding="utf-8")
     total = time.time() - t0
     dfp = pd.DataFrame(pair_rows, columns=["instrument", "tf", "direction_dropped", "same_as_signal", "difference"])
     (out / "rehearsal_same_as.csv").write_text("# same-as pairs of the list header that differ on a chart (%d pairs in the header) | unit list sha256 %s\n" % (len(pairs), list_sha) + dfp.to_csv(index=False, lineterminator="\n"), encoding="utf-8")
@@ -1074,22 +1173,29 @@ def main(argv=None):
     ap.add_argument("--compact-registry", action="store_true", help="G3 (off by default): the registry rows have the compact columns; by default the main copy's full runcommon.REG_COLS")
     ap.add_argument("--merged-max-mb", type=int, default=MERGE_MAX_BYTES // (1024 * 1024), help="G1, with --table-parts: a merged table is cut into files of at most this many MB of uncompressed text")
     ap.add_argument("--include-financing", action="store_true")
+    ap.add_argument("--from", dest="from_date", default=None, metavar="YYYY-MM-DD", help="opt-in: drop every candle opened before 00:00 UTC of this date right after each chart is loaded (before indicators, warm-up, events, trades, luck); recorded in the settings only when given")
+    ap.add_argument("--stress-trades", action="store_true", help="opt-in: the PLAN 5 stress case is run for EVERY unit and its trades written to tables/trades_stress_all_units.csv.gz (same columns as the main per-trade file)")
     ap.add_argument("--workers", type=int, default=1, help="processes; the groups (chart = instrument, bar size, higher bar size) are spread over them")
     ap.add_argument("--rehearse", default=None, help="technical rehearsal into DIR: indicators and events only, no trade; discovery period only")
     ap.add_argument("--smoke", default=None, help="scratch root: runs go to DIR/runs, registry rows to DIR, nothing is registered for real; not with --period exact")
     a = ap.parse_args(argv)
     smoke = a.smoke is not None
+    if a.from_date is not None:
+        try:
+            from_date_ts(a.from_date)
+        except FromDateRefused as e:
+            ap.error(str(e))
     if smoke and a.period == dl.EXACT_PERIOD:
         ap.error("--smoke cannot be combined with --period exact")
     if a.rehearse is not None:
         if a.period == dl.EXACT_PERIOD or a.addendum_id or smoke or a.run_id:
             ap.error("--rehearse is discovery only and takes no addendum id, run id or smoke root")
-        res = rehearse(a.units, a.sha256, a.rehearse)
+        res = rehearse(a.units, a.sha256, a.rehearse, from_date=a.from_date)
         print("REHEARSAL units=%d errors=%d seconds=%.1f" % (res["n_units"], res["n_errors"], res["seconds"]))
         return res
     out_root = (Path(a.smoke) / "runs") if smoke else None
     res = run_level(a.units, a.sha256, out_root, period=a.period, run_id=a.run_id, run_prefix=a.run_prefix, n_sets=a.n_sets, include_financing=a.include_financing, luck_share=a.luck_share, big_root=a.big_root,
-                    merged_max_bytes=a.merged_max_mb * 1024 * 1024, smoke=smoke, argv=argv, addendum_id=a.addendum_id, workers=a.workers, classified_trades_only=a.classified_trades_only, table_parts=a.table_parts, compact_registry=a.compact_registry)
+                    merged_max_bytes=a.merged_max_mb * 1024 * 1024, smoke=smoke, argv=argv, addendum_id=a.addendum_id, workers=a.workers, classified_trades_only=a.classified_trades_only, table_parts=a.table_parts, compact_registry=a.compact_registry, from_date=a.from_date, stress_trades=a.stress_trades)
     print("RESULT %s units=%d classified=%d expected_by_luck_counted=%.3f expected_by_luck_bell=%.3f" % (res["run_id"], res["n_units_run"], res["n_classified"], res["expected_by_luck_counted"], res["expected_by_luck"]))
     return res
 

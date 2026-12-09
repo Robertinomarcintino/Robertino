@@ -1,0 +1,24 @@
+{
+  "run_id": "P3-0259",
+  "started_utc": "2026-12-09T14:21:27Z",
+  "script": "research/p3_exact_audit/stopped_runs_summary.py",
+  "arguments": [
+    "P3-0238",
+    "P3-0243",
+    "P3-0255"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "9fae84f2ab6ed7a851c7f34408bff3e6e1cb3da1",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/stopped_runs_P3-0259.csv"
+  ],
+  "finished_utc": "2026-12-09T14:21:31Z",
+  "notes": {
+    "counted": false,
+    "candles_read": false,
+    "wall_seconds": 4.9
+  }
+}

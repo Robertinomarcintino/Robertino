@@ -1,0 +1,5 @@
+# run P3-0259 | data 8c1cdac9326c644a | part files of the finished chart groups of stopped runs only; no candle read | cost model cm-mt5-0.1 | 2026-12-09
+run,groups_finished,units_simulated,units_classified,units_all_three_zones_passed,units_passing_two_zones,units_enough_trades_all_three,units_profitable_all_three,expected_by_luck_counted,luck_rows
+P3-0238,22,1452,0,0,0,1407,4,0.000120258486186,1452
+P3-0243,4,5152,0,0,0,4809,24,0.000722605521,5152
+P3-0255,16,42944,0,0,2,14246,712,0.009789121199884,42944

@@ -1,0 +1,16 @@
+17:46:06 run P3-0263 started (smoke=False), 4172 units in 14 groups, workers 4, list 0950a9a818b3b807
+17:46:28 group 1/14 GER40 H4 - done: 298 units (0 classified, 0 errors, 20s); units done 298/4172, about 280 s left
+17:46:30 group 2/14 AUS200 H4 - done: 298 units (0 classified, 0 errors, 22s); units done 596/4172, about 143 s left
+17:46:35 group 3/14 FRA40 H4 - done: 298 units (0 classified, 0 errors, 27s); units done 894/4172, about 106 s left
+17:46:36 group 4/14 EUSTX50 H4 - done: 298 units (0 classified, 0 errors, 28s); units done 1192/4172, about 75 s left
+17:46:38 group 5/14 HK50 H4 - done: 298 units (0 classified, 0 errors, 9s); units done 1490/4172, about 57 s left
+17:46:42 group 6/14 JPN225 H4 - done: 298 units (0 classified, 0 errors, 11s); units done 1788/4172, about 47 s left
+17:46:45 group 7/14 NAS100 H4 - done: 298 units (0 classified, 0 errors, 10s); units done 2086/4172, about 39 s left
+17:46:46 group 8/14 UK100 H4 - done: 298 units (0 classified, 0 errors, 9s); units done 2384/4172, about 29 s left
+17:46:49 group 9/14 US2000 H4 - done: 298 units (0 classified, 0 errors, 10s); units done 2682/4172, about 23 s left
+17:46:50 group 10/14 US30 H4 - done: 298 units (0 classified, 0 errors, 8s); units done 2980/4172, about 18 s left
+17:46:55 group 11/14 XAUAUD H4 - done: 298 units (0 classified, 0 errors, 9s); units done 3278/4172, about 13 s left
+17:46:57 group 12/14 XAUEUR H4 - done: 298 units (0 classified, 0 errors, 8s); units done 3576/4172, about 8 s left
+17:46:59 group 13/14 XAUUSD H4 - done: 298 units (0 classified, 0 errors, 9s); units done 3874/4172, about 4 s left
+17:47:58 group 14/14 USDJPY H4 - done: 298 units (0 classified, 0 errors, 70s); units done 4172/4172, about 0 s left
+17:48:03 done: 4172 units run, 0 classified, expected by luck 0.000 (counted; bell-shape 0.000), 0 errors (117s)

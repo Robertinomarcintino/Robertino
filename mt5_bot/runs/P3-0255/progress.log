@@ -1,1 +1,5 @@
 01:23:51 run P3-0255 started (smoke=False), 142252 units in 53 groups, workers 1, list a78dfcba1fae0122
+01:30:40 group 1/53 AUDCAD D1 - done: 2684 units (0 classified, 0 errors, 402s); units done 2684/142252, about 21290 s left
+01:38:21 group 2/53 AUDCHF D1 - done: 2684 units (0 classified, 0 errors, 452s); units done 5368/142252, about 22195 s left
+01:44:32 run P3-0255 CONTINUED (smoke=False), 142252 units in 53 groups, workers 1, list a78dfcba1fae0122
+01:44:37 reusing 2 complete group(s), 51 to compute

@@ -1,0 +1,25 @@
+run P3-0240   period exact   smoke False   workers 2
+unit list sha256 0db47e4813c8ffdbab51371d06f928dd0103664230afa5199faa51cdc8377526
+data hash 8c1cdac9326c644a | cost model cm-mt5-0.1
+data 1999-01-04 .. 2025-11-30 (exact)
+
+units listed      58630   (charts: 41)
+units run         58630
+units with error  0 (tables/unit_errors.csv)
+
+units classified  0
+expected by luck  0.044   (D-153, by counting: per unit the product over the three zones of (sets that pass the zone + 1) / (sets + 2), 200 benchmark sets per unit; sum over units)
+classified minus expected  -0.044
+  bell-shape estimate of D-146, beside it, not the first number (normal shape of the sets' weekly t, I-059): 0.094; counted product of shares 0.012; old joint share 0.015
+  random entries by unit: 58630 units of the earlier exit frames (standard stop, own levels, direction and zone exits, entry at the close) keep the earlier benchmark (random candles, the unit's own
+  stop distances in ATR and holding times); 0 units of a new exit frame or a pullback entry run their random entries through their OWN exit frame with the same kernel, a signal-path exit
+  (opposite signal, state exit, own exit mark) replaced by a bar limit drawn from the unit's own holding times of such exits (all its holding times if it has none; no limit where the frame
+  has no such exit); a zone counts 0 where the unit has too few trades; the zones are taken as independent; the bell-shape number also assumes normal weekly t and leans to the high side with few sets
+benchmark shortfall share  mean 0.0069  max 1.0000   (share of benchmark sets with fewer random trades than the unit made; units with trades only)
+history start: charts whose first prepared bar differs from the discovery preparation: 0; units with no zone-1 bar after the warm-up: 300
+zone of a trade: the zone of its fill time (the close time of the signal bar)
+fill at the signal close: pooled over all taken trades (100183967), mean of (next open minus fill close) in R, positive = worse for the trade: -0.0001; share of entries whose next bar does not open at the close time: 0.0094
+
+per-trade file  tables/trades_all_units.csv.gz  sha256 7d603ea549a930100e5f6217a4c5f771f940f016fc39a853819df0b0e174c738
+registry rows  /home/user/Robertino/mt5_bot/reports/registry_p3_exact_P3-0240.csv.gz
+wall time 6819 s

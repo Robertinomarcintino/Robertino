@@ -38,3 +38,7 @@ mt5_bot/runs/P3-0234/tables/
 mt5_bot/runs/P3-0237/tables/luck_by_unit.csv
 mt5_bot/runs/P3-0237/tables/unit_summary.csv
 mt5_bot/runs/P3-0237/tables/unit_zone_rows.csv
+# 1-hour pairs list P3-0240: the uncompressed large tables stay on the cloud disk; the repository holds their .csv.gz copies (SHA-256 of the uncompressed files in the run log)
+mt5_bot/runs/P3-0240/tables/luck_by_unit.csv
+mt5_bot/runs/P3-0240/tables/unit_summary.csv
+mt5_bot/runs/P3-0240/tables/unit_zone_rows.csv

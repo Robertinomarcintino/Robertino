@@ -18,13 +18,19 @@ LEVEL "alone" (owner's design, run log D-130 step 4; LEAD'S values D-134 (d), D-
   fill       every unit fills at the close of the signal bar (``fill_at`` signal_close, the owner's definition).
   bar sizes  the entry of roles.py ``bar_sizes``: ml_nn_engine daily only; ict_turtle its published range on M15 and two range variants per larger bar size.
   warm-up    ``roles.test_warmup(short, params, tf_minutes)`` for every component (the figure is printed in the text); the function must exist.
+  settings   ``--settings grid`` (level alone only, EDGE-2, library/exact/EDGE2-SETTINGS.md): every grid indicator with its L x M variants; L = 1, M = 1 is today's unit (same id); writes settings_<ID>.csv
+             (unit_id, default_unit_id, indicator, L, M, params_changed, rounded_note; dropped duplicates at the end). ``default`` (the default) leaves every list byte for byte as before.
 """
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
+import io
 import json
+import math
 import sys
+from fractions import Fraction
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -38,6 +44,7 @@ if str(MT5) not in sys.path:
 from . import units as U  # noqa: E402
 
 LEVELS = ("alone", "pairs")
+SETTINGS = ("default", "grid")
 from . import frames as FR  # noqa: E402
 SIDES = ("both", "long", "short")
 GROUP_A = ("fx_major_minor", "fx_cross", "index", "commodity", "crypto")
@@ -271,9 +278,11 @@ def check_rules_still_match(roles_mod, meta_defaults) -> None:
         raise MakeLevelError("the ict_turtle rebuild has no parameter higher_tf_minutes (D4: range variants)")
 
 
-def variants(spec: Spec, tf: str) -> list:
-    """[(params of the component, variant label)] of a spec on a bar size; [] = not listed on that bar size (D4)."""
+def variants(spec: Spec, tf: str, grid: dict = None) -> list:
+    """[(params of the component, variant label)] of a spec on a bar size; [] = not listed on that bar size (D4). ``grid`` (settings grid): {indicator: kept variants of grid_table}; an indicator not in it keeps today's variants."""
     sh = spec.indicator
+    if grid and sh in grid:
+        return [(dict(e["params"]), e["label"]) for e in grid[sh]]
     if sh in DAILY_ONLY:
         return [({}, "")] if tf == "D1" else []
     if sh == "ict_turtle":
@@ -287,6 +296,81 @@ def variants(spec: Spec, tf: str) -> list:
     if sh == "ict_unicorn":
         return [({"window_from": WINDOW_FROM_VALUE}, "")]
     return [({}, "")]
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------- settings grid (EDGE-2, library/exact/EDGE2-SETTINGS.md; the lead's values)
+GRID_L = ((Fraction(1, 2), "0.5"), (Fraction(1), "1"), (Fraction(2), "2"))
+GRID_M = ((Fraction(2, 3), "2/3"), (Fraction(1), "1"), (Fraction(3, 2), "1.5"))
+# {indicator: (parameters multiplied by L, parameters multiplied by M)}; an indicator that is not here keeps today's variants (defaults only). Whole-number parameters are those whose published default is an int.
+GRID_PARAMS = {
+    "ai_neural_trend": (("ai_speed",), ("atr_mult",)), "ai_st_knn": (("atr_len",), ("factor",)), "alphatrend": (("period",), ("coeff",)), "chandelier": (("length",), ("mult",)),
+    "cm_slingshot": (("slow_len", "fast_len"), ()), "cm_ultima": (("length", "length2"), ()), "hull_suite": (("length",), ()), "ml_adaptive_st": (("atr_len",), ("factor",)),
+    "nw_rqk": (("bandwidth",), ()), "ott": (("length",), ("percent",)), "pattern_scan": (("pivot_left", "pivot_right"), ()), "pivot_st": (("pivot_period",), ("factor",)),
+    "sr_logreg": (("pivot_len",), ()), "supertrend": (("periods",), ("multiplier",)), "tma_overlay": (("len1", "len2", "len3", "len4"), ()), "ut_bot": (("atr_period",), ("key_value",)),
+    "zlma_levels": (("length",), ()),
+}
+GRID_MIN = {}                                                         # {(indicator, parameter): smallest whole value}; default 1 (no rebuild needs 2 at these values: read ott, pivot_st, the Hull users)
+
+
+def _grid_value(ind: str, name: str, default, factor: Fraction, is_m: bool):
+    """(value, note or None) of one parameter times a factor. Whole-number default: nearest whole number by floor(x + 1/2) (half up, not Python's round), at least GRID_MIN (default 1). Float default: plain product."""
+    if factor == 1:
+        return default, None
+    if isinstance(default, int) and not isinstance(default, bool):
+        x = Fraction(default) * factor
+        v = math.floor(x + Fraction(1, 2))
+        mn = GRID_MIN.get((ind, name), 1)
+        notes = []
+        if x.denominator != 1:
+            notes.append("%s %s x %s = %.6g, nearest whole number %d%s" % (name, default, factor, float(x), v, " (whole-number input on the platform)" if is_m else ""))
+        if v < mn:
+            notes.append("%s raised to the minimum %d" % (name, mn))
+            v = mn
+        return int(v), "; ".join(notes) or None
+    return float(default) * factor.numerator / factor.denominator, None
+
+
+def grid_variants_of(ind: str, defaults: dict) -> tuple:
+    """(kept, dropped) of one grid indicator. kept: [{"L", "M", "label", "params" (changed values only), "note", "default"}] in the order (1, 1) first, then smaller L, then smaller M; dropped: [{"L", "M", "same_as_L", "same_as_M", "reason"}]
+    for a variant whose parameters equal an earlier one after rounding (the earlier one is kept)."""
+    lnames, mnames = GRID_PARAMS[ind]
+    ms = GRID_M if mnames else ((Fraction(1), None),)
+    order = [(l, m) for l in GRID_L for m in ms]
+    order.sort(key=lambda lm: (not (lm[0][0] == 1 and lm[1][0] == 1), lm[0][0], lm[1][0]))
+    kept, dropped, seen = [], [], {}
+    for (lf, ll), (mf, ml) in order:
+        params, notes = {}, []
+        for names, fac, is_m in ((lnames, lf, False), (mnames, mf, True)):
+            for nm in names:
+                v, note = _grid_value(ind, nm, defaults[nm], fac, is_m)
+                if v != defaults[nm]:
+                    params[nm] = v
+                if note:
+                    notes.append(note)
+        key = U.canonical(params)
+        lab = "L=%s" % ll + (" M=%s" % ml if ml else "")
+        if key in seen:
+            o = seen[key]
+            dropped.append({"L": ll, "M": ml or "", "same_as_L": o["L"], "same_as_M": o["M"], "reason": "the same parameters as %s after rounding (%s); the earlier one in the order (L = 1 and M = 1 first, then smaller L, then smaller M) is kept" % (o["label"], json.dumps(params, sort_keys=True))})
+            continue
+        e = {"L": ll, "M": ml or "", "label": lab, "params": params, "note": "; ".join(notes), "default": lf == 1 and mf == 1}
+        seen[key] = e
+        kept.append(e)
+    return kept, dropped
+
+
+def grid_table(meta_defaults) -> tuple:
+    """({indicator: kept}, [dropped rows with the indicator]) for every grid indicator; the defaults come from the rebuild's META at run time."""
+    kept, dropped = {}, []
+    for ind in sorted(GRID_PARAMS):
+        d = meta_defaults(ind)
+        lnames, mnames = GRID_PARAMS[ind]
+        for nm in lnames + mnames:
+            if nm not in d or isinstance(d[nm], bool) or not isinstance(d[nm], (int, float)):
+                raise MakeLevelError("settings grid: %s has no numeric parameter %r in its rebuild (META defaults); no substitute is invented" % (ind, nm))
+        kept[ind], dr = grid_variants_of(ind, d)
+        dropped += [dict(x, indicator=ind) for x in dr]
+    return kept, dropped
 
 
 def unit_dict(spec: Spec, instrument: str, tf: str, params: dict, warmup: int) -> dict:
@@ -480,8 +564,32 @@ def own_setup_id(d: dict, sides: str) -> str:
     return "S" + U.sha256_text("%s|sides-list|%s" % (base, sides))[:12]
 
 
+SETTINGS_COLUMNS = ("unit_id", "default_unit_id", "indicator", "L", "M", "params_changed", "rounded_note")
+
+
+def settings_side_table(units, grid_rows, grid_def_id, grid_dropped, grid) -> tuple:
+    """(rows, csv text) of the side table of a grid list: one row per unit (in the list's order), then one row per dropped variant (empty unit_id). params_changed = the component's explicit values (JSON)."""
+    rows = []
+    for x in units:
+        u = x[3]
+        key, sym, tf, fid, vlabel, ge = grid_rows[u.unit_id]
+        ind = x[2].indicator
+        dflt = grid_def_id.get((key, sym, tf, fid, vlabel if ge is None else ""), "")
+        if ge is None:                                                    # defaults only: the unit is its own default (ict_turtle keeps its range variants)
+            rows.append([u.unit_id, dflt, ind, "1", "1" if ind not in GRID_PARAMS else "", "{}", "defaults only"])
+        else:
+            rows.append([u.unit_id, dflt, ind, ge["L"], ge["M"], json.dumps(ge["params"], sort_keys=True), ge["note"]])
+    for d in grid_dropped:
+        rows.append(["", "", d["indicator"], d["L"], d["M"], "{}", "DROPPED, no unit: " + d["reason"]])
+    out = io.StringIO()
+    w = csv.writer(out, lineterminator="\n")
+    w.writerow(SETTINGS_COLUMNS)
+    w.writerows(rows)
+    return rows, out.getvalue()
+
+
 def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test_warmup=None, meta_defaults=None, universe=None, afford=None, bars_file_exists=None, same_as=None, charts=None,
-               only_tf: str = None, only_track: str = None, track_of=None, has_history=None, sides: str = "both", frames: str = "base", entry_mode: dict = None, htf_filter: bool = False) -> dict:
+               only_tf: str = None, only_track: str = None, track_of=None, has_history=None, sides: str = "both", frames: str = "base", entry_mode: dict = None, htf_filter: bool = False, settings: str = "default") -> dict:
     """Pure function (the CLI writes the files): returns {"json_text", "md_text", "units", "counts", ...}. Every argument after addendum_id is an injection point for tests; the defaults read the project."""
     if level not in LEVELS:
         raise MakeLevelError("level %r unknown (known: %s)" % (level, ", ".join(LEVELS)))
@@ -510,6 +618,12 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
         raise MakeLevelError("entry mode: %s" % e)
     if htf_filter and level != "pairs":
         raise MakeLevelError("--htf-filter belongs to level pairs")
+    if settings not in SETTINGS:
+        raise MakeLevelError("settings %r unknown (known: %s)" % (settings, ", ".join(SETTINGS)))
+    grid_on = settings == "grid"
+    if grid_on and level != "alone":
+        raise MakeLevelError("--settings grid belongs to level alone (EDGE-2): level %s is refused" % level)
+    grid, grid_dropped = grid_table(meta_defaults) if grid_on else ({}, [])
     if sides not in SIDES:
         raise MakeLevelError("sides %r unknown (known: %s)" % (sides, ", ".join(SIDES)))
     if sides != "both":
@@ -584,6 +698,7 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
     not_listed += same_notes
     # ---- units per chart
     units, table, warm, spec_counts, wcache = [], {}, {}, {}, {}
+    grid_def_id, grid_rows = {}, {}                                          # settings grid: id of the L = 1, M = 1 unit per (spec, chart, frame); side-table row per unit id
     frame_of, frame_counts = {}, {}
     seen_sig, dup_notes = {}, []
     order = {sp.key: i for i, sp in enumerate(kept)}
@@ -643,7 +758,7 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
                             warm.setdefault((a.indicator, tfa, la), wa)
             continue
         for sp in kept:
-            vs = variants(sp, tf)
+            vs = variants(sp, tf, grid)
             if not vs:
                 continue
             for params, vlabel in vs:
@@ -660,12 +775,20 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
                         d["setup_id"] = own_setup_id(d, sides)
                     sig = _canon_signature(d)
                     fsuf = "" if fid in (FR.BASE_ID, FR.OWN_ID) else " (frame %s)" % fid
+                    u = None
+                    if grid_on:
+                        u = U.Unit.from_dict(d)
+                        ge = next((e for e in grid.get(sp.indicator, ()) if e["label"] == vlabel), None)       # None: defaults only (ict_turtle, ict_unicorn, ml_nn_engine, pro_scalper)
+                        if ge is None or ge["default"]:
+                            grid_def_id[(sp.key, sym, tf, fid, vlabel if ge is None else "")] = u.unit_id
                     if (sym, tf, sig) in seen_sig:
                         prev = seen_sig[(sym, tf, sig)]
                         dup_notes.append({"indicator": sp.indicator, "item": "%s '%s' on %s %s%s" % (sp.role, sp.label, sym, tf, fsuf), "reason": "same unit as '%s' (identical entry, exit block and component)" % prev})
                         continue
                     seen_sig[(sym, tf, sig)] = "%s '%s'%s" % (sp.role, sp.label, fsuf)
-                    u = U.Unit.from_dict(d)
+                    u = u or U.Unit.from_dict(d)
+                    if grid_on:
+                        grid_rows[u.unit_id] = (sp.key, sym, tf, fid, vlabel, ge)
                     frame_of[u.unit_id] = fid
                     frame_counts[fid] = frame_counts.get(fid, 0) + 1
                     units.append((order[sp.key], vlabel + ("" if not fsuf else "|" + fid), sp, u, w))
@@ -680,7 +803,7 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
     if frames != "base":                                                   # the frame id of every unit (documentation; the rules carry the frame, nothing reads this field)
         for ud in uds:
             ud["frame"] = frame_of[ud["unit_id"]]
-    header = {"schema": U.SCHEMA, "list_id": "p3_exact_%s_group%s_%s%s%s%s" % (level, group, "%s_" % only_tf if only_tf else "", "%s_" % only_track if only_track else "", ("%sonly_" % sides if sides != "both" else "") + ("frames%s_" % frames if frames != "base" else "") + ("pb%g_%d_%s_" % (em["level"], em["wait"], em["trigger"]) if em else "") + ("htffilter_" if htf_filter else ""), addendum_id), "level": level,
+    header = {"schema": U.SCHEMA, "list_id": "p3_exact_%s_group%s_%s%s%s%s" % (level, group, "%s_" % only_tf if only_tf else "", "%s_" % only_track if only_track else "", ("%sonly_" % sides if sides != "both" else "") + ("frames%s_" % frames if frames != "base" else "") + ("pb%g_%d_%s_" % (em["level"], em["wait"], em["trigger"]) if em else "") + ("htffilter_" if htf_filter else "") + ("settingsgrid_" if grid_on else ""), addendum_id), "level": level,
               "addendum": str(addendum_id), "group": group,
               "n_units": len(uds), "units": uds}
     if sides != "both":
@@ -689,6 +812,8 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
         header["frames"] = frames
     if em:
         header["entry_mode"] = em
+    if grid_on:
+        header["settings"] = "grid"
     if htf_filter:
         header["htf_filter"] = dict(HTF_OF)
         if no_htf or no_htf_afford:
@@ -711,6 +836,11 @@ def make_level(level: str, group: str, addendum_id: str, *, roles_mod=None, test
     except Exception:                                                     # noqa: BLE001 - a stand-in roles module has no file
         res["roles_sha256"] = "stand-in (no file)"
     res["specs"] = kept if level != "pairs" else []
+    res["settings"] = settings
+    res["grid"], res["grid_dropped"] = grid, grid_dropped
+    res["settings_csv"] = None
+    if grid_on:
+        res["settings_rows"], res["settings_csv"] = settings_side_table(units, grid_rows, grid_def_id, grid_dropped, grid)
     res["md_text"] = companion_text(level, group, addendum_id, res, roles_mod)
     return res
 
@@ -755,6 +885,20 @@ def companion_text(level: str, group: str, addendum_id: str, res: dict, roles_mo
           "- Bar sizes (roles.py bar_sizes): ml_nn_engine daily only; ict_turtle its published range (60 minutes) on M15 and two ranges on each larger bar size (H1: 240 and 1440 minutes; H4: 1440 and 10080; D1: 10080 and 43200), each its own unit with higher_tf_minutes in the component. ict_turtle and ict_unicorn carry window_from = first_ready in their component settings (the test setting of roles.py).",
           "- Warm-up bars per component come from roles.test_warmup(indicator, parameters, bar size in minutes) at the time the list was made; events on bars up to and including that index are discarded.",
           "- Charts: universe rows of the long and recent tracks that are not duplicate_contract; group A = %s; a chart is listed when the programme's affordability flag of the bar size is True (M15: the H1 flag and an M15 bars file)." % ", ".join(GROUP_A), ""]
+    if res.get("settings", "default") == "grid":
+        L += ["## Settings grid (EDGE-2, library/exact/EDGE2-SETTINGS.md; the lead's values)", "",
+              "- Settings mode: grid. Every indicator with a row in the table of that text is listed with each combination of L in {0.5, 1, 2} (main length parameter(s) x L) and M in {2/3, 1, 1.5} (main multiplier x M); an indicator without an M column gets L only. L = 1 and M = 1 is the published default and has exactly the unit (and unit id) of the list without this option; the other variants carry their changed parameters explicitly.",
+              "- Whole numbers: floor(x + 1/2), at least 1 (no rebuild needs 2 at these values); a whole-number input (published default an int: pivot_st factor, ut_bot key_value) takes the nearest whole number of the product of M. Of two variants with the same parameters after rounding the first in the order (L = 1, M = 1, then smaller L, then smaller M) is kept. Side table: settings_%s.csv (one row per unit; dropped variants at the end with an empty unit_id)." % addendum_id,
+              "- ict_turtle (its range variants per bar size, as today), ict_unicorn, ml_nn_engine and pro_scalper: defaults only.", ""]
+        gl = []
+        for ind in sorted(res["grid"]):
+            gl.append([ind, len(res["grid"][ind]), ", ".join(e["label"] for e in res["grid"][ind])])
+        L += _table(gl, ["indicator", "variants", "kept (L, M)"]) + [""]
+        if res["grid_dropped"]:
+            L += ["Dropped (same parameters after rounding):", ""] + ["- %s L=%s M=%s: %s" % (d["indicator"], d["L"], d["M"] or "-", d["reason"]) for d in res["grid_dropped"]] + [""]
+        nts = sorted({(ind, e["label"], e["note"]) for ind, es in res["grid"].items() for e in es if e["note"]})
+        if nts:
+            L += ["Rounding notes:", ""] + ["- %s %s: %s" % x for x in nts] + [""]
     if res.get("sides", "both") != "both":
         sd = res["sides"]
         op = "sell" if sd == "long" else "buy"
@@ -914,11 +1058,12 @@ def main(argv=None) -> int:
     ap.add_argument("--pb-wait", type=int, default=5, help="pullback: waiting window in candles after the signal candle (default 5)")
     ap.add_argument("--pb-trigger", default="close_back", choices=("close_back", "touch"), help="pullback: close_back (default) | touch (limit order at the level)")
     ap.add_argument("--htf-filter", action="store_true", help="level pairs only: the direction filter A is computed on the next larger bar size (M15 -> H1, H1 -> H4, H4 -> D1); D1 charts are left out")
+    ap.add_argument("--settings", default="default", choices=SETTINGS, help="default (the published settings; the list is byte for byte as without this option) | grid (level alone only: the settings grid of EDGE2-SETTINGS.md; writes settings_<ID>.csv)")
     ap.add_argument("--track", default=None, choices=("long", "recent"), help="only the instruments of this history track (their zones differ)")
     a = ap.parse_args(argv)
     try:
         em_arg = {"mode": "pullback", "level": a.pb_level, "wait": a.pb_wait, "trigger": a.pb_trigger} if a.entry == "pullback" else None
-        res = make_level(a.level, a.group, a.addendum_id, only_tf=a.tf, only_track=a.track, sides=a.sides, frames=a.frames, has_history=discovery_history_exists, entry_mode=em_arg, htf_filter=a.htf_filter)
+        res = make_level(a.level, a.group, a.addendum_id, only_tf=a.tf, only_track=a.track, sides=a.sides, frames=a.frames, has_history=discovery_history_exists, entry_mode=em_arg, htf_filter=a.htf_filter, settings=a.settings)
     except MakeLevelError as e:
         print("make_level: %s" % e, file=sys.stderr)
         return 2
@@ -927,6 +1072,8 @@ def main(argv=None) -> int:
     pj, pm = out / ("units_%s.json" % a.addendum_id), out / ("units_%s.md" % a.addendum_id)
     pj.write_bytes(res["json_text"].encode("utf-8"))
     pm.write_bytes(res["md_text"].encode("utf-8"))
+    if res.get("settings_csv") is not None:
+        (out / ("settings_%s.csv" % a.addendum_id)).write_bytes(res["settings_csv"].encode("utf-8"))
     sha = hashlib.sha256(pj.read_bytes()).hexdigest()
     print("units %d  charts %d  %s" % (len(res["units"]), len(res["charts"]), pj))
     print("sha256 %s" % sha)

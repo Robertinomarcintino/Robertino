@@ -289,14 +289,19 @@ def compute(run_dir, list_path, footer, spill_dir=None, chunk: int = 2_000_000):
     f["large_trades"] = f["n_large"]
     f = f[["inst", "zone", "side_name", "trades", "mean_r", "median_r", "large_trades"]]
     fm = f[f["trades"] >= 1000].pivot_table(index=["inst", "side_name"], columns="zone", values="mean_r")
-    fm = fm.dropna()
-    all_pos = fm[(fm > 0).all(axis=1)]
+    missing_zones = [z for z in (1, 2, 3) if z not in fm.columns]          # no group has 1,000 trades in that zone: the pivot has no column for it, and no group can qualify (dropna alone would keep groups with zone 1 only)
+    if missing_zones:
+        all_pos_txt = "none: no instrument and side has 1,000 trades or more in zone %s, so none can be positive in all three zones" % " or ".join(str(z) for z in missing_zones)
+    else:
+        fm = fm.dropna()
+        all_pos = fm[(fm > 0).all(axis=1)]
+        all_pos_txt = all_pos.round(4).to_string()
     txt = ["A  units against their own random comparison", a.round(4).to_string(index=False), "", "B  by side", b1.round(4).to_string(index=False), "", "B  by exit reason",
            b2.round(4).to_string(index=False), "", "B  by side and exit reason", b3.round(4).to_string(index=False), "", "C  time to stop", c.round(4).to_string(index=False), "",
            "D  by frame", d.round(4).to_string(index=False), "", "E  results of %g R and more in size, by zone and side" % LARGE_R, e1.round(4).to_string(index=False), "",
            "E  the same by zone and instrument (10 largest sums in size)", e2.reindex(e2["sum_r"].abs().sort_values(ascending=False).index).head(10).round(2).to_string(index=False), "",
            "F  instrument and side with a positive pooled mean R in all three zones (1,000 trades and more per zone and side; a description of all setups together, not a tested setup)",
-           all_pos.round(4).to_string(), "", footer]
+           all_pos_txt, "", footer]
     tables = {"_A_units_against_random.csv": a, "_B_by_side.csv": b1, "_B_by_exit_reason.csv": b2, "_B_by_side_and_exit_reason.csv": b3, "_C_time_to_stop.csv": c, "_D_by_frame.csv": d,
               "_E_large_results_by_side.csv": e1, "_E_large_results_by_instrument.csv": e2, "_F_by_instrument_and_side.csv": f}
     return tables, "\n".join(txt) + "\n", st["n_rows"]

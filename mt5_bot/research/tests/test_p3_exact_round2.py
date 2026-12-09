@@ -315,7 +315,7 @@ def test_the_command_line_has_no_option_for_a_marker_folder(tmp_path):
     import inspect
     src = inspect.getsource(RL.main)
     parser_opts = re.findall(r'add_argument\("(--[a-z0-9-]+)"', src)
-    assert sorted(parser_opts) == sorted(["--units", "--sha256", "--period", "--addendum-id", "--run-id", "--run-prefix", "--n-sets", "--luck-share", "--big-root", "--classified-trades-only", "--table-parts", "--compact-registry", "--merged-max-mb", "--include-financing", "--smoke", "--workers", "--rehearse"])
+    assert sorted(parser_opts) == sorted(["--units", "--sha256", "--period", "--addendum-id", "--run-id", "--run-prefix", "--n-sets", "--luck-share", "--big-root", "--classified-trades-only", "--table-parts", "--compact-registry", "--merged-max-mb", "--include-financing", "--smoke", "--workers", "--rehearse", "--from", "--stress-trades"])
     assert not [o for o in parser_opts if "marker" in o or "gate" in o or "state" in o]
     with pytest.raises(SystemExit):
         RL.main(["--units", "x", "--sha256", "y", "--marker-dir", str(tmp_path)])

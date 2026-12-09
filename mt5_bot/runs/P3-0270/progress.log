@@ -50,3 +50,4 @@
 22:33:28 group 45/46 XAUGBP M15 - done: 2676 units (0 classified, 0 errors, 391s); units done 120420/123096, about 157 s left
 22:42:46 group 46/46 XAUUSD M15 - done: 2676 units (0 classified, 0 errors, 526s); units done 123096/123096, about 0 s left
 23:51:24 run P3-0270 CONTINUED (smoke=False), 123096 units in 46 groups, workers 4, list f1a1a7add335117d
+23:51:43 reusing 46 complete group(s), 0 to compute

@@ -13,3 +13,21 @@
 20:49:58 group 12/46 EURAUD M15 - done: 2676 units (0 classified, 0 errors, 635s); units done 32112/123096, about 7791 s left
 20:50:56 run P3-0270 CONTINUED (smoke=False), 123096 units in 46 groups, workers 4, list f1a1a7add335117d
 20:51:00 reusing 12 complete group(s), 34 to compute
+21:04:25 group 13/46 EURJPY M15 - done: 2676 units (0 classified, 0 errors, 689s); units done 34788/123096, about 26564 s left
+21:04:32 group 14/46 EURCAD M15 - done: 2676 units (0 classified, 0 errors, 690s); units done 37464/123096, about 12980 s left
+21:05:08 group 15/46 EURGBP M15 - done: 2676 units (0 classified, 0 errors, 717s); units done 40140/123096, about 8759 s left
+21:05:13 group 16/46 EURCHF M15 - done: 2676 units (0 classified, 0 errors, 727s); units done 42816/123096, about 6395 s left
+21:11:07 group 17/46 FRA40 M15 - done: 2676 units (0 classified, 0 errors, 299s); units done 45492/123096, about 6996 s left
+21:16:44 group 18/46 EURNZD M15 - done: 2676 units (0 classified, 0 errors, 626s); units done 48168/123096, about 7202 s left
+21:17:06 group 19/46 EURUSD M15 - done: 2676 units (0 classified, 0 errors, 637s); units done 50844/123096, about 6038 s left
+21:17:11 group 20/46 GBPAUD M15 - done: 2676 units (0 classified, 0 errors, 608s); units done 53520/123096, about 5104 s left
+21:22:23 group 21/46 GBPCAD M15 - done: 2676 units (0 classified, 0 errors, 562s); units done 56196/123096, about 5229 s left
+21:28:38 group 22/46 GBPCHF M15 - done: 2676 units (0 classified, 0 errors, 603s); units done 58872/123096, about 5419 s left
+21:28:57 group 23/46 GBPJPY M15 - done: 2676 units (0 classified, 0 errors, 604s); units done 61548/123096, about 4760 s left
+21:28:58 group 24/46 GBPNZD M15 - done: 2676 units (0 classified, 0 errors, 597s); units done 64224/123096, about 4176 s left
+21:33:30 group 25/46 GBPUSD M15 - done: 2676 units (0 classified, 0 errors, 557s); units done 66900/123096, about 4118 s left
+21:36:05 group 26/46 GER40 M15 - done: 2676 units (0 classified, 0 errors, 389s); units done 69576/123096, about 3864 s left
+21:36:57 group 27/46 HK50 M15 - done: 2676 units (0 classified, 0 errors, 406s); units done 72252/123096, about 3492 s left
+21:40:24 group 28/46 JPN225 M15 - done: 2676 units (0 classified, 0 errors, 592s); units done 74928/123096, about 3335 s left
+21:42:42 group 29/46 NAS100 M15 - done: 2676 units (0 classified, 0 errors, 454s); units done 77604/123096, about 3101 s left
+21:48:33 run P3-0270 CONTINUED (smoke=False), 123096 units in 46 groups, workers 4, list f1a1a7add335117d

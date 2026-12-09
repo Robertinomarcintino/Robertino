@@ -1,0 +1,4 @@
+00:30:05 run P3-0245 started (smoke=False), 3816 units in 53 groups, workers 1, list daa6d4003d839438
+00:30:27 group 1/53 AUDCAD D1 - done: 72 units (0 classified, 0 errors, 21s); units done 72/3816, about 1120 s left
+00:30:37 group 2/53 AUDCHF D1 - done: 72 units (0 classified, 0 errors, 10s); units done 144/3816, about 818 s left
+00:30:48 group 3/53 AUDJPY D1 - done: 72 units (0 classified, 0 errors, 11s); units done 216/3816, about 714 s left

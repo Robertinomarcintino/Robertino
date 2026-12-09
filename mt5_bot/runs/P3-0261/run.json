@@ -7,6 +7,22 @@
   "export_name": "mt5bot_export",
   "cost_model": "cm-mt5-0.1",
   "git_commit": "a5293e00b4b7e304cc9117b1b5e75bc735471720",
-  "status": "running",
-  "outputs": []
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/wf02_picks_P3-0261_D1.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/wf02_years_P3-0261_D1.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/wf02_picks_P3-0261_H4.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/wf02_years_P3-0261_H4.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/wf02_picks_P3-0261_H1.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/wf02_years_P3-0261_H1.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/wf02_summary_P3-0261.csv"
+  ],
+  "finished_utc": "2026-12-09T14:37:55Z",
+  "notes": {
+    "counted": false,
+    "candles_read": false,
+    "frozen_sha256": "daf6c4909582a6a426924490c75a3f3aeebb7e582c15636107dc6325628af48d",
+    "caches_checked": 10,
+    "wall_seconds": 16.1
+  }
 }

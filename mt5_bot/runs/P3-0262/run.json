@@ -1,0 +1,12 @@
+{
+  "run_id": "P3-0262",
+  "started_utc": "2026-12-09T14:45:57Z",
+  "script": "research/p3_exact_audit/edge1_conditions.py",
+  "arguments": [],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "2cdbe73b76866aece11d52181ec6ac58bf2deabf",
+  "status": "running",
+  "outputs": []
+}

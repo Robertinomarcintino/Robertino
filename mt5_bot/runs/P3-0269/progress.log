@@ -1,1 +1,20 @@
 19:11:24 run P3-0269 started (smoke=False), 124568 units in 46 groups, workers 4, list 5a89c6343acf31c8
+19:14:25 group 1/46 AUDJPY H1 - done: 2708 units (0 classified, 0 errors, 152s); units done 2708/124568, about 8168 s left
+19:14:28 group 2/46 AUDNZD H1 - done: 2708 units (0 classified, 0 errors, 152s); units done 5416/124568, about 4044 s left
+19:14:32 group 3/46 AUDCAD H1 - done: 2708 units (0 classified, 0 errors, 152s); units done 8124/124568, about 2693 s left
+19:14:33 group 4/46 AUDCHF H1 - done: 2708 units (0 classified, 0 errors, 153s); units done 10832/124568, about 1986 s left
+19:16:52 group 5/46 AUS200 H1 - done: 2708 units (0 classified, 0 errors, 118s); units done 13540/124568, about 2691 s left
+19:17:13 group 6/46 AUDUSD H1 - done: 2708 units (0 classified, 0 errors, 133s); units done 16248/124568, about 2329 s left
+19:17:21 group 7/46 CADCHF H1 - done: 2708 units (0 classified, 0 errors, 133s); units done 18956/124568, about 1991 s left
+19:18:02 group 8/46 BTCUSD H1 - done: 2708 units (0 classified, 0 errors, 173s); units done 21664/124568, about 1893 s left
+19:18:48 group 9/46 ETCUSD H1 - done: 2708 units (0 classified, 0 errors, 69s); units done 24372/124568, about 1825 s left
+19:19:21 group 10/46 CADJPY H1 - done: 2708 units (0 classified, 0 errors, 120s); units done 27080/124568, about 1719 s left
+19:19:50 group 11/46 CHFJPY H1 - done: 2708 units (0 classified, 0 errors, 125s); units done 29788/124568, about 1610 s left
+19:20:40 group 12/46 EURAUD H1 - done: 2708 units (0 classified, 0 errors, 125s); units done 32496/124568, about 1577 s left
+19:21:32 group 13/46 EURCAD H1 - done: 2708 units (0 classified, 0 errors, 132s); units done 35204/124568, about 1544 s left
+19:22:06 group 14/46 EURCHF H1 - done: 2708 units (0 classified, 0 errors, 132s); units done 37912/124568, about 1468 s left
+19:22:34 group 15/46 EURGBP H1 - done: 2708 units (0 classified, 0 errors, 131s); units done 40620/124568, about 1386 s left
+19:23:14 group 16/46 EURJPY H1 - done: 2708 units (0 classified, 0 errors, 125s); units done 43328/124568, about 1331 s left
+19:24:07 group 17/46 FRA40 H1 - done: 2708 units (0 classified, 0 errors, 77s); units done 46036/124568, about 1303 s left
+19:24:19 group 18/46 EURNZD H1 - done: 2708 units (0 classified, 0 errors, 134s); units done 48744/124568, about 1206 s left
+19:24:56 group 19/46 EURUSD H1 - done: 2708 units (0 classified, 0 errors, 137s); units done 51452/124568, about 1154 s left

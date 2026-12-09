@@ -1,1 +1,3 @@
 00:02:20 run P3-0243 started (smoke=False), 50232 units in 39 groups, workers 2, list 01fc985117f4de30
+01:06:46 group 1/39 AUDCHF M15 - done: 1288 units (0 classified, 0 errors, 3525s); units done 1288/50232, about 146904 s left
+01:07:28 group 2/39 AUDCAD M15 - done: 1288 units (0 classified, 0 errors, 3562s); units done 2576/50232, about 72309 s left

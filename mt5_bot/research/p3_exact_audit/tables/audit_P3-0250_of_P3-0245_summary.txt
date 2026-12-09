@@ -1,0 +1,53 @@
+audited_run: P3-0245
+counted: False
+trades_file_sha256: a0cd6909bc11b6f4859ce7a1d0633be515be984e08b5cf5f8aab8f2e93714ed6
+unit_list_sha256: daa6d4003d839438986a075afbde5535b807d833ae51f52da833422d84482f37
+part1_checks: 44
+part1_trades_checked_largest_check: 275485
+part1_not_as_expected_total: 0
+part2 | comparison | units: 3816
+part2 | comparison | stored trades compared: 275485
+part2 | comparison | trades of the audit: 275485
+part2 | comparison | same in every field: 275485
+part2 | comparison | stored trade missing in the audit: 0
+part2 | comparison | audit trade missing in the stored file: 0
+part2 | comparison | side differs: 0
+part2 | comparison | exit candle differs: 0
+part2 | comparison | exit reason differs: 0
+part2 | comparison | fill differs: 0
+part2 | comparison | stop distance differs: 0
+part2 | comparison | exit price differs: 0
+part2 | comparison | R differs: 0
+part2 | entry arrays | entries derived here (marks, flip, pair gate): 3763
+part2 | entry arrays | of them equal to the engine's event arrays: 3763
+part2 | entry arrays | entries taken from the engine (zone, any): 53
+part2 | entry arrays | warm-up end derived here: 3816
+part2 | entry arrays | of them equal to the engine's: 3816
+part2 | signals while flat that opened no trade, by reason | side not traded by the setup: 0
+part2 | signals while flat that opened no trade, by reason | signal on the last candle of the data: 146
+part2 | signals while flat that opened no trade, by reason | ATR not defined: 113
+part2 | signals while flat that opened no trade, by reason | entry-hour spread test not met at the close: 0
+part2 | signals while flat that opened no trade, by reason | own stop level missing: 14295
+part2 | signals while flat that opened no trade, by reason | own stop level on the wrong side: 60
+part2 | signals while flat that opened no trade, by reason | own target level missing: 0
+part2 | signals while flat that opened no trade, by reason | own target level on the wrong side: 0
+part2 | pullback wait counters of the audit | waits started: 583788
+part2 | pullback wait counters of the audit | missed: 142517
+part2 | pullback wait counters of the audit | cancelled: 129259
+part2 | pullback wait counters of the audit | restarted: 35011
+part2 | pullback wait counters of the audit | open at the end of the data: 170
+part3 | unit_zones: 11448
+part3 | unit_zones_with_trades: 9920
+part3 | trade_count_differs: 0
+part3 | mean_r_largest_abs_difference: 4.989999999871486e-05
+part3 | weekly_t_compared: 6627
+part3 | weeks_counted_differ: 0
+part3 | weekly_t_differs_by_more_than_1e-4: 27
+part3 | of_them_with_abs_t_below_10: 0
+part3 | weekly_t_defined_on_one_side_only: 0
+part3 | zone_pass_flag_differs: 0
+part3 | zone_passes_recomputed_z1_z2_z3: [7, 1, 1]
+part3 | units: 3816
+part3 | units_classified_recomputed: 0
+wall_seconds: 70.2
+run P3-0250 | data 8c1cdac9326c644a | zone-1 candles only (parts 1, 2); stored trades of zones 1 to 3 (part 3) | cost model cm-mt5-0.1 | 2026-12-09

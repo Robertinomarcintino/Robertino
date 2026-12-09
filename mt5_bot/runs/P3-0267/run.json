@@ -16,6 +16,25 @@
   "export_name": "mt5bot_export",
   "cost_model": "cm-mt5-0.1",
   "git_commit": "fd188940db6db56cab217f53af4c189e767aae95",
-  "status": "running",
-  "outputs": []
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/focus1_picks_P3-0267_H4.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/focus1_picks_nofilter_P3-0267_H4.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/focus1_finalists_P3-0267_H4.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/focus1_charts_P3-0267_H4.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/focus1_financing_P3-0267_H4.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/focus1_picks_P3-0267_H1.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/focus1_picks_nofilter_P3-0267_H1.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/focus1_finalists_P3-0267_H1.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/focus1_charts_P3-0267_H1.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/focus1_financing_P3-0267_H1.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/focus1_summary_P3-0267.csv"
+  ],
+  "finished_utc": "2026-12-09T18:11:13Z",
+  "notes": {
+    "counted": false,
+    "candles_read": "discovery only",
+    "frozen_sha256": "620f99cee226575f3c9e12b05c531084c049321b4a1f347c3e8e8edb822012a7",
+    "wall_seconds": 30.6
+  }
 }

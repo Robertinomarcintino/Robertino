@@ -1,0 +1,4 @@
+# run P3-0267 | data 8c1cdac9326c644a | zone-1 trades of FOCUS-1 discovery runs and discovery candles (up to 2018-12-31); net R with financing; FOCUS1 sha 620f99cee226575f | cost model cm-mt5-0.1 | 2026-12-09
+bar,chart,year,filters,filter_learn_t,units_eligible,pick,learn_t,learn_trades,test_trades,test_mean_r,test_sum_r
+H4,USDJPY,2014,trend any / vol HIGH / hours any,2.6059418178346467,50,Sc5770a03af16|USDJPY|H4,2.6465402937432145,148,65,0.173231997158839,11.260079815324534
+H4,USDJPY,2015,trend any / vol any / hours any,3.686147216721393,541,S397269901cc0|USDJPY|H4,4.308482962636986,245,97,-0.09526221606450627,-9.240434958257108

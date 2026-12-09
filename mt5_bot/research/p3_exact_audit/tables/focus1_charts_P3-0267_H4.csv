@@ -1,0 +1,3 @@
+# run P3-0267 | data 8c1cdac9326c644a | zone-1 trades of FOCUS-1 discovery runs and discovery candles (up to 2018-12-31); net R with financing; FOCUS1 sha 620f99cee226575f | cost model cm-mt5-0.1 | 2026-12-09
+chart,wf_trades,wf_mean_r,wf_weekly_t,wf_sum_r
+USDJPY,162,0.01246694356214459,0.12956375609752988,2.0196448570674237

@@ -1,0 +1,16 @@
+# run P3-0257 | data 8c1cdac9326c644a | stored unit-zone rows of the 13 finished lists only; no candle read | cost model cm-mt5-0.1 | 2026-12-09
+list,run,what,units,enough_trades_all_three,profitable_at_least_one_zone,profitable_all_three_zones,profitable_all_three_and_t2_in_one_zone_or_more,classified_all_three_passed
+EX01,P3-0201,"each indicator alone, daily, long history",3816,1150,1439,74,1,0
+EX02,P3-0208,"alone, 4-hour, long",3010,1711,1405,107,7,0
+EX03,P3-0214,"alone, 1-hour, long",2870,2326,1151,112,7,0
+EX04,P3-0212,"alone, 4-hour, recent",700,198,330,22,2,0
+EX05,P3-0213,"alone, 1-hour, recent",210,130,95,1,0,0
+EX09,P3-0232,"alone, 15-minute, recent",198,164,45,1,0,0
+EX06,P3-0219,"alone, daily, buys only",3816,533,1195,119,26,0
+EX07,P3-0220,"alone, daily, sells only",3710,529,807,7,0,0
+PX01,P3-0229,"pairs, daily",79977,8785,21035,606,37,0
+PX02,P3-0237,"pairs, 4-hour",61490,26156,26132,1776,105,0
+PX03,P3-0240,"pairs, 1-hour",58630,41813,23711,2003,140,0
+PB01,P3-0245,"alone, daily, pullback entry (lead's values)",3816,562,1065,28,1,0
+XS01,P3-0249,"alone, daily, structure exit",12932,2465,4452,168,8,0
+total,,,235175,86522,82862,5024,334,0

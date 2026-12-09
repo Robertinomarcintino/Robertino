@@ -1,1 +1,15 @@
 20:04:08 run P3-0270 started (smoke=False), 123096 units in 46 groups, workers 4, list f1a1a7add335117d
+20:18:21 group 1/46 AUDJPY M15 - done: 2676 units (0 classified, 0 errors, 746s); units done 2676/123096, about 38396 s left
+20:18:48 group 2/46 AUDCAD M15 - done: 2676 units (0 classified, 0 errors, 756s); units done 5352/123096, about 19352 s left
+20:18:54 group 3/46 AUDNZD M15 - done: 2676 units (0 classified, 0 errors, 772s); units done 8028/123096, about 12700 s left
+20:19:03 group 4/46 AUDCHF M15 - done: 2676 units (0 classified, 0 errors, 769s); units done 10704/123096, about 9398 s left
+20:28:18 group 5/46 AUS200 M15 - done: 2676 units (0 classified, 0 errors, 486s); units done 13380/123096, about 11890 s left
+20:31:06 group 6/46 AUDUSD M15 - done: 2676 units (0 classified, 0 errors, 635s); units done 16056/123096, about 10786 s left
+20:32:34 group 7/46 CADCHF M15 - done: 2676 units (0 classified, 0 errors, 677s); units done 18732/123096, about 9505 s left
+20:37:19 group 8/46 BTCUSD M15 - done: 2676 units (0 classified, 0 errors, 963s); units done 21408/123096, about 9457 s left
+20:38:45 group 9/46 ETCUSD M15 - done: 2676 units (0 classified, 0 errors, 294s); units done 24084/123096, about 8537 s left
+20:40:31 group 10/46 CADJPY M15 - done: 2676 units (0 classified, 0 errors, 621s); units done 26760/123096, about 7860 s left
+20:44:17 group 11/46 CHFJPY M15 - done: 2676 units (0 classified, 0 errors, 671s); units done 29436/123096, about 7664 s left
+20:49:58 group 12/46 EURAUD M15 - done: 2676 units (0 classified, 0 errors, 635s); units done 32112/123096, about 7791 s left
+20:50:56 run P3-0270 CONTINUED (smoke=False), 123096 units in 46 groups, workers 4, list f1a1a7add335117d
+20:51:00 reusing 12 complete group(s), 34 to compute

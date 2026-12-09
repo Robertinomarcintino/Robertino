@@ -31,3 +31,10 @@
 21:40:24 group 28/46 JPN225 M15 - done: 2676 units (0 classified, 0 errors, 592s); units done 74928/123096, about 3335 s left
 21:42:42 group 29/46 NAS100 M15 - done: 2676 units (0 classified, 0 errors, 454s); units done 77604/123096, about 3101 s left
 21:48:33 run P3-0270 CONTINUED (smoke=False), 123096 units in 46 groups, workers 4, list f1a1a7add335117d
+21:51:43 reusing 29 complete group(s), 17 to compute
+22:02:58 group 30/46 NZDJPY M15 - done: 2676 units (0 classified, 0 errors, 573s); units done 80280/123096, about 10796 s left
+22:03:27 group 31/46 NZDCAD M15 - done: 2676 units (0 classified, 0 errors, 583s); units done 82956/123096, about 5277 s left
+22:03:29 group 32/46 NZDUSD M15 - done: 2676 units (0 classified, 0 errors, 581s); units done 85632/123096, about 3293 s left
+22:03:34 group 33/46 NZDCHF M15 - done: 2676 units (0 classified, 0 errors, 588s); units done 88308/123096, about 2311 s left
+22:13:03 group 34/46 SpotBrent M15 - done: 2676 units (0 classified, 0 errors, 502s); units done 90984/123096, about 3071 s left
+22:13:35 group 35/46 UK100 M15 - done: 2676 units (0 classified, 0 errors, 515s); units done 93660/123096, about 2405 s left

@@ -1,0 +1,4 @@
+zone,setups_matched,trades_new,trades_old,setups_with_trades_in_both,share_higher_mean_r_new,median_change_mean_r,setups_with_enough_trades_new,setups_with_enough_trades_old,setups_with_enough_trades_in_both,share_higher_weekly_t_new_among_enough,median_change_weekly_t_among_enough,setups_mean_r_positive_new,setups_mean_r_positive_old,zone_passed_new,zone_passed_old
+1,3816,276753,538339,3414,0.46690099589923845,-0.0006150000000000322,2010,2471,2010,0.5019900497512437,0.004194500000000045,801,955,7,16
+2,3816,69568,134778,3252,0.43573185731857317,-0.00018999999999991246,902,1500,902,0.4556541019955654,-0.11451450000000002,358,651,1,5
+3,3816,52829,101077,3140,0.44140127388535033,0.0,583,1199,583,0.4957118353344768,-0.018100000000000005,154,331,1,0

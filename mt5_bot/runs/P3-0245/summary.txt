@@ -1,0 +1,25 @@
+run P3-0245   period exact   smoke False   workers 1   entry pullback level 0.5 wait 5 trigger close_back
+unit list sha256 daa6d4003d839438986a075afbde5535b807d833ae51f52da833422d84482f37
+data hash 8c1cdac9326c644a | cost model cm-mt5-0.1
+data 1987-01-01 .. 2025-11-30 (exact)
+
+units listed      3816   (charts: 53)
+units run         3816
+units with error  0 (tables/unit_errors.csv)
+
+units classified  0
+expected by luck  0.000   (D-153, by counting: per unit the product over the three zones of (sets that pass the zone + 1) / (sets + 2), 1000 benchmark sets per unit; sum over units)
+classified minus expected  -0.000
+  bell-shape estimate of D-146, beside it, not the first number (normal shape of the sets' weekly t, I-059): 0.003; counted product of shares 0.000; old joint share 0.001
+  random entries by unit: 0 units of the earlier exit frames (standard stop, own levels, direction and zone exits, entry at the close) keep the earlier benchmark (random candles, the unit's own
+  stop distances in ATR and holding times); 3816 units of a new exit frame or a pullback entry run their random entries through their OWN exit frame with the same kernel, a signal-path exit
+  (opposite signal, state exit, own exit mark) replaced by a bar limit drawn from the unit's own holding times of such exits (all its holding times if it has none; no limit where the frame
+  has no such exit); a zone counts 0 where the unit has too few trades; the zones are taken as independent; the bell-shape number also assumes normal weekly t and leans to the high side with few sets
+benchmark shortfall share  mean 0.0622  max 1.0000   (share of benchmark sets with fewer random trades than the unit made; units with trades only)
+history start: charts whose first prepared bar differs from the discovery preparation: 0; units with no zone-1 bar after the warm-up: 50
+zone of a trade: the zone of its fill time (the close time of the signal bar)
+fill at the signal close: pooled over all taken trades (399150), mean of (next open minus fill close) in R, positive = worse for the trade: 0.0024; share of entries whose next bar does not open at the close time: 0.1671
+
+per-trade file  tables/trades_all_units.csv.gz  sha256 a0cd6909bc11b6f4859ce7a1d0633be515be984e08b5cf5f8aab8f2e93714ed6
+registry rows  /home/user/Robertino/mt5_bot/reports/registry_p3_exact_P3-0245.csv.gz
+wall time 393 s

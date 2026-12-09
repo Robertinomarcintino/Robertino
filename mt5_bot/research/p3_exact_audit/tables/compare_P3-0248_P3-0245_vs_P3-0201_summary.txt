@@ -1,0 +1,21 @@
+P3-0245 against P3-0201, 3816 setups matched by their rules without entry_mode
+
+                                                    0              1              2
+zone                                         1.000000       2.000000       3.000000
+setups_matched                            3816.000000    3816.000000    3816.000000
+trades_new                              276753.000000   69568.000000   52829.000000
+trades_old                              538339.000000  134778.000000  101077.000000
+setups_with_trades_in_both                3414.000000    3252.000000    3140.000000
+share_higher_mean_r_new                      0.466901       0.435732       0.441401
+median_change_mean_r                        -0.000615      -0.000190       0.000000
+setups_with_enough_trades_new             2010.000000     902.000000     583.000000
+setups_with_enough_trades_old             2471.000000    1500.000000    1199.000000
+setups_with_enough_trades_in_both         2010.000000     902.000000     583.000000
+share_higher_weekly_t_new_among_enough       0.501990       0.455654       0.495712
+median_change_weekly_t_among_enough          0.004195      -0.114515      -0.018100
+setups_mean_r_positive_new                 801.000000     358.000000     154.000000
+setups_mean_r_positive_old                 955.000000     651.000000     331.000000
+zone_passed_new                              7.000000       1.000000       1.000000
+zone_passed_old                             16.000000       5.000000       0.000000
+
+run P3-0248 | data 8c1cdac9326c644a | stored unit-zone rows of P3-0245 and P3-0201 only; no candle read | cost model cm-mt5-0.1 | 2026-12-09

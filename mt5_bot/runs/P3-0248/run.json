@@ -1,0 +1,36 @@
+{
+  "run_id": "P3-0248",
+  "started_utc": "2026-12-09T00:39:06Z",
+  "script": "research/p3_exact_audit/compare_entries.py",
+  "arguments": [
+    "runs/P3-0245",
+    "/home/user/exact_lists/PB01a/units_PB01-A-D1-LONG.json",
+    "runs/P3-0201",
+    "/home/user/exact_lists/EX01/units_EX01-A-D1-LONG.json",
+    "entry_mode"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "88efda79b2908475efce29fc88d3a6e1128a171e",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/compare_P3-0248_P3-0245_vs_P3-0201_by_zone.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/compare_P3-0248_P3-0245_vs_P3-0201_by_unit.csv.gz",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/compare_P3-0248_P3-0245_vs_P3-0201_summary.txt"
+  ],
+  "finished_utc": "2026-12-09T00:39:07Z",
+  "notes": {
+    "counted": false,
+    "candles_read": false,
+    "new_run": "P3-0245",
+    "old_run": "P3-0201",
+    "fields_left_out": [
+      "entry_mode"
+    ],
+    "new_list_sha256": "daa6d4003d839438986a075afbde5535b807d833ae51f52da833422d84482f37",
+    "old_list_sha256": "4b941eabd92ee36d029e4270c64fd95ab6897f4a46ffd15bd71499aa401aac8b",
+    "setups_matched": 3816,
+    "wall_seconds": 0.4
+  }
+}

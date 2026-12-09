@@ -1,1 +1,14 @@
 17:48:05 run P3-0264 started (smoke=False), 3576 units in 12 groups, workers 4, list d141c3b81f9c75c6
+17:48:31 group 1/12 GER40 H1 - done: 298 units (0 classified, 0 errors, 24s); units done 298/3576, about 284 s left
+17:48:33 group 2/12 AUS200 H1 - done: 298 units (0 classified, 0 errors, 25s); units done 596/3576, about 136 s left
+17:49:00 group 3/12 HK50 H1 - done: 298 units (0 classified, 0 errors, 51s); units done 894/3576, about 165 s left
+17:49:04 group 4/12 FRA40 H1 - done: 298 units (0 classified, 0 errors, 55s); units done 1192/3576, about 118 s left
+17:49:21 group 5/12 JPN225 H1 - done: 298 units (0 classified, 0 errors, 48s); units done 1490/3576, about 106 s left
+17:49:22 group 6/12 NAS100 H1 - done: 298 units (0 classified, 0 errors, 48s); units done 1788/3576, about 77 s left
+17:49:43 group 7/12 UK100 H1 - done: 298 units (0 classified, 0 errors, 41s); units done 2086/3576, about 70 s left
+17:49:51 group 8/12 US2000 H1 - done: 298 units (0 classified, 0 errors, 44s); units done 2384/3576, about 53 s left
+17:50:07 group 9/12 US30 H1 - done: 298 units (0 classified, 0 errors, 45s); units done 2682/3576, about 41 s left
+17:50:24 group 10/12 XAUAUD H1 - done: 298 units (0 classified, 0 errors, 39s); units done 2980/3576, about 28 s left
+17:50:31 group 11/12 XAUUSD H1 - done: 298 units (0 classified, 0 errors, 39s); units done 3278/3576, about 13 s left
+17:56:47 group 12/12 USDJPY H1 - done: 298 units (0 classified, 0 errors, 435s); units done 3576/3576, about 0 s left
+17:57:08 done: 3576 units run, 0 classified, expected by luck 0.000 (counted; bell-shape 0.000), 0 errors (543s)

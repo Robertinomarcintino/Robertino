@@ -1,0 +1,21 @@
+{
+  "run_id": "P3-0267",
+  "started_utc": "2026-12-09T18:10:43Z",
+  "script": "research/p3_exact_audit/focus1_step1.py",
+  "arguments": [
+    "--bar",
+    "H4",
+    "--runs",
+    "P3-0263,P3-0265",
+    "--bar",
+    "H1",
+    "--runs",
+    "P3-0264,P3-0266"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "fd188940db6db56cab217f53af4c189e767aae95",
+  "status": "running",
+  "outputs": []
+}

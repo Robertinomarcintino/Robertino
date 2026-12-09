@@ -21,6 +21,7 @@ Usage:
   python -m research.p3_exact_audit.recent1_select stress --stage1 P3-s --runs P3-x[,P3-y,...]"""
 import argparse
 import datetime as dt
+import gzip
 import hashlib
 import json
 import os
@@ -69,12 +70,23 @@ def trades_file(run_id: str, stress: bool = False) -> Path:
     return ROOT / "runs" / run_id / "tables" / ("trades_stress_all_units.csv.gz" if stress else "trades_all_units.csv.gz")
 
 
+def _footer_lines(path: Path) -> int:
+    """Lines starting with '#' at the top of a per-trade file (run_level writes one footer line before the header)."""
+    n = 0
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        for line in fh:
+            if not line.startswith("#"):
+                break
+            n += 1
+    return n
+
+
 def extract(path: Path, chunksize: int = 4_000_000) -> dict:
     """{"names", "side", "u", "te", "tx", "net"} of the trades whose fill lies in TUNE or CHECK (side: +1 buys / -1 sells per unit).
     financing_r must be a column."""
     codes, names, sides = {}, [], []
     parts = []
-    for ch in pd.read_csv(path, usecols=USECOLS, chunksize=chunksize, dtype={"unit_id": str, "t_entry": np.int64, "t_exit": np.int64, "side": np.int64, "r_after_commission": np.float64, "financing_r": np.float64}):
+    for ch in pd.read_csv(path, skiprows=_footer_lines(path), usecols=USECOLS, chunksize=chunksize, dtype={"unit_id": str, "t_entry": np.int64, "t_exit": np.int64, "side": np.int64, "r_after_commission": np.float64, "financing_r": np.float64}):
         ch = ch[(ch["t_entry"] >= TUNE[0]) & (ch["t_entry"] < CHECK[1])]
         if ch.empty:
             continue

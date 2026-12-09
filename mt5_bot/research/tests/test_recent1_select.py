@@ -21,6 +21,7 @@ def _rows(uid, side, t0, t1, n, r, fin=0.0, hold=DAY):
 
 def _write(df, p):
     with gzip.open(p, "wt") as fh:
+        fh.write("# run P3-0000 | data x | footer line as run_level writes it\n")
         df.to_csv(fh, index=False)
     return p
 

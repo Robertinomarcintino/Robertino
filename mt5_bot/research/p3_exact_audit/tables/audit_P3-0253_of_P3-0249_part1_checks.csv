@@ -1,0 +1,50 @@
+check,trades_checked,not_as_expected,trades_not_checked_here
+signal candle exists,1362383,0,0
+entry time = close of the signal candle,1362383,0,0
+sell filled at the close of the signal candle,672212,0,0
+buy filled at the close plus the spread of the next candle's open time,569160,0,0
+buy before a break (weekend): fill not below the close,121011,0,0
+stop distance = 1.5 x ATR(14) of the signal candle (standard exit),0,0,0
+R before commission = side x (exit - fill) / stop distance,1362383,0,0
+exit candle found,1362383,0,0
+"buy, stop: exit price = fill - distance, candle's low reaches it, candle does not open beyond it",0,0,0
+"sell, stop: exit price = fill + distance, candle's ask high reaches it",0,0,0
+"buy, gap: candle opens at or below the stop, exit at its open",0,0,0
+"sell, gap: candle's ask open at or above the stop, exit at the ask open",0,0,0
+buy closed by a signal: exit price = that candle's close,277959,0,0
+sell closed by a signal: exit price = close plus the spread of the next candle's open time,216724,0,0
+standard exit: no earlier candle of the trade reaches the stop,0,0,0
+exit not before the candle after the signal candle (an exit at a close: not before the signal candle's own close),0,0,0
+one position per setup: next entry not before the previous exit,1349690,0,0
+pullback close_back: entry time is the close time of a candle (a candle that closes at it exists),0,0,0
+pullback close_back: entry candle is after the signal candle and within the wait,0,0,0
+pullback close_back: sell filled at the close of the entry candle,0,0,0
+pullback close_back: buy filled at the close of the entry candle plus the spread of the next candle's open time,0,0,0
+pullback close_back: buy before a break (weekend): fill not below the close of the entry candle,0,0,0
+pullback close_back: the level was touched on the entry candle or an earlier candle of the wait (buy: low <= level; sell: ask high >= level),0,0,0
+pullback close_back: entry candle closes on the right side of the level (buy: close above; sell: close below),0,0,0
+"frames: stop distance = the unit's multiplier x ATR(14) of the entry candle (ATR-based first stop; entry candle = signal candle at the close, candle j for a pullback)",1362383,0,0
+"frames: buy, first stop: exit price = fill - distance, candle's low reaches it, candle does not open beyond it",256055,0,0
+"frames: sell, first stop: exit price = fill + distance, candle's ask high reaches it",241990,0,0
+"frames: buy, gap (fixed stop): candle opens at or below the stop, exit at its open",9081,0,0
+"frames: sell, gap (fixed stop): candle's ask open at or above the stop, exit at the ask open",8302,0,0
+"frames: buy, gap (break-even / band stop, which may have moved): exit at the candle's open",0,0,0
+"frames: sell, gap (break-even / band stop, which may have moved): exit at the candle's ask open",0,0,0
+"frames: break-even stop hit: exit price = fill, the exit candle reaches it",0,0,0
+frames: trailing-band stop hit: exit price lies inside the exit candle's range (the line's value itself is not checked),0,0,0
+frames: first stop: no earlier candle of the trade reaches it (entry candle onwards),1362383,0,0
+frames: exit not before the candle after the entry candle (a target exit likewise; an exit at a close: not before the entry candle's own close),1362383,0,0
+frames: break-even: a trade stopped at the break-even stop had a candle that reached the trigger before the exit candle,0,0,0
+frames: break-even: a trade stopped at the first stop had no candle that reached the trigger before the exit candle,0,0,0
+"frames: target exit: exit price = fill + side x r x distance, the exit candle's high (ask low for a sell) reaches it",0,0,0
+frames: target: no earlier candle of the trade reaches the target (a stop or target exit: the exit candle excluded),0,0,0
+frames: units with the opposite-signal exit off (ONLY): no trade ends by an opposite signal,350047,0,0
+"frames: buy, structure exit: exit price = that candle's close",147076,0,0
+"frames: buy, structure exit: that candle's close is below the last confirmed swing low",147076,0,0
+"frames: sell, structure exit: exit price = close plus the spread of the next candle's open time",132954,0,0
+"frames: sell, structure exit: that candle's close is above the last confirmed swing high",161646,0,0
+frames: structure exit on: no candle between the entry candle and the exit candle (both excluded) closed beyond the last swing on the trade's side,1362383,0,0
+"NOT CHECKED HERE: touch trigger (entry time and fill, entry-candle stop distance, level, first-stop and target loops)",0,0,0
+"NOT CHECKED HERE: own stop or target levels (stop distance, stop and target price, first-bar rules)",0,0,0
+NOT CHECKED HERE: trailing-band frames: the line's value that put the moved stop (only the first stop and the range of a moved-stop exit are checked),0,0,0
+NOT CHECKED HERE: break-even / band frames: the exit price of a gap exit beyond the open (only 'at the open' is checked),0,0,0

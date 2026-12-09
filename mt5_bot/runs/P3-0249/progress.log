@@ -38,3 +38,18 @@
 01:08:02 group 37/53 Soybeans D1 - done: 244 units (0 classified, 0 errors, 15s); units done 9028/12932, about 537 s left
 01:08:21 group 38/53 SpotCrude D1 - done: 244 units (0 classified, 0 errors, 19s); units done 9272/12932, about 498 s left
 01:08:45 group 39/53 UK100 D1 - done: 244 units (0 classified, 0 errors, 23s); units done 9516/12932, about 461 s left
+01:09:03 group 40/53 US2000 D1 - done: 244 units (0 classified, 0 errors, 18s); units done 9760/12932, about 424 s left
+01:09:22 group 41/53 US30 D1 - done: 244 units (0 classified, 0 errors, 19s); units done 10004/12932, about 387 s left
+01:09:36 group 42/53 US500 D1 - done: 244 units (0 classified, 0 errors, 13s); units done 10248/12932, about 350 s left
+01:10:13 group 43/53 USDCAD D1 - done: 244 units (0 classified, 0 errors, 37s); units done 10492/12932, about 320 s left
+01:11:01 group 44/53 USDCHF D1 - done: 244 units (0 classified, 0 errors, 47s); units done 10736/12932, about 291 s left
+01:11:48 group 45/53 USDJPY D1 - done: 244 units (0 classified, 0 errors, 47s); units done 10980/12932, about 261 s left
+01:12:17 group 46/53 USDX D1 - done: 244 units (0 classified, 0 errors, 28s); units done 11224/12932, about 228 s left
+01:12:32 group 47/53 Wheat D1 - done: 244 units (0 classified, 0 errors, 15s); units done 11468/12932, about 193 s left
+01:12:46 group 48/53 XAGEUR D1 - done: 244 units (0 classified, 0 errors, 14s); units done 11712/12932, about 159 s left
+01:13:07 group 49/53 XAGUSD D1 - done: 244 units (0 classified, 0 errors, 21s); units done 11956/12932, about 126 s left
+01:13:21 group 50/53 XAUAUD D1 - done: 244 units (0 classified, 0 errors, 14s); units done 12200/12932, about 94 s left
+01:13:35 group 51/53 XAUEUR D1 - done: 244 units (0 classified, 0 errors, 13s); units done 12444/12932, about 62 s left
+01:14:04 group 52/53 XAUUSD D1 - done: 244 units (0 classified, 0 errors, 29s); units done 12688/12932, about 31 s left
+01:14:18 group 53/53 XPTUSD D1 - done: 244 units (0 classified, 0 errors, 14s); units done 12932/12932, about 0 s left
+01:14:39 done: 12932 units run, 0 classified, expected by luck 0.003 (counted; bell-shape 0.012), 0 errors (1641s)

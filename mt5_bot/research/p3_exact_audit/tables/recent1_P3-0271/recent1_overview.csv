@@ -1,0 +1,5 @@
+# run P3-0271 | data 8c1cdac9326c644a | RECENT-1 per-trade files; tune 2019-12-01..2023-11-30, check 2023-12-01..2025-11-30; net R with financing | cost model cm-mt5-0.1 | 2026-12-10
+bar,run,units_with_tune_trades,tune_trades,tune_net_mean_r,eligible_units
+H4,P3-0268,169278,18118532,-0.05605984647094205,666
+H1,P3-0269,124427,46754826,-0.09648431974412641,2576
+M15,P3-0270,122983,177424936,-0.19264750077251933,980

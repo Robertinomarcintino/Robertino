@@ -1,0 +1,24 @@
+{
+  "run_id": "P3-0271",
+  "started_utc": "2026-12-10T01:15:56Z",
+  "script": "research/p3_exact_audit/recent1_select.py",
+  "arguments": [
+    "select",
+    "--runs",
+    "H4=P3-0268,H1=P3-0269,M15=P3-0270"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "5fd7820c5708a7cdec440a413777224e40808cbe",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/recent1_P3-0271/recent1_eligible.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/recent1_P3-0271/recent1_finalists.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/recent1_P3-0271/recent1_overview.csv"
+  ],
+  "finished_utc": "2026-12-10T01:17:21Z",
+  "notes": {
+    "wall_seconds": 85.9
+  }
+}

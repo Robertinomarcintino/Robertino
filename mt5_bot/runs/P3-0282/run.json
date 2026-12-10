@@ -1,0 +1,33 @@
+{
+  "run_id": "P3-0282",
+  "started_utc": "2026-12-10T12:48:54Z",
+  "script": "research/p3_exact_audit/dev2_ea_check.py",
+  "arguments": [],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "955b5fd590127e1d3966fa9b32366a2043c836f5",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/dev2_ea_P3-0282/dev2_ea_vs_engine.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/dev2_ea_P3-0282/result.json"
+  ],
+  "finished_utc": "2026-12-10T12:49:03Z",
+  "notes": {
+    "seconds": 8.4,
+    "engine_trades": 2201,
+    "ref_trades_total": 2201,
+    "matched": 2201,
+    "engine_only": 0,
+    "ref_only": 0,
+    "fill_diff_max": 2.842170943040401e-14,
+    "dist_diff_max": 4.48325088164836e-09,
+    "exit_diff_max": 4.999080687184687e-07,
+    "r_diff_max": 4.674136988569444e-08,
+    "reason_mismatch": 0,
+    "trades_beyond_tolerance": 1704,
+    "bars_first": "1999-01-04 08:00:00",
+    "bars_last": "2018-12-31 23:00:00",
+    "ea_ref_sha256": "cc4e9cc08808dad8cbc443bc45f06de84083dff2024fb8e0b22f77e38d24d54d"
+  }
+}

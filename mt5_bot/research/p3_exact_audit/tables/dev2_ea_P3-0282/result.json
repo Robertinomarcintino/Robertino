@@ -1,0 +1,22 @@
+{
+ "engine_trades": 2201,
+ "ref_trades_total": 2201,
+ "matched": 2201,
+ "engine_only": 0,
+ "ref_only": 0,
+ "fill_diff_max": 2.842170943040401e-14,
+ "dist_diff_max": 4.48325088164836e-09,
+ "exit_diff_max": 4.999080687184687e-07,
+ "r_diff_max": 4.674136988569444e-08,
+ "reason_mismatch": 0,
+ "trades_beyond_tolerance": 1704,
+ "hour_rule": {
+  "bars": 123928,
+  "ea_blocked": 5177,
+  "table_blocked": 5177,
+  "disagree": 0
+ },
+ "bars_first": "1999-01-04 08:00:00",
+ "bars_last": "2018-12-31 23:00:00",
+ "ea_ref_sha256": "cc4e9cc08808dad8cbc443bc45f06de84083dff2024fb8e0b22f77e38d24d54d"
+}

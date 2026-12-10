@@ -1,0 +1,10 @@
+01:19:19 run P3-0274 started (smoke=False), 8 units in 8 groups, workers 4, list b8749cd7495198c5
+01:19:25 group 1/8 JPN225 M15 - done: 1 units (0 classified, 0 errors, 5s); units done 1/8, about 43 s left
+01:19:26 group 2/8 AUDUSD M15 - done: 1 units (0 classified, 0 errors, 6s); units done 2/8, about 20 s left
+01:19:26 group 3/8 SpotCrude M15 - done: 1 units (0 classified, 0 errors, 1s); units done 3/8, about 11 s left
+01:19:26 group 4/8 NZDUSD M15 - done: 1 units (0 classified, 0 errors, 6s); units done 4/8, about 7 s left
+01:19:26 group 5/8 US2000 M15 - done: 1 units (0 classified, 0 errors, 1s); units done 5/8, about 5 s left
+01:19:27 group 6/8 US30 M15 - done: 1 units (0 classified, 0 errors, 1s); units done 6/8, about 3 s left
+01:19:27 group 7/8 XAUUSD M15 - done: 1 units (0 classified, 0 errors, 0s); units done 7/8, about 1 s left
+01:19:33 group 8/8 FRA40 M15 - done: 1 units (0 classified, 0 errors, 14s); units done 8/8, about 0 s left
+01:19:34 done: 8 units run, 0 classified, expected by luck 0.000 (counted; bell-shape 0.000), 0 errors (15s)

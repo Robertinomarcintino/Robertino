@@ -1,0 +1,28 @@
+run P3-0273   period exact   smoke False   workers 4   sides long and short (separate units) only   frames base and struct
+unit list sha256 7f51aead7af4634dfe5a41e61d7e040ecf0e925ff141e583a6fa1be01635efcc
+data hash 8c1cdac9326c644a | cost model cm-mt5-0.1
+data 2018-12-03 .. 2025-11-30 (exact)
+from date 2018-12-01 (UTC, --from): every candle opened before 00:00 of that date is dropped right after loading, before indicators, warm-up, events, trades and the random comparison
+
+units listed      17   (charts: 17)
+units run         17
+units with error  0 (tables/unit_errors.csv)
+
+units classified  0
+expected by luck  0.000   (D-153, by counting: per unit the product over the three zones of (sets that pass the zone + 1) / (sets + 2), 1 benchmark sets per unit; sum over units)
+classified minus expected  +0.000
+  bell-shape estimate of D-146, beside it, not the first number (normal shape of the sets' weekly t, I-059): 0.000; counted product of shares 0.000; old joint share 0.000
+  random entries by unit: 6 units of the earlier exit frames (standard stop, own levels, direction and zone exits, entry at the close) keep the earlier benchmark (random candles, the unit's own
+  stop distances in ATR and holding times); 11 units of a new exit frame or a pullback entry run their random entries through their OWN exit frame with the same kernel, a signal-path exit
+  (opposite signal, state exit, own exit mark) replaced by a bar limit drawn from the unit's own holding times of such exits (all its holding times if it has none; no limit where the frame
+  has no such exit); a zone counts 0 where the unit has too few trades; the zones are taken as independent; the bell-shape number also assumes normal weekly t and leans to the high side with few sets
+luck sample: share Q = 0.01, 0 units sampled (lowest SHA-256 of the unit id) plus 0 classified units outside it (rows only); expected = sum over the sample / Q; 90% range 0.000 .. 0.000 (simple random sample of the 17 units that ran: N x mean p +/- 1.645 x N x sqrt((1 - n/N) s2 / n), cut at 0)
+benchmark shortfall share  mean nan  max nan   (share of benchmark sets with fewer random trades than the unit made; units with trades only)
+history start: charts whose first prepared bar differs from the discovery preparation: 0; units with no zone-1 bar after the warm-up: 3
+zone of a trade: the zone of its fill time (the close time of the signal bar)
+fill at the signal close: pooled over all taken trades (11460), mean of (next open minus fill close) in R, positive = worse for the trade: 0.0001; share of entries whose next bar does not open at the close time: 0.0113
+
+per-trade file  tables/trades_all_units.csv.gz  sha256 d96fa0780e454dab2723593e1f1457c8376cc98e4b0535d0f53675c77eec828a
+registry rows  /home/user/Robertino/mt5_bot/reports/registry_p3_exact_P3-0273.csv.gz
+stress per-trade file (--stress-trades, every unit)  tables/trades_stress_all_units.csv.gz  sha256 1b858c70b0aa370f35cb1209a5d0fa995409f595243960250d2bd1c59c193e28
+wall time 15 s

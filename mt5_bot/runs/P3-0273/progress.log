@@ -1,0 +1,19 @@
+01:19:03 run P3-0273 started (smoke=False), 17 units in 17 groups, workers 4, list 7f51aead7af4634d
+01:19:09 group 1/17 AUDJPY H1 - done: 1 units (0 classified, 0 errors, 6s); units done 1/17, about 103 s left
+01:19:09 group 2/17 CADJPY H1 - done: 1 units (0 classified, 0 errors, 6s); units done 2/17, about 48 s left
+01:19:09 group 3/17 CHFJPY H1 - done: 1 units (0 classified, 0 errors, 6s); units done 3/17, about 30 s left
+01:19:10 group 4/17 EURAUD H1 - done: 1 units (0 classified, 0 errors, 1s); units done 4/17, about 23 s left
+01:19:10 group 5/17 EURJPY H1 - done: 1 units (0 classified, 0 errors, 1s); units done 5/17, about 17 s left
+01:19:10 group 6/17 EURGBP H1 - done: 1 units (0 classified, 0 errors, 1s); units done 6/17, about 14 s left
+01:19:10 group 7/17 BTCUSD H1 - done: 1 units (0 classified, 0 errors, 7s); units done 7/17, about 11 s left
+01:19:11 group 8/17 GBPUSD H1 - done: 1 units (0 classified, 0 errors, 1s); units done 8/17, about 10 s left
+01:19:12 group 9/17 GBPJPY H1 - done: 1 units (0 classified, 0 errors, 2s); units done 9/17, about 8 s left
+01:19:12 group 10/17 GER40 H1 - done: 1 units (0 classified, 0 errors, 1s); units done 10/17, about 6 s left
+01:19:12 group 11/17 HK50 H1 - done: 1 units (0 classified, 0 errors, 0s); units done 11/17, about 5 s left
+01:19:12 group 12/17 SpotBrent H1 - done: 1 units (0 classified, 0 errors, 1s); units done 12/17, about 4 s left
+01:19:12 group 13/17 NAS100 H1 - done: 1 units (0 classified, 0 errors, 1s); units done 13/17, about 3 s left
+01:19:12 group 14/17 US500 H1 - done: 1 units (0 classified, 0 errors, 1s); units done 14/17, about 2 s left
+01:19:13 group 15/17 USDJPY H1 - done: 1 units (0 classified, 0 errors, 0s); units done 15/17, about 1 s left
+01:19:16 group 16/17 EURUSD H1 - done: 1 units (0 classified, 0 errors, 6s); units done 16/17, about 1 s left
+01:19:17 group 17/17 USDCAD H1 - done: 1 units (0 classified, 0 errors, 5s); units done 17/17, about 0 s left
+01:19:18 done: 17 units run, 0 classified, expected by luck 0.000 (counted; bell-shape 0.000), 0 errors (15s)

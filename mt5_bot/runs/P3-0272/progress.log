@@ -1,0 +1,7 @@
+01:18:55 run P3-0272 started (smoke=False), 5 units in 5 groups, workers 4, list 501a356d9257ac40
+01:19:01 group 1/5 NZDJPY H4 - done: 1 units (0 classified, 0 errors, 5s); units done 1/5, about 24 s left
+01:19:01 group 2/5 ETHUSD H4 - done: 1 units (0 classified, 0 errors, 5s); units done 2/5, about 9 s left
+01:19:01 group 3/5 NatGas H4 - done: 1 units (0 classified, 0 errors, 5s); units done 3/5, about 4 s left
+01:19:01 group 4/5 LDSugar H4 - done: 1 units (0 classified, 0 errors, 5s); units done 4/5, about 2 s left
+01:19:01 group 5/5 Soybeans H4 - done: 1 units (0 classified, 0 errors, 1s); units done 5/5, about 0 s left
+01:19:02 done: 5 units run, 0 classified, expected by luck 0.000 (counted; bell-shape 0.000), 0 errors (7s)

@@ -1,0 +1,19 @@
+# run P3-0280 | data 8c1cdac9326c644a | 1999-01-04 .. 2025-11-28 (exact) | cost model cm-mt5-0.1 | 2026-12-10 | unit list sha256 8c95e67b503fa5dcd3920c38fc653d9f9ff523a93cf6794df62854ee8200db4f
+unit_id,p_count_product,p_zone_product,p_emp_product,z1_m_t,z1_s_t,z1_p_norm,z1_share_pass,z1_p_count,z1_sets_with_t,z2_m_t,z2_s_t,z2_p_norm,z2_share_pass,z2_p_count,z2_sets_with_t,z3_m_t,z3_s_t,z3_p_norm,z3_share_pass,z3_p_count,z3_sets_with_t,hold_pool,p_luck,n_sets,seeds,shortfall_share,note
+S8034a3e66d49|USDJPY|H1,,,,,,,,,,,,,,,,,,,,,,,,0,,,not in the luck sample (share 0.01)
+S1147ab50021f|USDJPY|H1,,,,,,,,,,,,,,,,,,,,,,,,0,,,not in the luck sample (share 0.01)
+Sb03b22a25845|USDJPY|H1,,,,,,,,,,,,,,,,,,,,,,,,0,,,not in the luck sample (share 0.01)
+Saed468a14cb0|USDJPY|H1,,,,,,,,,,,,,,,,,,,,,,,,0,,,not in the luck sample (share 0.01)
+Sa677f348c140|USDJPY|H1,,,,,,,,,,,,,,,,,,,,,,,,0,,,not in the luck sample (share 0.01)
+S4bc4bc84ab02|USDJPY|H1,,,,,,,,,,,,,,,,,,,,,,,,0,,,not in the luck sample (share 0.01)
+S1a7d5c05d377|USDJPY|H1,,,,,,,,,,,,,,,,,,,,,,,,0,,,not in the luck sample (share 0.01)
+Sf740f6ef2891|USDJPY|H1,,,,,,,,,,,,,,,,,,,,,,,,0,,,not in the luck sample (share 0.01)
+S7ea0bc86798a|USDJPY|H1,0.037037037037037035,0.0,0.0,,,0.0,0.0,0.3333333333333333,1,,,0.0,0.0,0.3333333333333333,1,,,0.0,0.0,0.3333333333333333,1,signal-path exits (578 of 2969 trades),0.0,1,1746257227,0.0,
+S9d6f9ff6fd37|USDJPY|H1,,,,,,,,,,,,,,,,,,,,,,,,0,,,not in the luck sample (share 0.01)
+S16cd6cb461b0|USDJPY|H1,,,,,,,,,,,,,,,,,,,,,,,,0,,,not in the luck sample (share 0.01)
+S50ad383e9b96|USDJPY|H1,,,,,,,,,,,,,,,,,,,,,,,,0,,,not in the luck sample (share 0.01)
+Sb923be7b7328|USDJPY|H1,,,,,,,,,,,,,,,,,,,,,,,,0,,,not in the luck sample (share 0.01)
+S8f817c30123b|USDJPY|H1,,,,,,,,,,,,,,,,,,,,,,,,0,,,not in the luck sample (share 0.01)
+S3f4dc48f974e|USDJPY|H1,,,,,,,,,,,,,,,,,,,,,,,,0,,,not in the luck sample (share 0.01)
+Sf2a38acdd61b|USDJPY|H1,,,,,,,,,,,,,,,,,,,,,,,,0,,,not in the luck sample (share 0.01)
+Sb6f5ba6f32e3|USDJPY|H1,,,,,,,,,,,,,,,,,,,,,,,,0,,,not in the luck sample (share 0.01)

@@ -1,0 +1,24 @@
+{
+  "run_id": "P3-0281",
+  "started_utc": "2026-12-10T12:46:26Z",
+  "script": "research/p3_exact_audit/dev2n_select.py",
+  "arguments": [
+    "--run",
+    "P3-0280"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "0aae5c251d3b610d0f711a248d0b5a34d411688c",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/dev2n_P3-0281/dev2n_neighbours.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/dev2n_P3-0281/result.json"
+  ],
+  "finished_utc": "2026-12-10T12:46:28Z",
+  "notes": {
+    "seconds": 1.3,
+    "p4_passed": true,
+    "p5_p": 9.999000099990002e-05
+  }
+}

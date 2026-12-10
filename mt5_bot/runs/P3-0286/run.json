@@ -1,0 +1,25 @@
+{
+  "run_id": "P3-0286",
+  "started_utc": "2026-12-10T14:06:09Z",
+  "script": "research/p3_exact_audit/prog3.py",
+  "arguments": [
+    "--units",
+    "/home/user/exact_lists/PROG3/units_DEV3-USDJPY-H1.json",
+    "--sha256",
+    "73ccc42856be68589aa1024c01097aaa2047793b1f14102e21fb19d15480a398"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "ee2cec5f9402524a5187fe0a5d6b20751e8591cf",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/prog3_DEV3-USDJPY-H1_P3-0286/result.json",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/prog3_DEV3-USDJPY-H1_P3-0286/units.csv"
+  ],
+  "finished_utc": "2026-12-10T14:06:23Z",
+  "notes": {
+    "seconds": 14.1,
+    "chosen": null
+  }
+}

@@ -54,3 +54,10 @@ def test_zone_stats_counts_only_the_asked_zones():
     s = P.zone_stats(te, net, zone, [2, 3])
     assert s["n"] == 3 and abs(s["mean"] - 2.0 / 3) < 1e-12 and abs(s["sum"] - 2.0) < 1e-12
     assert P.zone_stats(te, net, zone, [4])["n"] == 0
+
+
+def test_twin_subset():
+    tw = {"sig_i": [1, 5, 9], "t_entry": [10, 50, 90], "t_exit": [20, 60, 95], "r": [0.5, -1.0, 0.25]}
+    assert P.twin_subset({"sig_i": [5], "t_entry": [50], "t_exit": [60], "r": [-1.0]}, tw)
+    assert not P.twin_subset({"sig_i": [5], "t_entry": [50], "t_exit": [70], "r": [-1.0]}, tw)      # held longer than the twin = the PROG-3 fault
+    assert P.twin_subset({"sig_i": [], "t_entry": [], "t_exit": [], "r": []}, tw)

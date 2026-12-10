@@ -40,6 +40,8 @@ V2_ID = "S8034a3e66d49|USDJPY|H1"
 NW_BASE = {"bandwidth": 16.0, "rel_weight": 8.0, "start_bar": 25, "lag": 2, "atr_len": 14, "stop_mult": 1.5, "trigger_r": 1.0, "lock_r": 0.5}
 ST_BASE = {"periods": 10, "multiplier": 3.0, "atr_len": 14, "stop_mult": 1.5}
 TRACKS = ("DEV3-USDJPY-H1", "GOLD1-XAUUSD", "COCOA1-D1")
+FIXED = {"DEV3B-USDJPY-H1": "DEV3-USDJPY-H1", "GOLD1B-XAUUSD": "GOLD1-XAUUSD", "COCOA1B-D1": "COCOA1-D1"}   # PROG-3B (D-193): same candidates, exit fixed
+RAW_EXITS = [{"comp": "a", "key": "bearish_cross", "closes": "long"}, {"comp": "a", "key": "bullish_cross", "closes": "short"}]
 
 
 # ------------------------------------------------------------------------------------------------------------------ pieces
@@ -73,8 +75,12 @@ def lock_stop(p: dict) -> dict:
 MARKS_LONG = {"op": "marks", "comp": "a", "long_key": "bullish_cross", "short_key": "bearish_cross"}
 
 
-def nw_unit(inst: str, tf: str, p: dict, sides: str = "long", filt: tuple = None, intraday: bool = False) -> dict:
-    """filt = (kind, length, tf of the state: 'D1' or None = the chart's own candles)."""
+def nw_unit(inst: str, tf: str, p: dict, sides: str = "long", filt: tuple = None, intraday: bool = False, fix: bool = False) -> dict:
+    """filt = (kind, length, tf of the state: 'D1' or None = the chart's own candles).
+    fix (PROG-3B, D-193): a gated unit closes at the close of EVERY opposite crossing, as PROG3.md says. The engine takes the
+    opposite-signal exit from the (gated) entry events, so without this a filter that blocks sells also blocked the exits of
+    buys (PROG-3 lists, runs P3-0284 .. P3-0286). The raw crossings are added as own exits (at the close); units with no
+    gate are unchanged (same unit ids)."""
     comps = [nw_comp(p)]
     entry = MARKS_LONG
     htf = None
@@ -91,6 +97,8 @@ def nw_unit(inst: str, tf: str, p: dict, sides: str = "long", filt: tuple = None
         comps.append({"name": "x", "indicator": "clock", "role": "own_exit", "keys": ["at"], "params": {"hour": 22, "days": "all"}, "tf": None, "warmup": 0})
         entry = {"op": "gate", "events": entry, "state": {"comp": "w", "key": "window"}}
         ex["own_exits"] = [{"comp": "x", "key": "at", "closes": "both"}]
+    if fix and (filt or intraday):
+        ex["own_exits"] = [e for e in RAW_EXITS if sides == "both" or e["closes"] == "long"] + ex["own_exits"]
     return {"instrument": inst, "tf": tf, "htf": htf, "htf_align": "close", "fill_at": "signal_close", "components": comps, "entry": entry, "exit": ex}
 
 
@@ -107,25 +115,27 @@ def st_unit(inst: str, tf: str, p: dict) -> dict:
 # ------------------------------------------------------------------------------------------------------------------ candidates
 def candidates(track: str) -> list:
     """[(name, base params, builder(params) -> unit dict)]; the base params are what P4 moves."""
+    fix = track in FIXED
+    track = FIXED.get(track, track)
     out = []
     if track == "DEV3-USDJPY-H1":
-        out.append(("C0", dict(NW_BASE), lambda p: nw_unit("USDJPY", "H1", p)))
+        out.append(("C0", dict(NW_BASE), lambda p: nw_unit("USDJPY", "H1", p, fix=fix)))
         for name, kind, length in (("F1", "nw", 16.0), ("F2", "mom", 120), ("F3", "mom", 60), ("F4", "mom", 20), ("F5", "sma", 200), ("F6", "sma", 50)):
             base = dict(NW_BASE, filter_len=length)
-            out.append((name, base, (lambda kind: lambda p: nw_unit("USDJPY", "H1", p, filt=(kind, p["filter_len"], "D1")))(kind)))
+            out.append((name, base, (lambda kind: lambda p: nw_unit("USDJPY", "H1", p, filt=(kind, p["filter_len"], "D1"), fix=fix))(kind)))
     elif track == "GOLD1-XAUUSD":
         F = dict(NW_BASE, filter_len=120)
-        out.append(("G1", dict(NW_BASE), lambda p: nw_unit("XAUUSD", "H1", p)))
-        out.append(("G2", dict(F), lambda p: nw_unit("XAUUSD", "H1", p, filt=("mom", p["filter_len"], "D1"))))
-        out.append(("G3", dict(F), lambda p: nw_unit("XAUUSD", "H1", p, sides="both", filt=("mom", p["filter_len"], "D1"))))
-        out.append(("G4", dict(F), lambda p: nw_unit("XAUUSD", "H4", p, filt=("mom", p["filter_len"], "D1"))))
-        out.append(("G5", dict(F), lambda p: nw_unit("XAUUSD", "H4", p, sides="both", filt=("mom", p["filter_len"], "D1"))))
-        out.append(("G6", dict(F), lambda p: nw_unit("XAUUSD", "H1", p, filt=("mom", p["filter_len"], "D1"), intraday=True)))
+        out.append(("G1", dict(NW_BASE), lambda p: nw_unit("XAUUSD", "H1", p, fix=fix)))
+        out.append(("G2", dict(F), lambda p: nw_unit("XAUUSD", "H1", p, filt=("mom", p["filter_len"], "D1"), fix=fix)))
+        out.append(("G3", dict(F), lambda p: nw_unit("XAUUSD", "H1", p, sides="both", filt=("mom", p["filter_len"], "D1"), fix=fix)))
+        out.append(("G4", dict(F), lambda p: nw_unit("XAUUSD", "H4", p, filt=("mom", p["filter_len"], "D1"), fix=fix)))
+        out.append(("G5", dict(F), lambda p: nw_unit("XAUUSD", "H4", p, sides="both", filt=("mom", p["filter_len"], "D1"), fix=fix)))
+        out.append(("G6", dict(F), lambda p: nw_unit("XAUUSD", "H1", p, filt=("mom", p["filter_len"], "D1"), intraday=True, fix=fix)))
     elif track == "COCOA1-D1":
         F = dict(NW_BASE, filter_len=120)
-        out.append(("K1", dict(NW_BASE), lambda p: nw_unit("Cocoa", "D1", p)))
-        out.append(("K2", dict(NW_BASE), lambda p: nw_unit("Cocoa", "D1", p, sides="both")))
-        out.append(("K3", dict(F), lambda p: nw_unit("Cocoa", "D1", p, sides="both", filt=("mom", p["filter_len"], None))))
+        out.append(("K1", dict(NW_BASE), lambda p: nw_unit("Cocoa", "D1", p, fix=fix)))
+        out.append(("K2", dict(NW_BASE), lambda p: nw_unit("Cocoa", "D1", p, sides="both", fix=fix)))
+        out.append(("K3", dict(F), lambda p: nw_unit("Cocoa", "D1", p, sides="both", filt=("mom", p["filter_len"], None), fix=fix)))
         out.append(("K4", dict(ST_BASE), lambda p: st_unit("Cocoa", "D1", p)))
     else:
         raise ValueError(track)
@@ -148,7 +158,7 @@ def build(track: str) -> dict:
     for cname, base, make in candidates(track):
         is_control = cname == "C0"
         cid = add(make(base), cname, {"role": "control" if is_control else "candidate", "candidate": cname})
-        if track == "DEV3-USDJPY-H1" and is_control and cid != V2_ID:
+        if FIXED.get(track, track) == "DEV3-USDJPY-H1" and is_control and cid != V2_ID:
             raise SystemExit("C0 is not DEV-2 V2: %s" % cid)
         if is_control:
             continue
@@ -162,7 +172,7 @@ def build(track: str) -> dict:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--track", required=True, choices=TRACKS)
+    ap.add_argument("--track", required=True, choices=TRACKS + tuple(FIXED))
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     h = build(a.track)

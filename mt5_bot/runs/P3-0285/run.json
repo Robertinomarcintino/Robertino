@@ -1,0 +1,25 @@
+{
+  "run_id": "P3-0285",
+  "started_utc": "2026-12-10T14:05:54Z",
+  "script": "research/p3_exact_audit/prog3.py",
+  "arguments": [
+    "--units",
+    "/home/user/exact_lists/PROG3/units_GOLD1-XAUUSD.json",
+    "--sha256",
+    "0add62e069fc1d069442c6edd28a8043ff23b2f657c23ae553a4afacbdaaae89"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "ee2cec5f9402524a5187fe0a5d6b20751e8591cf",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/prog3_GOLD1-XAUUSD_P3-0285/result.json",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/prog3_GOLD1-XAUUSD_P3-0285/units.csv"
+  ],
+  "finished_utc": "2026-12-10T14:06:01Z",
+  "notes": {
+    "seconds": 7.6,
+    "chosen": null
+  }
+}

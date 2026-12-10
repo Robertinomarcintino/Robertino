@@ -52,7 +52,11 @@ from sim import score as SC                                  # noqa: E402
 SCRIPT = "research/p3_exact_audit/prog3.py"
 FROZEN = ROOT / "library" / "exact" / "PROG3.md"
 FROZEN_SHA = "13af112f5fcb2d219a657183890d7e82b81585ecb7028f09eb6ed2f1f74dde39"                    # PROG3.md, written in after the text is final; checked at start
-TRACKS = ("DEV3-USDJPY-H1", "GOLD1-XAUUSD", "COCOA1-D1")
+TRACKS = ("DEV3-USDJPY-H1", "GOLD1-XAUUSD", "COCOA1-D1", "DEV3B-USDJPY-H1", "GOLD1B-XAUUSD", "COCOA1B-D1")
+FIXED = {"DEV3B-USDJPY-H1": "DEV3-USDJPY-H1", "GOLD1B-XAUUSD": "GOLD1-XAUUSD", "COCOA1B-D1": "COCOA1-D1"}     # PROG-3B (D-193): the exit-fixed lists
+FROZEN_B = ROOT / "library" / "exact" / "PROG3B.md"
+FROZEN_B_SHA = "a21667789043479c17a3e1edac4ff47a8639dd39f44f515571f8fe4f9aa288a6"                  # PROG3B.md; checked at start for the B tracks
+TWINS = {"DEV3B-USDJPY-H1": [("F%d" % i, "C0") for i in range(1, 7)], "GOLD1B-XAUUSD": [("G2", "G1")]}   # gated buys-only candidate, its ungated twin
 V2_ID = "S8034a3e66d49|USDJPY|H1"
 N_SETS = 1000
 ALPHA = 0.05 / 3
@@ -94,6 +98,13 @@ def choose(rows: pd.DataFrame, track: str) -> dict:
         if best is None or t > best[0]:
             best = (t, name)
     return {"chosen": None if best is None else best[1], "eligible": [n for _, n in elig], "reasons": why}
+
+
+def twin_subset(g: dict, tw: dict) -> bool:
+    """Every trade of g (signal index, entry, exit, R) is also a trade of tw."""
+    key = lambda t: set(zip(np.asarray(t["sig_i"], np.int64).tolist(), np.asarray(t["t_entry"], np.int64).tolist(), np.asarray(t["t_exit"], np.int64).tolist(),
+                            np.round(np.asarray(t["r"], float), 9).tolist()))
+    return key(g) <= key(tw)
 
 
 def account(te, tx, net, win) -> dict:
@@ -219,13 +230,16 @@ def main():
     ap.add_argument("--sha256", required=True)
     ap.add_argument("--trades-root", default="/home/user/run_tables")
     a = ap.parse_args()
-    if not FROZEN_SHA or W1.sha256(FROZEN) != FROZEN_SHA:
-        raise SystemExit("frozen text missing or changed: %s" % FROZEN)
     units, header, sha = U.load_unit_list(a.units, a.sha256)
     track = header.get("addendum")
     if track not in TRACKS or header.get("list_id") != track:
         raise SystemExit("unknown track %r" % track)
-    names, roles = header["variant_names"], header["roles"]
+    ftext, fsha = (FROZEN_B, FROZEN_B_SHA) if track in FIXED else (FROZEN, FROZEN_SHA)
+    if not fsha or W1.sha256(ftext) != fsha:
+        raise SystemExit("frozen text missing or changed: %s" % ftext)
+    bt = FIXED.get(track, track)          # the rules of the base track (DEV-3 control rule etc.)
+    full = json.loads(Path(a.units).read_text(encoding="utf-8"))         # the same bytes whose SHA-256 load_unit_list just checked
+    names, roles = full["variant_names"], full["roles"]
     by_name = {v: k for k, v in names.items()}
     t0 = time.time()
     run_ = runlog.new_run("P3", script=SCRIPT, args=sys.argv[1:], data_hash=DATA.data_hash(), export_name="mt5bot_export")
@@ -234,7 +248,10 @@ def main():
     footer = runlog.figure_footer(run_.run_id, DATA.data_hash(), "PROG-3 %s; all bars before the sealed period; choice on zone 1, judged on zones 2+3 and 2022-12..2025-11" % track)
     try:
         charts, sims = simulate(units, track, print)
-        if track == "DEV3-USDJPY-H1":
+        for g, tw in TWINS.get(track, []):              # D-193 check: a gated buys-only candidate's trades are a subset of its ungated twin's (same signal, entry, exit, R)
+            if not twin_subset(sims[by_name[g]]["base"].trades, sims[by_name[tw]]["base"].trades):
+                raise SystemExit("STOP: %s's trades are not a subset of %s's" % (g, tw))
+        if bt == "DEV3-USDJPY-H1":
             s = sims[V2_ID]
             t_signal = np.asarray(s["chart"].t, np.int64)[np.asarray(s["base"].trades["sig_i"], np.int64)]
             if not B.same_as_dev2(s["base"].trades, t_signal):
@@ -242,10 +259,10 @@ def main():
         rows = pd.DataFrame([unit_row(u.unit_id, sims[u.unit_id], names, roles) for u in units])
         R._write(rows, tab / "units.csv", footer)
         cands = rows[rows["role"] != "neighbour"].rename(columns={"z1_n": "z1_n", "z1_mean": "z1_mean", "z1_weekly_t": "z1_t"})
-        ch = choose(cands[["name", "role", "tf", "z1_n", "z1_mean", "z1_t"]].reset_index(drop=True), track)
+        ch = choose(cands[["name", "role", "tf", "z1_n", "z1_mean", "z1_t"]].reset_index(drop=True), bt)
         res = {"track": track, "list_sha256": sha, "choice": ch, "n_units": len(units)}
         if ch["chosen"]:
-            res["judged"] = judge(track, ch["chosen"], sims, names, roles, by_name, footer, tab)
+            res["judged"] = judge(bt, ch["chosen"], sims, names, roles, by_name, footer, tab)
         res["bars"] = {"%s %s" % k: [str(pd.to_datetime(int(c.t[0]), unit="s")), str(pd.to_datetime(int(c.t[-1]), unit="s"))] for k, c in charts.items()}
         tdir = Path(a.trades_root) / ("prog3_%s" % run_.run_id)
         tdir.mkdir(parents=True, exist_ok=True)

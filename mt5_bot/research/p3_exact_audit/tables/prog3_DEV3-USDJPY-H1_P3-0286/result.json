@@ -1,0 +1,31 @@
+{
+ "track": "DEV3-USDJPY-H1",
+ "list_sha256": "73ccc42856be68589aa1024c01097aaa2047793b1f14102e21fb19d15480a398",
+ "choice": {
+  "chosen": null,
+  "eligible": [],
+  "reasons": {
+   "F1": "zone-1 score 0.90 not above V2's 1.62",
+   "F2": "zone-1 score 1.22 not above V2's 1.62",
+   "F3": "zone-1 score 1.01 not above V2's 1.62",
+   "F4": "zone-1 score 0.51 not above V2's 1.62",
+   "F5": "zone-1 score 0.22 not above V2's 1.62",
+   "F6": "zone-1 score 0.98 not above V2's 1.62"
+  }
+ },
+ "n_units": 115,
+ "bars": {
+  "USDJPY H1": [
+   "1999-01-04 08:00:00",
+   "2025-11-28 23:00:00"
+  ],
+  "USDJPY D1": [
+   "1987-01-01 00:00:00",
+   "2025-11-28 00:00:00"
+  ]
+ },
+ "trades_base_sha256": "a255e4a6be82a76cd201f435063da7c84c51a57702f4a6c64182c2554e93b0b6",
+ "trades_base_path": "/home/user/run_tables/prog3_P3-0286/trades_base.csv.gz",
+ "trades_stress_sha256": "eeb12f71ec995fb43c744051b4fb1aa76c6b4e7f161319158d5590c9b3eac3c5",
+ "trades_stress_path": "/home/user/run_tables/prog3_P3-0286/trades_stress.csv.gz"
+}

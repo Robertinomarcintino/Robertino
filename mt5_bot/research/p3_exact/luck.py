@@ -214,7 +214,7 @@ def _draw_zone(pool, nl, ns, over, ev_l, ev_s, hold, hpool, use_hold, chosen, nc
 
 @nb.njit(cache=True)
 def _bench_frame(o, h, l, c, sp, ok, sp_c, ok_c, atr, sl_l, sl_s, tg_l, tg_s, bar_zone, bar_week, pool1, pool2, pool3, nl, ns, hpool, use_hold, stop_mode, stop_mult, trail_as_is, tgt_mode, trig_r, tgt_r,
-                 xq_l, xq_s, comm, n_sets, over, seed, S, NN):
+                 xq_l, xq_s, comm, n_sets, over, seed, S, NN, lock_r=0.0):
     """Frame-exact benchmark (F1): per set random entries at the CLOSE of random signal bars (fill_at signal_close), run through the SAME kernel (``kernel._run``) with the unit's exit frame: stop mode and
     multiple, break-even, trailing band line, R-multiple target, own levels (a bar where the level is missing or on the wrong side is skipped by the kernel: not eligible). A signal-path exit (opposite
     signal, state exit, own exit mark) is replaced by a bar limit per entry (``hold``, drawn from ``hpool``); the opposite events of the random entries are ignored (one position at a time). The structure
@@ -254,7 +254,7 @@ def _bench_frame(o, h, l, c, sp, ok, sp_c, ok_c, atr, sl_l, sl_s, tg_l, tg_s, ba
             for q in range(len(skips)):
                 skips[q] = 0
             nt = K._run(o, h, l, c, sp, slip, ok, True, sp_c, slip, ok_c, atr, ev_l, ev_s, zero_b, zero_b, True, True, False, stop_mode, stop_mult, sl_l, sl_s, trail_as_is, tgt_mode, tg_l, tg_s,
-                        trig_r, tgt_r, 0, hold, use_hold, xq_l, xq_s, 0, 0.5, 5, t_sig, t_side, t_ie, t_ix, t_fill, t_dist, t_exit, t_reason, t_mae, t_mfe, skips)
+                        trig_r, tgt_r, lock_r, 0, hold, use_hold, xq_l, xq_s, 0, 0.5, 5, t_sig, t_side, t_ie, t_ix, t_fill, t_dist, t_exit, t_reason, t_mae, t_mfe, skips)
             ca[0] = 0
             ca[1] = 0
             ca[2] = 0
@@ -455,7 +455,7 @@ def benchmark_frame(chart, ev: dict, exit_rule: dict, warmup_end: int, trades: d
         _bench_frame(_w(chart.o, np.float64), _w(chart.h, np.float64), _w(chart.l, np.float64), _w(chart.c, np.float64), _w(chart.sp, np.float64), _w(chart.ok, np.bool_), _w(sp_c, np.float64), _w(ok_c, np.bool_),
                      _w(a, np.float64), _w(sl_l, np.float64), _w(sl_s, np.float64), _w(tg_l, np.float64), _w(tg_s, np.float64), np.ascontiguousarray(zone, np.int64), bar_week, pools[0], pools[1], pools[2], nl, ns,
                      hpool, bool(has_signal_exit), int(K.STOP_MODES[st["mode"]]), float(E.first_stop_mult(st)), bool(st.get("follow_as_is", False)), int(K.TARGET_MODES[tg["mode"]]), float(st.get("trigger_r", 1.0)),
-                     float(tg.get("r", 0.0)), _w(xq_l, np.bool_), _w(xq_s, np.bool_), float(chart.comm), int(n_sets), OVERSAMPLE, seed, S, NN)
+                     float(tg.get("r", 0.0)), _w(xq_l, np.bool_), _w(xq_s, np.bool_), float(chart.comm), int(n_sets), OVERSAMPLE, seed, S, NN, float(st.get("lock_r", 0.0)))
     need = Z.min_trades(tf)
     cls = np.ones(n_sets, bool)
     per = {}

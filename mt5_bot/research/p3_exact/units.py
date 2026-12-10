@@ -39,7 +39,7 @@ FROZEN UNIT LIST (JSON file written by the lead's addendum tooling; its SHA-256 
        "own_exits": [ {"comp": "a", "key": "<event key>", "closes": "long" | "short" | "both"} ],   # M5
        "state_exits": [ {"comp": "a", "key": "<state key>"} ],         # C8: a long is closed at the next open when the state is not +1 at a bar's close, a short when it is not -1
        "stop":   {"mode": "atr", "atr_len": 14, "mult": 1.5}                                       # M3
-              | {"mode": "breakeven", "atr_len": 14, "mult": 1.5, "trigger_r": 1.0}                      # E2 (round four)
+              | {"mode": "breakeven", "atr_len": 14, "mult": 1.5, "trigger_r": 1.0}                      # E2 (round four); optional "lock_r": 0.25 (DEV-2) = stop to fill + lock_r x R
               | {"mode": "trail_band", "comp": "b", "long_key": "<line key>", "short_key": "<line key>", "init": {"atr_len": 14, "mult": 1.5}}   # E3 (round four)
               | {"mode": "own_fixed" | "own_trailing", "comp": "a", "long_key": "<level key>", "short_key": "<level key>", "follow_as_is": false},   # M4 (follow_as_is: trailing level followed as it is)
        "target": {"mode": "none"} | {"mode": "r_multiple", "r": 2.0} | {"mode": "own_fixed", "comp": "a", "long_key": "<level key>", "short_key": "<level key>"},
@@ -158,6 +158,11 @@ def normalize_exit(ex: dict | None) -> dict:
         st.setdefault("trigger_r", 1.0)
         if not (float(st["mult"]) > 0 and int(st["atr_len"]) >= 1 and float(st["trigger_r"]) > 0):
             raise ValueError("break-even stop needs mult > 0, atr_len >= 1 and trigger_r > 0")
+        if "lock_r" in st:                                   # DEV-2: optional locked profit; absent or 0 = the fill (then the key is dropped, so earlier units keep their hashes)
+            if not (0.0 <= float(st["lock_r"]) < float(st["trigger_r"])):
+                raise ValueError("break-even lock_r must be >= 0 and below trigger_r")
+            if float(st["lock_r"]) == 0.0:
+                del st["lock_r"]
     elif st["mode"] == "trail_band":                         # E3: first stop as the ATR stop (init); then the line of component ``comp`` (role own_stop) trails it
         init = st.setdefault("init", {})
         init.setdefault("atr_len", 14)

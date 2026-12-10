@@ -104,7 +104,7 @@ def _entry(d, i, f, okv, a, stop_mode, stop_mult, sl_l, sl_s, tgt_mode, tg_l, tg
 
 @nb.njit(cache=True)
 def _run(o, h, l, c, sp, slip, ok, fc, sp_c, slip_c, ok_c, atr, ev_l, ev_s, xo_l, xo_s, allow_l, allow_s, opp_exits, stop_mode, stop_mult, sl_l, sl_s, trail_as_is, tgt_mode, tg_l, tg_s, trig_r, tgt_r,
-         max_bars, hold, use_hold, xq_l, xq_s, pb_mode, pb_f, pb_w, t_sig, t_side, t_ie, t_ix, t_fill, t_dist, t_exit, t_reason, t_mae, t_mfe, skips):
+         lock_r, max_bars, hold, use_hold, xq_l, xq_s, pb_mode, pb_f, pb_w, t_sig, t_side, t_ie, t_ix, t_fill, t_dist, t_exit, t_reason, t_mae, t_mfe, skips):
     n = len(o)
     pos = 0
     fill = 0.0
@@ -241,11 +241,12 @@ def _run(o, h, l, c, sp, slip, ok, fc, sp_c, slip_c, ok_c, atr, ev_l, ev_s, xo_l
                 pos = 0
                 xe = -1
             elif stop_mode == STOP_BREAKEVEN:
-                # E2: once the bar's high (long) / low (short) has reached fill +/- trigger_r x R the stop is the fill price FROM THE NEXT BAR on (this bar kept the first stop)
+                # E2: once the bar's high (long) / low (short) has reached fill +/- trigger_r x R the stop is the fill price FROM THE NEXT BAR on (this bar kept the first stop);
+                # DEV-2: with lock_r > 0 the new stop is fill +/- lock_r x R instead of the fill (a locked profit; lock_r = 0 is the fill, unchanged)
                 if not moved:
                     if (pos > 0 and h[k] >= fill + trig_r * dist) or (pos < 0 and l[k] <= fill - trig_r * dist):
                         moved = True
-                        stop = fill
+                        stop = fill + lock_r * dist if pos > 0 else fill - lock_r * dist
                         kind = R_TRAIL
             elif stop_mode == STOP_TRAIL_BAND:
                 ns = _band_stop(pos, sl_l[k] if pos > 0 else sl_s[k], c[k], stop)
@@ -491,7 +492,7 @@ def _run(o, h, l, c, sp, slip, ok, fc, sp_c, slip_c, ok_c, atr, ev_l, ev_s, xo_l
 
 def run(o, h, l, c, sp, ok, atr, long_ev, short_ev, exit_long, exit_short, *, slip=None, comm=0.0, allow_long=True, allow_short=True, opposite_exits=True, stop_mode="atr", stop_mult=1.5,
         stop_long=None, stop_short=None, trail_as_is=False, target_mode="none", target_long=None, target_short=None, trigger_r=1.0, target_r=0.0, max_bars=0, hold=None, use_hold=False, fill_at="next_open", sp_close=None, ok_close=None,
-        slip_close=None, xq_long=None, xq_short=None, pb_mode="none", pb_level=0.5, pb_wait=5) -> dict:
+        slip_close=None, lock_r=0.0, xq_long=None, xq_short=None, pb_mode="none", pb_level=0.5, pb_wait=5) -> dict:
     """One unit through the kernel. All per-bar arrays have the length of o. exit_long / exit_short: own exit events that close a long / a short at the open of the next bar. ``slip``: per-bar stress
     slippage in price units (None = base case). Returns the trade arrays (taken trades in exit order, which is also entry order: one position at a time), the skip counters by name and the R columns.
     r = side * (exit - fill) / dist - comm / dist. mae_r / mfe_r >= 0 in R.
@@ -530,7 +531,7 @@ def run(o, h, l, c, sp, ok, atr, long_ev, short_ev, exit_long, exit_short, *, sl
     slc = f64(slip_close) if slip_close is not None else _shift(slipv, np.float64)
     nt = _run(f64(o), f64(h), f64(l), f64(c), f64(sp), slipv, b8(ok), bool(fc), spc, slc, okc, f64(atr), b8(long_ev), b8(short_ev), b8(exit_long), b8(exit_short), bool(allow_long), bool(allow_short),
               bool(opposite_exits), int(STOP_MODES[stop_mode]), float(stop_mult), f64(nanv if stop_long is None else stop_long), f64(nanv if stop_short is None else stop_short), bool(trail_as_is),
-              int(TARGET_MODES[target_mode]), f64(nanv if target_long is None else target_long), f64(nanv if target_short is None else target_short), float(trigger_r), float(target_r), int(max_bars), np.zeros(n, np.int64) if hold is None else np.ascontiguousarray(hold, np.int64), bool(use_hold),
+              int(TARGET_MODES[target_mode]), f64(nanv if target_long is None else target_long), f64(nanv if target_short is None else target_short), float(trigger_r), float(target_r), float(lock_r), int(max_bars), np.zeros(n, np.int64) if hold is None else np.ascontiguousarray(hold, np.int64), bool(use_hold),
               b8(np.zeros(n, bool) if xq_long is None else xq_long), b8(np.zeros(n, bool) if xq_short is None else xq_short), int(PB_MODES[pb_mode]), float(pb_level), int(pb_wait),
               t_sig, t_side, t_ie, t_ix, t_fill, t_dist, t_exit, t_reason, t_mae, t_mfe, skips)
     s = slice(0, nt)

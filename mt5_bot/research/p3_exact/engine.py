@@ -184,7 +184,7 @@ def simulate(chart: ChartData, long_ev, short_ev, exit_long, exit_short, *, exit
         slip = chart.slip
     spc, okc, slc = chart.close_costs(stress)
     tr = K.run(chart.o, chart.h, chart.l, chart.c, chart.sp, chart.ok, atr, lo, sh, xl, xs, slip=slip, fill_at=fill_at, sp_close=spc, ok_close=okc, slip_close=slc, comm=chart.comm, allow_long=exit_rule["sides"] in ("both", "long"),
-               allow_short=exit_rule["sides"] in ("both", "short"), opposite_exits=exit_rule["opposite_exits"], stop_mode=st["mode"], stop_mult=first_stop_mult(st), trigger_r=float(st.get("trigger_r", 1.0)), target_r=float(tg.get("r", 0.0)), stop_long=stop_long,
+               allow_short=exit_rule["sides"] in ("both", "short"), opposite_exits=exit_rule["opposite_exits"], stop_mode=st["mode"], stop_mult=first_stop_mult(st), trigger_r=float(st.get("trigger_r", 1.0)), target_r=float(tg.get("r", 0.0)), lock_r=float(st.get("lock_r", 0.0)), stop_long=stop_long,
                stop_short=stop_short, trail_as_is=bool(st.get("follow_as_is", False)), target_mode=tg["mode"], target_long=target_long, target_short=target_short, max_bars=exit_rule["max_bars"],
                xq_long=xq_long, xq_short=xq_short, pb_mode=pbm, pb_level=float(em.get("level", 0.5)), pb_wait=int(em.get("wait", 5)))
     counts.update(tr.pop("skips"))

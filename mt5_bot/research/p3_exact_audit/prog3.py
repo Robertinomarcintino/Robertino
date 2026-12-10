@@ -51,7 +51,7 @@ from sim import score as SC                                  # noqa: E402
 
 SCRIPT = "research/p3_exact_audit/prog3.py"
 FROZEN = ROOT / "library" / "exact" / "PROG3.md"
-FROZEN_SHA = "9dc3a3adf719fe07d32512d6da2ce5877303c8d8fe424754767dce25be979a8d"                    # PROG3.md, written in after the text is final; checked at start
+FROZEN_SHA = "13af112f5fcb2d219a657183890d7e82b81585ecb7028f09eb6ed2f1f74dde39"                    # PROG3.md, written in after the text is final; checked at start
 TRACKS = ("DEV3-USDJPY-H1", "GOLD1-XAUUSD", "COCOA1-D1")
 V2_ID = "S8034a3e66d49|USDJPY|H1"
 N_SETS = 1000

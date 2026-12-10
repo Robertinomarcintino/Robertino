@@ -44,6 +44,10 @@ average of the last N closes) and `ind_clock` (server-clock hour), tests `resear
 - Every candidate carries its PLAN 6 P4 neighbours in the same list (sim/proof.enumerate_neighbours, +-15 %, whole numbers
   by at least 1, one value at a time; the clock hours are session definitions and are not moved).
 - Units: DEV3 115 (7 + 108 neighbours), GOLD1 112 (6 + 106), COCOA1 62 (4 + 58); all 289 count in N.
+- List SHA-256 (made by `prog3_lists.py`; compressed copies in `research/p3_exact/lists/`):
+  DEV3-USDJPY-H1 73ccc42856be68589aa1024c01097aaa2047793b1f14102e21fb19d15480a398;
+  GOLD1-XAUUSD 0add62e069fc1d069442c6edd28a8043ff23b2f657c23ae553a4afacbdaaae89;
+  COCOA1-D1 0bc3cfbabc1e2500340e146f67e64294e95a2d5342ed6723ef22a237457bf0f7.
 
 ## Choice (zone 1 only, once)
 

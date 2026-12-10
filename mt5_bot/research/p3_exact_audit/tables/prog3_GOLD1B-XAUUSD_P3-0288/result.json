@@ -1,0 +1,35 @@
+{
+ "track": "GOLD1B-XAUUSD",
+ "list_sha256": "294671c737235efa723f364a529c09bfe27056a2b194deee82e9e72ec8787d73",
+ "choice": {
+  "chosen": null,
+  "eligible": [],
+  "reasons": {
+   "G1": "zone-1 mean net R not above 0",
+   "G2": "zone-1 mean net R not above 0",
+   "G3": "zone-1 mean net R not above 0",
+   "G4": "zone-1 trades 45 < 60; zone-1 mean net R not above 0",
+   "G5": "zone-1 mean net R not above 0",
+   "G6": "zone-1 mean net R not above 0"
+  }
+ },
+ "n_units": 112,
+ "bars": {
+  "XAUUSD H1": [
+   "2016-01-04 00:00:00",
+   "2025-11-28 21:00:00"
+  ],
+  "XAUUSD D1": [
+   "1999-01-04 00:00:00",
+   "2025-11-28 00:00:00"
+  ],
+  "XAUUSD H4": [
+   "2016-01-04 00:00:00",
+   "2025-11-28 16:00:00"
+  ]
+ },
+ "trades_base_sha256": "6a8a6630027c8e0fec440e7c831fca25763d4c94e278276cad7773d9a49b022b",
+ "trades_base_path": "/home/user/run_tables/prog3_P3-0288/trades_base.csv.gz",
+ "trades_stress_sha256": "719945851b39c14dc0768ceb7852f71db8b8cd949396d07df1f6d4380cc15308",
+ "trades_stress_path": "/home/user/run_tables/prog3_P3-0288/trades_stress.csv.gz"
+}

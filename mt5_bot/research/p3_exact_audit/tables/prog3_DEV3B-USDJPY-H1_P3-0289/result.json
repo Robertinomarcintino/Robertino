@@ -1,0 +1,340 @@
+{
+ "track": "DEV3B-USDJPY-H1",
+ "list_sha256": "84ca83c5a799d2389af0483f9f92f86396db6d445b2cbd42949c472924b7688d",
+ "choice": {
+  "chosen": "F2",
+  "eligible": [
+   "F1",
+   "F2",
+   "F4",
+   "F5",
+   "F6"
+  ],
+  "reasons": {
+   "F1": "eligible",
+   "F2": "eligible",
+   "F3": "zone-1 score 1.58 not above V2's 1.62",
+   "F4": "eligible",
+   "F5": "eligible",
+   "F6": "eligible"
+  }
+ },
+ "n_units": 115,
+ "judged": {
+  "chosen": "F2",
+  "unit_id": "Scd61b90fb538|USDJPY|H1",
+  "E1": {
+   "p": 0.000999000999000999,
+   "own_mean_r_after_commission": 0.3499505289425651,
+   "sets_mean_avg": 0.0211363383014777,
+   "sets_mean_q95": 0.1477269274738851,
+   "excess_r": 0.3288141906410874,
+   "n_sets": 1000,
+   "seeds": [
+    222981479
+   ],
+   "hold_pool": "signal-path exits (283 of 1439 trades)",
+   "per_zone": {
+    "1": {
+     "own_mean": 0.11488387758953172,
+     "sets_mean_avg": -0.03271004009092657,
+     "p": 0.000999000999000999
+    },
+    "2": {
+     "own_mean": 0.4568418760889117,
+     "sets_mean_avg": 0.025204285576640718,
+     "p": 0.000999000999000999
+    },
+    "3": {
+     "own_mean": 0.2163363450096318,
+     "sets_mean_avg": 0.01605140420752393,
+     "p": 0.04095904095904096
+    }
+   }
+  },
+  "E2": {
+   "n": 405,
+   "mean": 0.3634655943712255,
+   "sum": 147.20356572034632,
+   "weekly_t": 3.198265076473824,
+   "weeks": 194
+  },
+  "P1": {
+   "passed": false,
+   "failed": [
+    "T6",
+    "T7",
+    "T9"
+   ],
+   "metrics": {
+    "n_episodes": 180,
+    "n_wins": 97,
+    "n_losses": 83,
+    "win_rate": 0.5388888888888889,
+    "profit_factor": 1.5141163726145852,
+    "reward_to_risk": 1.2955841126495937,
+    "max_drawdown": 0.05865763579275332,
+    "annual_return": 0.0678737447798674,
+    "return_over_dd": 1.1571169526790348,
+    "n_months": 36,
+    "profitable_month_share": 0.3333333333333333,
+    "best_month_share": 0.410061685187611,
+    "total_net_profit": 2178.091911333271,
+    "net_profit_episodes": 2178.091911333272,
+    "start_equity": 10000.0
+   },
+   "stress": {
+    "profit_factor": 1.488677464633338,
+    "total_net_profit": 2077.8588139426465
+   }
+  },
+  "P2": {
+   "folds": [
+    {
+     "start": "2022-12-01",
+     "end": "2023-05-31",
+     "evaluable": true,
+     "equity_start": 10000.0,
+     "equity_end": 10006.310950116715,
+     "net": 6.310950116714594,
+     "profitable": true
+    },
+    {
+     "start": "2023-06-01",
+     "end": "2023-11-30",
+     "evaluable": true,
+     "equity_start": 10006.310950116715,
+     "equity_end": 9965.255510252098,
+     "net": -41.055439864616346,
+     "profitable": false
+    },
+    {
+     "start": "2023-12-01",
+     "end": "2024-05-31",
+     "evaluable": true,
+     "equity_start": 9965.255510252098,
+     "equity_end": 11847.026266381507,
+     "net": 1881.7707561294083,
+     "profitable": true
+    },
+    {
+     "start": "2024-06-01",
+     "end": "2024-11-30",
+     "evaluable": true,
+     "equity_start": 11847.026266381507,
+     "equity_end": 12122.007412206625,
+     "net": 274.9811458251188,
+     "profitable": true
+    },
+    {
+     "start": "2024-12-01",
+     "end": "2025-05-31",
+     "evaluable": true,
+     "equity_start": 12122.007412206625,
+     "equity_end": 11410.959116344353,
+     "net": -711.0482958622724,
+     "profitable": false
+    },
+    {
+     "start": "2025-06-01",
+     "end": "2025-11-30",
+     "evaluable": true,
+     "equity_start": 11410.959116344353,
+     "equity_end": 12178.091911333271,
+     "net": 767.1327949889182,
+     "profitable": true
+    }
+   ],
+   "n_folds": 6,
+   "n_profitable": 4,
+   "required": 4,
+   "passed": true
+  },
+  "P4": {
+   "neighbours": [
+    {
+     "index": 0,
+     "label": "F2-N15 lock_r down 0.425",
+     "profit_factor": 1.4527653162670533,
+     "total_net_profit": 1893.4823224804622,
+     "passed": true
+    },
+    {
+     "index": 1,
+     "label": "F2-N3 rel_weight down 6.8",
+     "profit_factor": 1.48687126797413,
+     "total_net_profit": 2087.041279629255,
+     "passed": true
+    },
+    {
+     "index": 2,
+     "label": "F2-N9 atr_len down 12",
+     "profit_factor": 1.5059076786582297,
+     "total_net_profit": 2173.1705659474046,
+     "passed": true
+    },
+    {
+     "index": 3,
+     "label": "F2-N17 filter_len down 102",
+     "profit_factor": 1.3709044211169887,
+     "total_net_profit": 1469.6961181994957,
+     "passed": true
+    },
+    {
+     "index": 4,
+     "label": "F2-N6 start_bar up 29",
+     "profit_factor": 1.7966416852480769,
+     "total_net_profit": 3028.1868540302057,
+     "passed": true
+    },
+    {
+     "index": 5,
+     "label": "F2-N14 trigger_r up 1.15",
+     "profit_factor": 1.3875149864332799,
+     "total_net_profit": 1806.3416355144673,
+     "passed": true
+    },
+    {
+     "index": 6,
+     "label": "F2-N1 bandwidth down 13.6",
+     "profit_factor": 1.4878826944506787,
+     "total_net_profit": 2157.4623432544213,
+     "passed": true
+    },
+    {
+     "index": 7,
+     "label": "F2-N5 start_bar down 21",
+     "profit_factor": 1.4216100632413144,
+     "total_net_profit": 2177.7606183054486,
+     "passed": true
+    },
+    {
+     "index": 8,
+     "label": "F2-N2 bandwidth up 18.4",
+     "profit_factor": 1.4031484432338592,
+     "total_net_profit": 1714.8488032894893,
+     "passed": true
+    },
+    {
+     "index": 9,
+     "label": "F2-N7 lag down 1",
+     "profit_factor": 1.5103640474959403,
+     "total_net_profit": 2141.671494441398,
+     "passed": true
+    },
+    {
+     "index": 10,
+     "label": "F2-N11 stop_mult down 1.275",
+     "profit_factor": 1.4637531285252154,
+     "total_net_profit": 1894.6939537491435,
+     "passed": true
+    },
+    {
+     "index": 11,
+     "label": "F2-N8 lag up 3",
+     "profit_factor": 1.4899677458998333,
+     "total_net_profit": 2211.596106395853,
+     "passed": true
+    },
+    {
+     "index": 12,
+     "label": "F2-N10 atr_len up 16",
+     "profit_factor": 1.5071828340557183,
+     "total_net_profit": 2146.613005478517,
+     "passed": true
+    },
+    {
+     "index": 13,
+     "label": "F2-N18 filter_len up 138",
+     "profit_factor": 1.4637494063034253,
+     "total_net_profit": 1928.5648483139412,
+     "passed": true
+    },
+    {
+     "index": 14,
+     "label": "F2-N4 rel_weight up 9.2",
+     "profit_factor": 1.5208957993018684,
+     "total_net_profit": 2197.6970917719846,
+     "passed": true
+    },
+    {
+     "index": 15,
+     "label": "F2-N12 stop_mult up 1.725",
+     "profit_factor": 1.3134268290961337,
+     "total_net_profit": 1345.9052861874843,
+     "passed": true
+    },
+    {
+     "index": 16,
+     "label": "F2-N13 trigger_r down 0.85",
+     "profit_factor": 1.552413950410827,
+     "total_net_profit": 2012.8856107661286,
+     "passed": true
+    },
+    {
+     "index": 17,
+     "label": "F2-N16 lock_r up 0.575",
+     "profit_factor": 1.5397284404079816,
+     "total_net_profit": 2300.821420948956,
+     "passed": true
+    }
+   ],
+   "n_neighbours": 18,
+   "expected": 18,
+   "complete": true,
+   "passed": true
+  },
+  "P5": {
+   "p_value": 0.0585941405859414,
+   "observed_mean_daily_return": 0.0002613422897934609,
+   "n_days": 782,
+   "block": 10,
+   "n_resamples": 10000,
+   "seed": 20261211,
+   "alpha": 0.016666666666666666,
+   "passed": false
+  },
+  "v2_validation": {
+   "n_episodes": 332,
+   "n_wins": 180,
+   "n_losses": 152,
+   "win_rate": 0.5421686746987951,
+   "profit_factor": 1.5571452105696793,
+   "reward_to_risk": 1.3149226222588404,
+   "max_drawdown": 0.08907716622545757,
+   "annual_return": 0.14779787176942327,
+   "return_over_dd": 1.6592116479698227,
+   "n_months": 36,
+   "profitable_month_share": 0.5833333333333334,
+   "best_month_share": 0.19266190283636775,
+   "total_net_profit": 5122.974542799613,
+   "net_profit_episodes": 5122.974542799612,
+   "start_equity": 10000.0
+  },
+  "verdict": {
+   "E1": true,
+   "E2": true,
+   "P1": false,
+   "P2": true,
+   "P4": true,
+   "P5": false,
+   "beats_random_entries": true,
+   "proven_on_validation": false,
+   "replaces_v2": false
+  }
+ },
+ "bars": {
+  "USDJPY H1": [
+   "1999-01-04 08:00:00",
+   "2025-11-28 23:00:00"
+  ],
+  "USDJPY D1": [
+   "1987-01-01 00:00:00",
+   "2025-11-28 00:00:00"
+  ]
+ },
+ "trades_base_sha256": "72e2079a8d2055c90fe3598ee240bece7cf94b7b84a25db1658cde38c335ae1f",
+ "trades_base_path": "/home/user/run_tables/prog3_P3-0289/trades_base.csv.gz",
+ "trades_stress_sha256": "4b51fcd3aff15242e5e6f80fcd26ca47453a4da74bbb04f1ce727cb07f73acfc",
+ "trades_stress_path": "/home/user/run_tables/prog3_P3-0289/trades_stress.csv.gz"
+}

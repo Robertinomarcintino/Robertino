@@ -1,0 +1,25 @@
+{
+ "track": "COCOA1B-D1",
+ "list_sha256": "5e1b72bd5fdc5e14e1e7393323df768c3ccfa4001ec5935d52e1ad80c61658ee",
+ "choice": {
+  "chosen": null,
+  "eligible": [],
+  "reasons": {
+   "K1": "zone-1 trades 19 < 30; zone-1 mean net R not above 0",
+   "K2": "zone-1 mean net R not above 0",
+   "K3": "zone-1 trades 16 < 30; zone-1 mean net R not above 0",
+   "K4": "zone-1 mean net R not above 0"
+  }
+ },
+ "n_units": 62,
+ "bars": {
+  "Cocoa D1": [
+   "2018-01-02 00:00:00",
+   "2025-11-28 00:00:00"
+  ]
+ },
+ "trades_base_sha256": "e7695490b2666882007944b463078835e937ea4f3b0d4b9a92a4e0c46d875dab",
+ "trades_base_path": "/home/user/run_tables/prog3_P3-0287/trades_base.csv.gz",
+ "trades_stress_sha256": "c285b36392c690a6f617c21e29d863e21a7211511a18ef58a83d6fabe8375f4f",
+ "trades_stress_path": "/home/user/run_tables/prog3_P3-0287/trades_stress.csv.gz"
+}

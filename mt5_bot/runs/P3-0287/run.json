@@ -1,0 +1,25 @@
+{
+  "run_id": "P3-0287",
+  "started_utc": "2026-12-10T14:10:03Z",
+  "script": "research/p3_exact_audit/prog3.py",
+  "arguments": [
+    "--units",
+    "/home/user/exact_lists/PROG3B/units_COCOA1B-D1.json",
+    "--sha256",
+    "5e1b72bd5fdc5e14e1e7393323df768c3ccfa4001ec5935d52e1ad80c61658ee"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "d1d9bd372b501df18f727eaad9a8615424b6d0d9",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/prog3_COCOA1B-D1_P3-0287/result.json",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/prog3_COCOA1B-D1_P3-0287/units.csv"
+  ],
+  "finished_utc": "2026-12-10T14:10:06Z",
+  "notes": {
+    "seconds": 2.9,
+    "chosen": null
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "run_id": "P3-0277",
+  "started_utc": "2026-12-10T12:10:49Z",
+  "script": "research/p3_exact_audit/dev1_select.py",
+  "arguments": [
+    "--run",
+    "P3-0276"
+  ],
+  "data_hash": "8c1cdac9326c644a0cb943970b40d2ca7e6b1cd3bd496ad3cd3e0dca11a5fdd0",
+  "export_name": "mt5bot_export",
+  "cost_model": "cm-mt5-0.1",
+  "git_commit": "e98315a3557a34543532d2a4338d0276afafc0de",
+  "status": "ok",
+  "outputs": [
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/dev1_P3-0277/dev1_variants.csv",
+    "/home/user/Robertino/mt5_bot/research/p3_exact_audit/tables/dev1_P3-0277/dev1_years.csv"
+  ],
+  "finished_utc": "2026-12-10T12:10:55Z",
+  "notes": {
+    "seconds": 6.3,
+    "chosen": null
+  }
+}

@@ -1,0 +1,4 @@
+12:10:37 run P3-0276 started (smoke=False), 6 units in 2 groups, workers 1, list e071e43c5f50c864
+12:10:42 group 1/2 USDJPY H1 - done: 3 units (1 classified, 0 errors, 4s); units done 3/6, about 5 s left
+12:10:43 group 2/2 USDJPY H1 D1 done: 3 units (1 classified, 0 errors, 1s); units done 6/6, about 0 s left
+12:10:44 done: 6 units run, 2 classified, expected by luck 0.000 (counted; bell-shape 0.000), 0 errors (7s)

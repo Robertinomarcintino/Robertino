@@ -215,13 +215,14 @@ def choose_finalists(ts_all: pd.DataFrame) -> pd.DataFrame:
 # ------------------------------------------------------------------------------------------------------------------
 # check window
 # ------------------------------------------------------------------------------------------------------------------
-def account_metrics(te, tx, net) -> dict:
+def account_metrics(te, tx, net, win: tuple = None) -> dict:
     """compute_all (sim/metrics.py) at standard sizing on the closed-trade daily equity of the CHECK window (every calendar
     day of the window; a trade's result counts from the end of its exit day). Trades in entry order, one at a time."""
     o = np.argsort(te, kind="mergesort")
     te, tx, net = te[o], tx[o], net[o]
     _, pnl = ST.sequential_account(net, None, None)
-    d0, d1 = CHECK[0] // 86400, CHECK[1] // 86400 - 1
+    w = CHECK if win is None else win
+    d0, d1 = w[0] // 86400, w[1] // 86400 - 1
     days = np.arange(d0, d1 + 1)
     add = np.zeros(len(days) + 1)
     pos = np.clip(tx // 86400 - d0, 0, len(days) - 1)

@@ -347,6 +347,8 @@ def test_the_real_marker_folder_holds_only_markers_of_frozen_addenda():
     # lead, after the cocoa run of addendum 21: a marker of another section has its frozen text among the programme addenda (library/00_phase3_programme_addendum*.md), found by the SHA-256
     # its open marker names; a marker of the exact-indicator track has it in library/exact/<id>.md as before
     addenda = {hashlib.sha256(a.read_bytes()).hexdigest(): a for a in (MT5 / "library").glob("00_phase3_programme_addendum*.md")}
+    # lead, DEV-1 (2026-12-10): a frozen text in library/exact/ whose file name is not the addendum id (DEV1.md for DEV1-USDJPY-H1) is found the same way, by the SHA-256 its open marker names
+    addenda.update({hashlib.sha256(a.read_bytes()).hexdigest(): a for a in (MT5 / "library" / "exact").glob("*.md")})
     for f in list(real.glob("exact_open_*")) + list(real.glob("exact_spent_*")) + list(real.glob("exact_starts_*")):
         aid = f.name.split("_", 2)[2].rsplit(".", 1)[0]
         text = MT5 / "library" / "exact" / (aid + ".md")
